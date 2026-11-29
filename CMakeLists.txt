@@ -60,6 +60,8 @@ set(HASHCAT_GUI_SOURCES
     src/checkeditemlist.cpp
     src/commandbuilder.h
     src/commandbuilder.cpp
+    src/commandcontroller.h
+    src/commandcontroller.cpp
     src/commandpreview.h
     src/commandpreview.cpp
     src/examples.h
@@ -73,6 +75,8 @@ set(HASHCAT_GUI_SOURCES
     src/hashcatrunner.cpp
     src/hashcatversionprobe.h
     src/hashcatversionprobe.cpp
+    src/hashtypecontroller.h
+    src/hashtypecontroller.cpp
     src/hashtypeloader.h
     src/hashtypeloader.cpp
     src/identifydialog.h
@@ -89,6 +93,8 @@ set(HASHCAT_GUI_SOURCES
     src/pathlistcontroller.cpp
     src/settingsdialog.h
     src/settingsdialog.cpp
+    src/sessioncontroller.h
+    src/sessioncontroller.cpp
     src/sessiontransfer.h
     src/sessiontransfer.cpp
     src/settingsmanager.h
@@ -231,6 +237,7 @@ set(HASHCAT_GUI_TESTS
     tst_backendinfodialog
     tst_commandbuilder
     tst_commandpreview
+    tst_controllers
     tst_examplesession
     tst_executable
     tst_hashcatinfoparser

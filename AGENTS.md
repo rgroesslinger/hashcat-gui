@@ -1,9 +1,9 @@
 # AGENTS.md
 
 Qt 6.8+ (Core, Gui, Widgets, Concurrent, Network), C++20, GCC/Clang only; hashcat 8.0+ at runtime.
-Flow: `main.cpp` -> `MainWindow` (`src/mainwindow.ui`) -> `OptionCollector::collect()` ->
-`HashcatOptions` -> `CommandBuilder::build()` -> argv. Argv order is frozen; preview, clipboard
-and tests depend on it.
+Flow: `main.cpp` -> `MainWindow` (`src/mainwindow.ui`) -> `CommandController` ->
+`OptionCollector::collect()` -> `HashcatOptions` -> `CommandBuilder::build()` -> argv. Argv order
+is frozen; preview, clipboard and tests depend on it.
 
 ## Verify
 
@@ -27,8 +27,12 @@ and tests depend on it.
 - `hashcat-gui-core` is an OBJECT library (all app sources except `main.cpp`); keep OBJECT — static
   drops qrc objects and static initializers. Register sources in `HASHCAT_GUI_SOURCES`, tests in
   `HASHCAT_GUI_TESTS`; no globbing.
-- `OptionCollector`/`AttackModeView` take `Ui::MainWindow` (session format keys on widget names);
-  all other logic stays UI-free and testable.
+- `OptionCollector`, `AttackModeView` and the controllers (`CommandController`,
+  `HashTypeController`, `SessionController`) take `Ui::MainWindow`; `CommandBuilder`,
+  `LaunchValidator` and the file/parser code stay UI-free and testable.
+- `MainWindow` wires the controllers: `CommandController` owns preview and options,
+  `HashTypeController` owns the async list and pending id, `SessionController` owns session I/O and
+  defaults. New form widgets join `MainWindow::initStateWidgets()`.
 - `CommandBuilder` owns attack gating (`modeRequirements()`); `LaunchValidator::validate()` checks
   options then launch; `TerminalCatalog::launchDetached()` starts hashcat.
 - Examples: `src/examples.h` (one `Entry` per mode, `DataPrefix` `<examples>/`), session JSONs in
@@ -50,8 +54,8 @@ and tests depend on it.
 - Unchecked wordlist/ruleset/table/feed rows stay in the session but are omitted from command and
   launch validation.
 - Hash types load asynchronously: never block the GUI thread on hashcat; read `QSettings` on the
-  calling thread only (reentrant). `m_pendingHashTypeId` applies a session's type later; command
-  actions stay disabled until the list has loaded.
+  calling thread only (reentrant). `HashTypeController` keeps the pending session id and applies it
+  later; command actions stay disabled until the list has loaded.
 - Hash type `-2` = GUI-only Auto-detect sentinel (`AppConstants::Hashcat::AutoDetectHashType`); any
   negative `hashType` omits `-m`, the only autodetect trigger. Unknown session ids fall back to
   Auto-detect with a warning.
@@ -80,10 +84,12 @@ and tests depend on it.
 
 1. Field in `HashcatOptions` (`src/hashcatoptions.h`), default = widget start value.
 2. `CommandBuilder::Parameter` + `parameterName()` entry + `build()` case; omitted at default.
-3. Widget in `src/mainwindow.ui`, read in `OptionCollector::collect()`.
+3. Widget in `src/mainwindow.ui`, add it to `MainWindow::initStateWidgets()`, read it in
+   `OptionCollector::collect()`.
 4. Case in `tests/tst_commandbuilder.cpp`.
 
-Connect once to `commandChanged()`; the attack-mode combo uses `attackIndexChanged()` instead.
+`CommandController` wires registered command widgets to the preview; the attack-mode combo uses
+`attackIndexChanged()` instead.
 
 ## Persistence
 
@@ -96,8 +102,8 @@ Connect once to `commandChanged()`; the attack-mode combo uses `attackIndexChang
   `tst_session::theSerializedKeySetIsFrozen`.
 - Restored sessions bypass validators: `LaunchValidator` rechecks every non-empty field;
   `SettingsManager::getKey` rejects wrong-typed or non-canonical values.
-- `restoreSession()` runs once between construction and `show()`; `saveSession()` refuses before
-  it, so a blank form cannot overwrite the stored session.
+- `SessionController::restore()` runs once between construction and `show()`; `save()` refuses
+  before it, so a blank form cannot overwrite the stored session.
 - `SettingsManager`: `QSettings::IniFormat`; `setKey()` buffers until `sync()`, which never rewrites
   a malformed file; `discardPending()` keeps the running values. Keys/defaults in
   `AppConstants::SettingsKeys::All`; never set the organization name (it moves `AppDataLocation`).

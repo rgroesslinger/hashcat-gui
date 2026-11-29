@@ -11,19 +11,19 @@
 #include "backendinfodialog.h"
 #include "checkeditemlist.h"
 #include "commandbuilder.h"
-#include "commandpreview.h"
+#include "commandcontroller.h"
 #include "examples.h"
 #include "examplesession.h"
 #include "executable.h"
-#include "hashtypeloader.h"
+#include "hashtypecontroller.h"
 #include "identifydialog.h"
 #include "launchmessage.h"
 #include "launchvalidator.h"
-#include "optioncollector.h"
 #include "pathlistcontroller.h"
 #include "pathmonitor.h"
 #include "potfileinspector.h"
 #include "potfileresultsdialog.h"
+#include "sessioncontroller.h"
 #include "sessiontransfer.h"
 #include "settingsdialog.h"
 #include "settingsmanager.h"
@@ -31,7 +31,6 @@
 #include "statewidgets.h"
 #include "terminalcatalog.h"
 #include "ui_mainwindow.h"
-#include "widgetstateserializer.h"
 
 #include <QAbstractButton>
 #include <QAction>
@@ -113,14 +112,6 @@ QString suggestedExportPath(QLatin1StringView fileName)
     return QDir(suggestedFolder()).filePath(QString(fileName));
 }
 
-// The shell the copied command has to fit: the configured terminal decides,
-// not the platform this build happens to run on.
-CommandPreview::Dialect previewDialect(const QString &terminal)
-{
-    return TerminalCatalog::isPowerShell(terminal) ? CommandPreview::Dialect::PowerShell
-                                                   : CommandPreview::Dialect::Posix;
-}
-
 // The default comes from the setting table, like every other setting.
 bool showLaunchCommand()
 {
@@ -158,123 +149,39 @@ QString MainWindow::settingsMenuLabel() const
 }
 
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent), ui(new Ui::MainWindow), m_attackModeView(*ui), m_hashTypeLoader(this)
+    : QMainWindow(parent), ui(new Ui::MainWindow), m_attackModeView(*ui)
 {
     ui->setupUi(this);
     m_potfileCheck = std::make_unique<PotfileCheck>(this);
 
     configureWidgets();
+    m_commandController = std::make_unique<CommandController>(*ui, m_stateWidgets, this);
+    m_hashTypeController = std::make_unique<HashTypeController>(*ui, *m_commandController, this);
+    m_sessionController = std::make_unique<SessionController>(
+        *ui, m_stateWidgets, *m_commandController, *m_hashTypeController, this);
+    connect(m_hashTypeController.get(), &HashTypeController::busyChanged, this,
+            &MainWindow::setHashTypeActionsBlocked);
+    connect(m_hashTypeController.get(), &HashTypeController::warningRequested, this,
+            [this](const QString &title, const QString &text, bool richText) {
+                if (!richText) {
+                    showPlainMessage(this, QMessageBox::Warning, title, text);
+                    return;
+                }
+                QMessageBox box(QMessageBox::Warning, title, text, QMessageBox::Ok, this);
+                box.setTextFormat(Qt::RichText);
+                box.exec();
+            });
 
     auto &settings = SettingsManager::instance();
 
-    // The loader's replies fill the hash combo. The connections come before
-    // the first reload, so the loading state is not missed.
-    connect(&m_hashTypeLoader, &HashTypeLoader::loadingChanged, this, [this](bool loading) {
-        ui->comboBox_hash_type->setEnabled(!loading);
-        setHashTypeActionsBlocked(loading);
-        if (loading) {
-            ui->comboBox_hash_type->setToolTip(tr("Updating…"));
-        }
-    });
-    connect(
-        &m_hashTypeLoader, &HashTypeLoader::loaded, this,
-        [this](const QMap<quint32, QString> &hashTypes) {
-            // The refill is a bulk write: one preview rebuild at the end,
-            // not one per combo event.
-            QString problem;
-            bool fromSession = false;
-            {
-                const CommandSilence silence(*this);
-                // Remember what was selected before the refill: a settings
-                // change that points at another binary must not silently
-                // drop a hash type the new binary also knows.
-                const QVariant previous = ui->comboBox_hash_type->currentData();
-                const int previousId = previous.isValid() ? previous.toInt() : -1;
-                const bool hasPrevious =
-                    ui->comboBox_hash_type->currentIndex() >= 0
-                    && (previousId >= 0 || previousId == AppConstants::Hashcat::AutoDetectHashType);
-
-                ui->comboBox_hash_type->clear();
-                addAutoDetectHashType();
-                // Fill the combobox, hash type id as item data. QMap iterates
-                // in key order, so real modes stay sorted after Auto-detect.
-                for (auto it = hashTypes.constBegin(); it != hashTypes.constEnd(); ++it) {
-                    ui->comboBox_hash_type->addItem(it.value(), it.key());
-                }
-                ui->comboBox_hash_type->setToolTip(m_hashTypeBaseToolTip);
-                m_hashTypesPath = m_hashTypeLoader.queriedPath();
-                m_hashTypesNeedsRetry = false;
-
-                // A session loaded while the combo was empty still has its
-                // id pending; otherwise keep the previous selection. With
-                // neither, Auto-detect is the working default.
-                fromSession = hasPendingHashType();
-                problem = applyPendingHashType(
-                    hasPrevious ? previousId : AppConstants::Hashcat::AutoDetectHashType,
-                    fromSession);
-            }
-            commandChanged();
-            if (!problem.isEmpty()) {
-                QMessageBox::warning(
-                    this, fromSession ? tr("Session warning") : tr("Hash type changed"), problem);
-            }
-        });
-    connect(
-        &m_hashTypeLoader, &HashTypeLoader::failed, this, [this](const HashTypeFailure &failure) {
-            // An unparseable reply from the same binary only means the
-            // refresh failed; the list on screen is still valid. A reply
-            // from another binary is not, and must be cleared.
-            const bool keepList = failure.kind == HashTypeFailure::Kind::Unparseable
-                                  && !m_hashTypesPath.isEmpty()
-                                  && m_hashTypesPath == m_hashTypeLoader.queriedPath()
-                                  && ui->comboBox_hash_type->count() > 0;
-            if (keepList) {
-                // The list stays valid, but a later Settings save with the
-                // same path must retry - there is no separate retry button.
-                m_hashTypesNeedsRetry = true;
-            } else {
-                resetHashTypeCombo();
-            }
-
-            // The combo was disabled while the query ran. Restore its
-            // tooltip on every failure path so it does not stay stuck on
-            // "Updating…" forever.
-            ui->comboBox_hash_type->setToolTip(
-                keepList ? tr("The hash types could not be refreshed; showing the previous list.")
-                         : tr("The hash types could not be loaded. Check the hashcat path in "
-                              "Settings."));
-            // Exit codes changed in hashcat 8.0.0, but this only wants
-            // "did it work"; the GUI has no per-cause message, and a
-            // reader must not turn this into per-code handling.
-            const QString error =
-                tr("Failed to obtain supported hash types.\nError: %1").arg(failure.detail);
-#ifdef Q_OS_WIN
-            if (failure.kind == HashTypeFailure::Kind::Timeout) {
-                // Escape stderr: the FAQ link is the only intended markup.
-                // <br> keeps line breaks that rich text would collapse.
-                QString rich = tr("Failed to obtain supported hash types.\nError: %1")
-                                   .arg(failure.detail.toHtmlEscaped());
-                rich += tr("\n\nThis can be caused by Windows Defender or other "
-                           "antivirus software. See the <a href=\"%1\">FAQ entry</a> "
-                           "for a remedy.")
-                            .arg(QString(AppConstants::Urls::FaqHashTypesTimeout));
-                rich.replace(QLatin1Char('\n'), QStringLiteral("<br>"));
-                QMessageBox box(QMessageBox::Warning, tr("Failed to load hash types"), rich,
-                                QMessageBox::Ok, this);
-                box.setTextFormat(Qt::RichText);
-                box.exec();
-                return;
-            }
-#endif
-            showPlainMessage(this, QMessageBox::Warning, tr("Failed to load hash types"), error);
-        });
-
     initAttackModes();
-    // The default snapshot, captured exactly once - constructor only. The
-    // attack combo already carries its item data (or the snapshot would
-    // store a position), and no session has been restored yet. A capture in
-    // a settings refresh would replace the defaults with the user's form.
-    m_defaultSnapshot = SessionTransfer::toDocument(m_stateWidgets);
+    m_sessionController->captureDefaults();
+    connect(m_sessionController.get(), &SessionController::warningRequested, this,
+            [this](const QString &title, const QString &text) {
+                showPlainMessage(this, QMessageBox::Warning, title, text);
+            });
+    connect(m_sessionController.get(), &SessionController::recoveryRequested, this,
+            &MainWindow::offerSessionFileRecovery);
     initExampleSessionMenu();
     updateViewAttackMode();
     // The hash type list arrives asynchronously, but the recipe row can only
@@ -425,12 +332,10 @@ void MainWindow::configureWidgets()
             &MainWindow::hashTypeEditingFinished);
 
     // The combo's normal-state tooltip: what Auto-detect does and that the
-    // list is searchable. The loading and error paths override it temporarily;
-    // a successful load restores this text.
-    m_hashTypeBaseToolTip =
+    // list is searchable. The controller restores this text after a load.
+    ui->comboBox_hash_type->setToolTip(
         tr("The hash algorithm (-m). Auto-detect omits -m and lets hashcat identify the type. "
-           "Type to search the list.");
-    ui->comboBox_hash_type->setToolTip(m_hashTypeBaseToolTip);
+           "Type to search the list."));
 
     // Keep the .ui tooltips for the restore after loading.
     m_startToolTip = ui->pushButton_start->toolTip();
@@ -624,44 +529,10 @@ void MainWindow::updatePathMonitorBasePaths()
     m_tableList->setHashcatPath(hashcatPath);
 }
 
-// Every widget whose value reaches the command line is connected here, once.
-// Controls that also enable fields or change the gating get their own
-// connection; the attack combo refreshes the preview via attackIndexChanged().
+// The command preview and its generic widget connections live in the
+// controller; these two also drive other parts of the form.
 void MainWindow::connectCommandSignals()
 {
-    m_commandTimer.setSingleShot(true);
-    m_commandTimer.setInterval(AppConstants::Hashcat::CommandPreviewDebounceMs);
-    connect(&m_commandTimer, &QTimer::timeout, this, &MainWindow::commandChanged);
-
-    for (QLineEdit *edit : m_stateWidgets.lineEdits) {
-        // The preview is generated, not entered; the two staging fields
-        // reach the command only through their Add buttons.
-        if (edit == ui->lineEdit_command || edit == ui->lineEdit_feed_argument
-            || edit == ui->lineEdit_pcfg_ruleset_name) {
-            continue;
-        }
-        connect(edit, &QLineEdit::textChanged, this, &MainWindow::scheduleCommandChanged);
-    }
-    for (QCheckBox *checkBox : m_stateWidgets.checkBoxes) {
-        connect(checkBox, &QAbstractButton::toggled, this, &MainWindow::commandChanged);
-    }
-    for (QRadioButton *radioButton : m_stateWidgets.radioButtons) {
-        connect(radioButton, &QAbstractButton::toggled, this, &MainWindow::commandChanged);
-    }
-    for (QSpinBox *spinBox : m_stateWidgets.spinBoxes) {
-        connect(spinBox, &QSpinBox::valueChanged, this, &MainWindow::commandChanged);
-    }
-    for (QDoubleSpinBox *spinBox : m_stateWidgets.doubleSpinBoxes) {
-        connect(spinBox, &QDoubleSpinBox::valueChanged, this, &MainWindow::commandChanged);
-    }
-    for (QComboBox *comboBox : m_stateWidgets.comboBoxes) {
-        if (comboBox == ui->comboBox_attack) {
-            continue;
-        }
-        connect(comboBox, &QComboBox::currentIndexChanged, this, &MainWindow::commandChanged);
-    }
-
-    // The hash file also drives the outfile suggestion.
     connect(ui->lineEdit_hashfile, &QLineEdit::textChanged, this, &MainWindow::hashFileTextChanged);
     connect(ui->comboBox_hash_type, &QComboBox::currentIndexChanged, this,
             &MainWindow::updateHashTypeDependencies);
@@ -868,6 +739,9 @@ MainWindow::~MainWindow()
     m_pcfgRulesetList.reset();
     m_tableList.reset();
     m_feedArgumentList.reset();
+    m_sessionController.reset();
+    m_hashTypeController.reset();
+    m_commandController.reset();
     // ~QWidget emits editingFinished after delete ui; disconnect first.
     disconnect(ui->comboBox_hash_type->lineEdit(), &QLineEdit::editingFinished, this,
                &MainWindow::hashTypeEditingFinished);
@@ -1082,7 +956,7 @@ void MainWindow::importTriggered()
     }
 
     // The mapping applies the values; the hash type is the one it cannot
-    // take yet, see restoreHashType().
+    // take yet, see HashTypeController::restoreFromSession().
     const QStringList notes = applySessionFile(document);
 
     if (notes.isEmpty()) {
@@ -1097,28 +971,7 @@ void MainWindow::importTriggered()
 
 QStringList MainWindow::applySessionFile(const StateFile::Document &document)
 {
-    // A retired widget's value cannot be applied, but it is not news: every
-    // session written before the removal names it. Dropping the name keeps the
-    // note for the values that were never ours.
-    QStringList ignoredWidgets{AppConstants::Files::PreviewWidget};
-    for (const QLatin1StringView &retired : AppConstants::Sessions::RetiredWidgetNames) {
-        ignoredWidgets.append(QString(retired));
-    }
-
-    // The bulk write is silenced: one preview rebuild below, not one per
-    // widget. The hash-type note comes last, after the transfer's notes.
-    QStringList notes;
-    {
-        const CommandSilence silence(*this);
-        notes = SessionTransfer::applyToWidgets(document, m_stateWidgets, ignoredWidgets);
-        const QString problem = restoreHashType(document.values);
-        if (!problem.isEmpty()) {
-            notes << problem;
-        }
-    }
-    commandChanged();
-
-    return notes;
+    return m_sessionController->applyDocument(document);
 }
 
 void MainWindow::exportSettingsTriggered()
@@ -1252,30 +1105,12 @@ void MainWindow::resetSessionTriggered()
         return;
     }
 
-    // The constructor captured the snapshot; without it there is nothing to
-    // reset to (and no way to get here).
-    if (!m_defaultSnapshot.has_value()) {
+    if (!m_sessionController->resetToDefaults()) {
         return;
     }
-
-    // One bulk write from the constructor's snapshot: one preview rebuild
-    // at the end, not one per setter.
-    {
-        const CommandSilence silence(*this);
-        WidgetStateSerializer::applyToWidgets(m_defaultSnapshot.value(), m_stateWidgets,
-                                              {AppConstants::Files::PreviewWidget});
-        // A fresh form must not re-apply a hash type a session is still
-        // waiting to deliver.
-        m_pendingHashTypeId = -1;
-        // The snapshot stores -1 for the empty hash combo; index 0 is the
-        // fresh selection - Auto-detect once the query has filled the combo.
-        ui->comboBox_hash_type->setCurrentIndex(0);
-        // The recipe row is refreshed separately: the combo may already have
-        // been at index 0, in which case setCurrentIndex() emits no signal.
-        updateHashTypeDependencies();
-        updateViewAttackMode();
-    }
-    commandChanged();
+    // The recipe row and the mode's fields follow the restored defaults.
+    updateHashTypeDependencies();
+    m_attackModeView.apply(currentAttackMode());
 }
 
 void MainWindow::settingsTriggered()
@@ -1461,8 +1296,8 @@ bool MainWindow::applyIdentifiedHashType(int hashTypeId, const std::optional<QSt
 {
     // An empty or in-flight list is not the final word from this binary: a
     // reload still shows the previous list, so don't call the id unsupported.
-    if (m_hashTypeLoader.isLoading()
-        || (m_hashTypesPath.isEmpty() && ui->comboBox_hash_type->count() <= 1)) {
+    if (m_hashTypeController->isLoading()
+        || (!m_hashTypeController->hasLoadedPath() && ui->comboBox_hash_type->count() <= 1)) {
         QMessageBox::information(this, tr("Identify hash"),
                                  tr("The hash type list is unavailable or still loading. Nothing "
                                     "was changed. Check the hashcat path in Settings or try again "
@@ -1489,65 +1324,14 @@ bool MainWindow::applyIdentifiedHashType(int hashTypeId, const std::optional<QSt
 
 QString MainWindow::sessionFile() const
 {
-    return StateFile::sessionFilePath();
-}
-
-bool MainWindow::restoreSessionEnabled() const
-{
-    return SettingsManager::instance().getKey<bool>(
-        AppConstants::SettingsKeys::RestoreSession,
-        AppConstants::SettingsKeys::defaultOf<bool>(AppConstants::SettingsKeys::RestoreSession));
+    return m_sessionController->sessionFile();
 }
 
 // Restores the session once, before show(): the window must not paint the
 // default state first, and the first fit has to measure the restored content.
-// The flag means the pass ran, not that a file was applied; a second call is
-// a no-op.
 void MainWindow::restoreSession()
 {
-    if (m_sessionRestored) {
-        return;
-    }
-    m_sessionRestored = true;
-    loadSession();
-}
-
-void MainWindow::loadSession()
-{
-    if (!restoreSessionEnabled()) {
-        return;
-    }
-
-    const QString file = sessionFile();
-    if (!QFile::exists(file)) {
-        return;
-    }
-
-    const StateFile::Document document = StateFile::readDocument(
-        file, AppConstants::FileSections::Session, AppConstants::Sessions::Version);
-    if (document.status == StateFile::Status::Unreadable) {
-        // Keep an unreadable file; the user may move it aside.
-        offerSessionFileRecovery(
-            file, tr("The session file could not be read, so the session was not restored.\n\n%1")
-                      .arg(document.error));
-        return;
-    }
-
-    // A session with a newer format version is left in place: it is what that
-    // version saved, and the user may go back to it.
-    if (document.status == StateFile::Status::Newer) {
-        offerSessionFileRecovery(file, SessionTransfer::newerSessionNote(document.version));
-        return;
-    }
-
-    // The auto-load is not an import: there is no headline, and nothing is
-    // shown when the load went well.
-    const QStringList notes = applySessionFile(document);
-
-    if (!notes.isEmpty()) {
-        showPlainMessage(this, QMessageBox::Warning, tr("Session warning"),
-                         notes.join(QLatin1Char('\n')));
-    }
+    m_sessionController->restore();
 }
 
 void MainWindow::offerSessionFileRecovery(const QString &file, const QString &message)
@@ -1585,49 +1369,6 @@ void MainWindow::offerSessionFileRecovery(const QString &file, const QString &me
     moved.exec();
 }
 
-// Whether the hash type a restored session named is still waiting for the
-// list of hash types. Auto-detect is a value a session can name, so it counts
-// as pending; every other negative id means the session named none.
-bool MainWindow::hasPendingHashType() const
-{
-    return m_pendingHashTypeId >= 0
-           || m_pendingHashTypeId == AppConstants::Hashcat::AutoDetectHashType;
-}
-
-// The hash type a session names. It waits for the list while the query is in
-// flight; an id this hashcat does not know falls back to Auto-detect rather
-// than picking another real type that would crack with the wrong algorithm.
-QString MainWindow::restoreHashType(const QJsonObject &values)
-{
-    const int id = values.value(QStringLiteral("comboBox_hash_type")).toInt(-1);
-    const bool namesType = id >= 0 || id == AppConstants::Hashcat::AutoDetectHashType;
-
-    // "List available" means a successful query has answered, not that the
-    // combo holds items: it always holds the permanent Auto-detect entry, even
-    // while no hashcat path is configured. With no answered query the id must
-    // wait, or a configuration problem would be reported as an unsupported
-    // hash type and the value would be lost.
-    if (m_hashTypesPath.isEmpty()) {
-        m_pendingHashTypeId = namesType ? id : -1;
-        return {};
-    }
-
-    if (namesType && ui->comboBox_hash_type->findData(id) < 0) {
-        const int autoIndex =
-            ui->comboBox_hash_type->findData(AppConstants::Hashcat::AutoDetectHashType);
-        if (autoIndex >= 0) {
-            ui->comboBox_hash_type->setCurrentIndex(autoIndex);
-        }
-        m_pendingHashTypeId = -1;
-        return tr("The session names the hash type %1, which this hashcat version does not "
-                  "support.")
-            .arg(id);
-    }
-
-    m_pendingHashTypeId = -1;
-    return {};
-}
-
 // The recipe belongs to hash mode 4000 alone, so its row only exists where
 // hashcat reads it. The value itself is left in the field: the builder drops
 // a stale recipe for any other type, so switching away and back keeps it.
@@ -1641,49 +1382,7 @@ void MainWindow::updateHashTypeDependencies()
 
 void MainWindow::hashTypeEditingFinished()
 {
-    QComboBox *combo = ui->comboBox_hash_type;
-    QLineEdit *editor = combo->lineEdit();
-
-    // A complete typed name selects its id, case-insensitively like the
-    // completer; anything else falls back to the selection.
-    const int typed = combo->findText(editor->text(), Qt::MatchFixedString);
-    if (typed >= 0) {
-        combo->setCurrentIndex(typed);
-    }
-
-    const int current = combo->currentIndex();
-    editor->setText(current >= 0 ? combo->itemText(current) : QString());
-}
-
-QString MainWindow::applyPendingHashType(int fallbackId, bool fromSession)
-{
-    const int pending = m_pendingHashTypeId;
-    const bool hasPending = hasPendingHashType();
-    const int requested = hasPending ? pending : fallbackId;
-
-    QString problem;
-    const int index = ui->comboBox_hash_type->findData(requested);
-    if (index >= 0) {
-        ui->comboBox_hash_type->setCurrentIndex(index);
-    } else {
-        const int autoIndex =
-            ui->comboBox_hash_type->findData(AppConstants::Hashcat::AutoDetectHashType);
-        if (autoIndex >= 0) {
-            ui->comboBox_hash_type->setCurrentIndex(autoIndex);
-        }
-        if (requested >= 0) {
-            problem = fromSession
-                          ? tr("The session names the hash type %1, which this hashcat version "
-                               "does not support. Auto-detect was selected.")
-                                .arg(requested)
-                          : tr("The selected hash type %1 is not offered by this hashcat "
-                               "version. Auto-detect was selected.")
-                                .arg(requested);
-        }
-    }
-
-    m_pendingHashTypeId = -1;
-    return problem;
+    m_hashTypeController->editingFinished();
 }
 
 // The values a save writes. While the hash type query has not answered, the
@@ -1691,57 +1390,12 @@ QString MainWindow::applyPendingHashType(int fallbackId, bool fromSession)
 // instead of the empty selection.
 QJsonObject MainWindow::sessionValues()
 {
-    QJsonObject values = SessionTransfer::toDocument(m_stateWidgets);
-    const int pending = m_pendingHashTypeId;
-    if (hasPendingHashType()) {
-        values.insert(QStringLiteral("comboBox_hash_type"), pending);
-    }
-    return values;
+    return m_sessionController->values();
 }
 
 void MainWindow::saveSession()
 {
-    // A session that was never restored must not be overwritten by a blank
-    // form: a path that forgets restoreSession() would destroy the user's
-    // stored session on quit. With the setting off there is nothing to
-    // restore, and the removal below still applies.
-    if (restoreSessionEnabled() && !m_sessionRestored) {
-        return;
-    }
-
-    const QString file = sessionFile();
-
-    // A file this version does not understand is neither written over nor
-    // deleted: it belongs to another version, and the values in it may mean
-    // something there.
-    if (QFile::exists(file) && !sessionFileIsUnderstood(file)) {
-        return;
-    }
-
-    // Without the setting there is nothing to restore, so nothing is stored
-    // either. The session of an earlier run goes with it: it would come back
-    // as stale state once the setting is switched on again.
-    if (!restoreSessionEnabled()) {
-        QFile::remove(file);
-        return;
-    }
-
-    QDir().mkpath(QFileInfo(file).absolutePath());
-
-    QString error;
-    const QJsonObject values = sessionValues();
-    if (!StateFile::write(file, AppConstants::FileSections::Session,
-                          AppConstants::Sessions::Version, values, &error)) {
-        showPlainMessage(this, QMessageBox::Warning, tr("Save failed"), error);
-    }
-}
-
-bool MainWindow::sessionFileIsUnderstood(const QString &file) const
-{
-    const StateFile::Document document = StateFile::readDocument(
-        file, AppConstants::FileSections::Session, AppConstants::Sessions::Version);
-    return document.status != StateFile::Status::Unreadable
-           && document.status != StateFile::Status::Newer;
+    m_sessionController->save();
 }
 
 void MainWindow::initExampleSessionMenu()
@@ -1768,36 +1422,7 @@ void MainWindow::initAttackModes()
 
 void MainWindow::reloadHashTypes()
 {
-    const QString hashcatPath =
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
-    const QString resolved = Executable::resolve(hashcatPath);
-    if (resolved.isEmpty()) {
-        // The list belongs to the binary that answered; a path that cannot
-        // run must not leave another binary's types selectable. The loader
-        // call below ends any query still on its way.
-        resetHashTypeCombo();
-        // A query an earlier call started disabled the combo. Without a new
-        // one there is nothing to wait for, so it goes back to the user.
-        ui->comboBox_hash_type->setToolTip(
-            hashcatPath.isEmpty()
-                ? tr("Set the hashcat path under %1 → %2 to load the available hash types.")
-                      .arg(fileMenuLabel(), settingsMenuLabel())
-                : tr("The configured hashcat executable is not found: %1").arg(hashcatPath));
-    }
-    m_hashTypeLoader.reload(resolved);
-}
-
-void MainWindow::addAutoDetectHashType()
-{
-    ui->comboBox_hash_type->addItem(tr("Auto-detect"), AppConstants::Hashcat::AutoDetectHashType);
-}
-
-void MainWindow::resetHashTypeCombo()
-{
-    ui->comboBox_hash_type->clear();
-    addAutoDetectHashType();
-    m_hashTypesPath.clear();
-    m_hashTypesNeedsRetry = false;
+    m_hashTypeController->reload(fileMenuLabel(), settingsMenuLabel());
 }
 
 // The refresh after the settings were saved or imported: re-run the query
@@ -1808,10 +1433,7 @@ void MainWindow::resetHashTypeCombo()
 void MainWindow::refreshAfterSettingsChange()
 {
     // The refresh after the settings were saved or imported: ...
-    const QString hashcatPath =
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
-    if (Executable::resolve(hashcatPath) != m_hashTypeLoader.queriedPath() || m_hashTypesNeedsRetry
-        || (m_hashTypesPath.isEmpty() && !m_hashTypeLoader.isLoading())) {
+    if (m_hashTypeController->shouldReload()) {
         reloadHashTypes();
     }
     // Relative wordlists, rulesets, tables and the cache path follow the
@@ -2302,7 +1924,7 @@ void MainWindow::setHashTypeActionsBlocked(bool blocked)
 
 bool MainWindow::refuseWhileHashTypesLoad(const QString &title)
 {
-    if (!m_hashTypeLoader.isLoading()) {
+    if (!m_hashTypeController->isLoading()) {
         return false;
     }
     showPlainMessage(this, QMessageBox::Information, title,
@@ -2313,53 +1935,22 @@ bool MainWindow::refuseWhileHashTypesLoad(const QString &title)
 
 /*************** Helper ***************/
 
-void MainWindow::scheduleCommandChanged()
-{
-    // A bulk write is in progress: it rebuilds the preview once, at its end.
-    if (m_commandSilenceDepth > 0) {
-        return;
-    }
-    m_commandTimer.start();
-}
-
 void MainWindow::commandChanged()
 {
-    // An explicit rebuild supersedes a queued text edit.
-    m_commandTimer.stop();
-    // A bulk write is in progress: it rebuilds the preview once, at its end.
-    if (m_commandSilenceDepth > 0) {
-        return;
-    }
-    ++m_previewRebuilds;
-
-    const QString command = commandPreviewText();
-    ui->lineEdit_command->setText(command);
-    ui->lineEdit_command->setCursorPosition(0);
-
-    // The line edit shows the beginning of the command only - it is as wide as
-    // the window and the command is not. The tooltip carries all of it.
-    const CommandPreview::Dialect dialect = previewDialect(
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::Terminal));
-    ui->lineEdit_command->setToolTip(CommandPreview::tooltip(command, dialect));
+    m_commandController->rebuild();
 }
 
 QString MainWindow::commandPreviewText()
 {
-    auto &settings = SettingsManager::instance();
-    const QString hashcatPath = settings.getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
-    const QString binary = hashcatPath.isEmpty() ? QString() : QFileInfo(hashcatPath).fileName();
-    const CommandPreview::Dialect dialect =
-        previewDialect(settings.getKey<QString>(AppConstants::SettingsKeys::Terminal));
-    return CommandPreview::format(binary, generateArguments(), dialect);
+    return m_commandController->previewText();
 }
 
 HashcatOptions MainWindow::collectHashcatOptions()
 {
-    return OptionCollector::collect(*ui, SettingsManager::instance().getKey<bool>(
-                                             AppConstants::SettingsKeys::UseShortParameters));
+    return m_commandController->collectOptions();
 }
 
 QStringList MainWindow::generateArguments()
 {
-    return CommandBuilder::build(collectHashcatOptions());
+    return m_commandController->arguments();
 }

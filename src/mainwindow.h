@@ -9,7 +9,6 @@
 #include "attackmodeview.h"
 #include "hashcatoptions.h"
 #include "hashcatrunner.h"
-#include "hashtypeloader.h"
 #include "launchvalidator.h"
 #include "pathlistcontroller.h"
 #include "potfilecheck.h"
@@ -17,12 +16,10 @@
 #include "statewidgets.h"
 
 #include <QAbstractButton>
-#include <QComboBox>
 #include <QJsonObject>
 #include <QListWidgetItem>
 #include <QMainWindow>
 #include <QShowEvent>
-#include <QTimer>
 #include <memory>
 #include <optional>
 
@@ -32,6 +29,9 @@ class MainWindow;
 }
 
 class QListWidget;
+class CommandController;
+class HashTypeController;
+class SessionController;
 struct LaunchMessage;
 
 class MainWindow : public QMainWindow
@@ -119,7 +119,6 @@ private slots:
     void attackIndexChanged(int index);
     void hashTypeEditingFinished();
 
-    void scheduleCommandChanged();
     void commandChanged();
     // The recipe row belongs to hash mode 4000 alone; the hash type combo
     // decides whether it exists.
@@ -136,6 +135,11 @@ private:
     friend struct MainWindowTestAccess;
 
     Ui::MainWindow *ui;
+
+    // The command preview and option collection, owned before delete ui.
+    std::unique_ptr<CommandController> m_commandController;
+    std::unique_ptr<HashTypeController> m_hashTypeController;
+    std::unique_ptr<SessionController> m_sessionController;
 
     // The widgets the serializer and the command wiring use. Filled once in
     // configureWidgets(); not every command widget is persisted and vice
@@ -176,11 +180,6 @@ private:
     // Starts the hash-type query for the configured binary; never touches
     // the attack combo.
     void reloadHashTypes();
-    // The permanent first entry: a GUI-only sentinel. A negative id omits -m,
-    // hashcat's only autodetect trigger.
-    void addAutoDetectHashType();
-    // Drops the current list, leaving only Auto-detect and no path or retry pending.
-    void resetHashTypeCombo();
     // The shared refresh after the settings were saved or imported.
     void refreshAfterSettingsChange();
     // The example submenu is built once, in the constructor; adding the
@@ -229,14 +228,6 @@ private:
 
     [[nodiscard]] QString sessionFile() const;
 
-    // Whether this version understands the session file: one it cannot read
-    // at all, or one of a newer format, belongs to another version.
-    [[nodiscard]] bool sessionFileIsUnderstood(const QString &file) const;
-
-    // Whether the application keeps the session between two runs.
-    [[nodiscard]] bool restoreSessionEnabled() const;
-
-    void loadSession();
     void saveSession();
     // Reports an unusable session file and offers to rename it aside.
     void offerSessionFileRecovery(const QString &file, const QString &message);
@@ -244,20 +235,6 @@ private:
     // The session as the widgets hold it, with the hash type a pending query
     // still owes corrected to the id the session named, see the definition.
     QJsonObject sessionValues();
-
-    // Whether a restored session named a hash type the list has not been able
-    // to apply yet, see m_pendingHashTypeId.
-    [[nodiscard]] bool hasPendingHashType() const;
-
-    // Queues the hash type a session names until the list of hash types
-    // exists, and reports one this hashcat does not know - which falls back to
-    // Auto-detect rather than picking a different real hash type.
-    [[nodiscard]] QString restoreHashType(const QJsonObject &values);
-
-    // Applies the hash type a session asked for, or the given fallback when
-    // the session named none, now that the list exists. Returns a message when
-    // a real id this hashcat does not know had to be replaced by Auto-detect.
-    QString applyPendingHashType(int fallbackId, bool fromSession);
 
     // The largest minimum the attack tab needs across all modes; see the definition for wrapWidth.
     QSize attackModeEnvelope(int wrapWidth);
@@ -271,77 +248,14 @@ private:
     // must not move or resize a window the user has placed themselves.
     bool m_sizedToContent = false;
 
-    // Bulk writes (session apply, reset, combo refill) silence the preview
-    // while they run: one rebuild at the end instead of one per widget. A
-    // depth counter, not a bool, keeps nested guards reentrant; the RAII guard
-    // clears the depth on every early return.
-    class CommandSilence
-    {
-    public:
-        explicit CommandSilence(MainWindow &window) : m_window(window)
-        {
-            ++m_window.m_commandSilenceDepth;
-            // A text edit queued before the bulk write must not fire after it.
-            m_window.m_commandTimer.stop();
-        }
-        ~CommandSilence()
-        {
-            --m_window.m_commandSilenceDepth;
-        }
-        CommandSilence(const CommandSilence &) = delete;
-        CommandSilence &operator=(const CommandSilence &) = delete;
-        CommandSilence(CommandSilence &&) = delete;
-        CommandSilence &operator=(CommandSilence &&) = delete;
-
-    private:
-        MainWindow &m_window;
-    };
-
-    // The widget defaults, captured once in the constructor after
-    // initAttackModes() and before the startup restore; the reset applies
-    // them. Constructor only - a later capture would adopt the user's form.
-    std::optional<QJsonObject> m_defaultSnapshot;
-
-    // Whether the restore pass ran - not whether a file was applied.
-    bool m_sessionRestored = false;
-
-    int m_commandSilenceDepth = 0;
-    // Text edits settle here; checks, radios, spins and combos rebuild at once.
-    QTimer m_commandTimer;
-    // The rebuilds commandChanged() actually performed; the tests pin the
-    // bulk writes to exactly one.
-    int m_previewRebuilds = 0;
-
-    // A session can name a hash type while comboBox_hash_type still has no
-    // items - the list arrives with the asynchronous hashcat query, after the
-    // constructor has already loaded the session. The stored id waits
-    // here and is applied once the items exist, see applyPendingHashType().
-    int m_pendingHashTypeId = -1;
-
-    // The asynchronous hash-type query: the watcher, the stale-query guard
-    // and the parsed list. The window maps its signals onto the combo.
-    HashTypeLoader m_hashTypeLoader;
-
     // The read-only potfile query.
     std::unique_ptr<PotfileCheck> m_potfileCheck;
-
-    // The binary whose list the combo currently shows. Used to tell a
-    // same-binary refresh (keep the list) from a changed binary (clear it).
-    QString m_hashTypesPath;
-
-    // The combo's explanatory tooltip in its normal state. The loading and
-    // error paths override it temporarily; a successful load restores it.
-    QString m_hashTypeBaseToolTip;
 
     // Tooltips restored after the hash-type load.
     QString m_startToolTip;
     QString m_copyToolTip;
     QString m_copyPowerShellToolTip;
     QString m_potfileCheckToolTip;
-
-    // A same-binary unparseable reply kept the old list; accepting Settings
-    // again with that path must re-run the query, there is no other retry.
-    bool m_hashTypesNeedsRetry = false;
 };
 
 #endif // MAINWINDOW_H

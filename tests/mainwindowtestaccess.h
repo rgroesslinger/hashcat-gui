@@ -6,9 +6,12 @@
 #ifndef MAINWINDOWTESTACCESS_H
 #define MAINWINDOWTESTACCESS_H
 
+#include "commandcontroller.h"
 #include "hashcatoptions.h"
+#include "hashtypecontroller.h"
 #include "hashtypeloader.h"
 #include "mainwindow.h"
+#include "sessioncontroller.h"
 #include "statefile.h"
 
 #include <QJsonObject>
@@ -81,7 +84,7 @@ struct MainWindowTestAccess {
 
     static HashTypeLoader &hashTypeLoader(MainWindow &window)
     {
-        return window.m_hashTypeLoader;
+        return window.m_hashTypeController->m_loader;
     }
 
     static PotfileCheck &potfileCheck(MainWindow &window)
@@ -96,7 +99,7 @@ struct MainWindowTestAccess {
 
     static QString hashTypeBaseToolTip(MainWindow &window)
     {
-        return window.m_hashTypeBaseToolTip;
+        return window.m_hashTypeController->m_baseToolTip;
     }
 
     static void fitToContent(MainWindow &window)
@@ -109,25 +112,24 @@ struct MainWindowTestAccess {
         return window.attackModeEnvelope(wrapWidth);
     }
 
-    static int &pendingHashTypeId(MainWindow &window)
+    static int pendingHashTypeId(MainWindow &window)
     {
-        return window.m_pendingHashTypeId;
+        return window.m_hashTypeController->pendingId();
     }
 
     static int previewRebuilds(MainWindow &window)
     {
-        return window.m_previewRebuilds;
+        return window.m_commandController->rebuildCount();
     }
 
     static void flushCommandPreview(MainWindow &window)
     {
-        window.m_commandTimer.stop();
-        window.commandChanged();
+        window.m_commandController->rebuild();
     }
 
     static QJsonObject defaultSnapshot(MainWindow &window)
     {
-        return window.m_defaultSnapshot.value_or(QJsonObject{});
+        return window.m_sessionController->m_defaults.value_or(QJsonObject{});
     }
 };
 

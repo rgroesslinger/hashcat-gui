@@ -1,0 +1,160 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * SPDX-FileCopyrightText: Rainer Größlinger
+ */
+
+#include "sessioncontroller.h"
+
+#include "appconstants.h"
+#include "commandcontroller.h"
+#include "hashtypecontroller.h"
+#include "sessiontransfer.h"
+#include "settingsmanager.h"
+#include "ui_mainwindow.h"
+#include "widgetstateserializer.h"
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+
+SessionController::SessionController(Ui::MainWindow &ui, const StateWidgetLists &widgets,
+                                     CommandController &command, HashTypeController &hashTypes,
+                                     QObject *parent)
+    : QObject(parent), m_ui(ui), m_widgets(widgets), m_command(command), m_hashTypes(hashTypes)
+{
+}
+
+void SessionController::captureDefaults()
+{
+    m_defaults = SessionTransfer::toDocument(m_widgets);
+}
+
+void SessionController::restore()
+{
+    if (m_restored) {
+        return;
+    }
+    m_restored = true;
+    load();
+}
+
+void SessionController::load()
+{
+    if (!restoreEnabled()) {
+        return;
+    }
+
+    const QString file = sessionFile();
+    if (!QFile::exists(file)) {
+        return;
+    }
+
+    const StateFile::Document document = StateFile::readDocument(
+        file, AppConstants::FileSections::Session, AppConstants::Sessions::Version);
+    if (document.status == StateFile::Status::Unreadable) {
+        emit recoveryRequested(
+            file, tr("The session file could not be read, so the session was not restored.\n\n%1")
+                      .arg(document.error));
+        return;
+    }
+    if (document.status == StateFile::Status::Newer) {
+        emit recoveryRequested(file, SessionTransfer::newerSessionNote(document.version));
+        return;
+    }
+
+    const QStringList notes = applyDocument(document);
+    if (!notes.isEmpty()) {
+        emit warningRequested(tr("Session warning"), notes.join(QLatin1Char('\n')));
+    }
+}
+
+QStringList SessionController::applyDocument(const StateFile::Document &document)
+{
+    QStringList ignoredWidgets{AppConstants::Files::PreviewWidget};
+    for (const QLatin1StringView &retired : AppConstants::Sessions::RetiredWidgetNames) {
+        ignoredWidgets.append(QString(retired));
+    }
+
+    QStringList notes;
+    {
+        const CommandController::Silence silence(m_command);
+        notes = SessionTransfer::applyToWidgets(document, m_widgets, ignoredWidgets);
+        const QString problem = m_hashTypes.restoreFromSession(document.values);
+        if (!problem.isEmpty()) {
+            notes << problem;
+        }
+    }
+    m_command.rebuild();
+    return notes;
+}
+
+QJsonObject SessionController::values()
+{
+    QJsonObject values = SessionTransfer::toDocument(m_widgets);
+    if (m_hashTypes.hasPending()) {
+        values.insert(QStringLiteral("comboBox_hash_type"), m_hashTypes.pendingId());
+    }
+    return values;
+}
+
+bool SessionController::resetToDefaults()
+{
+    if (!m_defaults.has_value()) {
+        return false;
+    }
+
+    {
+        const CommandController::Silence silence(m_command);
+        WidgetStateSerializer::applyToWidgets(m_defaults.value(), m_widgets,
+                                              {AppConstants::Files::PreviewWidget});
+        m_hashTypes.setPendingId(-1);
+        m_ui.comboBox_hash_type->setCurrentIndex(0);
+    }
+    m_command.rebuild();
+    return true;
+}
+
+void SessionController::save()
+{
+    if (restoreEnabled() && !m_restored) {
+        return;
+    }
+
+    const QString file = sessionFile();
+    if (QFile::exists(file) && !fileIsUnderstood(file)) {
+        return;
+    }
+
+    if (!restoreEnabled()) {
+        QFile::remove(file);
+        return;
+    }
+
+    QDir().mkpath(QFileInfo(file).absolutePath());
+
+    QString error;
+    if (!StateFile::write(file, AppConstants::FileSections::Session,
+                          AppConstants::Sessions::Version, values(), &error)) {
+        emit warningRequested(tr("Save failed"), error);
+    }
+}
+
+QString SessionController::sessionFile() const
+{
+    return StateFile::sessionFilePath();
+}
+
+bool SessionController::restoreEnabled()
+{
+    return SettingsManager::instance().getKey<bool>(
+        AppConstants::SettingsKeys::RestoreSession,
+        AppConstants::SettingsKeys::defaultOf<bool>(AppConstants::SettingsKeys::RestoreSession));
+}
+
+bool SessionController::fileIsUnderstood(const QString &file)
+{
+    const StateFile::Document document = StateFile::readDocument(
+        file, AppConstants::FileSections::Session, AppConstants::Sessions::Version);
+    return document.status != StateFile::Status::Unreadable
+           && document.status != StateFile::Status::Newer;
+}
