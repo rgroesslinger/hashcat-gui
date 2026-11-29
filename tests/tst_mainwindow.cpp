@@ -103,6 +103,7 @@ private slots:
     void missingWordlistsAreMarked();
     void addingPathsKeepsTheListClean();
     void pcfgRulesetNameIsAddedFromTheField();
+    void feedArgumentFieldKeepsRawTokens();
     void folderPathsAreMarked();
     void hashTypeComesFromTheItemData();
     void hashTypesAreFilledFromHashcat();
@@ -1378,6 +1379,30 @@ void TestMainWindow::pcfgRulesetNameIsAddedFromTheField()
     QVERIFY(MainWindowTestAccess::generateArguments(window).contains(QStringLiteral("hints")));
 }
 
+// Feed arguments are argv tokens, not paths: they keep their spelling and
+// duplicates are allowed.
+void TestMainWindow::feedArgumentFieldKeepsRawTokens()
+{
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+
+    ui->lineEdit_feed_argument->setText(QStringLiteral("  a/b  "));
+    ui->pushButton_add_feed_argument->click();
+    QCOMPARE(ui->listWidget_feed_arguments->count(), 1);
+    QCOMPARE(ui->listWidget_feed_arguments->item(0)->text(), QStringLiteral("a/b"));
+    QVERIFY(ui->lineEdit_feed_argument->text().isEmpty());
+
+    ui->lineEdit_feed_argument->setText(QStringLiteral("a/b"));
+    ui->pushButton_add_feed_argument->click();
+    QCOMPARE(ui->listWidget_feed_arguments->count(), 2);
+
+    // An empty entry adds nothing and keeps what the user typed.
+    ui->lineEdit_feed_argument->setText(QStringLiteral("   "));
+    ui->pushButton_add_feed_argument->click();
+    QCOMPARE(ui->listWidget_feed_arguments->count(), 2);
+    QCOMPARE(ui->lineEdit_feed_argument->text(), QStringLiteral("   "));
+}
+
 // A wordlist folder, a ruleset folder and a table are judged by different
 // rules; the rows have to show which of them hashcat can use, and have to
 // recover when the missing piece arrives.
@@ -1957,17 +1982,20 @@ void TestMainWindow::outfileSuggestionFollowsUntilTheUserTakesOver()
     QCOMPARE(outfile->text(), QStringLiteral("/tmp/fourth.hash.out"));
 }
 
-// The move buttons only appear after an item was clicked, but the slots are
-// still slots: called with nothing current - or with nothing there at all -
-// they have to be a no-op instead of a walk through takeItem(-1).
+// The move buttons are a no-op with nothing current - or with nothing there at
+// all - instead of a walk through takeItem(-1).
 void TestMainWindow::wordlistMoveSurvivesAMissingSelection()
 {
     MainWindow window;
     QListWidget *list = MainWindowTestAccess::ui(window)->listWidget_wordlist;
+    QToolButton *up = MainWindowTestAccess::ui(window)->toolButton_wordlist_move_up;
+    QToolButton *down = MainWindowTestAccess::ui(window)->toolButton_wordlist_move_down;
 
     new QListWidgetItem(QStringLiteral("b.txt"), list);
     new QListWidgetItem(QStringLiteral("a.txt"), list);
     QCOMPARE(list->currentRow(), -1);
+    up->setEnabled(true);
+    down->setEnabled(true);
 
     const auto texts = [list] {
         QStringList result;
@@ -1978,18 +2006,18 @@ void TestMainWindow::wordlistMoveSurvivesAMissingSelection()
     };
     const QStringList before{QStringLiteral("b.txt"), QStringLiteral("a.txt")};
 
-    QVERIFY(QMetaObject::invokeMethod(&window, "wordlistMoveUpClicked"));
+    up->click();
     QCOMPARE(texts(), before);
     QCOMPARE(list->currentRow(), -1);
 
-    QVERIFY(QMetaObject::invokeMethod(&window, "wordlistMoveDownClicked"));
+    down->click();
     QCOMPARE(texts(), before);
     QCOMPARE(list->currentRow(), -1);
 
     // an empty list is the same no-op
     list->clear();
-    QVERIFY(QMetaObject::invokeMethod(&window, "wordlistMoveUpClicked"));
-    QVERIFY(QMetaObject::invokeMethod(&window, "wordlistMoveDownClicked"));
+    up->click();
+    down->click();
     QCOMPARE(list->count(), 0);
 }
 

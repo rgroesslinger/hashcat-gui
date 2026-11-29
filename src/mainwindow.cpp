@@ -9,7 +9,6 @@
 #include "appconstants.h"
 #include "attackmodeview.h"
 #include "backendinfodialog.h"
-#include "checkeditemlist.h"
 #include "commandbuilder.h"
 #include "commandcontroller.h"
 #include "examples.h"
@@ -19,6 +18,7 @@
 #include "identifydialog.h"
 #include "launchmessage.h"
 #include "launchvalidator.h"
+#include "pathlistactions.h"
 #include "pathlistcontroller.h"
 #include "pathmonitor.h"
 #include "potfileinspector.h"
@@ -188,10 +188,11 @@ MainWindow::MainWindow(QWidget *parent)
     // be hidden for the empty combo; every later change comes through the
     // connection set up below.
     updateHashTypeDependencies();
-    reloadHashTypes();
+    m_hashTypeController->reload(fileMenuLabel(), settingsMenuLabel());
 
     /* ---------- save the session on quit ---------- */
-    connect(qApp, &QCoreApplication::aboutToQuit, this, &MainWindow::saveSession);
+    connect(qApp, &QCoreApplication::aboutToQuit, m_sessionController.get(),
+            &SessionController::save);
 
     connectCommandSignals();
     connectActionSignals();
@@ -364,6 +365,32 @@ void MainWindow::configureWidgets()
                                              fileIcon, folderIcon, warningIcon, nullptr);
     m_feedArgumentList =
         std::make_unique<PathListController>(ui->listWidget_feed_arguments, nullptr);
+
+    m_wordlistActions = std::make_unique<PathListActions>(
+        *m_wordlistList, ui->listWidget_wordlist, ui->pushButton_add_wordlist,
+        ui->pushButton_add_wordlist_folder, ui->pushButton_remove_wordlist,
+        ui->toolButton_wordlist_move_up, ui->toolButton_wordlist_move_down, tr("Add wordlists"),
+        tr("Add wordlist folder"), this);
+    m_wordlistActions->enableRowButtonsOnSelection();
+
+    m_pcfgActions = std::make_unique<PathListActions>(
+        *m_pcfgRulesetList, ui->listWidget_pcfg_rulesets, ui->pushButton_open_pcfg_ruleset,
+        ui->pushButton_open_pcfg_ruleset_folder, ui->pushButton_remove_pcfg_ruleset,
+        ui->toolButton_pcfg_ruleset_up, ui->toolButton_pcfg_ruleset_down, tr("Add rulesets"),
+        tr("Add ruleset folder"), this);
+    m_pcfgActions->bindNameField(ui->lineEdit_pcfg_ruleset_name,
+                                 ui->pushButton_add_pcfg_ruleset_name);
+
+    m_tableActions = std::make_unique<PathListActions>(
+        *m_tableList, ui->listWidget_tables, ui->pushButton_open_table, nullptr,
+        ui->pushButton_remove_table, ui->toolButton_table_up, ui->toolButton_table_down,
+        tr("Add tables"), QString(), this);
+
+    m_feedActions = std::make_unique<PathListActions>(
+        *m_feedArgumentList, ui->listWidget_feed_arguments, nullptr, nullptr,
+        ui->pushButton_remove_feed_argument, ui->toolButton_feed_argument_up,
+        ui->toolButton_feed_argument_down, QString(), QString(), this);
+    m_feedActions->bindArgumentField(ui->lineEdit_feed_argument, ui->pushButton_add_feed_argument);
 
     // -s and -l take a plain number; a digit-only validator keeps a value
     // hashcat would refuse to start from ever reaching the command line.
@@ -582,55 +609,7 @@ void MainWindow::connectListSignals()
         connect(controller, &PathListController::changed, this, &MainWindow::commandChanged);
     }
 
-    /* ---------- wordlist ---------- */
-    connect(ui->listWidget_wordlist, &QListWidget::itemClicked, this,
-            &MainWindow::wordlistItemClicked);
-    connect(ui->pushButton_remove_wordlist, &QPushButton::clicked, this,
-            &MainWindow::removeWordlistClicked);
-    connect(ui->pushButton_add_wordlist, &QPushButton::clicked, this,
-            &MainWindow::addWordlistClicked);
-    connect(ui->pushButton_add_wordlist_folder, &QPushButton::clicked, this,
-            &MainWindow::addWordlistFolderClicked);
-    connect(ui->toolButton_wordlist_move_up, &QToolButton::clicked, this,
-            &MainWindow::wordlistMoveUpClicked);
-    connect(ui->toolButton_wordlist_move_down, &QToolButton::clicked, this,
-            &MainWindow::wordlistMoveDownClicked);
-    /* ---------- PCFG, table and feed ---------- */
-    connect(ui->pushButton_open_pcfg_ruleset, &QPushButton::clicked, this,
-            &MainWindow::addPcfgRulesetClicked);
-    connect(ui->pushButton_open_pcfg_ruleset_folder, &QPushButton::clicked, this,
-            &MainWindow::addPcfgRulesetFolderClicked);
-    connect(ui->pushButton_add_pcfg_ruleset_name, &QPushButton::clicked, this,
-            &MainWindow::addPcfgRulesetNameClicked);
-    // Typing a bundled name and pressing Enter is the natural sequence; without
-    // this connection the button would be the only way to add one.
-    connect(ui->lineEdit_pcfg_ruleset_name, &QLineEdit::returnPressed, this,
-            &MainWindow::addPcfgRulesetNameClicked);
-    connect(ui->pushButton_remove_pcfg_ruleset, &QPushButton::clicked, this,
-            &MainWindow::removePcfgRulesetClicked);
-    connect(ui->toolButton_pcfg_ruleset_up, &QToolButton::clicked, this,
-            &MainWindow::pcfgRulesetMoveUpClicked);
-    connect(ui->toolButton_pcfg_ruleset_down, &QToolButton::clicked, this,
-            &MainWindow::pcfgRulesetMoveDownClicked);
-    connect(ui->pushButton_open_table, &QPushButton::clicked, this, &MainWindow::addTableClicked);
-    connect(ui->pushButton_remove_table, &QPushButton::clicked, this,
-            &MainWindow::removeTableClicked);
-    connect(ui->toolButton_table_up, &QToolButton::clicked, this, &MainWindow::tableMoveUpClicked);
-    connect(ui->toolButton_table_down, &QToolButton::clicked, this,
-            &MainWindow::tableMoveDownClicked);
     connect(ui->pushButton_open_feed, &QPushButton::clicked, this, &MainWindow::addFeedClicked);
-    connect(ui->pushButton_add_feed_argument, &QPushButton::clicked, this,
-            &MainWindow::addFeedArgumentClicked);
-    // Typing an argument and pressing Enter is the natural sequence; without
-    // this connection the button would be the only way to add one.
-    connect(ui->lineEdit_feed_argument, &QLineEdit::returnPressed, this,
-            &MainWindow::addFeedArgumentClicked);
-    connect(ui->pushButton_remove_feed_argument, &QPushButton::clicked, this,
-            &MainWindow::removeFeedArgumentClicked);
-    connect(ui->toolButton_feed_argument_up, &QToolButton::clicked, this,
-            &MainWindow::feedArgumentMoveUpClicked);
-    connect(ui->toolButton_feed_argument_down, &QToolButton::clicked, this,
-            &MainWindow::feedArgumentMoveDownClicked);
 }
 
 void MainWindow::connectDependencySignals()
@@ -735,6 +714,10 @@ void MainWindow::bindDisabled(QAbstractButton *toggle, const QList<QWidget *> &t
 
 MainWindow::~MainWindow()
 {
+    m_wordlistActions.reset();
+    m_pcfgActions.reset();
+    m_tableActions.reset();
+    m_feedActions.reset();
     m_wordlistList.reset();
     m_pcfgRulesetList.reset();
     m_tableList.reset();
@@ -922,7 +905,7 @@ void MainWindow::exportTriggered()
     }
 
     QString error;
-    const QJsonObject values = sessionValues();
+    const QJsonObject values = m_sessionController->values();
     if (StateFile::write(file, AppConstants::FileSections::Session, AppConstants::Sessions::Version,
                          values, &error)) {
         showPlainMessage(this, QMessageBox::Information, tr("Exported"),
@@ -957,7 +940,7 @@ void MainWindow::importTriggered()
 
     // The mapping applies the values; the hash type is the one it cannot
     // take yet, see HashTypeController::restoreFromSession().
-    const QStringList notes = applySessionFile(document);
+    const QStringList notes = m_sessionController->applyDocument(document);
 
     if (notes.isEmpty()) {
         showPlainMessage(this, QMessageBox::Information, tr("Imported"),
@@ -967,11 +950,6 @@ void MainWindow::importTriggered()
             this, QMessageBox::Warning, tr("Imported"),
             tr("Session imported from “%1”.\n\n%2").arg(file, notes.join(QLatin1Char('\n'))));
     }
-}
-
-QStringList MainWindow::applySessionFile(const StateFile::Document &document)
-{
-    return m_sessionController->applyDocument(document);
 }
 
 void MainWindow::exportSettingsTriggered()
@@ -1087,7 +1065,7 @@ void MainWindow::loadExampleSession(AttackMode mode)
         document.values = ExampleSession::withExamplePaths(document.values, directory).toObject();
     }
 
-    const QStringList notes = applySessionFile(document);
+    const QStringList notes = m_sessionController->applyDocument(document);
     if (!notes.isEmpty()) {
         showPlainMessage(this, QMessageBox::Warning, tr("Load example session"),
                          notes.join(QLatin1Char('\n')));
@@ -1322,11 +1300,6 @@ bool MainWindow::applyIdentifiedHashType(int hashTypeId, const std::optional<QSt
     return true;
 }
 
-QString MainWindow::sessionFile() const
-{
-    return m_sessionController->sessionFile();
-}
-
 // Restores the session once, before show(): the window must not paint the
 // default state first, and the first fit has to measure the restored content.
 void MainWindow::restoreSession()
@@ -1385,19 +1358,6 @@ void MainWindow::hashTypeEditingFinished()
     m_hashTypeController->editingFinished();
 }
 
-// The values a save writes. While the hash type query has not answered, the
-// session's id is still pending and not in the combo, so store the pending id
-// instead of the empty selection.
-QJsonObject MainWindow::sessionValues()
-{
-    return m_sessionController->values();
-}
-
-void MainWindow::saveSession()
-{
-    m_sessionController->save();
-}
-
 void MainWindow::initExampleSessionMenu()
 {
     for (const Examples::Entry &entry : Examples::All) {
@@ -1420,11 +1380,6 @@ void MainWindow::initAttackModes()
     }
 }
 
-void MainWindow::reloadHashTypes()
-{
-    m_hashTypeController->reload(fileMenuLabel(), settingsMenuLabel());
-}
-
 // The refresh after the settings were saved or imported: re-run the query
 // when the binary changed - or when nothing was ever loaded and the path may
 // be usable now - and rebuild the preview, which carries the binary name and
@@ -1434,7 +1389,7 @@ void MainWindow::refreshAfterSettingsChange()
 {
     // The refresh after the settings were saved or imported: ...
     if (m_hashTypeController->shouldReload()) {
-        reloadHashTypes();
+        m_hashTypeController->reload(fileMenuLabel(), settingsMenuLabel());
     }
     // Relative wordlists, rulesets, tables and the cache path follow the
     // program directory, so a new binary changes what they point at.
@@ -1493,81 +1448,6 @@ void MainWindow::openCachePathClicked()
     }
 }
 
-void MainWindow::removeWordlistClicked()
-{
-    m_wordlistList->removeSelected();
-    ui->pushButton_remove_wordlist->setEnabled(false);
-    ui->toolButton_wordlist_move_up->setEnabled(false);
-    ui->toolButton_wordlist_move_down->setEnabled(false);
-}
-
-void MainWindow::addWordlistClicked()
-{
-    m_wordlistList->addPaths(QFileDialog::getOpenFileNames(this, tr("Add wordlists")));
-}
-
-void MainWindow::addWordlistFolderClicked()
-{
-    const QString folder = QFileDialog::getExistingDirectory(this, tr("Add wordlist folder"));
-    if (!folder.isEmpty()) {
-        m_wordlistList->addPaths({folder});
-    }
-}
-
-void MainWindow::addPcfgRulesetClicked()
-{
-    m_pcfgRulesetList->addPaths(QFileDialog::getOpenFileNames(this, tr("Add rulesets")));
-}
-
-void MainWindow::addPcfgRulesetFolderClicked()
-{
-    const QString folder = QFileDialog::getExistingDirectory(this, tr("Add ruleset folder"));
-    if (!folder.isEmpty()) {
-        m_pcfgRulesetList->addPaths({folder});
-    }
-}
-
-void MainWindow::addPcfgRulesetNameClicked()
-{
-    CheckedItemList::addName(ui->listWidget_pcfg_rulesets, ui->lineEdit_pcfg_ruleset_name->text());
-    ui->lineEdit_pcfg_ruleset_name->clear();
-}
-
-void MainWindow::removePcfgRulesetClicked()
-{
-    m_pcfgRulesetList->removeSelected();
-}
-
-void MainWindow::pcfgRulesetMoveUpClicked()
-{
-    m_pcfgRulesetList->moveSelected(-1);
-}
-
-void MainWindow::pcfgRulesetMoveDownClicked()
-{
-    m_pcfgRulesetList->moveSelected(1);
-}
-
-void MainWindow::addTableClicked()
-{
-    m_tableList->addPaths(QFileDialog::getOpenFileNames(this, tr("Add tables")));
-}
-
-void MainWindow::removeTableClicked()
-{
-    m_tableList->removeSelected();
-}
-
-void MainWindow::tableMoveUpClicked()
-{
-    m_tableList->moveSelected(-1);
-}
-
-void MainWindow::tableMoveDownClicked()
-{
-    m_tableList->moveSelected(1);
-}
-
 void MainWindow::addFeedClicked()
 {
     // Only a file path goes through the dialog: the bundled feeds (random,
@@ -1576,51 +1456,6 @@ void MainWindow::addFeedClicked()
     if (!file.isEmpty()) {
         ui->lineEdit_feed->setText(QDir::toNativeSeparators(file));
     }
-}
-
-void MainWindow::addFeedArgumentClicked()
-{
-    // The argument field is a staging area: what reaches the command line is
-    // the list, one argv token per row - checked, like a path row, so it can
-    // be taken out of one run without being lost.
-    const QString argument = ui->lineEdit_feed_argument->text().trimmed();
-    if (!argument.isEmpty()) {
-        auto *item = new QListWidgetItem(argument, ui->listWidget_feed_arguments);
-        item->setCheckState(Qt::Checked);
-        ui->lineEdit_feed_argument->clear();
-    }
-}
-
-void MainWindow::removeFeedArgumentClicked()
-{
-    m_feedArgumentList->removeSelected();
-}
-
-void MainWindow::feedArgumentMoveUpClicked()
-{
-    m_feedArgumentList->moveSelected(-1);
-}
-
-void MainWindow::feedArgumentMoveDownClicked()
-{
-    m_feedArgumentList->moveSelected(1);
-}
-
-void MainWindow::wordlistMoveUpClicked()
-{
-    m_wordlistList->moveSelected(-1);
-}
-
-void MainWindow::wordlistMoveDownClicked()
-{
-    m_wordlistList->moveSelected(1);
-}
-
-void MainWindow::wordlistItemClicked([[maybe_unused]] QListWidgetItem *item)
-{
-    ui->pushButton_remove_wordlist->setEnabled(true);
-    ui->toolButton_wordlist_move_up->setEnabled(true);
-    ui->toolButton_wordlist_move_down->setEnabled(true);
 }
 
 // The one owner of the rules choice's enable state: the radio pair decides
@@ -1694,7 +1529,7 @@ void MainWindow::copyCommandToClipboard()
         return;
     }
     // A pending text edit must not leave the clipboard with the previous command.
-    const QString text = commandPreviewText();
+    const QString text = m_commandController->previewText();
     // QApplication::clipboard() is null on platforms without clipboard support
     QClipboard *clipboard = QApplication::clipboard();
     if (clipboard) {
@@ -1731,7 +1566,8 @@ void MainWindow::copyPowerShellScript()
     }
 
     const QString script = TerminalCatalog::powerShellScript(
-        resolved, CommandBuilder::build(collectHashcatOptions()), showLaunchCommand());
+        resolved, CommandBuilder::build(m_commandController->collectOptions()),
+        showLaunchCommand());
     if (QClipboard *clipboard = QApplication::clipboard()) {
         clipboard->setText(script);
         QToolTip::showText(QCursor::pos(), tr("PowerShell script copied to the clipboard"), this,
@@ -1749,7 +1585,7 @@ void MainWindow::startClicked()
     // they are what the user has just configured, and hashcat would only
     // answer them with a usage error after the run has started.
     LaunchValidator::LaunchContext context;
-    context.options = collectHashcatOptions();
+    context.options = m_commandController->collectOptions();
 
     auto &settings = SettingsManager::instance();
     context.hashcatPath = settings.getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
@@ -1938,19 +1774,4 @@ bool MainWindow::refuseWhileHashTypesLoad(const QString &title)
 void MainWindow::commandChanged()
 {
     m_commandController->rebuild();
-}
-
-QString MainWindow::commandPreviewText()
-{
-    return m_commandController->previewText();
-}
-
-HashcatOptions MainWindow::collectHashcatOptions()
-{
-    return m_commandController->collectOptions();
-}
-
-QStringList MainWindow::generateArguments()
-{
-    return m_commandController->arguments();
 }

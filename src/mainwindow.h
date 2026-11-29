@@ -17,7 +17,6 @@
 
 #include <QAbstractButton>
 #include <QJsonObject>
-#include <QListWidgetItem>
 #include <QMainWindow>
 #include <QShowEvent>
 #include <memory>
@@ -28,9 +27,9 @@ namespace Ui
 class MainWindow;
 }
 
-class QListWidget;
 class CommandController;
 class HashTypeController;
+class PathListActions;
 class SessionController;
 struct LaunchMessage;
 
@@ -79,29 +78,9 @@ private slots:
     void openOutfileClicked();
     void openPotfilePathClicked();
     void openCachePathClicked();
-    void removeWordlistClicked();
-    void addWordlistClicked();
-    void addWordlistFolderClicked();
-    void wordlistMoveUpClicked();
-    void wordlistMoveDownClicked();
-    void wordlistItemClicked(QListWidgetItem *item);
 
     // the PCFG, table and feed groups
-    void addPcfgRulesetClicked();
-    void addPcfgRulesetFolderClicked();
-    void addPcfgRulesetNameClicked();
-    void removePcfgRulesetClicked();
-    void pcfgRulesetMoveUpClicked();
-    void pcfgRulesetMoveDownClicked();
-    void addTableClicked();
-    void removeTableClicked();
-    void tableMoveUpClicked();
-    void tableMoveDownClicked();
     void addFeedClicked();
-    void addFeedArgumentClicked();
-    void removeFeedArgumentClicked();
-    void feedArgumentMoveUpClicked();
-    void feedArgumentMoveDownClicked();
 
     // checkboxes / radio buttons
     // The cross-state half of the rules choice, on the radio pair.
@@ -155,6 +134,10 @@ private:
     std::unique_ptr<PathListController> m_pcfgRulesetList;
     std::unique_ptr<PathListController> m_tableList;
     std::unique_ptr<PathListController> m_feedArgumentList;
+    std::unique_ptr<PathListActions> m_wordlistActions;
+    std::unique_ptr<PathListActions> m_pcfgActions;
+    std::unique_ptr<PathListActions> m_tableActions;
+    std::unique_ptr<PathListActions> m_feedActions;
 
     // The last outfile name generated from the hash file name, see
     // hashFileTextChanged(). It is not cleared when the user types a name of
@@ -177,9 +160,6 @@ private:
     // Fills the attack combo once, in the constructor; a settings change
     // must not refill it and reset the selected mode.
     void initAttackModes();
-    // Starts the hash-type query for the configured binary; never touches
-    // the attack combo.
-    void reloadHashTypes();
     // The shared refresh after the settings were saved or imported.
     void refreshAfterSettingsChange();
     // The example submenu is built once, in the constructor; adding the
@@ -188,18 +168,6 @@ private:
     void updateViewAttackMode();
 
     [[nodiscard]] AttackMode currentAttackMode() const;
-
-    // Applies the values of a session file to the widgets and collects the
-    // notes about what could not be applied.
-    QStringList applySessionFile(const StateFile::Document &document);
-
-    // Reads the current widget state. Everything the command line is built
-    // from goes through here, so CommandBuilder never has to know about
-    // widgets.
-    HashcatOptions collectHashcatOptions();
-    QStringList generateArguments();
-    // The command line as the preview shows it, built from the current widgets.
-    QString commandPreviewText();
 
     // Validates the potfile form state and resolves the input and program.
     // Shows the user-facing error itself and returns false on refusal.
@@ -226,15 +194,8 @@ private:
     [[nodiscard]] QString fileMenuLabel() const;
     [[nodiscard]] QString settingsMenuLabel() const;
 
-    [[nodiscard]] QString sessionFile() const;
-
-    void saveSession();
     // Reports an unusable session file and offers to rename it aside.
     void offerSessionFileRecovery(const QString &file, const QString &message);
-
-    // The session as the widgets hold it, with the hash type a pending query
-    // still owes corrected to the id the session named, see the definition.
-    QJsonObject sessionValues();
 
     // The largest minimum the attack tab needs across all modes; see the definition for wrapWidth.
     QSize attackModeEnvelope(int wrapWidth);

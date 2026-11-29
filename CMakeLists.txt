@@ -89,6 +89,8 @@ set(HASHCAT_GUI_SOURCES
     src/mainwindow.cpp
     src/optioncollector.h
     src/optioncollector.cpp
+    src/pathlistactions.h
+    src/pathlistactions.cpp
     src/pathlistcontroller.h
     src/pathlistcontroller.cpp
     src/settingsdialog.h

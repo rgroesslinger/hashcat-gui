@@ -11,6 +11,7 @@
 #include "hashtypecontroller.h"
 #include "hashtypeloader.h"
 #include "mainwindow.h"
+#include "pathlistactions.h"
 #include "sessioncontroller.h"
 #include "statefile.h"
 
@@ -38,7 +39,7 @@ struct MainWindowTestAccess {
 
     static HashcatOptions collectHashcatOptions(MainWindow &window)
     {
-        return window.collectHashcatOptions();
+        return window.m_commandController->collectOptions();
     }
 
     static const StateWidgetLists &stateWidgets(MainWindow &window)
@@ -48,32 +49,32 @@ struct MainWindowTestAccess {
 
     static QStringList generateArguments(MainWindow &window)
     {
-        return window.generateArguments();
+        return window.m_commandController->arguments();
     }
 
     static void saveSession(MainWindow &window)
     {
-        window.saveSession();
+        window.m_sessionController->save();
     }
 
     static QString sessionFile(MainWindow &window)
     {
-        return window.sessionFile();
+        return window.m_sessionController->sessionFile();
     }
 
     static QStringList applySessionFile(MainWindow &window, const StateFile::Document &document)
     {
-        return window.applySessionFile(document);
+        return window.m_sessionController->applyDocument(document);
     }
 
     static void addPcfgRulesetNameClicked(MainWindow &window)
     {
-        window.addPcfgRulesetNameClicked();
+        window.m_pcfgActions->addNameFromField();
     }
 
     static void reloadHashTypes(MainWindow &window)
     {
-        window.reloadHashTypes();
+        window.m_hashTypeController->reload(window.fileMenuLabel(), window.settingsMenuLabel());
     }
 
     static bool applyIdentifiedHashType(MainWindow &window, int id,
