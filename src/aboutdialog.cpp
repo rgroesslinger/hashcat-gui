@@ -7,7 +7,6 @@
 
 #include "appconstants.h"
 #include "executable.h"
-#include "hashcatrunner.h"
 #include "settingsmanager.h"
 #include "ui_aboutdialog.h"
 #include "updatechecker.h"
@@ -18,7 +17,6 @@
 #include <QDialogButtonBox>
 #include <QFileInfo>
 #include <QFont>
-#include <QFutureWatcher>
 #include <QIcon>
 #include <QLabel>
 #include <QPixmap>
@@ -30,6 +28,7 @@
 #include <QTextLayout>
 #include <QTextOption>
 #include <QToolTip>
+#include <utility>
 
 namespace
 {
@@ -96,8 +95,8 @@ QString wrapText(const QString &text, const QFont &font, int width)
 
 AboutDialog::AboutDialog(QWidget *parent) : AboutDialog(nullptr, parent) {}
 
-AboutDialog::AboutDialog(UpdateChecker *checker, QWidget *parent)
-    : QDialog(parent), ui(new Ui::AboutDialog)
+AboutDialog::AboutDialog(UpdateChecker *checker, QWidget *parent, HashcatRunner::Query query)
+    : QDialog(parent), m_versionProbe(nullptr, std::move(query)), ui(new Ui::AboutDialog)
 {
     ui->setupUi(this);
 
@@ -105,6 +104,8 @@ AboutDialog::AboutDialog(UpdateChecker *checker, QWidget *parent)
     // be read as a tag and disappear from the label.
     ui->label_hc_version->setTextFormat(Qt::PlainText);
     ui->label_update_result->setTextFormat(Qt::PlainText);
+
+    connect(&m_versionProbe, &HashcatVersionProbe::resultReady, this, &AboutDialog::applyVersion);
 
     updateVersionLabel();
     updateSystemLabels();
@@ -145,6 +146,7 @@ AboutDialog::AboutDialog(UpdateChecker *checker, QWidget *parent)
 
 AboutDialog::~AboutDialog()
 {
+    m_versionProbe.clear();
     delete ui;
 }
 
@@ -246,25 +248,19 @@ void AboutDialog::updateVersionLabel()
         setVersionError(tr("The configured hashcat executable is not found."));
     } else {
         ui->label_hc_version_text->setText(QFileInfo(path).fileName());
-
-        if (m_versionWatcher == nullptr) {
-            m_versionWatcher = new QFutureWatcher<HashcatResult>(this);
-            connect(m_versionWatcher, &QFutureWatcher<HashcatResult>::finished, this, [this] {
-                const HashcatResult &result = m_versionWatcher->result();
-
-                if (result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
-                    setVersionError(result.standardError.simplified());
-                } else {
-                    setVersionText(result.standardOutput.simplified());
-                }
-            });
-        }
-
-        m_versionWatcher->setFuture(
-            HashcatRunner::execute(resolved, QStringList() << AppConstants::Hashcat::Version));
+        m_versionProbe.request(resolved);
     }
 
     ui->label_hc_gui_version->setText(QApplication::applicationVersion());
+}
+
+void AboutDialog::applyVersion(const HashcatVersion &result)
+{
+    if (result.ok) {
+        setVersionText(result.text);
+    } else {
+        setVersionError(result.text);
+    }
 }
 
 void AboutDialog::setVersionText(const QString &text)

@@ -71,6 +71,8 @@ set(HASHCAT_GUI_SOURCES
     src/hashcatoptions.h
     src/hashcatrunner.h
     src/hashcatrunner.cpp
+    src/hashcatversionprobe.h
+    src/hashcatversionprobe.cpp
     src/hashtypeloader.h
     src/hashtypeloader.cpp
     src/identifydialog.h

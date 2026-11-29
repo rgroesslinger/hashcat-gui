@@ -17,14 +17,18 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileInfo>
+#include <QIcon>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QShowEvent>
 #include <QStandardItemModel>
+#include <QStyle>
 #include <QUrl>
 #include <algorithm>
+#include <utility>
 
 namespace
 {
@@ -105,7 +109,8 @@ QJsonValue widgetValue(const Ui::SettingsDialog &ui, QLatin1StringView key,
 }
 } // namespace
 
-SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent), ui(new Ui::SettingsDialog)
+SettingsDialog::SettingsDialog(QWidget *parent, HashcatRunner::Query query)
+    : QDialog(parent), ui(new Ui::SettingsDialog), m_versionProbe(nullptr, std::move(query))
 {
     ui->setupUi(this);
 
@@ -143,6 +148,9 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent), ui(new Ui::Se
         ui->buttonBox->addButton(tr("Cancel"), QDialogButtonBox::RejectRole);
     cancelButton->setObjectName(QStringLiteral("pushButton_cancel"));
 
+    connect(&m_versionProbe, &HashcatVersionProbe::resultReady, this,
+            &SettingsDialog::applyVersionVerdict);
+
     readSettings();
 
     connect(ui->pushButton_select_path, &QPushButton::clicked, this,
@@ -169,6 +177,7 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent), ui(new Ui::Se
 
 SettingsDialog::~SettingsDialog()
 {
+    m_versionProbe.clear();
     delete ui;
 }
 
@@ -176,12 +185,15 @@ void SettingsDialog::showEvent(QShowEvent *event)
 {
     QDialog::showEvent(event);
 
-    if (m_sizedToContent) {
-        return;
+    if (!m_sizedToContent) {
+        m_sizedToContent = true;
+        resize(sizeHint());
     }
-    m_sizedToContent = true;
 
-    resize(sizeHint());
+    // The dialog is on screen now: check the path and make room for a
+    // wrapped status message.
+    updateHashcatStatus();
+    growToFitContent();
 }
 
 void SettingsDialog::readSettings()
@@ -508,20 +520,82 @@ void SettingsDialog::updateStatusLabels()
 void SettingsDialog::updateHashcatStatus()
 {
     const QString path = ui->lineEdit_hc_path->text();
-    const bool executable = !Executable::resolve(path).isEmpty();
+    const QString resolved = Executable::resolve(path);
+    const bool executable = !resolved.isEmpty();
 
-    // The download link belongs to the same help block as the path status: it
-    // is only useful while no executable has been selected.
+    // A path that is still being typed, or one that cannot resolve, has no
+    // version to check. Drop any verdict already on screen.
+    m_versionProbe.clear();
+    ui->label_hashcat_status_icon->clear();
+    ui->label_hashcat_status_icon->hide();
+
+    // The download link belongs with the path status; an old binary needs it too.
     ui->label_hashcat_status->setVisible(!executable);
     ui->label_download->setVisible(!executable);
 
-    if (executable) {
+    if (!executable) {
+        ui->label_hashcat_status->setText(
+            path.isEmpty()
+                ? tr("No hashcat executable is configured; hashcat cannot be started.")
+                : tr("The configured hashcat executable was not found on this computer."));
+        if (isVisible()) {
+            growToFitContent();
+        }
         return;
     }
 
+    // The query runs only while the dialog is on screen: an imported path is
+    // applied before show(), and must not start a process yet.
+    if (!isVisible()) {
+        return;
+    }
+
+    // The row stays quiet until hashcat answers.
+    m_versionProbe.request(resolved);
+}
+
+void SettingsDialog::applyVersionVerdict(const HashcatVersion &result)
+{
+    // An unparsable answer says nothing about compatibility: do not cry wolf.
+    if (result.verdict == HashcatVersion::Verdict::Unknown) {
+        return;
+    }
+
+    const bool compatible = result.verdict == HashcatVersion::Verdict::Compatible;
+    const QIcon icon = style()->standardIcon(compatible ? QStyle::SP_DialogApplyButton
+                                                        : QStyle::SP_MessageBoxWarning);
+    ui->label_hashcat_status_icon->setPixmap(
+        icon.pixmap(style()->pixelMetric(QStyle::PM_SmallIconSize)));
+    ui->label_hashcat_status_icon->show();
+
     ui->label_hashcat_status->setText(
-        path.isEmpty() ? tr("No hashcat executable is configured; hashcat cannot be started.")
-                       : tr("The configured hashcat executable was not found on this computer."));
+        compatible ? tr("hashcat %1").arg(result.version)
+                   : tr("hashcat %1 is older than the verified minimum %2.")
+                         .arg(result.version, QString(AppConstants::Hashcat::MinimumVersion)));
+    ui->label_hashcat_status->setVisible(true);
+    // Only an older binary needs the offer of a newer one.
+    ui->label_download->setVisible(!compatible);
+    growToFitContent();
+}
+
+void SettingsDialog::growToFitContent()
+{
+    ensurePolished();
+    layout()->activate();
+
+    // The hint computes a wrapped label's height at its unwrapped width. A
+    // narrow dialog needs the height of the lines the labels actually show.
+    const QList<QLabel *> labels = findChildren<QLabel *>();
+    for (QLabel *label : labels) {
+        if (!label->wordWrap()) {
+            continue;
+        }
+        const int needed = label->isHidden() ? 0 : label->heightForWidth(label->width());
+        label->setMinimumHeight(std::max(0, needed));
+    }
+
+    layout()->activate();
+    resize(size().expandedTo(sizeHint()));
 }
 
 void SettingsDialog::updateTerminalStatus()

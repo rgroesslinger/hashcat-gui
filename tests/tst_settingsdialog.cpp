@@ -5,6 +5,7 @@
 
 #include "appconstants.h"
 #include "appearance.h"
+#include "hashcatquerytesthelpers.h"
 #include "settingsdialog.h"
 #include "settingsmanager.h"
 #include "statefile.h"
@@ -25,6 +26,7 @@
 #include <QPushButton>
 #include <QStandardItemModel>
 #include <QStandardPaths>
+#include <QThread>
 #include <QTimer>
 #include <iterator>
 
@@ -78,6 +80,13 @@ QJsonValue importableValue(QLatin1StringView key, const Ui::SettingsDialog &ui)
     return {};
 }
 
+// No process and no answer: tests that do not look at the version row must not
+// depend on a hashcat on the test machine.
+HashcatQuery quietQuery()
+{
+    return cannedQuery(normalResult());
+}
+
 bool dialogShows(const Ui::SettingsDialog &ui, QLatin1StringView key, const QJsonValue &value)
 {
     if (key == AppConstants::SettingsKeys::HashcatPath) {
@@ -126,6 +135,11 @@ private slots:
     void shortenPathOnlyShortensTheHomeDirectory();
     void showsWhereTheFilesAreStored();
     void hashcatPathStatusFollowsTheField();
+    void compatibleVersionShowsTheStandardCheckmark();
+    void oldVersionIsNamedAndOffersAnUpgrade();
+    void aVersionSuffixStillComparesAsARelease();
+    void anUnparsableVersionKeepsTheStatusHidden();
+    void aSupersededPathDoesNotShowItsVersion();
     void detectsHashcatFromPathWhenNoPathConfigured();
     void doesNotReplaceAConfiguredPath();
     void leavesThePathEmptyWhenHashcatIsNotOnPath();
@@ -153,6 +167,8 @@ private slots:
     void colorSchemeFollowsTheSetting();
     void fitsItsContent();
     void groupBoxesShareOneTitleAlignment();
+    void aWrappedStatusMessageIsNotClipped();
+    void aWrappedStatusAfterAOneLineVerdictIsNotClipped();
 };
 
 // Every test starts from the same settings: init() clears the ini, so the
@@ -171,7 +187,7 @@ void TestSettingsDialog::init()
 // the settings, never the display text.
 void TestSettingsDialog::languageComboStoresLocaleCodes()
 {
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     const int languages = int(std::size(AppConstants::Languages::Available));
     QCOMPARE(dialog.ui->comboBox_language->count(), languages + 1);
@@ -212,7 +228,7 @@ void TestSettingsDialog::unknownLanguageCodeFallsBackToSystemDefault()
 {
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::Language, QStringLiteral("xx"));
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     QCOMPARE(dialog.ui->comboBox_language->currentIndex(), 0);
     QCOMPARE(dialog.ui->comboBox_language->currentData().toString(), QString());
 
@@ -228,7 +244,7 @@ void TestSettingsDialog::staleLanguageCodeDoesNotDemandARestart()
 {
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::Language, QStringLiteral("xx"));
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     dialog.ui->lineEdit_hc_path->setText(QStringLiteral("/opt/somewhere/hashcat"));
 
     TestEnvironment::ModalRecorder recorder;
@@ -256,7 +272,7 @@ void TestSettingsDialog::selectPathClickedAcceptsAnExecutable()
         TestEnvironment::writeShellStub(QStringLiteral("stub-hashcat.bin"), "#!/bin/sh\nexit 0\n");
     QVERIFY2(!stub.isEmpty(), "the shell stub could not be written");
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     dialog.ui->lineEdit_hc_path->setText(QStringLiteral("/preset"));
 
     TestEnvironment::ModalRecorder recorder;
@@ -282,7 +298,7 @@ void TestSettingsDialog::selectPathClickedRejectsAPlainFile()
     file.write("not a program\n");
     file.close();
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     dialog.ui->lineEdit_hc_path->setText(QStringLiteral("/preset"));
 
     TestEnvironment::ModalRecorder recorder;
@@ -302,7 +318,7 @@ void TestSettingsDialog::restoreSessionFollowsTheSetting()
 {
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::RestoreSession, false);
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     QCOMPARE(dialog.ui->checkBox_restore_session->isChecked(), false);
 
     dialog.ui->checkBox_restore_session->setChecked(true);
@@ -323,7 +339,7 @@ void TestSettingsDialog::showLaunchCommandFollowsTheSetting()
         AppConstants::SettingsKeys::ShowLaunchCommand));
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::ShowLaunchCommand, true);
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     QCOMPARE(dialog.ui->checkBox_show_launch_command->isChecked(), true);
 
     dialog.ui->checkBox_show_launch_command->setChecked(false);
@@ -363,7 +379,7 @@ void TestSettingsDialog::shortenPathOnlyShortensTheHomeDirectory()
 // does not have to look them up in the documentation.
 void TestSettingsDialog::showsWhereTheFilesAreStored()
 {
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     const QString settingsFile = SettingsManager::instance().fileName();
     QVERIFY(!settingsFile.isEmpty());
@@ -396,7 +412,7 @@ void TestSettingsDialog::showsWhereTheFilesAreStored()
 // next launch.
 void TestSettingsDialog::hashcatPathStatusFollowsTheField()
 {
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     // The dialog may already offer the hashcat it found on this machine's
     // PATH; the empty state is what this test is about.
@@ -427,6 +443,137 @@ void TestSettingsDialog::hashcatPathStatusFollowsTheField()
              "the download hint did not return for a missing executable");
 }
 
+// A supported version is named under the path with the standard checkmark.
+void TestSettingsDialog::compatibleVersionShowsTheStandardCheckmark()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString stub = fakeProgram(directory);
+    QVERIFY2(!stub.isEmpty(), "the stand-in executable could not be written");
+
+    QStringList arguments;
+    const QString release = QString(AppConstants::Hashcat::MinimumVersion);
+    SettingsDialog dialog(
+        nullptr, cannedQuery(normalResult(QStringLiteral("v%1").arg(release)), &arguments));
+    dialog.ui->lineEdit_hc_path->setText(stub);
+    dialog.show();
+    QCoreApplication::processEvents();
+
+    QTRY_VERIFY2(!dialog.ui->label_hashcat_status->isHidden(),
+                 "a compatible version was not reported");
+    QVERIFY2(dialog.ui->label_hashcat_status_icon->width()
+                 < dialog.ui->label_hashcat_status->width() / 2,
+             "the small icon took half of the status row");
+    QVERIFY(dialog.ui->label_hashcat_status->text().contains(release));
+    QVERIFY(!dialog.ui->label_hashcat_status_icon->isHidden());
+    QVERIFY(!dialog.ui->label_hashcat_status_icon->pixmap().isNull());
+    QVERIFY(dialog.ui->label_download->isHidden());
+    QCOMPARE(arguments, QStringList{QString(AppConstants::Hashcat::Version)});
+}
+
+// A git-describe suffix does not hide the release a build is based on.
+void TestSettingsDialog::aVersionSuffixStillComparesAsARelease()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString stub = fakeProgram(directory);
+    QVERIFY2(!stub.isEmpty(), "the stand-in executable could not be written");
+
+    SettingsDialog dialog(
+        nullptr,
+        cannedQuery(normalResult(
+            QStringLiteral("v%1-247-g14c14c631").arg(AppConstants::Hashcat::MinimumVersion))));
+    dialog.ui->lineEdit_hc_path->setText(stub);
+    dialog.show();
+
+    QTRY_VERIFY2(!dialog.ui->label_hashcat_status->isHidden(),
+                 "the version of a development build was not reported");
+    QVERIFY(dialog.ui->label_hashcat_status->text().contains(
+        QString(AppConstants::Hashcat::MinimumVersion)));
+    QVERIFY(dialog.ui->label_download->isHidden());
+}
+
+// An older release gets a warning icon and the upgrade hint.
+void TestSettingsDialog::oldVersionIsNamedAndOffersAnUpgrade()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString stub = fakeProgram(directory);
+    QVERIFY2(!stub.isEmpty(), "the stand-in executable could not be written");
+
+    SettingsDialog dialog(nullptr, cannedQuery(normalResult(QStringLiteral("v7.2.5"))));
+    dialog.ui->lineEdit_hc_path->setText(stub);
+    dialog.show();
+
+    QTRY_VERIFY2(!dialog.ui->label_hashcat_status->isHidden(), "an old version was not reported");
+    QVERIFY(dialog.ui->label_hashcat_status->text().contains(QStringLiteral("7.2.5")));
+    QVERIFY(dialog.ui->label_hashcat_status->text().contains(
+        QString(AppConstants::Hashcat::MinimumVersion)));
+    QVERIFY(!dialog.ui->label_hashcat_status_icon->isHidden());
+    QVERIFY(!dialog.ui->label_download->isHidden());
+}
+
+// An answer this GUI cannot parse must not produce a version warning.
+void TestSettingsDialog::anUnparsableVersionKeepsTheStatusHidden()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString stub = fakeProgram(directory);
+    QVERIFY2(!stub.isEmpty(), "the stand-in executable could not be written");
+
+    SettingsDialog dialog(nullptr, cannedQuery(normalResult(QStringLiteral("no version here"))));
+    dialog.ui->lineEdit_hc_path->setText(stub);
+    dialog.show();
+
+    QTest::qWait(AppConstants::Hashcat::VersionProbeDebounceMs + 400);
+    QVERIFY(dialog.ui->label_hashcat_status->isHidden());
+    QVERIFY(dialog.ui->label_hashcat_status_icon->isHidden());
+}
+
+// Typing settles on the last path: an answer still on its way for an earlier
+// path must not overwrite the verdict of the last one.
+void TestSettingsDialog::aSupersededPathDoesNotShowItsVersion()
+{
+    QTemporaryDir firstDirectory;
+    QTemporaryDir secondDirectory;
+    QVERIFY(firstDirectory.isValid() && secondDirectory.isValid());
+    const QString oldStub = fakeProgram(firstDirectory);
+    const QString newStub = fakeProgram(secondDirectory);
+    QVERIFY2(!oldStub.isEmpty() && !newStub.isEmpty(), "the stand-ins could not be written");
+
+    const QString release = QString(AppConstants::Hashcat::MinimumVersion);
+    QStringList queried;
+    auto query = [oldStub, release, &queried](const QString &path, const QStringList &, int,
+                                              HashcatRunner::CancelToken token) {
+        queried << path;
+        return QtConcurrent::run([path, oldStub, release, token] {
+            if (path == oldStub) {
+                // Keep the first answer on its way while the path changes.
+                QThread::msleep(400);
+            }
+            HashcatResult result = normalResult(
+                path == oldStub ? QStringLiteral("v7.0.0") : QStringLiteral("v%1").arg(release));
+            if (token && token->load()) {
+                result.cancelled = true;
+            }
+            return result;
+        });
+    };
+
+    SettingsDialog dialog(nullptr, query);
+    dialog.ui->lineEdit_hc_path->setText(oldStub);
+    dialog.show();
+    // Wait for the first query to start before superseding it: the debounce
+    // alone says nothing about when the timer actually fires on a busy host.
+    QTRY_VERIFY2(queried.contains(oldStub), "the first query never started");
+    dialog.ui->lineEdit_hc_path->setText(newStub);
+
+    QTRY_VERIFY2(!dialog.ui->label_hashcat_status->isHidden(), "the last path produced no verdict");
+    QVERIFY(dialog.ui->label_download->isHidden());
+    QVERIFY(!dialog.ui->label_hashcat_status->text().contains(QStringLiteral("7.0.0")));
+    QVERIFY(queried.contains(newStub));
+}
+
 // A fresh install offers the hashcat PATH already finds. Offering it is not
 // storing it: only Save writes the path.
 void TestSettingsDialog::detectsHashcatFromPathWhenNoPathConfigured()
@@ -437,7 +584,7 @@ void TestSettingsDialog::detectsHashcatFromPathWhenNoPathConfigured()
 
     TestEnvironment::PathGuard guard(QFileInfo(stub).absolutePath().toUtf8());
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     QCOMPARE(dialog.ui->lineEdit_hc_path->text(), QDir::toNativeSeparators(stub));
     // Looking it up is not a user choice, so Cancel must not leave it behind.
@@ -461,7 +608,7 @@ void TestSettingsDialog::doesNotReplaceAConfiguredPath()
     QVERIFY2(!stub.isEmpty(), "the executable stub could not be written");
     TestEnvironment::PathGuard guard(QFileInfo(stub).absolutePath().toUtf8());
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     QCOMPARE(dialog.ui->lineEdit_hc_path->text(), configured);
 }
@@ -474,7 +621,7 @@ void TestSettingsDialog::leavesThePathEmptyWhenHashcatIsNotOnPath()
     QVERIFY(empty.isValid());
     TestEnvironment::PathGuard guard(empty.path().toUtf8());
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     QCOMPARE(dialog.ui->lineEdit_hc_path->text(), QString());
 }
@@ -497,7 +644,7 @@ void TestSettingsDialog::terminalStatusFollowsTheCombo()
     QVERIFY2(!stub.isEmpty(), "the terminal stub could not be written");
     TestEnvironment::PathGuard guard(directory.path().toUtf8());
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     const auto *model = qobject_cast<QStandardItemModel *>(dialog.ui->comboBox_terminal->model());
     QVERIFY(model);
@@ -539,7 +686,7 @@ void TestSettingsDialog::terminalStatusFollowsTheCombo()
 // and an entry is disabled exactly when that terminal is not installed.
 void TestSettingsDialog::terminalComboListsEverySupportedTerminal()
 {
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     const QStringList offered = TerminalCatalog::offeredTerminals();
     QVERIFY(!offered.isEmpty());
@@ -565,7 +712,7 @@ void TestSettingsDialog::terminalComboExplainsWhenNoneIsInstalled()
     QVERIFY(empty.isValid());
     TestEnvironment::PathGuard guard(empty.path().toUtf8());
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     const auto *model = qobject_cast<QStandardItemModel *>(dialog.ui->comboBox_terminal->model());
     QVERIFY(model);
@@ -615,7 +762,7 @@ void TestSettingsDialog::aListedTerminalThatIsNotInstalledIsRefused()
     QVERIFY2(!missing.isEmpty(), "the stripped PATH still installs every terminal");
 
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::Terminal, missing);
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     // Unlike a name the catalog does not know, this one has an entry - and it
     // must still not be selected.
@@ -645,7 +792,7 @@ void TestSettingsDialog::aMissingConfiguredTerminalSurvivesTheSave()
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::Terminal,
                                        QStringLiteral("a-terminal-that-is-gone"));
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     QCOMPARE(dialog.ui->comboBox_terminal->currentIndex(), -1);
 
     TestEnvironment::ModalRecorder recorder;
@@ -663,7 +810,7 @@ void TestSettingsDialog::anImportedEmptyTerminalStillSavesEmpty()
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::Terminal,
                                        QStringLiteral("a-terminal-that-is-gone"));
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     QJsonObject imported;
     imported.insert(QStringLiteral("terminal"), QString());
     dialog.applyImportedSettings(imported);
@@ -681,7 +828,7 @@ void TestSettingsDialog::anImportedEmptyTerminalStillSavesEmpty()
 // so Enter cannot trigger the Select button.
 void TestSettingsDialog::saveIsTheDefaultButton()
 {
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     QPushButton *save = dialog.findChild<QPushButton *>(QStringLiteral("pushButton_save"));
     QVERIFY(save);
@@ -779,7 +926,7 @@ void TestSettingsDialog::aFailedSaveKeepsTheStoredValues()
     const QByteArray malformed("[General]\nkeep=old\n\xff\xfe garbage\n");
     QVERIFY(TestEnvironment::writeFile(file, malformed));
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     const int de = dialog.ui->comboBox_language->findData(QStringLiteral("de"));
     QVERIFY(de >= 0);
     dialog.ui->comboBox_language->setCurrentIndex(de);
@@ -818,7 +965,7 @@ void TestSettingsDialog::aMalformedSaveOffersToMoveTheFileAside()
     const QByteArray malformed("[General]\nkeep=old\n\xff\xfe garbage\n");
     QVERIFY(TestEnvironment::writeFile(file, malformed));
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     const int de = dialog.ui->comboBox_language->findData(QStringLiteral("de"));
     QVERIFY(de >= 0);
     dialog.ui->comboBox_language->setCurrentIndex(de);
@@ -888,7 +1035,7 @@ void TestSettingsDialog::everyKnownKeyIsTypeChecked()
         stored.insert(QString(entry.key), wrong);
     }
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     const QStringList notes = dialog.applyImportedSettings(stored);
 
     QCOMPARE(notes.size(), 1);
@@ -903,7 +1050,7 @@ void TestSettingsDialog::everyKnownKeyIsTypeChecked()
 void TestSettingsDialog::everyKnownKeyIsApplied()
 {
     for (const AppConstants::SettingsKeys::Entry &entry : AppConstants::SettingsKeys::All) {
-        SettingsDialog dialog;
+        SettingsDialog dialog(nullptr, quietQuery());
 
         const QJsonValue value = importableValue(entry.key, *dialog.ui);
         QVERIFY2(!value.isUndefined(),
@@ -933,7 +1080,7 @@ void TestSettingsDialog::theImportedHashcatPathIsNamedWhenItIsMissing()
     QJsonObject stored;
     stored.insert(QStringLiteral("hashcatPath"), missing);
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     const QStringList notes = dialog.applyImportedSettings(stored);
 
     // The path is in the dialog, where the user can correct it...
@@ -953,7 +1100,7 @@ void TestSettingsDialog::importSettingsFillsTheDialog()
     stored.insert(QStringLiteral("restoreSession"), false);
     stored.insert(QStringLiteral("language"), QStringLiteral("de"));
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     dialog.applyImportedSettings(stored);
 
     QCOMPARE(dialog.ui->lineEdit_hc_path->text(), QStringLiteral("/imported/hashcat"));
@@ -976,7 +1123,7 @@ void TestSettingsDialog::importSettingsAppliesEmptyValues()
     stored.insert(QStringLiteral("language"), QString());
     stored.insert(QStringLiteral("colorScheme"), QString());
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     // The dialog shows something else, so that the import has to change it.
     dialog.ui->lineEdit_hc_path->setText(QStringLiteral("/before/hashcat"));
     if (dialog.ui->comboBox_terminal->count() > 0) {
@@ -1004,7 +1151,7 @@ void TestSettingsDialog::colorSchemeFollowsTheSetting()
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::ColorScheme,
                                        QStringLiteral("dark"));
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     QCOMPARE(dialog.ui->comboBox_color_scheme->currentData().toString(), QStringLiteral("dark"));
 
     const int lightIndex = dialog.ui->comboBox_color_scheme->findData(QStringLiteral("light"));
@@ -1025,7 +1172,7 @@ void TestSettingsDialog::colorSchemeFollowsTheSetting()
 // The dialog sizes itself to its content.
 void TestSettingsDialog::fitsItsContent()
 {
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     dialog.show();
     QCoreApplication::processEvents();
 
@@ -1036,7 +1183,7 @@ void TestSettingsDialog::fitsItsContent()
 
 void TestSettingsDialog::groupBoxesShareOneTitleAlignment()
 {
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
 
     TestEnvironment::checkGroupBoxTitleAlignment(&dialog);
 }
@@ -1051,7 +1198,7 @@ void TestSettingsDialog::importSettingsNamesTheUnknownKeys()
     stored.insert(QStringLiteral("aKeyFromTheFuture"), QStringLiteral("something"));
     stored.insert(QStringLiteral("anotherOne"), QStringLiteral("something else"));
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     const QStringList notes = dialog.applyImportedSettings(stored);
 
     // The known key was applied...
@@ -1078,7 +1225,7 @@ void TestSettingsDialog::importSettingsDoesNotApplyAValueOfTheWrongType()
     stored.insert(QStringLiteral("hashcatPath"), 42);
     stored.insert(QStringLiteral("terminal"), 42);
 
-    SettingsDialog dialog;
+    SettingsDialog dialog(nullptr, quietQuery());
     dialog.ui->checkBox_use_short_parameters->setChecked(true);
     dialog.ui->lineEdit_hc_path->setText(QStringLiteral("/before/hashcat"));
 
@@ -1113,6 +1260,62 @@ void TestSettingsDialog::wrongTypedSettingFallsBackToDefault()
     QCOMPARE(settings.getKey<QString>(AppConstants::SettingsKeys::HashcatPath,
                                       QStringLiteral("fallback")),
              QStringLiteral("fallback"));
+}
+
+// A status message that wraps needs the height of every line: the dialog
+// grows instead of clipping the text at the top and bottom.
+void TestSettingsDialog::aWrappedStatusMessageIsNotClipped()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString stub = fakeProgram(directory);
+    QVERIFY2(!stub.isEmpty(), "the stand-in executable could not be written");
+
+    SettingsDialog dialog(nullptr, cannedQuery(normalResult(QStringLiteral("v7.2.5"))));
+    dialog.ui->lineEdit_hc_path->setText(stub);
+    dialog.show();
+
+    auto *label = dialog.ui->label_hashcat_status;
+    QTRY_VERIFY2(!label->isHidden(), "the version verdict did not appear");
+    QTRY_VERIFY2(label->height() >= label->heightForWidth(label->width()),
+                 "the wrapped status message was clipped");
+}
+
+// A one-line verdict growing into a wrapped one must add the height too.
+void TestSettingsDialog::aWrappedStatusAfterAOneLineVerdictIsNotClipped()
+{
+    QTemporaryDir firstDirectory;
+    QTemporaryDir secondDirectory;
+    QVERIFY(firstDirectory.isValid() && secondDirectory.isValid());
+    const QString oldStub = fakeProgram(firstDirectory);
+    const QString newStub = fakeProgram(secondDirectory);
+    QVERIFY2(!oldStub.isEmpty() && !newStub.isEmpty(), "the stand-ins could not be written");
+
+    const QString release = QString(AppConstants::Hashcat::MinimumVersion);
+    auto query = [oldStub, release](const QString &path, const QStringList &, int,
+                                    HashcatRunner::CancelToken) {
+        return QtConcurrent::run([path, oldStub, release] {
+            return normalResult(path == oldStub ? QStringLiteral("v7.2.5")
+                                                : QStringLiteral("v%1").arg(release));
+        });
+    };
+
+    SettingsDialog dialog(nullptr, query);
+    auto *label = dialog.ui->label_hashcat_status;
+    QFont large = label->font();
+    large.setPointSize(large.pointSize() + 20);
+    label->setFont(large);
+    // Keep the dialog narrower than the unwrapped text, so the warning wraps.
+    dialog.setMaximumWidth(420);
+
+    dialog.ui->lineEdit_hc_path->setText(newStub);
+    dialog.show();
+    QTRY_VERIFY2(!label->isHidden(), "the one-line verdict did not appear");
+
+    dialog.ui->lineEdit_hc_path->setText(oldStub);
+    QTRY_VERIFY2(label->text().contains(QStringLiteral("7.2.5")), "the old verdict did not appear");
+    QVERIFY2(label->height() >= label->heightForWidth(label->width()),
+             "the wrapped status message was clipped");
 }
 
 int main(int argc, char *argv[])

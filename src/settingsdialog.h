@@ -6,6 +6,8 @@
 #ifndef SETTINGSDIALOG_H
 #define SETTINGSDIALOG_H
 
+#include "hashcatversionprobe.h"
+
 #include <QDialog>
 #include <QFileDialog>
 #include <QJsonObject>
@@ -22,7 +24,9 @@ class SettingsDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit SettingsDialog(QWidget *parent = nullptr);
+    // The version query is injectable for tests; production runs hashcat.
+    explicit SettingsDialog(QWidget *parent = nullptr,
+                            HashcatRunner::Query query = HashcatRunner::execute);
     ~SettingsDialog() override;
 
     SettingsDialog(const SettingsDialog &) = delete;
@@ -73,6 +77,10 @@ private:
     void updateStatusLabels();
     void updateHashcatStatus();
     void updateTerminalStatus();
+    void applyVersionVerdict(const HashcatVersion &result);
+
+    // Adds the height a status row needs once its message appears.
+    void growToFitContent();
 
     // Renames a malformed settings file aside and retries the save.
     [[nodiscard]] bool recoverMalformedSettingsFile();
@@ -80,6 +88,10 @@ private:
     static QString shortenPath(const QString &path);
 
     Ui::SettingsDialog *ui;
+
+    // Quietly checks the configured binary while the dialog is open. A verdict
+    // is shown under the path; an unparsable answer leaves the row alone.
+    HashcatVersionProbe m_versionProbe;
 
     // The language setting as it was when the dialog opened, so saveClicked()
     // can tell an actual change from "the user pressed Save".

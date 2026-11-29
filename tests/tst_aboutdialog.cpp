@@ -5,6 +5,7 @@
 
 #include "aboutdialog.h"
 #include "appconstants.h"
+#include "hashcatquerytesthelpers.h"
 #include "settingsmanager.h"
 #include "testenvironment.h"
 #include "updatechecker.h"
@@ -18,6 +19,7 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSysInfo>
+#include <QTemporaryDir>
 #include <QWidget>
 
 namespace
@@ -66,6 +68,7 @@ private slots:
     void copyDetailsPutsThemOnTheClipboard();
     void okAcceptsTheDialog();
     void saysThatNoHashcatIsConfigured();
+    void versionComesFromTheSharedProbe();
     void updateCheckDoesNotRunOnOpen();
     void updateCheckShowsProgressBeforeTheResult();
     void updateCheckKeepsTheUserResizedWindow();
@@ -356,6 +359,24 @@ void TestAboutDialog::saysThatNoHashcatIsConfigured()
     QLabel *label = dialog.findChild<QLabel *>(QStringLiteral("label_hc_version"));
     QVERIFY(label);
     QCOMPARE(label->text(), QStringLiteral("Not configured"));
+}
+
+// The shared probe answers the version label without a second query here.
+void TestAboutDialog::versionComesFromTheSharedProbe()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString stub = fakeProgram(directory);
+    QVERIFY2(!stub.isEmpty(), "the stand-in executable could not be written");
+    SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath, stub);
+
+    FakeUpdateChecker checker;
+    AboutDialog dialog(&checker, nullptr, cannedQuery(normalResult(QStringLiteral("v8.0.0"))));
+    dialog.show();
+
+    QLabel *label = dialog.findChild<QLabel *>(QStringLiteral("label_hc_version"));
+    QVERIFY(label);
+    QTRY_VERIFY(label->text().contains(QStringLiteral("v8.0.0")));
 }
 
 // Opening the dialog must not contact the network. The check is opt-in: it

@@ -6,13 +6,12 @@
 #ifndef ABOUTDIALOG_H
 #define ABOUTDIALOG_H
 
+#include "hashcatversionprobe.h"
+
 #include <QDialog>
 
 class UpdateChecker;
-struct HashcatResult;
 struct UpdateCheckResult;
-
-template <typename T> class QFutureWatcher;
 
 namespace Ui
 {
@@ -43,12 +42,14 @@ private slots:
 private:
     friend class TestAboutDialog;
 
-    // The update checker is replaceable so a test can answer without a
-    // network. Production uses the constructor above and gets a checker of
-    // its own.
-    AboutDialog(UpdateChecker *checker, QWidget *parent = nullptr);
+    // The checker and the version query are injectable for tests; the public
+    // constructor supplies the real ones.
+    AboutDialog(UpdateChecker *checker, QWidget *parent = nullptr,
+                HashcatRunner::Query query = HashcatRunner::execute);
 
     void updateVersionLabel();
+
+    void applyVersion(const HashcatVersion &result);
 
     // Wires the update row. The check is opt-in: nothing contacts the network
     // until the user presses the button.
@@ -77,9 +78,8 @@ private:
     // the version as it is.
     QString m_hashcatVersion;
 
-    // The query for the version, a child of the dialog so it is destroyed
-    // with it even if the reply never arrives.
-    QFutureWatcher<HashcatResult> *m_versionWatcher = nullptr;
+    // Runs the shared --version query.
+    HashcatVersionProbe m_versionProbe;
 
     bool m_sizedToContent = false;
 

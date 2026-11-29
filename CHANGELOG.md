@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The settings dialog shows the version of the configured hashcat and warns when it is older than the recommended minimum version (#23)
+
 ## 0.9.1 (2026-11-28)
 
 - A Linux x86_64 AppImage is now published on the release page
