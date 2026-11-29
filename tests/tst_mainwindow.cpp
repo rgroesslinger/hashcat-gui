@@ -83,6 +83,7 @@ private slots:
     void widgetsFollowTheBuilderPredicates();
     void exampleSessionsCoverEveryAttackMode();
     void exampleSessionFilesAreValid();
+    void exampleSessionsProduceTheGoldenArguments();
     void loadExampleSessionNeedsAConfirmation();
     void loadExampleSessionAppliesTheBundledSession();
     void loadExampleSessionUnpacksItsDataFiles();
@@ -507,6 +508,57 @@ void TestMainWindow::exampleSessionFilesAreValid()
                          QStringLiteral("%1 names %2, which has no bundled file").arg(file, path)));
         }
     }
+}
+
+// The full argv of every example, pinned token by token. The <examples>/
+// token keeps the snapshot free of the unpacked test-mode directory.
+void TestMainWindow::exampleSessionsProduceTheGoldenArguments()
+{
+    const QString goldenPath = QStringLiteral(QT_TESTCASE_SOURCEDIR "/tests/data/golden_argv.json");
+    QFile goldenFile(goldenPath);
+    QVERIFY2(goldenFile.open(QIODevice::ReadOnly), qPrintable(goldenPath));
+    const QJsonDocument goldenDocument = QJsonDocument::fromJson(goldenFile.readAll());
+    QVERIFY2(goldenDocument.isObject(), qPrintable(goldenPath));
+    const QJsonObject golden = goldenDocument.object();
+
+    QStringList seen;
+    for (const Examples::Entry &entry : Examples::All) {
+        const QString file = QString(entry.resource);
+        const StateFile::Document document = StateFile::readDocument(
+            file, AppConstants::FileSections::Session, AppConstants::Sessions::Version);
+        QVERIFY2(document.status != StateFile::Status::Unreadable, qPrintable(document.error));
+
+        // A fresh window per example: no value may come from the one before.
+        MainWindow window;
+        // The hash type list arrives from hashcat in the background; the
+        // example only needs the entry it names.
+        MainWindowTestAccess::ui(window)->comboBox_hash_type->clear();
+        MainWindowTestAccess::ui(window)->comboBox_hash_type->addItem(
+            QString::number(entry.hashType), entry.hashType);
+
+        const QStringList notes = MainWindowTestAccess::applySessionFile(window, document);
+        QVERIFY2(notes.isEmpty(),
+                 qPrintable(QStringLiteral("%1: %2").arg(file, notes.join(QLatin1Char('\n')))));
+
+        QString key = QFileInfo(file).completeBaseName();
+        key.remove(QStringLiteral("example_"));
+        seen << key;
+        const QStringList arguments = MainWindowTestAccess::generateArguments(window);
+
+        QVERIFY2(golden.contains(key),
+                 qPrintable(QStringLiteral("%1 has no golden argv").arg(file)));
+        QStringList expected;
+        for (const QJsonValue &value : golden.value(key).toArray()) {
+            expected << value.toString();
+        }
+        QCOMPARE(arguments, expected);
+    }
+
+    // A deleted example must not leave a stale snapshot behind.
+    QStringList expectedKeys = golden.keys();
+    seen.sort();
+    expectedKeys.sort();
+    QCOMPARE(seen, expectedKeys);
 }
 
 // Like a reset, loading an example throws away the session in the form, so

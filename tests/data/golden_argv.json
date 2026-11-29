@@ -1,0 +1,118 @@
+{
+    "association": [
+        "--hash-type",
+        "1800",
+        "--attack-mode",
+        "9",
+        "--potfile-disable",
+        "<examples>/association.hash",
+        "phases=words,rules"
+    ],
+    "bruteforce": [
+        "--hash-type",
+        "1400",
+        "--attack-mode",
+        "3",
+        "--potfile-disable",
+        "--custom-charset1",
+        "?l?u",
+        "--custom-charset2",
+        "!@#$",
+        "ee3d96862a7b0806e6e0ad7861c46ea2d0b25a5eb9607cf5c837eb9906ca53b6",
+        "?u?1?1?1?2?d?d"
+    ],
+    "combination": [
+        "--hash-type",
+        "100",
+        "--attack-mode",
+        "1",
+        "--potfile-disable",
+        "--rule-left",
+        "c",
+        "--rule-right",
+        "$!",
+        "fa8ed9594223987c8c506a1232ef4af7788dc831",
+        "<examples>/combination_left.txt",
+        "<examples>/combination_right.txt"
+    ],
+    "generic": [
+        "--hash-type",
+        "1000",
+        "--attack-mode",
+        "8",
+        "--potfile-disable",
+        "266352bc1534db5594520a57897ce08c",
+        "wordlist",
+        "<examples>/generic_words_a.txt",
+        "<examples>/generic_words_b.txt"
+    ],
+    "hybrid": [
+        "--hash-type",
+        "3200",
+        "--attack-mode",
+        "12",
+        "--potfile-disable",
+        "--rule-left",
+        "c",
+        "--rule-right",
+        "c",
+        "$2b$05$abcdefghijklmnopqrstuu0cbF3fdtYqhQSjNTxFJH3koR0cnPKD.",
+        "?w2?q",
+        "<examples>/hybrid_left.txt",
+        "<examples>/hybrid_right.txt"
+    ],
+    "hybrid_mask_word": [
+        "--hash-type",
+        "500",
+        "--attack-mode",
+        "7",
+        "--potfile-disable",
+        "$1$ZQb0202x$JSipbIsqmu78MwmsXn0b0/",
+        "?d?d",
+        "<examples>/hybrid_mask_word_words.txt"
+    ],
+    "hybrid_word_mask": [
+        "--hash-type",
+        "20",
+        "--attack-mode",
+        "6",
+        "--potfile-disable",
+        "--rule-left",
+        "c",
+        "b183c0ee6d5c0f629ffba12a860e3095:K4",
+        "<examples>/hybrid_word_mask_words.txt",
+        "?d?d?d?d!"
+    ],
+    "pcfg": [
+        "--hash-type",
+        "1700",
+        "--attack-mode",
+        "4",
+        "--potfile-disable",
+        "df6fcbfcd04b52b640849e3ebeeb25b23ccb43d86e94c0f893c3e435fed0111568a4ed3579c20667ca87f1148a49ae57440e850144fe8456e2428da963abaed3",
+        "hints",
+        "hintwords=meadow"
+    ],
+    "straight": [
+        "--hash-type",
+        "0",
+        "--attack-mode",
+        "0",
+        "--potfile-disable",
+        "--rules-file",
+        "<examples>/straight.rule",
+        "73c9dcf774c02c8be878625d172b54bc",
+        "<examples>/straight_words.txt"
+    ],
+    "table": [
+        "--hash-type",
+        "10",
+        "--attack-mode",
+        "5",
+        "--potfile-disable",
+        "0daa3ceb4230c5447c57d354e84723a9:R7",
+        "<examples>/table_words.txt",
+        "<examples>/substitutions.table",
+        "identity=0"
+    ]
+}

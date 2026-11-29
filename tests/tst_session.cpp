@@ -51,7 +51,6 @@
 #include <QSet>
 #include <QSignalSpy>
 #include <QSpinBox>
-#include <QStandardPaths>
 #include <QTimer>
 #include <QToolTip>
 #include <QWidget>
@@ -287,9 +286,9 @@ void TestSession::sessionHashTypeSurvivesTheAsynchronousQuery()
 
     // A session that names the hash type 1000: the ids sort 0, 1000, so the
     // selection must land on NTLM and not on the first item the fill leaves.
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    QVERIFY(QDir().mkpath(dir));
-    QFile session(QDir(dir).filePath(AppConstants::Files::SessionFile));
+    const QString path = StateFile::sessionFilePath();
+    QVERIFY(QDir().mkpath(QFileInfo(path).absolutePath()));
+    QFile session(path);
     QVERIFY(session.open(QIODevice::WriteOnly | QIODevice::Truncate));
     session.write(R"({"sections": {"session": )"
                   R"({"version": 1, "values": {"comboBox_hash_type": 1000}}}})");
@@ -498,9 +497,9 @@ void TestSession::sessionWithAnUnknownHashTypeSelectsAutoDetect()
 
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath, stub);
 
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    QVERIFY(QDir().mkpath(dir));
-    QFile session(QDir(dir).filePath(AppConstants::Files::SessionFile));
+    const QString path = StateFile::sessionFilePath();
+    QVERIFY(QDir().mkpath(QFileInfo(path).absolutePath()));
+    QFile session(path);
     QVERIFY(session.open(QIODevice::WriteOnly | QIODevice::Truncate));
     session.write(R"({"sections": {"session": )"
                   R"({"version": 1, "values": {"comboBox_hash_type": 9999}}}})");

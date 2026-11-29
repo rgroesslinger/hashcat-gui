@@ -12,7 +12,6 @@
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonObject>
-#include <QStandardPaths>
 
 // The bundled examples: finding one, the <examples>/ token, and unpacking
 // the data files hashcat can read.
