@@ -15,6 +15,7 @@
 #include <QListWidget>
 #include <QRadioButton>
 #include <QSpinBox>
+#include <QStringList>
 #include <QWidget>
 
 // Whether the application put the widget there. A spin box's or editable
@@ -36,10 +37,8 @@ inline bool isApplicationWidget(const QWidget *widget)
            && !parent->metaObject()->inherits(&QComboBox::staticMetaObject);
 }
 
-// The seven widget types the session format knows, walked recursively below
-// root and filtered to the application's own widgets. The preview wiring
-// connects this set; the serializer shares the isApplicationWidget predicate
-// above, so persistence and wiring cannot drift apart.
+// The seven widget types the session format knows. MainWindow fills the
+// production registry; the walk below serves the debug assertion and tests.
 struct StateWidgetLists {
     QList<QLineEdit *> lineEdits;
     QList<QCheckBox *> checkBoxes;
@@ -49,6 +48,29 @@ struct StateWidgetLists {
     QList<QDoubleSpinBox *> doubleSpinBoxes;
     QList<QListWidget *> listWidgets;
 };
+
+// The object names of every widget in the lists, for comparing a registry
+// with the window's actual widgets.
+inline QStringList stateWidgetNames(const StateWidgetLists &widgets)
+{
+    QStringList names;
+
+    const auto append = [&names](const auto &list) {
+        for (const auto *widget : list) {
+            names << widget->objectName();
+        }
+    };
+
+    append(widgets.lineEdits);
+    append(widgets.checkBoxes);
+    append(widgets.comboBoxes);
+    append(widgets.radioButtons);
+    append(widgets.spinBoxes);
+    append(widgets.doubleSpinBoxes);
+    append(widgets.listWidgets);
+    names.sort();
+    return names;
+}
 
 inline StateWidgetLists collectStateWidgets(QWidget *root)
 {

@@ -38,31 +38,20 @@ bool comboBoxHasItemData(const QComboBox *comboBox)
 
 WidgetStateSerializer::WidgetStateSerializer(QObject *parent) : QObject(parent) {}
 
-QJsonObject WidgetStateSerializer::toJson(const QWidget *widget, const QStringList &ignoredWidgets)
+QJsonObject WidgetStateSerializer::toJson(const StateWidgetLists &widgets,
+                                          const QStringList &ignoredWidgets)
 {
     QJsonObject obj;
 
-    auto const lineEdits = widget->findChildren<const QLineEdit *>();
-    for (const QLineEdit *lineEdit : lineEdits) {
-        if (!isApplicationWidget(lineEdit)) {
-            continue;
-        }
+    for (const QLineEdit *lineEdit : widgets.lineEdits) {
         obj.insert(lineEdit->objectName(), lineEdit->text());
     }
 
-    auto const checkBoxes = widget->findChildren<const QCheckBox *>();
-    for (const QCheckBox *checkBox : checkBoxes) {
-        if (!isApplicationWidget(checkBox)) {
-            continue;
-        }
+    for (const QCheckBox *checkBox : widgets.checkBoxes) {
         obj.insert(checkBox->objectName(), checkBox->isChecked());
     }
 
-    auto const comboBoxes = widget->findChildren<const QComboBox *>();
-    for (const QComboBox *comboBox : comboBoxes) {
-        if (!isApplicationWidget(comboBox)) {
-            continue;
-        }
+    for (const QComboBox *comboBox : widgets.comboBoxes) {
         // Stored by the identifier of the selected entry - the attack mode or
         // hash type id - not by its position, which a list that grows in the
         // middle shifts. A combo box without identifiers falls back to that.
@@ -71,35 +60,19 @@ QJsonObject WidgetStateSerializer::toJson(const QWidget *widget, const QStringLi
                                                : QJsonValue(comboBox->currentIndex()));
     }
 
-    auto const radioButtons = widget->findChildren<const QRadioButton *>();
-    for (const QRadioButton *radioButton : radioButtons) {
-        if (!isApplicationWidget(radioButton)) {
-            continue;
-        }
+    for (const QRadioButton *radioButton : widgets.radioButtons) {
         obj.insert(radioButton->objectName(), radioButton->isChecked());
     }
 
-    auto const spinBoxes = widget->findChildren<const QSpinBox *>();
-    for (const QSpinBox *spinBox : spinBoxes) {
-        if (!isApplicationWidget(spinBox)) {
-            continue;
-        }
+    for (const QSpinBox *spinBox : widgets.spinBoxes) {
         obj.insert(spinBox->objectName(), spinBox->value());
     }
 
-    auto const doubleSpinBoxes = widget->findChildren<const QDoubleSpinBox *>();
-    for (const QDoubleSpinBox *doubleSpinBox : doubleSpinBoxes) {
-        if (!isApplicationWidget(doubleSpinBox)) {
-            continue;
-        }
+    for (const QDoubleSpinBox *doubleSpinBox : widgets.doubleSpinBoxes) {
         obj.insert(doubleSpinBox->objectName(), doubleSpinBox->value());
     }
 
-    auto const listWidgets = widget->findChildren<const QListWidget *>();
-    for (const QListWidget *listWidget : listWidgets) {
-        if (!isApplicationWidget(listWidget)) {
-            continue;
-        }
+    for (const QListWidget *listWidget : widgets.listWidgets) {
         QJsonArray list;
         const auto items = listWidget->findItems(QStringLiteral("*"), Qt::MatchWildcard);
         for (const QListWidgetItem *item : items) {
@@ -119,7 +92,7 @@ QJsonObject WidgetStateSerializer::toJson(const QWidget *widget, const QStringLi
 }
 
 WidgetStateSerializer::ApplyResult
-WidgetStateSerializer::applyToWidgets(const QJsonObject &values, QWidget *widget,
+WidgetStateSerializer::applyToWidgets(const QJsonObject &values, const StateWidgetLists &widgets,
                                       const QStringList &ignoredWidgets)
 {
     QJsonObject mutableObj = values;
@@ -132,11 +105,7 @@ WidgetStateSerializer::applyToWidgets(const QJsonObject &values, QWidget *widget
 
     // Every name that is applied is taken off the copy, so that what is left
     // over names the values no widget claimed.
-    auto const lineEdits = widget->findChildren<QLineEdit *>();
-    for (QLineEdit *lineEdit : lineEdits) {
-        if (!isApplicationWidget(lineEdit)) {
-            continue;
-        }
+    for (QLineEdit *lineEdit : widgets.lineEdits) {
         const QString name = lineEdit->objectName();
         if (!mutableObj.contains(name)) {
             continue;
@@ -152,11 +121,7 @@ WidgetStateSerializer::applyToWidgets(const QJsonObject &values, QWidget *widget
         lineEdit->setText(value.toString());
     }
 
-    auto const checkBoxes = widget->findChildren<QCheckBox *>();
-    for (QCheckBox *checkBox : checkBoxes) {
-        if (!isApplicationWidget(checkBox)) {
-            continue;
-        }
+    for (QCheckBox *checkBox : widgets.checkBoxes) {
         const QString name = checkBox->objectName();
         if (!mutableObj.contains(name)) {
             continue;
@@ -172,11 +137,7 @@ WidgetStateSerializer::applyToWidgets(const QJsonObject &values, QWidget *widget
         checkBox->setChecked(value.toBool());
     }
 
-    auto const comboBoxes = widget->findChildren<QComboBox *>();
-    for (QComboBox *comboBox : comboBoxes) {
-        if (!isApplicationWidget(comboBox)) {
-            continue;
-        }
+    for (QComboBox *comboBox : widgets.comboBoxes) {
         const QString name = comboBox->objectName();
         if (!mutableObj.contains(name)) {
             continue;
@@ -213,11 +174,7 @@ WidgetStateSerializer::applyToWidgets(const QJsonObject &values, QWidget *widget
         }
     }
 
-    auto const radioButtons = widget->findChildren<QRadioButton *>();
-    for (QRadioButton *radioButton : radioButtons) {
-        if (!isApplicationWidget(radioButton)) {
-            continue;
-        }
+    for (QRadioButton *radioButton : widgets.radioButtons) {
         const QString name = radioButton->objectName();
         if (!mutableObj.contains(name)) {
             continue;
@@ -233,11 +190,7 @@ WidgetStateSerializer::applyToWidgets(const QJsonObject &values, QWidget *widget
         radioButton->setChecked(value.toBool());
     }
 
-    auto const spinBoxes = widget->findChildren<QSpinBox *>();
-    for (QSpinBox *spinBox : spinBoxes) {
-        if (!isApplicationWidget(spinBox)) {
-            continue;
-        }
+    for (QSpinBox *spinBox : widgets.spinBoxes) {
         const QString name = spinBox->objectName();
         if (!mutableObj.contains(name)) {
             continue;
@@ -256,11 +209,7 @@ WidgetStateSerializer::applyToWidgets(const QJsonObject &values, QWidget *widget
         spinBox->setValue(value.toInt());
     }
 
-    auto const doubleSpinBoxes = widget->findChildren<QDoubleSpinBox *>();
-    for (QDoubleSpinBox *doubleSpinBox : doubleSpinBoxes) {
-        if (!isApplicationWidget(doubleSpinBox)) {
-            continue;
-        }
+    for (QDoubleSpinBox *doubleSpinBox : widgets.doubleSpinBoxes) {
         const QString name = doubleSpinBox->objectName();
         if (!mutableObj.contains(name)) {
             continue;
@@ -276,11 +225,7 @@ WidgetStateSerializer::applyToWidgets(const QJsonObject &values, QWidget *widget
         doubleSpinBox->setValue(value.toDouble());
     }
 
-    auto const listWidgets = widget->findChildren<QListWidget *>();
-    for (QListWidget *listWidget : listWidgets) {
-        if (!isApplicationWidget(listWidget)) {
-            continue;
-        }
+    for (QListWidget *listWidget : widgets.listWidgets) {
         const QString name = listWidget->objectName();
         if (!mutableObj.contains(name)) {
             continue;

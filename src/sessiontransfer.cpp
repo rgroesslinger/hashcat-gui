@@ -8,13 +8,12 @@
 #include "appconstants.h"
 #include "widgetstateserializer.h"
 
-#include <QWidget>
-
-QStringList SessionTransfer::applyToWidgets(const StateFile::Document &document, QWidget *root,
+QStringList SessionTransfer::applyToWidgets(const StateFile::Document &document,
+                                            const StateWidgetLists &widgets,
                                             const QStringList &ignoredNames)
 {
     const WidgetStateSerializer::ApplyResult notApplied =
-        WidgetStateSerializer::applyToWidgets(document.values, root, ignoredNames);
+        WidgetStateSerializer::applyToWidgets(document.values, widgets, ignoredNames);
 
     QStringList notes =
         fileNotes(document.version, AppConstants::Sessions::Version, document.otherSections);
@@ -33,9 +32,9 @@ QStringList SessionTransfer::applyToWidgets(const StateFile::Document &document,
     return notes;
 }
 
-QJsonObject SessionTransfer::toDocument(QWidget *root)
+QJsonObject SessionTransfer::toDocument(const StateWidgetLists &widgets)
 {
-    return WidgetStateSerializer::toJson(root, {AppConstants::Files::PreviewWidget});
+    return WidgetStateSerializer::toJson(widgets, {AppConstants::Files::PreviewWidget});
 }
 
 QStringList SessionTransfer::fileNotes(int fileVersion, int currentVersion,

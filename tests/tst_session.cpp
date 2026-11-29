@@ -141,13 +141,15 @@ void TestSession::resetSessionRestoresEveryWidget()
     const QString freshFile = TestEnvironment::scratchDir().filePath(QStringLiteral("fresh.json"));
     const QString resetFile = TestEnvironment::scratchDir().filePath(QStringLiteral("reset.json"));
     const QStringList ignored{AppConstants::Files::PreviewWidget};
-    QVERIFY2(StateFile::write(freshFile, AppConstants::FileSections::Session,
-                              AppConstants::Sessions::Version,
-                              WidgetStateSerializer::toJson(&fresh, ignored), &error),
+    QVERIFY2(StateFile::write(
+                 freshFile, AppConstants::FileSections::Session, AppConstants::Sessions::Version,
+                 WidgetStateSerializer::toJson(MainWindowTestAccess::stateWidgets(fresh), ignored),
+                 &error),
              qPrintable(error));
-    QVERIFY2(StateFile::write(resetFile, AppConstants::FileSections::Session,
-                              AppConstants::Sessions::Version,
-                              WidgetStateSerializer::toJson(&window, ignored), &error),
+    QVERIFY2(StateFile::write(
+                 resetFile, AppConstants::FileSections::Session, AppConstants::Sessions::Version,
+                 WidgetStateSerializer::toJson(MainWindowTestAccess::stateWidgets(window), ignored),
+                 &error),
              qPrintable(error));
 
     const QJsonObject defaults = readJsonObject(freshFile)
@@ -695,8 +697,8 @@ void TestSession::retiredWidgetNamesAreNotReused()
 {
     MainWindow window;
     window.restoreSession();
-    const QJsonObject state =
-        WidgetStateSerializer::toJson(&window, {AppConstants::Files::PreviewWidget});
+    const QJsonObject state = WidgetStateSerializer::toJson(
+        MainWindowTestAccess::stateWidgets(window), {AppConstants::Files::PreviewWidget});
 
     for (const QLatin1StringView &retired : AppConstants::Sessions::RetiredWidgetNames) {
         QVERIFY2(!state.contains(QString(retired)),
@@ -1042,8 +1044,8 @@ void TestSession::theSerializedKeySetIsFrozen()
 {
     MainWindow window;
     window.restoreSession();
-    const QJsonObject values =
-        WidgetStateSerializer::toJson(&window, {AppConstants::Files::PreviewWidget});
+    const QJsonObject values = WidgetStateSerializer::toJson(
+        MainWindowTestAccess::stateWidgets(window), {AppConstants::Files::PreviewWidget});
 
     const auto expected = std::to_array<QLatin1StringView>({
         QLatin1StringView{"checkBox_custom_charset1"},
@@ -1465,7 +1467,8 @@ void TestSession::aNoOpApplyWithRowsRebuildsThePreviewOnce()
     StateFile::Document document;
     document.status = StateFile::Status::Read;
     document.version = AppConstants::Sessions::Version;
-    document.values = WidgetStateSerializer::toJson(&window, {AppConstants::Files::PreviewWidget});
+    document.values = WidgetStateSerializer::toJson(MainWindowTestAccess::stateWidgets(window),
+                                                    {AppConstants::Files::PreviewWidget});
     const int before = MainWindowTestAccess::previewRebuilds(window);
     const QStringList notes = MainWindowTestAccess::applySessionFile(window, document);
     QVERIFY2(notes.isEmpty(), qPrintable(notes.join(QStringLiteral("\n"))));

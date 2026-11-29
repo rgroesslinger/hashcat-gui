@@ -6,6 +6,7 @@
 #include "appconstants.h"
 #include "sessiontransfer.h"
 #include "statefile.h"
+#include "statewidgets.h"
 #include "testenvironment.h"
 
 #include <QCheckBox>
@@ -47,6 +48,11 @@ private:
             edit->setObjectName(QStringLiteral("lineEdit_a"));
             check->setObjectName(QStringLiteral("checkBox_b"));
             list->setObjectName(QStringLiteral("listWidget_c"));
+        }
+
+        [[nodiscard]] StateWidgetLists stateWidgets()
+        {
+            return collectStateWidgets(&widget);
         }
     };
 
@@ -140,7 +146,7 @@ void TestSessionTransfer::theTransferAppliesTheValues()
     document.values.insert(QStringLiteral("listWidget_c"), list);
 
     const QStringList notes =
-        SessionTransfer::applyToWidgets(document, &root.widget, {QStringLiteral("ignored")});
+        SessionTransfer::applyToWidgets(document, root.stateWidgets(), {QStringLiteral("ignored")});
     QVERIFY2(notes.isEmpty(), qPrintable(notes.join(QStringLiteral("\n"))));
     QCOMPARE(root.edit->text(), QStringLiteral("applied"));
     QVERIFY(root.check->isChecked());
@@ -160,8 +166,8 @@ void TestSessionTransfer::ignoredNamesAreNotApplied()
     document.values.insert(QStringLiteral("lineEdit_a"), QStringLiteral("after"));
 
     // The ignored name is not applied - and not reported as unknown either.
-    const QStringList notes =
-        SessionTransfer::applyToWidgets(document, &root.widget, {QStringLiteral("lineEdit_a")});
+    const QStringList notes = SessionTransfer::applyToWidgets(document, root.stateWidgets(),
+                                                              {QStringLiteral("lineEdit_a")});
     QVERIFY2(notes.isEmpty(), qPrintable(notes.join(QStringLiteral("\n"))));
     QCOMPARE(root.edit->text(), QStringLiteral("before"));
 }
@@ -178,7 +184,7 @@ void TestSessionTransfer::theNoteOrderIsPinned()
     document.values.insert(QStringLiteral("unknown_key"), QStringLiteral("x"));
 
     const QStringList notes =
-        SessionTransfer::applyToWidgets(document, &root.widget, {QStringLiteral("ignored")});
+        SessionTransfer::applyToWidgets(document, root.stateWidgets(), {QStringLiteral("ignored")});
     QCOMPARE(notes.size(), 4);
     QVERIFY(notes.at(0).contains(QStringLiteral("older version")));
     QVERIFY(notes.at(1).contains(QStringLiteral("sections this import does not use")));
@@ -197,7 +203,7 @@ void TestSessionTransfer::theValuesAreNotMutated()
     document.values.insert(QStringLiteral("unknown_key"), QStringLiteral("y"));
     const QJsonObject before = document.values;
 
-    SessionTransfer::applyToWidgets(document, &root.widget, {});
+    SessionTransfer::applyToWidgets(document, root.stateWidgets(), {});
     QCOMPARE(document.values, before);
 }
 
@@ -209,7 +215,7 @@ void TestSessionTransfer::toDocumentSkipsThePreview()
     preview->setText(QStringLiteral("hashcat --attack-mode 0"));
     root.edit->setText(QStringLiteral("value"));
 
-    const QJsonObject values = SessionTransfer::toDocument(&root.widget);
+    const QJsonObject values = SessionTransfer::toDocument(root.stateWidgets());
     QCOMPARE(values.value(QStringLiteral("lineEdit_a")).toString(), QStringLiteral("value"));
     QVERIFY(!values.contains(QString(AppConstants::Files::PreviewWidget)));
 }

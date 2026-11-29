@@ -274,7 +274,7 @@ MainWindow::MainWindow(QWidget *parent)
     // attack combo already carries its item data (or the snapshot would
     // store a position), and no session has been restored yet. A capture in
     // a settings refresh would replace the defaults with the user's form.
-    m_defaultSnapshot = SessionTransfer::toDocument(this);
+    m_defaultSnapshot = SessionTransfer::toDocument(m_stateWidgets);
     initExampleSessionMenu();
     updateViewAttackMode();
     // The hash type list arrives asynchronously, but the recipe row can only
@@ -297,10 +297,117 @@ MainWindow::MainWindow(QWidget *parent)
     }
 }
 
+// Every widget whose value the session stores or the command preview reads.
+// The order matches the old tree walk, so wrong-type notes do not move.
+void MainWindow::initStateWidgets()
+{
+    m_stateWidgets.lineEdits = {
+        ui->lineEdit_session,
+        ui->lineEdit_skip,
+        ui->lineEdit_limit,
+        ui->lineEdit_cache_path,
+        ui->lineEdit_cpu_affinity,
+        ui->lineEdit_backend_devices,
+        ui->lineEdit_opencl_device_types,
+        ui->lineEdit_outfile,
+        ui->lineEdit_outfile_format,
+        ui->lineEdit_potfile_path,
+        ui->lineEdit_hashfile,
+        ui->lineEdit_hash_recipe,
+        ui->lineEdit_encoding_from,
+        ui->lineEdit_encoding_to,
+        ui->lineEdit_association_settings,
+        ui->lineEdit_pcfg_ruleset_name,
+        ui->lineEdit_pcfg_scale,
+        ui->lineEdit_pcfg_costmax,
+        ui->lineEdit_pcfg_weights,
+        ui->lineEdit_pcfg_threads,
+        ui->lineEdit_pcfg_kbits,
+        ui->lineEdit_pcfg_maxword,
+        ui->lineEdit_pcfg_maxgain,
+        ui->lineEdit_pcfg_walk,
+        ui->lineEdit_pcfg_mask,
+        ui->lineEdit_pcfg_extra,
+        ui->lineEdit_table_identity,
+        ui->lineEdit_table_template,
+        ui->lineEdit_table_single,
+        ui->lineEdit_table_cap,
+        ui->lineEdit_table_maxperm,
+        ui->lineEdit_table_extra,
+        ui->lineEdit_feed,
+        ui->lineEdit_feed_argument,
+        ui->lineEdit_rulesfile_1,
+        ui->lineEdit_rulesfile_2,
+        ui->lineEdit_rulesfile_3,
+        ui->lineEdit_rule_left,
+        ui->lineEdit_rule_right,
+        ui->lineEdit_mask,
+        ui->lineEdit_custom_charset1,
+        ui->lineEdit_custom_charset2,
+        ui->lineEdit_custom_charset3,
+        ui->lineEdit_custom_charset4,
+        ui->lineEdit_command,
+    };
+
+    m_stateWidgets.checkBoxes = {
+        ui->checkBox_status,
+        ui->checkBox_force,
+        ui->checkBox_optimized_kernel,
+        ui->checkBox_speed_only,
+        ui->checkBox_hwmon_temp_abort,
+        ui->checkBox_outfile,
+        ui->checkBox_outfile_json,
+        ui->checkBox_potfile_disable,
+        ui->checkBox_hex_salt,
+        ui->checkBox_remove,
+        ui->checkBox_ignoreusername,
+        ui->checkBox_keep_guessing,
+        ui->checkBox_hex_wordlist,
+        ui->checkBox_rulesfile_1,
+        ui->checkBox_rulesfile_2,
+        ui->checkBox_rulesfile_3,
+        ui->checkBox_rules_concat,
+        ui->checkBox_increment,
+        ui->checkBox_increment_inverse,
+        ui->checkBox_custom_charset1,
+        ui->checkBox_custom_charset2,
+        ui->checkBox_custom_charset3,
+        ui->checkBox_custom_charset4,
+        ui->checkBox_hex_charset,
+    };
+
+    m_stateWidgets.comboBoxes = {
+        ui->comboBox_attack,
+        ui->comboBox_hash_type,
+    };
+
+    m_stateWidgets.radioButtons = {
+        ui->radioButton_use_rules_file,
+        ui->radioButton_generate_rules,
+    };
+
+    m_stateWidgets.spinBoxes = {
+        ui->spinBox_runtime,        ui->spinBox_status_timer,  ui->spinBox_hwmon_temp_abort,
+        ui->spinBox_generate_rules, ui->spinBox_increment_min, ui->spinBox_increment_max,
+    };
+
+    // The form has no double spin box; the list stays explicit for the next one.
+    m_stateWidgets.doubleSpinBoxes = {};
+
+    m_stateWidgets.listWidgets = {
+        ui->listWidget_wordlist,
+        ui->listWidget_pcfg_rulesets,
+        ui->listWidget_tables,
+        ui->listWidget_feed_arguments,
+    };
+}
+
 // The widgets' own setup: the completer, the list controllers, the input
 // validators and the help tooltips. No command wiring here.
 void MainWindow::configureWidgets()
 {
+    initStateWidgets();
+
     // The hash type list is searchable through a completer. It must be editable
     // before the completer is set - a completer on a non-editable combo is
     // refused - and NoInsert keeps a name the completer does not match from
@@ -501,6 +608,11 @@ void MainWindow::configureWidgets()
     ui->pushButton_copy_clipboard->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+C")));
 
     updatePathMonitorBasePaths();
+
+#ifndef NDEBUG
+    Q_ASSERT_X(stateWidgetNames(m_stateWidgets) == stateWidgetNames(collectStateWidgets(this)),
+               "MainWindow", "the widget registry does not match the window");
+#endif
 }
 
 void MainWindow::updatePathMonitorBasePaths()
@@ -521,9 +633,7 @@ void MainWindow::connectCommandSignals()
     m_commandTimer.setInterval(AppConstants::Hashcat::CommandPreviewDebounceMs);
     connect(&m_commandTimer, &QTimer::timeout, this, &MainWindow::commandChanged);
 
-    const StateWidgetLists widgets = collectStateWidgets(this);
-
-    for (QLineEdit *edit : widgets.lineEdits) {
+    for (QLineEdit *edit : m_stateWidgets.lineEdits) {
         // The preview is generated, not entered; the two staging fields
         // reach the command only through their Add buttons.
         if (edit == ui->lineEdit_command || edit == ui->lineEdit_feed_argument
@@ -532,19 +642,19 @@ void MainWindow::connectCommandSignals()
         }
         connect(edit, &QLineEdit::textChanged, this, &MainWindow::scheduleCommandChanged);
     }
-    for (QCheckBox *checkBox : widgets.checkBoxes) {
+    for (QCheckBox *checkBox : m_stateWidgets.checkBoxes) {
         connect(checkBox, &QAbstractButton::toggled, this, &MainWindow::commandChanged);
     }
-    for (QRadioButton *radioButton : widgets.radioButtons) {
+    for (QRadioButton *radioButton : m_stateWidgets.radioButtons) {
         connect(radioButton, &QAbstractButton::toggled, this, &MainWindow::commandChanged);
     }
-    for (QSpinBox *spinBox : widgets.spinBoxes) {
+    for (QSpinBox *spinBox : m_stateWidgets.spinBoxes) {
         connect(spinBox, &QSpinBox::valueChanged, this, &MainWindow::commandChanged);
     }
-    for (QDoubleSpinBox *spinBox : widgets.doubleSpinBoxes) {
+    for (QDoubleSpinBox *spinBox : m_stateWidgets.doubleSpinBoxes) {
         connect(spinBox, &QDoubleSpinBox::valueChanged, this, &MainWindow::commandChanged);
     }
-    for (QComboBox *comboBox : widgets.comboBoxes) {
+    for (QComboBox *comboBox : m_stateWidgets.comboBoxes) {
         if (comboBox == ui->comboBox_attack) {
             continue;
         }
@@ -1000,7 +1110,7 @@ QStringList MainWindow::applySessionFile(const StateFile::Document &document)
     QStringList notes;
     {
         const CommandSilence silence(*this);
-        notes = SessionTransfer::applyToWidgets(document, this, ignoredWidgets);
+        notes = SessionTransfer::applyToWidgets(document, m_stateWidgets, ignoredWidgets);
         const QString problem = restoreHashType(document.values);
         if (!problem.isEmpty()) {
             notes << problem;
@@ -1152,7 +1262,7 @@ void MainWindow::resetSessionTriggered()
     // at the end, not one per setter.
     {
         const CommandSilence silence(*this);
-        WidgetStateSerializer::applyToWidgets(m_defaultSnapshot.value(), this,
+        WidgetStateSerializer::applyToWidgets(m_defaultSnapshot.value(), m_stateWidgets,
                                               {AppConstants::Files::PreviewWidget});
         // A fresh form must not re-apply a hash type a session is still
         // waiting to deliver.
@@ -1581,7 +1691,7 @@ QString MainWindow::applyPendingHashType(int fallbackId, bool fromSession)
 // instead of the empty selection.
 QJsonObject MainWindow::sessionValues()
 {
-    QJsonObject values = SessionTransfer::toDocument(this);
+    QJsonObject values = SessionTransfer::toDocument(m_stateWidgets);
     const int pending = m_pendingHashTypeId;
     if (hasPendingHashType()) {
         values.insert(QStringLiteral("comboBox_hash_type"), pending);

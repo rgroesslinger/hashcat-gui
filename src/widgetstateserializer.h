@@ -6,12 +6,12 @@
 #ifndef WIDGETSTATESERIALIZER_H
 #define WIDGETSTATESERIALIZER_H
 
+#include "statewidgets.h"
+
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
 #include <QStringList>
-
-class QWidget;
 
 class WidgetStateSerializer : public QObject
 {
@@ -19,11 +19,11 @@ class WidgetStateSerializer : public QObject
 public:
     explicit WidgetStateSerializer(QObject *parent = nullptr);
 
-    // The widget state as a JSON object; the object names are the keys.
-    //
-    // The ignored widgets are left out: they hold something transient, like
-    // the command preview, which is rebuilt from the other values.
-    static QJsonObject toJson(const QWidget *widget, const QStringList &ignoredWidgets = {});
+    // The state of the registered widgets as a JSON object; the object names
+    // are the keys. The ignored widgets are left out: they hold something
+    // transient, like the command preview, which is rebuilt from the others.
+    static QJsonObject toJson(const StateWidgetLists &widgets,
+                              const QStringList &ignoredWidgets = {});
 
     // The values of a file that could not be applied to the widgets.
     struct ApplyResult {
@@ -40,7 +40,7 @@ public:
     // Applies a JSON object and reports the values that could not be applied.
     // The input is not modified: names are removed from a copy, so the caller
     // can still read the values afterwards (the hash type, for one).
-    static ApplyResult applyToWidgets(const QJsonObject &values, QWidget *widget,
+    static ApplyResult applyToWidgets(const QJsonObject &values, const StateWidgetLists &widgets,
                                       const QStringList &ignoredWidgets = {});
 };
 

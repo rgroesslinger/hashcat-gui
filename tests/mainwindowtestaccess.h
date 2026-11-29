@@ -38,6 +38,11 @@ struct MainWindowTestAccess {
         return window.collectHashcatOptions();
     }
 
+    static const StateWidgetLists &stateWidgets(MainWindow &window)
+    {
+        return window.m_stateWidgets;
+    }
+
     static QStringList generateArguments(MainWindow &window)
     {
         return window.generateArguments();

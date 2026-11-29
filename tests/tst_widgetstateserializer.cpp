@@ -75,6 +75,8 @@ struct Form {
         doubleSpinBox->setObjectName(QStringLiteral("doubleSpinBox_ratio"));
 
         listWidget->setObjectName(QStringLiteral("listWidget_wordlist"));
+
+        widgets = collectStateWidgets(&widget);
     }
 
     QWidget widget;
@@ -86,6 +88,7 @@ struct Form {
     QSpinBox *spinBox;
     QDoubleSpinBox *doubleSpinBox;
     QListWidget *listWidget;
+    StateWidgetLists widgets;
 };
 
 // Values no freshly built form holds, so a load that changes nothing is
@@ -115,10 +118,10 @@ void TestWidgetStateSerializer::roundTrip()
     Form source;
     fill(source);
 
-    const QJsonObject values = WidgetStateSerializer::toJson(&source.widget);
+    const QJsonObject values = WidgetStateSerializer::toJson(source.widgets);
 
     Form restored;
-    WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+    WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     QCOMPARE(restored.lineEdit->text(), QStringLiteral("-m 0 --quiet"));
     QCOMPARE(restored.checkBox->isChecked(), true);
@@ -143,7 +146,7 @@ void TestWidgetStateSerializer::comboBoxIdentifiersSurviveAShiftedList()
     source.comboBoxWithData->setCurrentIndex(1); // NTLM, id 1000
 
     // The values hold the id, not the position...
-    const QJsonObject values = WidgetStateSerializer::toJson(&source.widget);
+    const QJsonObject values = WidgetStateSerializer::toJson(source.widgets);
     QCOMPARE(values.value(QStringLiteral("comboBox_hash_type")).toInt(), 1000);
 
     // ... and a list that has grown in front of it still selects the same
@@ -154,7 +157,7 @@ void TestWidgetStateSerializer::comboBoxIdentifiersSurviveAShiftedList()
     restored.comboBoxWithData->addItem(QStringLiteral("MD5"), 0U);
     restored.comboBoxWithData->addItem(QStringLiteral("NTLM"), 1000U);
 
-    WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+    WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     QCOMPARE(restored.comboBoxWithData->currentIndex(), 2);
     QCOMPARE(restored.comboBoxWithData->currentData().toUInt(), 1000U);
@@ -166,11 +169,11 @@ void TestWidgetStateSerializer::comboBoxWithoutDataIsStoredByItsIndex()
     Form source;
     source.comboBox->setCurrentIndex(1); // "Deutsch"
 
-    const QJsonObject values = WidgetStateSerializer::toJson(&source.widget);
+    const QJsonObject values = WidgetStateSerializer::toJson(source.widgets);
     QCOMPARE(values.value(QStringLiteral("comboBox_language")).toInt(), 1);
 
     Form restored;
-    WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+    WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     QCOMPARE(restored.comboBox->currentIndex(), 1);
     QCOMPARE(restored.comboBox->currentText(), QStringLiteral("Deutsch"));
@@ -190,7 +193,7 @@ void TestWidgetStateSerializer::comboBoxIdentifierIsNotMatchedByText()
     restored.comboBoxWithData->addItem(QStringLiteral("MD5"), 0U);
     restored.comboBoxWithData->setCurrentIndex(1); // MD5, id 0
 
-    WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+    WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     // The identifier 1 is unknown, so nothing changes - even though an entry
     // displays "1".
@@ -209,7 +212,7 @@ void TestWidgetStateSerializer::anUnknownIdentifierChangesNothing()
     Form restored;
     restored.comboBoxWithData->setCurrentIndex(1); // NTLM
 
-    WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+    WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     QCOMPARE(restored.comboBoxWithData->currentIndex(), 1);
     QCOMPARE(restored.comboBoxWithData->currentData().toUInt(), 1000U);
@@ -227,10 +230,10 @@ void TestWidgetStateSerializer::nonAsciiValuesSurviveTheValues()
     auto *item = new QListWidgetItem(entry, source.listWidget);
     item->setCheckState(Qt::Checked);
 
-    const QJsonObject values = WidgetStateSerializer::toJson(&source.widget);
+    const QJsonObject values = WidgetStateSerializer::toJson(source.widgets);
 
     Form restored;
-    WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+    WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     QCOMPARE(restored.lineEdit->text(), text);
     QCOMPARE(restored.listWidget->count(), 1);
@@ -246,7 +249,7 @@ void TestWidgetStateSerializer::ignoredWidgetsAreNotSaved()
     fill(source);
 
     const QJsonObject values =
-        WidgetStateSerializer::toJson(&source.widget, {QStringLiteral("lineEdit_command")});
+        WidgetStateSerializer::toJson(source.widgets, {QStringLiteral("lineEdit_command")});
 
     QVERIFY(!values.contains(QStringLiteral("lineEdit_command")));
     QVERIFY(!values.contains(QStringLiteral("-m 0 --quiet")));
@@ -260,11 +263,11 @@ void TestWidgetStateSerializer::ignoredWidgetsAreNotRestored()
     Form source;
     fill(source);
 
-    const QJsonObject values = WidgetStateSerializer::toJson(&source.widget);
+    const QJsonObject values = WidgetStateSerializer::toJson(source.widgets);
 
     Form target;
     target.lineEdit->setText(QStringLiteral("keep me"));
-    WidgetStateSerializer::applyToWidgets(values, &target.widget,
+    WidgetStateSerializer::applyToWidgets(values, target.widgets,
                                           {QStringLiteral("lineEdit_command")});
 
     QCOMPARE(target.lineEdit->text(), QStringLiteral("keep me"));
@@ -281,7 +284,7 @@ void TestWidgetStateSerializer::theEditorsOfTheSpinBoxesAreNotSaved()
     Form source;
     fill(source);
 
-    const QJsonObject values = WidgetStateSerializer::toJson(&source.widget);
+    const QJsonObject values = WidgetStateSerializer::toJson(source.widgets);
 
     for (auto it = values.constBegin(); it != values.constEnd(); ++it) {
         QVERIFY2(
@@ -304,7 +307,7 @@ void TestWidgetStateSerializer::theEditorsOfTheSpinBoxesAreNotRestored()
     restored.doubleSpinBox->setValue(2.5);
 
     const WidgetStateSerializer::ApplyResult result =
-        WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+        WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     QCOMPARE(result.unknownKeys, QStringList{QStringLiteral("qt_spinbox_lineedit")});
     QVERIFY(result.wrongTypes.isEmpty());
@@ -322,7 +325,7 @@ void TestWidgetStateSerializer::aValueNoWidgetClaimedIsReported()
 
     Form restored;
     const WidgetStateSerializer::ApplyResult result =
-        WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+        WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     QCOMPARE(result.unknownKeys, QStringList{QStringLiteral("lineEdit_fromTheFuture")});
     QVERIFY(result.wrongTypes.isEmpty());
@@ -346,7 +349,7 @@ void TestWidgetStateSerializer::aValueOfTheWrongTypeIsNotApplied()
     restored.lineEdit->setText(QStringLiteral("keep me"));
 
     const WidgetStateSerializer::ApplyResult result =
-        WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+        WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     // The widgets are walked by type, so the names come in that order.
     QCOMPARE(result.wrongTypes,
@@ -372,7 +375,7 @@ void TestWidgetStateSerializer::aFractionalNumberIsNotAppliedToASpinBox()
     restored.spinBox->setValue(32);
 
     const WidgetStateSerializer::ApplyResult result =
-        WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+        WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     QCOMPARE(result.wrongTypes, QStringList{QStringLiteral("spinBox_runtime")});
     QVERIFY(result.unknownKeys.isEmpty());
@@ -396,7 +399,7 @@ void TestWidgetStateSerializer::aListWithAMalformedEntryIsNotApplied()
     kept->setCheckState(Qt::Checked);
 
     const WidgetStateSerializer::ApplyResult result =
-        WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+        WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     QCOMPARE(result.wrongTypes, QStringList{QStringLiteral("listWidget_wordlist")});
     QVERIFY(result.unknownKeys.isEmpty());
@@ -418,7 +421,7 @@ void TestWidgetStateSerializer::aListWithMalformedFieldsIsNotApplied()
     kept->setCheckState(Qt::Checked);
 
     const WidgetStateSerializer::ApplyResult result =
-        WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+        WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     QCOMPARE(result.wrongTypes, QStringList{QStringLiteral("listWidget_wordlist")});
     QCOMPARE(restored.listWidget->count(), 1);
@@ -432,10 +435,10 @@ void TestWidgetStateSerializer::theInputIsNotModified()
     Form source;
     fill(source);
 
-    const QJsonObject values = WidgetStateSerializer::toJson(&source.widget);
+    const QJsonObject values = WidgetStateSerializer::toJson(source.widgets);
 
     Form restored;
-    WidgetStateSerializer::applyToWidgets(values, &restored.widget);
+    WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
     QCOMPARE(values.value(QStringLiteral("comboBox_hash_type")).toInt(), 1000);
     QCOMPARE(values.value(QStringLiteral("lineEdit_command")).toString(),

@@ -84,6 +84,7 @@ private slots:
     void exampleSessionsCoverEveryAttackMode();
     void exampleSessionFilesAreValid();
     void exampleSessionsProduceTheGoldenArguments();
+    void stateWidgetRegistryCoversTheForm();
     void loadExampleSessionNeedsAConfirmation();
     void loadExampleSessionAppliesTheBundledSession();
     void loadExampleSessionUnpacksItsDataFiles();
@@ -479,8 +480,8 @@ void TestMainWindow::exampleSessionFilesAreValid()
         // A widget added later must be added to every example as well, or
         // loading one would leave that widget at whatever the user had in the
         // form.
-        const QJsonObject state =
-            WidgetStateSerializer::toJson(&window, {AppConstants::Files::PreviewWidget});
+        const QJsonObject state = WidgetStateSerializer::toJson(
+            MainWindowTestAccess::stateWidgets(window), {AppConstants::Files::PreviewWidget});
         QStringList missing;
         for (auto it = state.constBegin(); it != state.constEnd(); ++it) {
             if (!document.values.contains(it.key())) {
@@ -559,6 +560,31 @@ void TestMainWindow::exampleSessionsProduceTheGoldenArguments()
     seen.sort();
     expectedKeys.sort();
     QCOMPARE(seen, expectedKeys);
+}
+
+// A widget added to the form without a registry entry would disappear from
+// both the session and the command wiring in a release build.
+void TestMainWindow::stateWidgetRegistryCoversTheForm()
+{
+    MainWindow window;
+    const StateWidgetLists expected = collectStateWidgets(&window);
+    const StateWidgetLists &actual = MainWindowTestAccess::stateWidgets(window);
+    const auto names = [](const auto &list) {
+        QStringList result;
+        for (const auto *widget : list) {
+            result << widget->objectName();
+        }
+        return result;
+    };
+
+    // Order matters: the notes for several wrong-typed values follow it.
+    QCOMPARE(names(actual.lineEdits), names(expected.lineEdits));
+    QCOMPARE(names(actual.checkBoxes), names(expected.checkBoxes));
+    QCOMPARE(names(actual.comboBoxes), names(expected.comboBoxes));
+    QCOMPARE(names(actual.radioButtons), names(expected.radioButtons));
+    QCOMPARE(names(actual.spinBoxes), names(expected.spinBoxes));
+    QCOMPARE(names(actual.doubleSpinBoxes), names(expected.doubleSpinBoxes));
+    QCOMPARE(names(actual.listWidgets), names(expected.listWidgets));
 }
 
 // Like a reset, loading an example throws away the session in the form, so
@@ -1247,8 +1273,8 @@ void TestMainWindow::missingWordlistsAreMarked()
     QCOMPARE(missing->text(), missingPath);
     QCOMPARE(MainWindowTestAccess::collectHashcatOptions(window).wordlists,
              (QStringList{presentPath, missingPath, directoryPath}));
-    const QJsonObject values =
-        WidgetStateSerializer::toJson(&window, {AppConstants::Files::PreviewWidget});
+    const QJsonObject values = WidgetStateSerializer::toJson(
+        MainWindowTestAccess::stateWidgets(window), {AppConstants::Files::PreviewWidget});
     const QJsonArray items = values.value(QStringLiteral("listWidget_wordlist")).toArray();
     QCOMPARE(items.size(), 3);
     QCOMPARE(items.at(1).toObject().value(QStringLiteral("text")).toString(), missingPath);
@@ -2164,9 +2190,9 @@ void TestMainWindow::textEditsDebounceButTogglesAreImmediate()
     QCOMPARE(rebuilds(), afterText + 1);
 }
 
-// The wiring loop and the serializer share one walk: every command widget
-// it connects has to reach the preview, and the excluded ones are the
-// preview itself, the two staging fields and the attack combo's own slot.
+// The command wiring reads the same registry as the serializer: every command
+// widget has to reach the preview, except the preview itself, the two staging
+// fields and the attack combo's own slot.
 void TestMainWindow::everyCommandWidgetReachesThePreview()
 {
     // A configured path keeps the constructor from queueing the settings
@@ -2181,7 +2207,7 @@ void TestMainWindow::everyCommandWidgetReachesThePreview()
     ui->comboBox_hash_type->addItem(QStringLiteral("0 | MD5"), 0);
     ui->comboBox_hash_type->addItem(QStringLiteral("1000 | NTLM"), 1000);
 
-    const StateWidgetLists widgets = collectStateWidgets(&window);
+    const StateWidgetLists widgets = MainWindowTestAccess::stateWidgets(window);
     const auto rebuilds = [&window] { return MainWindowTestAccess::previewRebuilds(window); };
     int touched = 0;
 

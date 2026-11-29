@@ -14,6 +14,7 @@
 #include "pathlistcontroller.h"
 #include "potfilecheck.h"
 #include "statefile.h"
+#include "statewidgets.h"
 
 #include <QAbstractButton>
 #include <QComboBox>
@@ -136,6 +137,11 @@ private:
 
     Ui::MainWindow *ui;
 
+    // The widgets the serializer and the command wiring use. Filled once in
+    // configureWidgets(); not every command widget is persisted and vice
+    // versa, so the two callers still skip their own names.
+    StateWidgetLists m_stateWidgets;
+
     // The attack mode's face on the form; constructed with the ui, applied
     // on every mode change and once per mode by the envelope measurement.
     AttackModeView m_attackModeView;
@@ -154,6 +160,7 @@ private:
 
     // The constructor's halves: widget setup and the four connection groups.
     void configureWidgets();
+    void initStateWidgets();
     void connectCommandSignals();
     void connectActionSignals();
     void connectListSignals();
