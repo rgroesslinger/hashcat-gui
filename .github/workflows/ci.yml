@@ -17,10 +17,10 @@ jobs:
         compiler: [linux-gcc, linux-clang, windows-gcc, windows-clang]
         include:
           - compiler: linux-gcc
-            runs-on: ubuntu-26.04
+            runs-on: ubuntu-latest
             cxx: g++
           - compiler: linux-clang
-            runs-on: ubuntu-26.04
+            runs-on: ubuntu-latest
             cxx: clang++
           - compiler: windows-gcc
             runs-on: windows-latest
@@ -97,7 +97,7 @@ jobs:
   # Leak detection stays off - Qt and the platform plugins keep allocations
   # alive past main(), which is not this code's leak to report.
   sanitizers:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     env:
       CMAKE_BUILD_PARALLEL_LEVEL: 4
       CTEST_PARALLEL_LEVEL: 4
