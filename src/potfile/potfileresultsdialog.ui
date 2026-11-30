@@ -38,66 +38,7 @@
     <widget class="PotfileTableView" name="table_view"/>
    </item>
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout_buttons">
-     <item>
-      <widget class="QPushButton" name="pushButton_statistics">
-       <property name="enabled">
-        <bool>false</bool>
-       </property>
-       <property name="text">
-        <string>&amp;Statistics…</string>
-       </property>
-       <property name="toolTip">
-        <string>Show aggregate password statistics for the visible results.</string>
-       </property>
-       <property name="autoDefault">
-        <bool>false</bool>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushButton_export">
-       <property name="enabled">
-        <bool>false</bool>
-       </property>
-       <property name="text">
-        <string>&amp;Export…</string>
-       </property>
-       <property name="toolTip">
-        <string>Export the visible results as CSV, TSV or JSON.</string>
-       </property>
-       <property name="autoDefault">
-        <bool>false</bool>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <spacer name="horizontalSpacer">
-       <property name="orientation">
-        <enum>Qt::Horizontal</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>40</width>
-         <height>20</height>
-        </size>
-       </property>
-      </spacer>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushButton_close">
-       <property name="toolTip">
-        <string>Close the dialog.</string>
-       </property>
-       <property name="text">
-        <string>&amp;Close</string>
-       </property>
-       <property name="default">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-    </layout>
+    <widget class="QDialogButtonBox" name="buttonBox"/>
    </item>
   </layout>
  </widget>

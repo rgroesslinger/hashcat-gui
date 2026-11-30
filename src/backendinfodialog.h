@@ -12,6 +12,8 @@
 #include <QFutureWatcher>
 #include <memory>
 
+class QPushButton;
+
 namespace Ui
 {
 class BackendInfoDialog;
@@ -35,9 +37,11 @@ public:
     BackendInfoDialog(BackendInfoDialog &&) = delete;
     BackendInfoDialog &operator=(BackendInfoDialog &&) = delete;
 
+    void reject() override;
+
 private slots:
     void refreshClicked();
-    void cancelClicked();
+    void stopClicked();
 
 private:
     void setBusy(bool busy);
@@ -45,6 +49,8 @@ private:
 
     Ui::BackendInfoDialog *ui;
     Query m_query;
+    QPushButton *m_refreshButton = nullptr;
+    QPushButton *m_stopButton = nullptr;
     std::unique_ptr<QFutureWatcher<HashcatResult>> m_watcher;
     HashcatRunner::CancelToken m_cancel;
 };

@@ -135,8 +135,10 @@ AboutDialog::AboutDialog(UpdateChecker *checker, QWidget *parent, HashcatRunner:
     // OK is the response of the dialog, so it gets the standard role: Enter
     // presses it and the dialog accepts. Copy details stays a plain button on
     // the other side - it acts on the dialog, it does not close it.
-    QPushButton *okButton = ui->buttonBox->addButton(tr("OK"), QDialogButtonBox::AcceptRole);
+    ui->buttonBox->setStandardButtons(QDialogButtonBox::Ok);
+    QPushButton *okButton = ui->buttonBox->button(QDialogButtonBox::Ok);
     okButton->setObjectName(QStringLiteral("pushButton_ok"));
+    okButton->setText(tr("OK"));
     okButton->setDefault(true);
 
     connect(ui->buttonBox, &QDialogButtonBox::accepted, this, &QDialog::accept);

@@ -87,6 +87,7 @@ private slots:
     void malformedLinesAreReportedInTheStatus();
     void showFailedUsesSetResult();
     void zeroCrackedShowsTheEmptyStateHint();
+    void closeButtonRejectsTheDialog();
     void filterHidesRowsFromExportAndStatistics();
     void totalsUseLocaleGrouping();
 };
@@ -401,6 +402,15 @@ void TestPotfileResultsDialog::malformedLinesAreReportedInTheStatus()
     QVERIFY(label(dialog, QStringLiteral("label_status"))
                 ->text()
                 .contains(QStringLiteral("1 unreadable result line skipped.")));
+}
+
+void TestPotfileResultsDialog::closeButtonRejectsTheDialog()
+{
+    PotfileResultsDialog dialog;
+    auto *close = button(dialog, QStringLiteral("pushButton_close"));
+    QVERIFY(close);
+    close->click();
+    QCOMPARE(dialog.result(), int(QDialog::Rejected));
 }
 
 void TestPotfileResultsDialog::filterHidesRowsFromExportAndStatistics()

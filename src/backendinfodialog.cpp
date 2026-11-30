@@ -11,6 +11,7 @@
 #include "settingsmanager.h"
 #include "ui_backendinfodialog.h"
 
+#include <QDialogButtonBox>
 #include <QFontDatabase>
 #include <QFutureWatcher>
 #include <QKeySequence>
@@ -29,18 +30,39 @@ BackendInfoDialog::BackendInfoDialog(QWidget *parent, Query query)
     ui->label_status->setTextFormat(Qt::PlainText);
     ui->plainTextEdit_output->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
 
-    ui->pushButton_refresh->setShortcut(QKeySequence(QStringLiteral("F5")));
-    connect(ui->pushButton_refresh, &QPushButton::clicked, this,
-            &BackendInfoDialog::refreshClicked);
-    connect(ui->pushButton_cancel, &QPushButton::clicked, this, &BackendInfoDialog::cancelClicked);
-    connect(ui->pushButton_copy, &QPushButton::clicked, this, [this] {
+    m_refreshButton = ui->buttonBox->addButton(tr("&Refresh"), QDialogButtonBox::ActionRole);
+    m_refreshButton->setObjectName(QStringLiteral("pushButton_refresh"));
+    m_refreshButton->setToolTip(tr("Query hashcat again for backend information."));
+    m_refreshButton->setAutoDefault(false);
+    m_refreshButton->setShortcut(QKeySequence(QStringLiteral("F5")));
+
+    m_stopButton = ui->buttonBox->addButton(tr("&Stop"), QDialogButtonBox::ActionRole);
+    m_stopButton->setObjectName(QStringLiteral("pushButton_stop"));
+    m_stopButton->setToolTip(tr("Stop the running query."));
+    m_stopButton->setAutoDefault(false);
+    m_stopButton->setEnabled(false);
+
+    QPushButton *copyButton = ui->buttonBox->addButton(tr("&Copy"), QDialogButtonBox::ActionRole);
+    copyButton->setObjectName(QStringLiteral("pushButton_copy"));
+    copyButton->setToolTip(tr("Copy the backend information to the clipboard."));
+    copyButton->setAutoDefault(false);
+
+    QPushButton *closeButton = ui->buttonBox->addButton(QDialogButtonBox::Close);
+    closeButton->setObjectName(QStringLiteral("pushButton_close"));
+    closeButton->setText(tr("Cl&ose"));
+    closeButton->setToolTip(tr("Close the dialog."));
+    closeButton->setDefault(true);
+
+    connect(m_refreshButton, &QPushButton::clicked, this, &BackendInfoDialog::refreshClicked);
+    connect(m_stopButton, &QPushButton::clicked, this, &BackendInfoDialog::stopClicked);
+    connect(copyButton, &QPushButton::clicked, this, [this] {
         ui->plainTextEdit_output->selectAll();
         ui->plainTextEdit_output->copy();
         QTextCursor cursor = ui->plainTextEdit_output->textCursor();
         cursor.clearSelection();
         ui->plainTextEdit_output->setTextCursor(cursor);
     });
-    connect(ui->pushButton_close, &QPushButton::clicked, this, &QDialog::accept);
+    connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &BackendInfoDialog::reject);
 
     refreshClicked();
 }
@@ -108,7 +130,15 @@ void BackendInfoDialog::refreshClicked()
         m_query(resolved, args, AppConstants::Hashcat::BackendInfoTimeoutMs, m_cancel));
 }
 
-void BackendInfoDialog::cancelClicked()
+void BackendInfoDialog::reject()
+{
+    if (m_cancel) {
+        m_cancel->store(true);
+    }
+    QDialog::reject();
+}
+
+void BackendInfoDialog::stopClicked()
 {
     if (m_cancel) {
         m_cancel->store(true);
@@ -120,8 +150,8 @@ void BackendInfoDialog::cancelClicked()
 
 void BackendInfoDialog::setBusy(bool busy)
 {
-    ui->pushButton_refresh->setEnabled(!busy);
-    ui->pushButton_cancel->setEnabled(busy);
+    m_refreshButton->setEnabled(!busy);
+    m_stopButton->setEnabled(busy);
 }
 
 void BackendInfoDialog::showMessage(const QString &message)

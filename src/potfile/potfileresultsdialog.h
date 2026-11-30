@@ -12,6 +12,8 @@
 #include <QDialog>
 #include <QString>
 
+class QPushButton;
+
 namespace Ui
 {
 class PotfileResultsDialog;
@@ -50,6 +52,8 @@ private:
     [[nodiscard]] QList<PotfileExporter::Row> resultRows() const;
 
     Ui::PotfileResultsDialog *ui;
+    QPushButton *m_exportButton = nullptr;
+    QPushButton *m_statisticsButton = nullptr;
     PotfileCheckResult m_result;
     QString m_modeName;
     QString m_potfilePath;

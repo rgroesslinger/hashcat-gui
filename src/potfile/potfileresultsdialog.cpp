@@ -14,6 +14,7 @@
 #include "textutils.h"
 #include "ui_potfileresultsdialog.h"
 
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QPushButton>
 
@@ -25,7 +26,6 @@ PotfileResultsDialog::PotfileResultsDialog(QWidget *parent)
 {
     ui->setupUi(this);
 
-    m_exportToolTip = ui->pushButton_export->toolTip();
     ui->label_note->setTextFormat(Qt::PlainText);
     ui->label_status->setTextFormat(Qt::PlainText);
     ui->label_status->setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -38,11 +38,30 @@ PotfileResultsDialog::PotfileResultsDialog(QWidget *parent)
         updateButtons();
     });
 
-    connect(ui->pushButton_export, &QPushButton::clicked, this,
-            &PotfileResultsDialog::exportClicked);
-    connect(ui->pushButton_statistics, &QPushButton::clicked, this,
+    m_statisticsButton = ui->buttonBox->addButton(tr("&Statistics…"), QDialogButtonBox::ActionRole);
+    m_statisticsButton->setObjectName(QStringLiteral("pushButton_statistics"));
+    m_statisticsButton->setToolTip(
+        tr("Show aggregate password statistics for the visible results."));
+    m_statisticsButton->setAutoDefault(false);
+    m_statisticsButton->setEnabled(false);
+
+    m_exportButton = ui->buttonBox->addButton(tr("&Export…"), QDialogButtonBox::ActionRole);
+    m_exportButton->setObjectName(QStringLiteral("pushButton_export"));
+    m_exportToolTip = tr("Export the visible results as CSV, TSV or JSON.");
+    m_exportButton->setToolTip(m_exportToolTip);
+    m_exportButton->setAutoDefault(false);
+    m_exportButton->setEnabled(false);
+
+    QPushButton *closeButton = ui->buttonBox->addButton(QDialogButtonBox::Close);
+    closeButton->setObjectName(QStringLiteral("pushButton_close"));
+    closeButton->setText(tr("Cl&ose"));
+    closeButton->setToolTip(tr("Close the dialog."));
+    closeButton->setDefault(true);
+
+    connect(m_exportButton, &QPushButton::clicked, this, &PotfileResultsDialog::exportClicked);
+    connect(m_statisticsButton, &QPushButton::clicked, this,
             &PotfileResultsDialog::statisticsClicked);
-    connect(ui->pushButton_close, &QPushButton::clicked, this, &QDialog::accept);
+    connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
     clearView();
 }
@@ -234,8 +253,8 @@ void PotfileResultsDialog::updateButtons()
     // Export writes the real plaintexts even while the table masks them.
     const bool exportable =
         hasRows && (ui->table_view->isRevealed() || !ui->table_view->canReveal());
-    ui->pushButton_export->setEnabled(exportable);
-    ui->pushButton_export->setToolTip(
-        exportable ? m_exportToolTip : tr("Reveal plaintexts to export the real values."));
-    ui->pushButton_statistics->setEnabled(hasRows);
+    m_exportButton->setEnabled(exportable);
+    m_exportButton->setToolTip(exportable ? m_exportToolTip
+                                          : tr("Reveal plaintexts to export the real values."));
+    m_statisticsButton->setEnabled(hasRows);
 }

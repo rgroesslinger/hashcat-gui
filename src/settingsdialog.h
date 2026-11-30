@@ -55,7 +55,6 @@ private slots:
     void openFolderClicked();
     void openSessionFolderClicked();
     void saveClicked();
-    void cancelClicked();
 
 private:
     // Where a value comes from. A stored value the dialog no longer offers

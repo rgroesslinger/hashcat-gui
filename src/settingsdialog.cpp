@@ -141,12 +141,14 @@ SettingsDialog::SettingsDialog(QWidget *parent, HashcatRunner::Query query)
 
     // The buttons of the dialog: Save is what Enter triggers and Cancel what
     // Esc triggers.
-    QPushButton *saveButton = ui->buttonBox->addButton(tr("Save"), QDialogButtonBox::AcceptRole);
+    ui->buttonBox->setStandardButtons(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
+    QPushButton *saveButton = ui->buttonBox->button(QDialogButtonBox::Save);
     saveButton->setObjectName(QStringLiteral("pushButton_save"));
+    saveButton->setText(tr("Save"));
     saveButton->setDefault(true);
-    QPushButton *cancelButton =
-        ui->buttonBox->addButton(tr("Cancel"), QDialogButtonBox::RejectRole);
+    QPushButton *cancelButton = ui->buttonBox->button(QDialogButtonBox::Cancel);
     cancelButton->setObjectName(QStringLiteral("pushButton_cancel"));
+    cancelButton->setText(tr("Cancel"));
 
     connect(&m_versionProbe, &HashcatVersionProbe::resultReady, this,
             &SettingsDialog::applyVersionVerdict);
@@ -160,7 +162,7 @@ SettingsDialog::SettingsDialog(QWidget *parent, HashcatRunner::Query query)
     connect(ui->pushButton_open_session_folder, &QPushButton::clicked, this,
             &SettingsDialog::openSessionFolderClicked);
     connect(ui->buttonBox, &QDialogButtonBox::accepted, this, &SettingsDialog::saveClicked);
-    connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &SettingsDialog::cancelClicked);
+    connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
     // Both rows say what is missing as the user edits them, not only at launch.
     connect(ui->lineEdit_hc_path, &QLineEdit::textChanged, this,
@@ -740,9 +742,4 @@ bool SettingsDialog::recoverMalformedSettingsFile()
     moved.setTextFormat(Qt::PlainText);
     moved.exec();
     return true;
-}
-
-void SettingsDialog::cancelClicked()
-{
-    reject();
 }

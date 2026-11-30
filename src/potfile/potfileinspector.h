@@ -16,6 +16,7 @@
 #include <memory>
 
 class QCloseEvent;
+class QPushButton;
 
 namespace Ui
 {
@@ -65,6 +66,8 @@ private:
     [[nodiscard]] QString absolutePath(const QString &path) const;
 
     Ui::PotfileInspectorDialog *ui;
+    QPushButton *m_exportButton = nullptr;
+    QPushButton *m_statisticsButton = nullptr;
     std::unique_ptr<QFutureWatcher<PotfileParser::Result>> m_watcher;
     HashcatRunner::CancelToken m_cancel;
     PotfileParser::Result m_result;

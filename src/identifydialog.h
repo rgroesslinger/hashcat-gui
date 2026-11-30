@@ -20,6 +20,7 @@
 
 class QCloseEvent;
 class QKeyEvent;
+class QPushButton;
 class QTimer;
 class QTreeWidgetItem;
 
@@ -75,9 +76,8 @@ protected:
 private slots:
     void browseClicked();
     void identifyClicked();
-    void cancelClicked();
+    void stopClicked();
     void applyClicked();
-    void closeClicked();
 
 private:
     void setBusy(bool busy);
@@ -91,6 +91,8 @@ private:
     Ui::IdentifyDialog *ui;
     Query m_query;
     ApplyHandler m_applyHandler;
+    QPushButton *m_applyButton = nullptr;
+    QPushButton *m_stopButton = nullptr;
     std::unique_ptr<QFutureWatcher<HashcatResult>> m_watcher;
     HashcatRunner::CancelToken m_cancel;
     QString m_originalInput;

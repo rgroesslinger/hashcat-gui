@@ -13,6 +13,7 @@
 #include "settingsmanager.h"
 #include "ui_identifydialog.h"
 
+#include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QFutureWatcher>
 #include <QHeaderView>
@@ -93,18 +94,37 @@ IdentifyDialog::IdentifyDialog(QWidget *parent, Query query)
         ui->label_elapsed->setText(tr("Elapsed: %1 s").arg(m_queryClock.elapsed() / 1000));
     });
 
+    m_applyButton = ui->buttonBox->addButton(QDialogButtonBox::Ok);
+    m_applyButton->setObjectName(QStringLiteral("pushButton_apply"));
+    m_applyButton->setText(tr("Apply mode to attack"));
+    m_applyButton->setToolTip(tr("Use the selected hash type in the attack."));
+    m_applyButton->setAutoDefault(false);
+    m_applyButton->setEnabled(false);
+
+    m_stopButton = ui->buttonBox->addButton(tr("&Stop"), QDialogButtonBox::ActionRole);
+    m_stopButton->setObjectName(QStringLiteral("pushButton_stop"));
+    m_stopButton->setToolTip(tr("Stop the running identification."));
+    m_stopButton->setAutoDefault(false);
+    m_stopButton->setEnabled(false);
+
+    QPushButton *closeButton = ui->buttonBox->addButton(QDialogButtonBox::Close);
+    closeButton->setObjectName(QStringLiteral("pushButton_close"));
+    closeButton->setText(tr("Cl&ose"));
+    closeButton->setToolTip(tr("Close the dialog."));
+    closeButton->setAutoDefault(false);
+
     connect(ui->pushButton_browse, &QPushButton::clicked, this, &IdentifyDialog::browseClicked);
     connect(ui->pushButton_identify, &QPushButton::clicked, this, &IdentifyDialog::identifyClicked);
-    connect(ui->pushButton_cancel, &QPushButton::clicked, this, &IdentifyDialog::cancelClicked);
-    connect(ui->pushButton_apply, &QPushButton::clicked, this, &IdentifyDialog::applyClicked);
-    connect(ui->pushButton_close, &QPushButton::clicked, this, &IdentifyDialog::closeClicked);
+    connect(m_stopButton, &QPushButton::clicked, this, &IdentifyDialog::stopClicked);
+    // Apply accepts the dialog when the handler succeeds.
+    connect(ui->buttonBox, &QDialogButtonBox::accepted, this, &IdentifyDialog::applyClicked);
+    connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &IdentifyDialog::reject);
     connect(ui->lineEdit_input, &HashInputLineEdit::multiLinePasteRejected, this, [this] {
         showMessage(
             tr("Multiple lines pasted. Use Browse to select a hash file, or paste one hash."));
     });
     connect(ui->treeWidget_results, &QTreeWidget::itemSelectionChanged, this, [this] {
-        ui->pushButton_apply->setEnabled(m_hasResults
-                                         && ui->treeWidget_results->currentItem() != nullptr);
+        m_applyButton->setEnabled(m_hasResults && ui->treeWidget_results->currentItem() != nullptr);
     });
     // Stale results would apply an old mode to a new hash. A rejected paste
     // is undone within the same event turn, so judge the settled text against
@@ -120,7 +140,7 @@ IdentifyDialog::IdentifyDialog(QWidget *parent, Query query)
                 }
                 m_hasResults = false;
                 ui->treeWidget_results->clear();
-                ui->pushButton_apply->setEnabled(false);
+                m_applyButton->setEnabled(false);
                 showMessage(tr("Input changed. Identify it again."));
             },
             Qt::QueuedConnection);
@@ -193,7 +213,7 @@ void IdentifyDialog::identifyClicked()
 
     m_hasResults = false;
     ui->treeWidget_results->clear();
-    ui->pushButton_apply->setEnabled(false);
+    m_applyButton->setEnabled(false);
     showMessage(tr("Identifying hash…"));
     setBusy(true);
 
@@ -233,7 +253,7 @@ void IdentifyDialog::showResults(const QList<HashcatInfoParser::IdentifiedHashMo
     m_hasResults = !matches.isEmpty();
     ui->treeWidget_results->setSortingEnabled(false);
     ui->treeWidget_results->clear();
-    ui->pushButton_apply->setEnabled(false);
+    m_applyButton->setEnabled(false);
     if (matches.isEmpty()) {
         showMessage(tr("No hash modes match this structure."));
         return;
@@ -271,13 +291,13 @@ void IdentifyDialog::showResults(const QList<HashcatInfoParser::IdentifiedHashMo
     }
 }
 
-void IdentifyDialog::cancelClicked()
+void IdentifyDialog::stopClicked()
 {
     cancelQuery();
     // The finished handler re-enables Identify once the runner has killed and
     // reaped the process. Re-enabling now would let a second query hit
     // hashcat's single-instance pid lock while this one is still alive.
-    ui->pushButton_cancel->setEnabled(false);
+    m_stopButton->setEnabled(false);
     showMessage(tr("Cancelling…"));
 }
 
@@ -294,12 +314,6 @@ void IdentifyDialog::applyClicked()
     if (m_applyHandler(item->data(0, Qt::UserRole).toInt(), inputText)) {
         accept();
     }
-}
-
-void IdentifyDialog::closeClicked()
-{
-    cancelQuery();
-    accept();
 }
 
 void IdentifyDialog::closeEvent(QCloseEvent *event)
@@ -335,9 +349,9 @@ void IdentifyDialog::setBusy(bool busy)
     ui->lineEdit_input->setDisabled(busy);
     ui->pushButton_browse->setDisabled(busy);
     ui->pushButton_identify->setEnabled(!busy);
-    ui->pushButton_cancel->setEnabled(busy);
-    ui->pushButton_apply->setEnabled(!busy && m_hasResults
-                                     && ui->treeWidget_results->currentItem() != nullptr);
+    m_stopButton->setEnabled(busy);
+    m_applyButton->setEnabled(!busy && m_hasResults
+                              && ui->treeWidget_results->currentItem() != nullptr);
     ui->progressBar_busy->setVisible(busy);
     ui->label_elapsed->setVisible(busy);
     if (busy) {
@@ -356,8 +370,8 @@ void IdentifyDialog::showMessage(const QString &message)
 
 void IdentifyDialog::updateApplyButton()
 {
-    ui->pushButton_apply->setText(inputChanged() ? tr("Apply mode and hash to attack")
-                                                 : tr("Apply mode to attack"));
+    m_applyButton->setText(inputChanged() ? tr("Apply mode and hash to attack")
+                                          : tr("Apply mode to attack"));
 }
 
 void IdentifyDialog::cancelQuery()

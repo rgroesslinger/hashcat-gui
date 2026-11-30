@@ -8,6 +8,7 @@
 #include "textutils.h"
 #include "ui_potfilestatisticsdialog.h"
 
+#include <QDialogButtonBox>
 #include <QFont>
 #include <QFutureWatcher>
 #include <QHeaderView>
@@ -102,7 +103,12 @@ PotfileStatisticsDialog::PotfileStatisticsDialog(QWidget *parent,
     ui->treeWidget_lengths->setVisible(!statistics.lengthHistogram.isEmpty());
     ui->label_histogram->setVisible(!statistics.lengthHistogram.isEmpty());
 
-    connect(ui->pushButton_close, &QPushButton::clicked, this, &QDialog::accept);
+    QPushButton *closeButton = ui->buttonBox->addButton(QDialogButtonBox::Close);
+    closeButton->setObjectName(QStringLiteral("pushButton_close"));
+    closeButton->setText(tr("Cl&ose"));
+    closeButton->setToolTip(tr("Close the dialog."));
+    closeButton->setDefault(true);
+    connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 }
 
 PotfileStatisticsDialog::~PotfileStatisticsDialog()

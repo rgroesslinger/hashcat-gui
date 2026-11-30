@@ -106,6 +106,7 @@ private slots:
     void anUnconfiguredPathStartsNoQuery();
     void stopCancelsTheQuery();
     void closingWhileBusyCancelsTheQuery();
+    void closeButtonRejectsTheDialog();
     void progressAndElapsedAreVisibleOnlyWhileBusy();
     void modesSortNumerically();
     void enterInTheInputStartsIdentify();
@@ -483,7 +484,7 @@ void TestIdentifyDialog::stopCancelsTheQuery()
     dialog.setInput(QStringLiteral("5d41402abc4b2a76b9719d911017c592"));
     auto *identify = button(dialog, "pushButton_identify");
     identify->click();
-    auto *stop = button(dialog, "pushButton_cancel");
+    auto *stop = button(dialog, "pushButton_stop");
     QVERIFY(stop->isEnabled());
 
     stop->click();
@@ -514,6 +515,13 @@ void TestIdentifyDialog::closingWhileBusyCancelsTheQuery()
 
     dialog.close();
     QVERIFY(token->load());
+}
+
+void TestIdentifyDialog::closeButtonRejectsTheDialog()
+{
+    IdentifyDialog dialog;
+    button(dialog, "pushButton_close")->click();
+    QCOMPARE(dialog.result(), int(QDialog::Rejected));
 }
 
 void TestIdentifyDialog::progressAndElapsedAreVisibleOnlyWhileBusy()

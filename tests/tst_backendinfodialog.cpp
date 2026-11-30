@@ -31,6 +31,7 @@ private slots:
     void aTimeoutIsReported();
     void cancelStopsTheQuery();
     void destructionCancelsTheQuery();
+    void closeButtonRejectsTheDialog();
     void refreshHasTheF5Shortcut();
 
 private:
@@ -151,7 +152,7 @@ void TestBackendInfoDialog::cancelStopsTheQuery()
     BackendInfoDialog dialog(
         nullptr, cannedQuery(normalResult(QStringLiteral("too late")), nullptr, &token, 1000));
     auto *refresh = dialog.findChild<QPushButton *>(QStringLiteral("pushButton_refresh"));
-    auto *cancel = dialog.findChild<QPushButton *>(QStringLiteral("pushButton_cancel"));
+    auto *cancel = dialog.findChild<QPushButton *>(QStringLiteral("pushButton_stop"));
     QVERIFY(cancel->isEnabled());
 
     cancel->click();
@@ -178,6 +179,22 @@ void TestBackendInfoDialog::destructionCancelsTheQuery()
         QVERIFY(!token->load());
     }
 
+    QVERIFY(token->load());
+}
+
+void TestBackendInfoDialog::closeButtonRejectsTheDialog()
+{
+    QTemporaryDir dir;
+    SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath, fakeProgram(dir));
+
+    HashcatRunner::CancelToken token;
+    BackendInfoDialog dialog(
+        nullptr, cannedQuery(normalResult(QStringLiteral("too late")), nullptr, &token, 1000));
+    auto *close = dialog.findChild<QPushButton *>(QStringLiteral("pushButton_close"));
+    QVERIFY(close);
+    close->click();
+    QCOMPARE(dialog.result(), int(QDialog::Rejected));
+    QVERIFY(token);
     QVERIFY(token->load());
 }
 
