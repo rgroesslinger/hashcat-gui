@@ -94,24 +94,7 @@ IdentifyDialog::IdentifyDialog(QWidget *parent, Query query)
         ui->label_elapsed->setText(tr("Elapsed: %1 s").arg(m_queryClock.elapsed() / 1000));
     });
 
-    m_applyButton = ui->buttonBox->addButton(QDialogButtonBox::Ok);
-    m_applyButton->setObjectName(QStringLiteral("pushButton_apply"));
-    m_applyButton->setText(tr("Apply mode to attack"));
-    m_applyButton->setToolTip(tr("Use the selected hash type in the attack."));
-    m_applyButton->setAutoDefault(false);
-    m_applyButton->setEnabled(false);
-
-    m_stopButton = ui->buttonBox->addButton(tr("&Stop"), QDialogButtonBox::ActionRole);
-    m_stopButton->setObjectName(QStringLiteral("pushButton_stop"));
-    m_stopButton->setToolTip(tr("Stop the running identification."));
-    m_stopButton->setAutoDefault(false);
-    m_stopButton->setEnabled(false);
-
-    QPushButton *closeButton = ui->buttonBox->addButton(QDialogButtonBox::Close);
-    closeButton->setObjectName(QStringLiteral("pushButton_close"));
-    closeButton->setText(tr("Cl&ose"));
-    closeButton->setToolTip(tr("Close the dialog."));
-    closeButton->setAutoDefault(false);
+    setupButtonBox();
 
     connect(ui->pushButton_browse, &QPushButton::clicked, this, &IdentifyDialog::browseClicked);
     connect(ui->pushButton_identify, &QPushButton::clicked, this, &IdentifyDialog::identifyClicked);
@@ -151,6 +134,29 @@ IdentifyDialog::~IdentifyDialog()
 {
     resetHashcatQuery(m_cancel, m_watcher);
     delete ui;
+}
+
+// ui->buttonBox exists only after setupUi().
+void IdentifyDialog::setupButtonBox()
+{
+    m_applyButton = ui->buttonBox->addButton(QDialogButtonBox::Ok);
+    m_applyButton->setObjectName(QStringLiteral("pushButton_apply"));
+    m_applyButton->setText(tr("Apply mode to attack"));
+    m_applyButton->setToolTip(tr("Use the selected hash type in the attack."));
+    m_applyButton->setAutoDefault(false);
+    m_applyButton->setEnabled(false);
+
+    m_stopButton = ui->buttonBox->addButton(tr("&Stop"), QDialogButtonBox::ActionRole);
+    m_stopButton->setObjectName(QStringLiteral("pushButton_stop"));
+    m_stopButton->setToolTip(tr("Stop the running identification."));
+    m_stopButton->setAutoDefault(false);
+    m_stopButton->setEnabled(false);
+
+    QPushButton *closeButton = ui->buttonBox->addButton(QDialogButtonBox::Close);
+    closeButton->setObjectName(QStringLiteral("pushButton_close"));
+    closeButton->setText(tr("Cl&ose"));
+    closeButton->setToolTip(tr("Close the dialog."));
+    closeButton->setAutoDefault(false);
 }
 
 void IdentifyDialog::setInput(const QString &input)

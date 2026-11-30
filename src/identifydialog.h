@@ -80,6 +80,7 @@ private slots:
     void applyClicked();
 
 private:
+    void setupButtonBox();
     void setBusy(bool busy);
     void showMessage(const QString &message);
     void showResults(const QList<HashcatInfoParser::IdentifiedHashMode> &matches);
