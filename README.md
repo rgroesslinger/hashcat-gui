@@ -20,7 +20,7 @@ A graphical user interface for [hashcat](https://github.com/hashcat/hashcat/), t
 
 ## Installation
 
-hashcat 8.0.0 or newer is required.
+hashcat 8.1.0 or newer is required.
 
 ### Linux
 

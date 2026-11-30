@@ -359,7 +359,7 @@ inline constexpr QLatin1StringView MachineReadable{"--machine-readable"};
 inline constexpr QLatin1StringView Version{"--version"};
 // The hashcat release the version check compares against; older builds may
 // still work.
-inline constexpr QLatin1StringView MinimumVersion{"8.0.0"};
+inline constexpr QLatin1StringView MinimumVersion{"8.1.0"};
 // Typing a path must not start one --version process per keystroke.
 inline constexpr int VersionProbeDebounceMs = 250;
 inline constexpr QLatin1StringView Identify{"--identify"};
