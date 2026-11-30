@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- The settings dialog shows the version of the configured hashcat and warns when it is older than the recommended minimum version (#23)
+- **Support for hashcat 8.1.0**: the attack mode selector gains PRINCE (`-a 10`) and Token Mask (`-a 13`), each with its own settings; PCFG gains the `contains` filter; the mode-7 wordlist rule is now `-k`, matching hashcat’s corrected side, and a mode-7 folder wordlist is refused unless the optimized kernel or a rules pass makes it the base
+- The minimum hashcat version is now 8.1.0
+- The potfile inspector prefers `%LOCALAPPDATA%\hashcat\hashcat.potfile` on Windows, where hashcat 8.1.0 keeps an installed copy’s potfile
+- The settings dialog shows the version of the configured hashcat and warns when it is older than the recommended minimum version ([#23](https://github.com/rgroesslinger/hashcat-gui/issues/23))
 
 ## 0.9.1 (2026-11-28)
 

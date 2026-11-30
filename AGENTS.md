@@ -34,7 +34,9 @@ is frozen; preview, clipboard and tests depend on it.
   `HashcatRunner::Query`.
 - Paths resolve via `ProgramPath::forHashcat()`; argv keeps raw values. `PathMonitor` allows
   folders for wordlists/PCFG rulesets (ruleset needs `Grammar/grammar.txt`); tables are file-only.
-  Unchecked rows stay in the session but are omitted from command and validation.
+  Mode 7 and PRINCE wordlists are one-shot lists, so `LaunchValidator` requires a file there
+  (mode 7 unless `-O` or a rules pass). Unchecked rows stay in the session but are omitted from
+  command and validation.
 - Hash types load asynchronously: never block the GUI thread; read `QSettings` on the calling
   thread only. `HashTypeController` keeps the pending session id; actions stay disabled until the
   list loads.
