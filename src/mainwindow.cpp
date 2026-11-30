@@ -723,7 +723,7 @@ MainWindow::~MainWindow()
     m_tableList.reset();
     m_feedArgumentList.reset();
     m_sessionController.reset();
-    m_hashTypeController.reset();
+    m_hashTypeController = nullptr;
     m_commandController.reset();
     // ~QWidget emits editingFinished after delete ui; disconnect first.
     disconnect(ui->comboBox_hash_type->lineEdit(), &QLineEdit::editingFinished, this,

@@ -3,14 +3,10 @@
  * SPDX-FileCopyrightText: Rainer Größlinger
  */
 
-// Test helper: writes its argv (minus argv[0]) as one "A <hex>" line per
-// argument. The launch round-trip tests start it through a real shell and
-// compare the bytes the process received with the bytes that were sent.
-//
-// It is plain C on purpose: argv is filled by the C runtime's own command-
-// line parser, which is the one hashcat's main() gets, not Qt's. Hex framing
-// keeps every byte visible - an empty argument is an "A " line with no hex -
-// and avoids a code-page round trip. Not a Qt Test binary.
+// Test helper: writes argv (minus argv[0]) as one "A <hex>" line per argument.
+// Plain C on purpose: the C runtime's parser fills argv, as it does for
+// hashcat. Hex framing keeps every byte visible and avoids a code-page round
+// trip. Not a Qt Test binary.
 
 #include <stdio.h>
 

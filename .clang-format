@@ -25,3 +25,6 @@ AllowShortFunctionsOnASingleLine: Empty
 
 # line breaking
 ColumnLimit: 100
+
+# a text file ends with one newline
+InsertNewlineAtEOF: true

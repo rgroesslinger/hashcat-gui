@@ -549,8 +549,9 @@ void TestMainWindow::exampleSessionsProduceTheGoldenArguments()
 
         QVERIFY2(golden.contains(key),
                  qPrintable(QStringLiteral("%1 has no golden argv").arg(file)));
+        const QJsonArray values = golden.value(key).toArray();
         QStringList expected;
-        for (const QJsonValue &value : golden.value(key).toArray()) {
+        for (const auto &value : values) {
             expected << value.toString();
         }
         QCOMPARE(arguments, expected);

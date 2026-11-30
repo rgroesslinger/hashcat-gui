@@ -10,7 +10,6 @@
 #include "settingsmanager.h"
 #include "testenvironment.h"
 #include "ui_mainwindow.h"
-#include "widgetstateserializer.h"
 
 #include <QAction>
 #include <QClipboard>

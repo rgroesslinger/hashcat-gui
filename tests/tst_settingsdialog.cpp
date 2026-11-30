@@ -544,7 +544,7 @@ void TestSettingsDialog::aSupersededPathDoesNotShowItsVersion()
     const QString release = QString(AppConstants::Hashcat::MinimumVersion);
     QStringList queried;
     auto query = [oldStub, release, &queried](const QString &path, const QStringList &, int,
-                                              HashcatRunner::CancelToken token) {
+                                              const HashcatRunner::CancelToken &token) {
         queried << path;
         return QtConcurrent::run([path, oldStub, release, token] {
             if (path == oldStub) {
@@ -1293,7 +1293,7 @@ void TestSettingsDialog::aWrappedStatusAfterAOneLineVerdictIsNotClipped()
 
     const QString release = QString(AppConstants::Hashcat::MinimumVersion);
     auto query = [oldStub, release](const QString &path, const QStringList &, int,
-                                    HashcatRunner::CancelToken) {
+                                    const HashcatRunner::CancelToken &) {
         return QtConcurrent::run([path, oldStub, release] {
             return normalResult(path == oldStub ? QStringLiteral("v7.2.5")
                                                 : QStringLiteral("v%1").arg(release));

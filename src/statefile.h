@@ -13,18 +13,13 @@
 #include <QStringList>
 #include <cstdint>
 
-// A file the application writes and reads again: the session between two runs
-// and the exported settings share one shape.
+// A file the application writes and reads again: the session and the exported
+// settings share one shape:
 //
-//   {
-//     "sections": {
-//       "session": { "version": 1, "values": { ... } }
-//     }
-//   }
+//   { "sections": { "session": { "version": 1, "values": { ... } } } }
 //
-// The envelope is frozen: an older version cannot read a changed one, and a
-// section's version lives inside the section, so it cannot protect the
-// envelope. The class owns the envelope only; the caller passes in and
+// The envelope is frozen: a section's version lives inside the section, so it
+// cannot protect the envelope. The class owns the envelope only; the caller
 // compares section versions.
 class StateFile
 {
