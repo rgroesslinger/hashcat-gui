@@ -144,6 +144,7 @@ HashcatOptions OptionCollector::collect(const Ui::MainWindow &ui, bool useShortP
     options.pcfgMaxgain = ui.lineEdit_pcfg_maxgain->text().trimmed();
     options.pcfgWalk = ui.lineEdit_pcfg_walk->text().trimmed();
     options.pcfgMask = ui.lineEdit_pcfg_mask->text().trimmed();
+    options.pcfgContains = ui.lineEdit_pcfg_contains->text().trimmed();
     options.pcfgExtraSettings = splitSettings(ui.lineEdit_pcfg_extra->text());
 
     options.tableFiles = CheckedItemList::checkedItems(ui.listWidget_tables);
@@ -153,6 +154,19 @@ HashcatOptions OptionCollector::collect(const Ui::MainWindow &ui, bool useShortP
     options.tableCap = ui.lineEdit_table_cap->text().trimmed();
     options.tableMaxperm = ui.lineEdit_table_maxperm->text().trimmed();
     options.tableExtraSettings = splitSettings(ui.lineEdit_table_extra->text());
+
+    options.princePwMin = ui.lineEdit_prince_pw_min->text().trimmed();
+    options.princePwMax = ui.lineEdit_prince_pw_max->text().trimmed();
+    options.princeElemCntMin = ui.lineEdit_prince_elem_cnt_min->text().trimmed();
+    options.princeElemCntMax = ui.lineEdit_prince_elem_cnt_max->text().trimmed();
+    options.princeWlMax = ui.lineEdit_prince_wl_max->text().trimmed();
+    options.princeWlDistLen = ui.checkBox_prince_wl_dist_len->isChecked();
+    options.princeKbits = ui.lineEdit_prince_kbits->text().trimmed();
+    options.princeExtraSettings = splitSettings(ui.lineEdit_prince_extra->text());
+
+    options.tokenMaskPwMin = ui.lineEdit_tokenmask_pw_min->text().trimmed();
+    options.tokenMaskPwMax = ui.lineEdit_tokenmask_pw_max->text().trimmed();
+    options.tokenMaskExtraSettings = splitSettings(ui.lineEdit_tokenmask_extra->text());
 
     options.feedName = ui.lineEdit_feed->text().trimmed();
     options.feedArguments = CheckedItemList::checkedItems(ui.listWidget_feed_arguments);

@@ -54,6 +54,8 @@ enum class LaunchError : std::uint8_t {
     PcfgCharsetWithoutMask,          // a mode 4 charset has no mask= to sit in
     TooManyPcfgRulesets,             // more rulesets than the PCFG feed reads
     InvalidPcfgSetting,              // a mode 4 setting out of range or twice
+    InvalidPrinceSetting,            // a mode 10 setting out of range or twice
+    InvalidTokenMaskSetting,         // a mode 13 setting out of range or twice
     InvalidTableSetting,             // a mode 5 setting out of range or twice
     InvalidAssociationSetting,       // a mode 9 token that is not key=value
     AssociationSettingsWithWordlist, // settings only with no wordlist

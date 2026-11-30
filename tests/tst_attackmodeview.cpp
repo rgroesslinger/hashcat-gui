@@ -52,6 +52,8 @@ void TestAttackModeView::everyGroupFollowsItsPredicate()
         QCOMPARE(!form.ui.groupBox_pcfg->isHidden(), mode == AttackMode::Pcfg);
         QCOMPARE(!form.ui.groupBox_table->isHidden(), mode == AttackMode::Table);
         QCOMPARE(!form.ui.groupBox_feed->isHidden(), mode == AttackMode::Generic);
+        QCOMPARE(!form.ui.groupBox_prince->isHidden(), mode == AttackMode::Prince);
+        QCOMPARE(!form.ui.groupBox_tokenmask->isHidden(), mode == AttackMode::TokenMask);
         QCOMPARE(!form.ui.label_association_settings->isHidden(), mode == AttackMode::Association);
         QCOMPARE(!form.ui.lineEdit_association_settings->isHidden(),
                  mode == AttackMode::Association);

@@ -24,8 +24,10 @@ enum class AttackMode : std::uint8_t {
     HybridMaskWord = 7,
     Generic = 8,
     Association = 9,
+    Prince = 10,
     // The ?w/?q hybrid; 1, 6 and 7 are rewritten into it internally.
-    Hybrid = 12
+    Hybrid = 12,
+    TokenMask = 13
 };
 
 // The attack modes in the order the combo box and the example menu show them.
@@ -39,7 +41,9 @@ inline constexpr auto AllAttackModes = std::to_array<AttackMode>({
     AttackMode::HybridMaskWord,
     AttackMode::Generic,
     AttackMode::Association,
+    AttackMode::Prince,
     AttackMode::Hybrid,
+    AttackMode::TokenMask,
 });
 
 // One UI independent description of a hashcat invocation.
@@ -164,6 +168,8 @@ struct HashcatOptions {
     QString pcfgMaxgain;
     QString pcfgWalk;
     QString pcfgMask;
+    // The fragments every candidate has to hold; mutually exclusive with mask.
+    QString pcfgContains;
     // Settings the GUI has no field for, passed through as typed.
     QStringList pcfgExtraSettings;
 
@@ -176,6 +182,24 @@ struct HashcatOptions {
     QString tableCap;
     QString tableMaxperm;
     QStringList tableExtraSettings;
+
+    // -a 10 (PRINCE): the one wordlist (wordlists above), then key=value
+    // settings. Empty values stay out of the command line, so hashcat's own
+    // defaults apply.
+    QString princePwMin;
+    QString princePwMax;
+    QString princeElemCntMin;
+    QString princeElemCntMax;
+    QString princeWlMax;
+    bool princeWlDistLen = false;
+    QString princeKbits;
+    QStringList princeExtraSettings;
+
+    // -a 13 (token mask): the mask (mask above) and the token charsets
+    // (customCharsets above), then key=value settings.
+    QString tokenMaskPwMin;
+    QString tokenMaskPwMax;
+    QStringList tokenMaskExtraSettings;
 
     // -a 8 (generic feed): the feed name (a bundled name or a path) and its
     // positional arguments, in order. Their count is feed specific.

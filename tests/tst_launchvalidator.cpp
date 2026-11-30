@@ -79,6 +79,7 @@ private slots:
     void amplifierFolderIsRefused();
     void pcfgRulesetsAreBounded();
     void pcfgSettingsAreValidated();
+    void newModeSettingsAreValidated();
     void tableSettingsAreValidated();
     void associationSettingsAreValidated();
     void maskMarkersAreValidated();
@@ -483,12 +484,28 @@ void TestLaunchValidator::amplifierFolderIsRefused()
     hybrid.wordlists = {file, folder};
     expect(hybrid, LaunchValidator::LaunchError::WordlistMustBeFile, folder);
 
-    // Mode 7 spells its mask first, but hashcat reads the dictionary as the
-    // base, so a folder is fine there.
+    // Mode 7 reads the dictionary as a one-shot list unless an optimized
+    // kernel or a rules pass makes it the base word source, so a folder is
+    // refused without either.
     HashcatOptions maskWord;
     maskWord.attackMode = AttackMode::HybridMaskWord;
     maskWord.mask = QStringLiteral("?d");
     maskWord.wordlists = {folder};
+    expect(maskWord, LaunchValidator::LaunchError::WordlistMustBeFile, folder);
+
+    maskWord.optimizedKernel = true;
+    expect(maskWord, LaunchValidator::LaunchError::None);
+    maskWord.optimizedKernel = false;
+
+    maskWord.rulesFiles = {file};
+    expect(maskWord, LaunchValidator::LaunchError::None);
+    maskWord.rulesFiles.clear();
+
+    maskWord.generateRules = 10;
+    expect(maskWord, LaunchValidator::LaunchError::None);
+    maskWord.generateRules = 0;
+
+    maskWord.wordlists = {file};
     expect(maskWord, LaunchValidator::LaunchError::None);
 
     // The other wordlist modes take a folder as well.
@@ -721,6 +738,140 @@ void TestLaunchValidator::pcfgSettingsAreValidated()
     QCOMPARE(int(validateOptionsWithDetail(repeated, &detail)),
              int(LaunchValidator::LaunchError::InvalidPcfgSetting));
     QCOMPARE(detail, QStringLiteral("scale: given more than once"));
+}
+
+// Mode 4's contains filter and the mode 10/13 settings, which hashcat also
+// parses only after backend init.
+void TestLaunchValidator::newModeSettingsAreValidated()
+{
+    const auto expect = [](const HashcatOptions &options,
+                           LaunchValidator::LaunchError expected) -> void {
+        QCOMPARE(int(::validateOptions(options).code), int(expected));
+    };
+
+    // --- PCFG contains ---
+    HashcatOptions contains;
+    contains.attackMode = AttackMode::Pcfg;
+    contains.pcfgContains = QStringLiteral("1987,tom");
+    expect(contains, LaunchValidator::LaunchError::None);
+
+    contains.pcfgMask = QStringLiteral("?d?d?d?d");
+    expect(contains, LaunchValidator::LaunchError::InvalidPcfgSetting);
+    contains.pcfgMask.clear();
+
+    contains.pcfgExtraSettings = QStringList{QStringLiteral("omen=1")};
+    expect(contains, LaunchValidator::LaunchError::InvalidPcfgSetting);
+    contains.pcfgExtraSettings = QStringList{QStringLiteral("hintaccount=2")};
+    expect(contains, LaunchValidator::LaunchError::InvalidPcfgSetting);
+    contains.pcfgExtraSettings = QStringList{QStringLiteral("hintwords=tom")};
+    expect(contains, LaunchValidator::LaunchError::None);
+    contains.pcfgExtraSettings.clear();
+
+    for (const QString &bad : {QStringLiteral("a,b,c,d,e,f,g,h,i"), QStringLiteral("a,,b"),
+                               QStringLiteral("a,a"), QStringLiteral("?w")}) {
+        HashcatOptions options = contains;
+        options.pcfgContains = bad;
+        expect(options, LaunchValidator::LaunchError::InvalidPcfgSetting);
+    }
+
+    // contains= with no value is reachable through the extra line only.
+    HashcatOptions empty = contains;
+    empty.pcfgContains.clear();
+    empty.pcfgExtraSettings = QStringList{QStringLiteral("contains=")};
+    expect(empty, LaunchValidator::LaunchError::InvalidPcfgSetting);
+
+    // The typed field and an extra token naming contains is a repeated key.
+    HashcatOptions duplicate = contains;
+    duplicate.pcfgExtraSettings = QStringList{QStringLiteral("contains=tom")};
+    QString duplicateDetail;
+    QCOMPARE(int(validateOptionsWithDetail(duplicate, &duplicateDetail)),
+             int(LaunchValidator::LaunchError::InvalidPcfgSetting));
+    QCOMPARE(duplicateDetail, QStringLiteral("contains: given more than once"));
+
+    // A charset is satisfied by contains= just like by mask=.
+    HashcatOptions charset = contains;
+    charset.customCharsets.at(0).enabled = true;
+    charset.customCharsets.at(0).value = QStringLiteral("?l");
+    expect(charset, LaunchValidator::LaunchError::None);
+    charset.pcfgContains.clear();
+    expect(charset, LaunchValidator::LaunchError::PcfgCharsetWithoutMask);
+
+    // --- PRINCE ---
+    HashcatOptions prince;
+    prince.attackMode = AttackMode::Prince;
+    prince.wordlists = QStringList{QStringLiteral("/tmp/words.txt")};
+    expect(prince, LaunchValidator::LaunchError::None);
+
+    struct Case {
+        QString HashcatOptions::*field;
+        QString value;
+        QString reported;
+    };
+    const auto cases = std::to_array<Case>({
+        {&HashcatOptions::princePwMin, QStringLiteral("0"), QStringLiteral("pw-min=0")},
+        {&HashcatOptions::princePwMax, QStringLiteral("33"), QStringLiteral("pw-max=33")},
+        {&HashcatOptions::princeElemCntMin, QStringLiteral("0"), QStringLiteral("elem-cnt-min=0")},
+        {&HashcatOptions::princeElemCntMax, QStringLiteral("33"),
+         QStringLiteral("elem-cnt-max=33")},
+        {&HashcatOptions::princeKbits, QStringLiteral("3"), QStringLiteral("kbits=3")},
+        {&HashcatOptions::princeKbits, QStringLiteral("32"), QStringLiteral("kbits=32")},
+        {&HashcatOptions::princeWlMax, QStringLiteral("x"), QStringLiteral("wl-max=x")},
+    });
+    for (const Case &bad : cases) {
+        HashcatOptions options = prince;
+        options.*bad.field = bad.value;
+        QString detail;
+        QCOMPARE(int(validateOptionsWithDetail(options, &detail)),
+                 int(LaunchValidator::LaunchError::InvalidPrinceSetting));
+        QCOMPARE(detail, bad.reported);
+    }
+
+    // The cross checks use the defaults the feed applies: pw-min above the
+    // default pw-max of 16, elem-cnt-min above min(pw-max, 8).
+    HashcatOptions overDefault = prince;
+    overDefault.princePwMin = QStringLiteral("20");
+    expect(overDefault, LaunchValidator::LaunchError::InvalidPrinceSetting);
+    overDefault.princePwMin = QStringLiteral("2");
+    overDefault.princeElemCntMin = QStringLiteral("10");
+    expect(overDefault, LaunchValidator::LaunchError::InvalidPrinceSetting);
+    overDefault.princeElemCntMax = QStringLiteral("12");
+    expect(overDefault, LaunchValidator::LaunchError::None);
+
+    HashcatOptions repeated = prince;
+    repeated.princePwMax = QStringLiteral("24");
+    repeated.princeExtraSettings = QStringList{QStringLiteral("pw-max=24")};
+    QString detail;
+    QCOMPARE(int(validateOptionsWithDetail(repeated, &detail)),
+             int(LaunchValidator::LaunchError::InvalidPrinceSetting));
+    QCOMPARE(detail, QStringLiteral("pw-max: given more than once"));
+
+    // --- token mask ---
+    HashcatOptions token;
+    token.attackMode = AttackMode::TokenMask;
+    token.mask = QStringLiteral("?1?1");
+    token.tokenMaskPwMin = QStringLiteral("2");
+    token.tokenMaskPwMax = QStringLiteral("64");
+    expect(token, LaunchValidator::LaunchError::None);
+
+    token.tokenMaskPwMin = QStringLiteral("300");
+    expect(token, LaunchValidator::LaunchError::InvalidTokenMaskSetting);
+    token.tokenMaskPwMin = QStringLiteral("70");
+    expect(token, LaunchValidator::LaunchError::InvalidTokenMaskSetting);
+    token.tokenMaskPwMin = QStringLiteral("2");
+
+    // The extra line counts for the window too: hashcat silently drops this.
+    HashcatOptions inverted = token;
+    inverted.tokenMaskPwMin.clear();
+    inverted.tokenMaskExtraSettings = QStringList{QStringLiteral("pw-min=70")};
+    expect(inverted, LaunchValidator::LaunchError::InvalidTokenMaskSetting);
+
+    token.tokenMaskExtraSettings = QStringList{QStringLiteral("c1=")};
+    expect(token, LaunchValidator::LaunchError::InvalidTokenMaskSetting);
+    token.tokenMaskExtraSettings.clear();
+
+    // ?w/?q are not mask tokens in this mode.
+    token.mask = QStringLiteral("?w");
+    expect(token, LaunchValidator::LaunchError::MaskMarkersNotAllowed);
 }
 
 // The mode 5 settings, for the same late-failure reason as the mode 4 ones.

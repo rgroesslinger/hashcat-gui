@@ -177,8 +177,9 @@ LaunchMessage messageFor(const LaunchValidator::LaunchProblem &problem,
         message.format = Qt::PlainText;
         message.text = QCoreApplication::translate(
                            "LaunchMessage",
-                           "This wordlist has to be a file: hashcat reads it as the multiplied "
-                           "wordlist (the ?q side), and a folder cannot be used there:\n%1")
+                           "This wordlist has to be a file: hashcat reads it as a single list "
+                           "(the ?q side, a feed’s wordlist, or the mode 7 wordlist of a run "
+                           "without -O or rules), and a folder cannot be used there:\n%1")
                            .arg(problem.detail);
         break;
 
@@ -257,7 +258,8 @@ LaunchMessage messageFor(const LaunchValidator::LaunchProblem &problem,
         message.text = QCoreApplication::translate(
             "LaunchMessage", "A custom charset is used only inside a mask, and this run named no "
                              "mask. Add a mask= setting that references ?1–?4, for example "
-                             "mask=?1?1?1?1, or clear the custom charset.");
+                             "mask=?1?1?1?1, or a contains= setting such as contains=?1?d?d?d, or "
+                             "clear the custom charset.");
         break;
 
     case LaunchValidator::LaunchError::TooManyPcfgRulesets:
@@ -270,6 +272,8 @@ LaunchMessage messageFor(const LaunchValidator::LaunchProblem &problem,
         break;
 
     case LaunchValidator::LaunchError::InvalidPcfgSetting:
+    case LaunchValidator::LaunchError::InvalidPrinceSetting:
+    case LaunchValidator::LaunchError::InvalidTokenMaskSetting:
     case LaunchValidator::LaunchError::InvalidTableSetting:
         message.icon = QMessageBox::Information;
         message.format = Qt::PlainText;

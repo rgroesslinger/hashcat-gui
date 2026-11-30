@@ -9,7 +9,7 @@ A graphical user interface for [hashcat](https://github.com/hashcat/hashcat/), t
 
 ## Features
 
-- **All hashcat attack modes** — straight, combination, brute force, PCFG, table, generic feed and association, plus hybrid modes that pair a character mask with wordlists.
+- **All hashcat attack modes** — straight, combination, brute force, PCFG, table, generic feed, association, PRINCE and token mask, plus hybrid modes that pair a character mask with wordlists.
 - **Preview and run** — the live preview shows the exact `hashcat` command, with optional short parameter names. Run it directly in a terminal of your choice, or copy it to the clipboard and take it from there.
 - **A runnable example for each mode** — a bundled session with its own wordlist, rules or table lets you check the setup before running your own data.
 - **Hash identification** — lists the modes matching a hash and applies the chosen one to the attack.

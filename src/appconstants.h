@@ -215,6 +215,8 @@ inline constexpr QLatin1StringView Digits{"^[0-9]*$"};
 inline constexpr QLatin1StringView DeviceTypes{R"(^\s*([12]\s*(,\s*[12]\s*)*)?$)"};
 // The largest value hc_strtou128() accepts.
 inline constexpr QLatin1StringView MaxUnsigned128{"340282366920938463463374607431768211455"};
+// The largest value hc_strtoull() accepts, the bound of a feed's u64 setting.
+inline constexpr QLatin1StringView MaxUnsigned64{"18446744073709551615"};
 // The shapes the feeds of the attack modes 4 and 5 parse themselves and a
 // plain integer validator cannot hold: the colon separated weights list,
 // maxword's multiple of 16, the dot separated decimal and the boolean flags.
@@ -263,6 +265,15 @@ inline constexpr QLatin1StringView Omen{"omen"};
 inline constexpr QLatin1StringView Hintaccount{"hintaccount"};
 inline constexpr QLatin1StringView Hintwords{"hintwords"};
 inline constexpr QLatin1StringView Hintfile{"hintfile"};
+// The candidate window and word count of the PRINCE and token mask feeds.
+inline constexpr QLatin1StringView PwMin{"pw-min"};
+inline constexpr QLatin1StringView PwMax{"pw-max"};
+inline constexpr QLatin1StringView ElemCntMin{"elem-cnt-min"};
+inline constexpr QLatin1StringView ElemCntMax{"elem-cnt-max"};
+inline constexpr QLatin1StringView WlMax{"wl-max"};
+inline constexpr QLatin1StringView WlDistLen{"wl-dist-len"};
+// The PCFG filter that keeps candidates holding a set of fragments.
+inline constexpr QLatin1StringView Contains{"contains"};
 inline constexpr QLatin1StringView Identity{"identity"};
 inline constexpr QLatin1StringView Template{"template"};
 inline constexpr QLatin1StringView Single{"single"};

@@ -16,50 +16,51 @@
 bool CommandBuilder::attackUsesMask(AttackMode mode)
 {
     return mode == AttackMode::BruteForce || mode == AttackMode::HybridWordMask
-           || mode == AttackMode::HybridMaskWord || mode == AttackMode::Hybrid;
+           || mode == AttackMode::HybridMaskWord || mode == AttackMode::Hybrid
+           || mode == AttackMode::TokenMask;
 }
 
 // -i walks a mask up from its minimum length. Hashcat takes it in mode 1 as
 // well, but that mode has no mask in the GUI - the increment widgets live in
 // the mask group - and mode 12 conflicts with it upstream, so the flag is
-// offered where a mask is in use and incrementing is accepted.
+// offered where a mask is in use and incrementing is accepted. The token mask
+// increments over token positions.
 bool CommandBuilder::attackUsesIncrement(AttackMode mode)
 {
     return mode == AttackMode::BruteForce || mode == AttackMode::HybridWordMask
-           || mode == AttackMode::HybridMaskWord;
+           || mode == AttackMode::HybridMaskWord || mode == AttackMode::TokenMask;
 }
 
-// Modes 3, 4 and 8 make their candidates without a word list; every other
+// Modes 3, 4, 8 and 13 make their candidates without a word list; every other
 // mode reads at least one. Which of them read exactly one is a question of
 // ModeRequirements, not of this predicate.
 bool CommandBuilder::attackUsesWordlists(AttackMode mode)
 {
-    return mode != AttackMode::BruteForce && mode != AttackMode::Pcfg
-           && mode != AttackMode::Generic;
+    return mode != AttackMode::BruteForce && mode != AttackMode::Pcfg && mode != AttackMode::Generic
+           && mode != AttackMode::TokenMask;
 }
 
 // Rules apply in every attack mode since hashcat 8.0.0 (upstream AM_ALL);
 // rules now work in 1, 3, 6, 7 and 12 as well, where the GUI used to leave
-// the group box empty.
+// the group box empty. PRINCE and the token mask take them through their feed.
 bool CommandBuilder::attackUsesRules(AttackMode mode)
 {
     return mode == AttackMode::Straight || mode == AttackMode::Combination
            || mode == AttackMode::BruteForce || mode == AttackMode::Pcfg
            || mode == AttackMode::Table || mode == AttackMode::HybridWordMask
            || mode == AttackMode::HybridMaskWord || mode == AttackMode::Generic
-           || mode == AttackMode::Association || mode == AttackMode::Hybrid;
+           || mode == AttackMode::Association || mode == AttackMode::Prince
+           || mode == AttackMode::Hybrid || mode == AttackMode::TokenMask;
 }
 
-// -j applies to the left wordlist: the only one in modes 0, 6 and 9, and the
-// first in combination mode. Modes 4 and 5 use -r instead, because their
-// candidates come from the device engine. Mode 7 is included because hashcat
-// 8.0.0 applies -j there (though its help says -k), and the user chooses.
+// -j names the left wordlist: the only one in modes 0, 6 and 9, the first in
+// combination. Modes 4 and 5 use -r, mode 7 takes -k, and the feeds build their
+// candidates themselves.
 bool CommandBuilder::attackUsesRuleLeft(AttackMode mode)
 {
     return mode == AttackMode::Straight || mode == AttackMode::Combination
-           || mode == AttackMode::HybridWordMask || mode == AttackMode::HybridMaskWord
-           || mode == AttackMode::Generic || mode == AttackMode::Association
-           || mode == AttackMode::Hybrid;
+           || mode == AttackMode::HybridWordMask || mode == AttackMode::Generic
+           || mode == AttackMode::Association || mode == AttackMode::Hybrid;
 }
 
 // -k applies to the wordlist on the right, which only combination mode (two
@@ -72,12 +73,12 @@ bool CommandBuilder::attackUsesRuleRight(AttackMode mode)
 
 // Custom charsets name parts of a mask (-1 ... -4). The PCFG feed takes the
 // same markers in its mask= setting, so mode 4 needs them as well; mode 8
-// has no mask field of its own.
+// has no mask field of its own, and the token mask uses them as token sets.
 bool CommandBuilder::attackUsesCustomCharset(AttackMode mode)
 {
     return mode == AttackMode::BruteForce || mode == AttackMode::Pcfg
            || mode == AttackMode::HybridWordMask || mode == AttackMode::HybridMaskWord
-           || mode == AttackMode::Hybrid;
+           || mode == AttackMode::Hybrid || mode == AttackMode::TokenMask;
 }
 
 bool CommandBuilder::attackUsesHexWordlist(AttackMode mode)
@@ -192,9 +193,15 @@ CommandBuilder::ModeRequirements CommandBuilder::modeRequirements(AttackMode mod
         requirements.minWordlists = 1;
         requirements.maxWordlists = 2;
         break;
+    case AttackMode::Prince:
+        // PRINCE reads one wordlist; hashcat's usage line takes no second one.
+        requirements.minWordlists = 1;
+        requirements.maxWordlists = 1;
+        break;
     case AttackMode::BruteForce:
     case AttackMode::Pcfg:
     case AttackMode::Generic:
+    case AttackMode::TokenMask:
         // These modes never read the wordlist list: it is hidden in the UI
         // and the builder does not emit it, so a row left checked there must
         // not count towards a limit. max stays -1, "unchecked".
@@ -381,8 +388,10 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
         break;
     case AttackMode::HybridMaskWord:
     case AttackMode::Hybrid:
+    case AttackMode::TokenMask:
         // The mask comes before the wordlists. In the hybrid mode 12 the
-        // ?w in the mask names where a word from the list goes.
+        // ?w in the mask names where a word from the list goes; the token
+        // mask has no wordlist at all.
         maskBeforeDict = options.mask;
         break;
     default:
@@ -536,6 +545,7 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
         appendSetting(arguments, AppConstants::HashcatSettings::Maxgain, options.pcfgMaxgain);
         appendSetting(arguments, AppConstants::HashcatSettings::Walk, options.pcfgWalk);
         appendSetting(arguments, AppConstants::HashcatSettings::Mask, options.pcfgMask);
+        appendSetting(arguments, AppConstants::HashcatSettings::Contains, options.pcfgContains);
         for (const QString &token : options.pcfgExtraSettings) {
             if (!token.isEmpty()) {
                 arguments << token;
@@ -566,6 +576,40 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
             arguments << options.feedName;
         }
         arguments << options.feedArguments;
+        break;
+    case AttackMode::Prince:
+        // The one wordlist, then the feed's key=value settings.
+        arguments << options.wordlists;
+        appendSetting(arguments, AppConstants::HashcatSettings::PwMin, options.princePwMin);
+        appendSetting(arguments, AppConstants::HashcatSettings::PwMax, options.princePwMax);
+        appendSetting(arguments, AppConstants::HashcatSettings::ElemCntMin,
+                      options.princeElemCntMin);
+        appendSetting(arguments, AppConstants::HashcatSettings::ElemCntMax,
+                      options.princeElemCntMax);
+        appendSetting(arguments, AppConstants::HashcatSettings::WlMax, options.princeWlMax);
+        if (options.princeWlDistLen) {
+            arguments << QStringLiteral("wl-dist-len=1");
+        }
+        appendSetting(arguments, AppConstants::HashcatSettings::Kbits, options.princeKbits);
+        for (const QString &token : options.princeExtraSettings) {
+            if (!token.isEmpty()) {
+                arguments << token;
+            }
+        }
+        break;
+    case AttackMode::TokenMask:
+        // The mask, then the feed's key=value settings; the charsets were
+        // emitted with the options above.
+        if (!maskBeforeDict.isEmpty()) {
+            arguments << maskBeforeDict;
+        }
+        appendSetting(arguments, AppConstants::HashcatSettings::PwMin, options.tokenMaskPwMin);
+        appendSetting(arguments, AppConstants::HashcatSettings::PwMax, options.tokenMaskPwMax);
+        for (const QString &token : options.tokenMaskExtraSettings) {
+            if (!token.isEmpty()) {
+                arguments << token;
+            }
+        }
         break;
     case AttackMode::Association:
         // Either the wordlist the hashes are paired with, or the settings

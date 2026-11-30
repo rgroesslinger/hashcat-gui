@@ -32,6 +32,7 @@ private slots:
     void theHashAndRuleGroupsAreRead();
     void theMaskAndCharsetGroupsAreRead();
     void theFeedValuesAreTrimmedAndSplit();
+    void theNewModeGroupsAreRead();
     void theGeneralGroupIsRead();
     void onlyCheckedRowsReachTheOptions();
 
@@ -174,6 +175,39 @@ void TestOptionCollector::theFeedValuesAreTrimmedAndSplit()
     QCOMPARE(options.feedName, QStringLiteral("wordlist"));
     const QStringList association{QStringLiteral("phases=words"), QStringLiteral("rules")};
     QCOMPARE(options.associationSettings, association);
+}
+
+void TestOptionCollector::theNewModeGroupsAreRead()
+{
+    Form form;
+    form.ui.lineEdit_pcfg_contains->setText(QStringLiteral(" 19?d?d,tom "));
+    form.ui.lineEdit_prince_pw_min->setText(QStringLiteral(" 2 "));
+    form.ui.lineEdit_prince_pw_max->setText(QStringLiteral(" 24 "));
+    form.ui.lineEdit_prince_elem_cnt_min->setText(QStringLiteral(" 2 "));
+    form.ui.lineEdit_prince_elem_cnt_max->setText(QStringLiteral(" 4 "));
+    form.ui.lineEdit_prince_wl_max->setText(QStringLiteral(" 100 "));
+    form.ui.lineEdit_prince_kbits->setText(QStringLiteral(" 10 "));
+    form.ui.lineEdit_prince_extra->setText(QStringLiteral("pw-max=24  elem-cnt-max=4"));
+    form.ui.checkBox_prince_wl_dist_len->setChecked(true);
+    form.ui.lineEdit_tokenmask_pw_min->setText(QStringLiteral(" 2 "));
+    form.ui.lineEdit_tokenmask_pw_max->setText(QStringLiteral(" 64 "));
+    form.ui.lineEdit_tokenmask_extra->setText(QStringLiteral("c5=tokens.txt  pw-max=64"));
+
+    const HashcatOptions options = OptionCollector::collect(form.ui, false);
+    QCOMPARE(options.pcfgContains, QStringLiteral("19?d?d,tom"));
+    QCOMPARE(options.princePwMin, QStringLiteral("2"));
+    QCOMPARE(options.princePwMax, QStringLiteral("24"));
+    QCOMPARE(options.princeElemCntMin, QStringLiteral("2"));
+    QCOMPARE(options.princeElemCntMax, QStringLiteral("4"));
+    QCOMPARE(options.princeWlMax, QStringLiteral("100"));
+    QCOMPARE(options.princeKbits, QStringLiteral("10"));
+    QCOMPARE(options.princeWlDistLen, true);
+    const QStringList princeExtra{QStringLiteral("pw-max=24"), QStringLiteral("elem-cnt-max=4")};
+    QCOMPARE(options.princeExtraSettings, princeExtra);
+    QCOMPARE(options.tokenMaskPwMin, QStringLiteral("2"));
+    QCOMPARE(options.tokenMaskPwMax, QStringLiteral("64"));
+    const QStringList tokenExtra{QStringLiteral("c5=tokens.txt"), QStringLiteral("pw-max=64")};
+    QCOMPARE(options.tokenMaskExtraSettings, tokenExtra);
 }
 
 void TestOptionCollector::theGeneralGroupIsRead()

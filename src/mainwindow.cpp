@@ -235,6 +235,7 @@ void MainWindow::initStateWidgets()
         ui->lineEdit_pcfg_maxgain,
         ui->lineEdit_pcfg_walk,
         ui->lineEdit_pcfg_mask,
+        ui->lineEdit_pcfg_contains,
         ui->lineEdit_pcfg_extra,
         ui->lineEdit_table_identity,
         ui->lineEdit_table_template,
@@ -244,6 +245,16 @@ void MainWindow::initStateWidgets()
         ui->lineEdit_table_extra,
         ui->lineEdit_feed,
         ui->lineEdit_feed_argument,
+        ui->lineEdit_prince_pw_min,
+        ui->lineEdit_prince_pw_max,
+        ui->lineEdit_prince_elem_cnt_min,
+        ui->lineEdit_prince_elem_cnt_max,
+        ui->lineEdit_prince_wl_max,
+        ui->lineEdit_prince_kbits,
+        ui->lineEdit_prince_extra,
+        ui->lineEdit_tokenmask_pw_min,
+        ui->lineEdit_tokenmask_pw_max,
+        ui->lineEdit_tokenmask_extra,
         ui->lineEdit_rulesfile_1,
         ui->lineEdit_rulesfile_2,
         ui->lineEdit_rulesfile_3,
@@ -258,29 +269,18 @@ void MainWindow::initStateWidgets()
     };
 
     m_stateWidgets.checkBoxes = {
-        ui->checkBox_status,
-        ui->checkBox_force,
-        ui->checkBox_optimized_kernel,
-        ui->checkBox_speed_only,
-        ui->checkBox_hwmon_temp_abort,
-        ui->checkBox_outfile,
-        ui->checkBox_outfile_json,
-        ui->checkBox_potfile_disable,
-        ui->checkBox_hex_salt,
-        ui->checkBox_remove,
-        ui->checkBox_ignoreusername,
-        ui->checkBox_keep_guessing,
-        ui->checkBox_hex_wordlist,
-        ui->checkBox_rulesfile_1,
-        ui->checkBox_rulesfile_2,
-        ui->checkBox_rulesfile_3,
-        ui->checkBox_rules_concat,
-        ui->checkBox_increment,
-        ui->checkBox_increment_inverse,
-        ui->checkBox_custom_charset1,
-        ui->checkBox_custom_charset2,
-        ui->checkBox_custom_charset3,
-        ui->checkBox_custom_charset4,
+        ui->checkBox_status,           ui->checkBox_force,
+        ui->checkBox_optimized_kernel, ui->checkBox_speed_only,
+        ui->checkBox_hwmon_temp_abort, ui->checkBox_outfile,
+        ui->checkBox_outfile_json,     ui->checkBox_potfile_disable,
+        ui->checkBox_hex_salt,         ui->checkBox_remove,
+        ui->checkBox_ignoreusername,   ui->checkBox_keep_guessing,
+        ui->checkBox_hex_wordlist,     ui->checkBox_prince_wl_dist_len,
+        ui->checkBox_rulesfile_1,      ui->checkBox_rulesfile_2,
+        ui->checkBox_rulesfile_3,      ui->checkBox_rules_concat,
+        ui->checkBox_increment,        ui->checkBox_increment_inverse,
+        ui->checkBox_custom_charset1,  ui->checkBox_custom_charset2,
+        ui->checkBox_custom_charset3,  ui->checkBox_custom_charset4,
         ui->checkBox_hex_charset,
     };
 
@@ -446,12 +446,16 @@ void MainWindow::configureWidgets()
     const QString charsetTip =
         tr("Use ?1–?4 in a mask to insert a custom charset. A mask is used by "
            "Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom "
-           "charset needs mask=; a charset the mask does not reference is ignored.")
+           "charset needs mask=; a charset the mask does not reference is ignored. In the "
+           "Token Mask mode each custom charset holds whole tokens: a value naming a file "
+           "is one token per line, anything else is an inline set.")
         + QLatin1String("\n\n") + tr("Built-in charsets:") + QLatin1String("\n\n")
         + QString::fromUtf8(AppConstants::HelpText::BuiltinCharsets);
     ui->lineEdit_mask->setToolTip(tr("Password candidate mask. ?1–?4 insert a custom charset, "
                                      "?w inserts the wordlist word and ?q a second wordlist word "
-                                     "in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?.")
+                                     "in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?. "
+                                     "In Token Mask a mask position holds one token from its "
+                                     "charset instead of one byte.")
                                   + QLatin1String("\n\n") + charsetTip);
     ui->lineEdit_custom_charset1->setToolTip(charsetTip);
     ui->lineEdit_custom_charset2->setToolTip(charsetTip);
@@ -497,6 +501,7 @@ void MainWindow::configureWidgets()
         {ui->label_pcfg_maxgain, ui->lineEdit_pcfg_maxgain},
         {ui->label_pcfg_walk, ui->lineEdit_pcfg_walk},
         {ui->label_pcfg_mask, ui->lineEdit_pcfg_mask},
+        {ui->label_pcfg_contains, ui->lineEdit_pcfg_contains},
         {ui->label_pcfg_extra, ui->lineEdit_pcfg_extra},
         {ui->label_table_identity, ui->lineEdit_table_identity},
         {ui->label_table_template, ui->lineEdit_table_template},
@@ -504,6 +509,16 @@ void MainWindow::configureWidgets()
         {ui->label_table_cap, ui->lineEdit_table_cap},
         {ui->label_table_maxperm, ui->lineEdit_table_maxperm},
         {ui->label_table_extra, ui->lineEdit_table_extra},
+        {ui->label_prince_pw_min, ui->lineEdit_prince_pw_min},
+        {ui->label_prince_pw_max, ui->lineEdit_prince_pw_max},
+        {ui->label_prince_elem_cnt_min, ui->lineEdit_prince_elem_cnt_min},
+        {ui->label_prince_elem_cnt_max, ui->lineEdit_prince_elem_cnt_max},
+        {ui->label_prince_wl_max, ui->lineEdit_prince_wl_max},
+        {ui->label_prince_kbits, ui->lineEdit_prince_kbits},
+        {ui->label_prince_extra, ui->lineEdit_prince_extra},
+        {ui->label_tokenmask_pw_min, ui->lineEdit_tokenmask_pw_min},
+        {ui->label_tokenmask_pw_max, ui->lineEdit_tokenmask_pw_max},
+        {ui->label_tokenmask_extra, ui->lineEdit_tokenmask_extra},
         {ui->label_feed, ui->lineEdit_feed},
         {ui->label_feed_argument, ui->lineEdit_feed_argument},
         {ui->label_rule_left, ui->lineEdit_rule_left},

@@ -93,6 +93,15 @@
         "hints",
         "hintwords=meadow"
     ],
+    "prince": [
+        "--hash-type",
+        "900",
+        "--attack-mode",
+        "10",
+        "--potfile-disable",
+        "1ef433ca75cdce75a6e8763bbed05a1c",
+        "<examples>/prince_words.txt"
+    ],
     "straight": [
         "--hash-type",
         "0",
@@ -114,5 +123,16 @@
         "<examples>/table_words.txt",
         "<examples>/substitutions.table",
         "identity=0"
+    ],
+    "tokenmask": [
+        "--hash-type",
+        "1300",
+        "--attack-mode",
+        "13",
+        "--potfile-disable",
+        "--custom-charset1",
+        "<examples>/tokenmask_tokens.txt",
+        "a76654d8e3550e9a2d67a0eeb6c67b220e5885eddd3fde135806e601",
+        "?1?1"
     ]
 }

@@ -45,8 +45,12 @@ inline constexpr auto All = std::to_array<Entry>({
      QLatin1StringView{"Copper27!"}},
     {AttackMode::Association, 1800, QLatin1StringView{":/sessions/example_association.json"},
      QLatin1StringView{"Harper"}},
+    {AttackMode::Prince, 900, QLatin1StringView{":/sessions/example_prince.json"},
+     QLatin1StringView{"sunflower"}},
     {AttackMode::Hybrid, 3200, QLatin1StringView{":/sessions/example_hybrid.json"},
      QLatin1StringView{"Coffee2Go!"}},
+    {AttackMode::TokenMask, 1300, QLatin1StringView{":/sessions/example_tokenmask.json"},
+     QLatin1StringView{"abcd"}},
 });
 
 // A path in a session file starts with this token; the loader replaces it
@@ -68,6 +72,8 @@ inline constexpr auto DataFiles = std::to_array<QLatin1StringView>({
     QLatin1StringView{":/sessions/data/association.hash"},
     QLatin1StringView{":/sessions/data/hybrid_left.txt"},
     QLatin1StringView{":/sessions/data/hybrid_right.txt"},
+    QLatin1StringView{":/sessions/data/prince_words.txt"},
+    QLatin1StringView{":/sessions/data/tokenmask_tokens.txt"},
 });
 } // namespace Examples
 

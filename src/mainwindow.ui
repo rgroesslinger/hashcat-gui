@@ -969,6 +969,29 @@
               </property>
              </widget>
                  </item>
+                 <item row="8" column="0" colspan="3">
+             <widget class="QLabel" name="label_pcfg_contains">
+              <property name="text">
+               <string>Contains:</string>
+              </property>
+             </widget>
+                 </item>
+                 <item row="9" column="0" colspan="3">
+             <widget class="QLineEdit" name="lineEdit_pcfg_contains">
+              <property name="minimumSize">
+               <size>
+                <width>90</width>
+                <height>0</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Fragments every candidate must hold, written in mask syntax and separated by commas, e.g. 19?d?d,tom. At most 8 pieces; no piece may be empty or repeated, and the pieces must not share bytes. Cannot combine with mask, omen=1, or hintaccount without hintwords/hintfile.</string>
+              </property>
+              <property name="placeholderText">
+               <string notr="true">19?d?d,tom</string>
+              </property>
+             </widget>
+                 </item>
                   </layout>
                  </item>
                 </layout>
@@ -1478,6 +1501,316 @@
                    </size>
                   </property>
                  </spacer>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="groupBox_prince">
+              <property name="visible">
+               <bool>false</bool>
+              </property>
+              <property name="title">
+               <string>PRINCE</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_prince">
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignTop</set>
+               </property>
+               <property name="spacing">
+                <number>4</number>
+               </property>
+               <item>
+                <layout class="QGridLayout" name="gridLayout_prince">
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignTop</set>
+                 </property>
+                 <property name="spacing">
+                  <number>4</number>
+                 </property>
+                 <item row="0" column="0">
+              <widget class="QLabel" name="label_prince_pw_min">
+               <property name="text">
+                <string>S&amp;hortest candidate:</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="1" column="0">
+              <widget class="QLineEdit" name="lineEdit_prince_pw_min">
+               <property name="minimumSize">
+                <size>
+                 <width>90</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Shortest candidate in bytes (1–32). Empty uses hashcat’s default of 1.</string>
+               </property>
+               <property name="placeholderText">
+                <string notr="true">1</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="0" column="1">
+              <widget class="QLabel" name="label_prince_pw_max">
+               <property name="text">
+                <string>Longest &amp;password:</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="1" column="1">
+              <widget class="QLineEdit" name="lineEdit_prince_pw_max">
+               <property name="minimumSize">
+                <size>
+                 <width>90</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Longest candidate in bytes (1–32). Empty uses hashcat’s default of 16.</string>
+               </property>
+               <property name="placeholderText">
+                <string notr="true">16</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="0" column="2">
+              <widget class="QLabel" name="label_prince_elem_cnt_min">
+               <property name="text">
+                <string>&amp;Fewest elements:</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="1" column="2">
+              <widget class="QLineEdit" name="lineEdit_prince_elem_cnt_min">
+               <property name="minimumSize">
+                <size>
+                 <width>90</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Fewest words per chain (1–32). Empty uses 1.</string>
+               </property>
+               <property name="placeholderText">
+                <string notr="true">1</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="2" column="0">
+              <widget class="QLabel" name="label_prince_elem_cnt_max">
+               <property name="text">
+                <string>Most eleme&amp;nts:</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="3" column="0">
+              <widget class="QLineEdit" name="lineEdit_prince_elem_cnt_max">
+               <property name="minimumSize">
+                <size>
+                 <width>90</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Most words per chain (0–32). 0 or empty uses min(pw-max, 8); chains beyond 8 elements are skipped.</string>
+               </property>
+               <property name="placeholderText">
+                <string notr="true">0</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="2" column="1">
+              <widget class="QLabel" name="label_prince_wl_max">
+               <property name="text">
+                <string>Wordlist &amp;quota:</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="3" column="1">
+              <widget class="QLineEdit" name="lineEdit_prince_wl_max">
+               <property name="minimumSize">
+                <size>
+                 <width>90</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Most words to read from the wordlist (0–18446744073709551615). Empty uses hashcat’s default of 10000000; 0 reads all.</string>
+               </property>
+               <property name="placeholderText">
+                <string notr="true">10000000</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="2" column="2">
+              <widget class="QLabel" name="label_prince_kbits">
+               <property name="text">
+                <string>&amp;Inner loop:</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="3" column="2">
+              <widget class="QLineEdit" name="lineEdit_prince_kbits">
+               <property name="minimumSize">
+                <size>
+                 <width>90</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Inner loop width as a power of two (4–31). Empty uses 20.</string>
+               </property>
+               <property name="placeholderText">
+                <string notr="true">20</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="4" column="0" colspan="3">
+              <widget class="QCheckBox" name="checkBox_prince_wl_dist_len">
+               <property name="toolTip">
+                <string>Take the per-length round quotas from the wordlist (wl-dist-len=1), as princeprocessor’s --wl-dist-len does.</string>
+               </property>
+               <property name="text">
+                <string>Per-length quotas from the wordlist</string>
+               </property>
+              </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_prince_extra">
+                 <property name="spacing">
+                  <number>4</number>
+                 </property>
+                 <item>
+              <widget class="QLabel" name="label_prince_extra">
+               <property name="text">
+                <string>Extra settings (key=value):</string>
+               </property>
+               <property name="toolTip">
+                <string>Space-separated key=value settings. The fields above cover the documented keys.</string>
+               </property>
+              </widget>
+                 </item>
+                 <item>
+              <widget class="QLineEdit" name="lineEdit_prince_extra">
+               <property name="toolTip">
+                <string>Space-separated key=value settings, passed through as typed. A key already set above must not appear again.</string>
+               </property>
+               <property name="placeholderText">
+                <string notr="true">pw-max=24</string>
+               </property>
+              </widget>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="groupBox_tokenmask">
+              <property name="visible">
+               <bool>false</bool>
+              </property>
+              <property name="title">
+               <string>Token mask</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_tokenmask">
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignTop</set>
+               </property>
+               <property name="spacing">
+                <number>4</number>
+               </property>
+               <item>
+                <layout class="QGridLayout" name="gridLayout_tokenmask">
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignTop</set>
+                 </property>
+                 <property name="spacing">
+                  <number>4</number>
+                 </property>
+                 <item row="0" column="0">
+              <widget class="QLabel" name="label_tokenmask_pw_min">
+               <property name="text">
+                <string>&amp;Token minimum:</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="1" column="0">
+              <widget class="QLineEdit" name="lineEdit_tokenmask_pw_min">
+               <property name="minimumSize">
+                <size>
+                 <width>90</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Shortest candidate in bytes (0–256). 0 or empty uses the hash mode’s own minimum.</string>
+               </property>
+               <property name="placeholderText">
+                <string notr="true">0</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="0" column="1">
+              <widget class="QLabel" name="label_tokenmask_pw_max">
+               <property name="text">
+                <string>Upper &amp;bound:</string>
+               </property>
+              </widget>
+                 </item>
+                 <item row="1" column="1">
+              <widget class="QLineEdit" name="lineEdit_tokenmask_pw_max">
+               <property name="minimumSize">
+                <size>
+                 <width>90</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Longest candidate in bytes (0–256). 0 or empty uses the hash mode’s own maximum.</string>
+               </property>
+               <property name="placeholderText">
+                <string notr="true">0</string>
+               </property>
+              </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_tokenmask_extra">
+                 <property name="spacing">
+                  <number>4</number>
+                 </property>
+                 <item>
+              <widget class="QLabel" name="label_tokenmask_extra">
+               <property name="text">
+                <string>Extra settings (key=value):</string>
+               </property>
+               <property name="toolTip">
+                <string>Space-separated key=value settings. Use c5=…c8= to define ?5–?8 when the four charset rows are not enough.</string>
+               </property>
+              </widget>
+                 </item>
+                 <item>
+              <widget class="QLineEdit" name="lineEdit_tokenmask_extra">
+               <property name="toolTip">
+                <string>Space-separated key=value settings, passed through as typed, e.g. c5=tokens.txt to define ?5.</string>
+               </property>
+               <property name="placeholderText">
+                <string notr="true">c5=tokens.txt</string>
+               </property>
+              </widget>
                  </item>
                 </layout>
                </item>

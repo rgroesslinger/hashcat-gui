@@ -88,13 +88,14 @@ bool numberInRange(const QString &text, qlonglong min, qlonglong max)
 }
 
 // --skip/--limit use hc_strtou128(); u64 is too narrow.
-bool unsigned128(const QString &text)
+bool unsignedAtMost(const QString &text, QLatin1StringView maximum)
 {
     static const QRegularExpression digits{QString(AppConstants::Validation::Digits)};
     if (!digits.match(text).hasMatch() || text.isEmpty()) {
         return false;
     }
-    static const QString maximum(AppConstants::Validation::MaxUnsigned128);
+    const QString maximumText(maximum);
+    const QStringView maximumView(maximumText);
 
     // Skip the leading zeros in one pass: the field is free text from a
     // session, so it can be arbitrarily long.
@@ -103,8 +104,19 @@ bool unsigned128(const QString &text)
         ++firstSignificant;
     }
     const QStringView significant = QStringView(text).mid(firstSignificant);
-    return significant.size() < maximum.size()
-           || (significant.size() == maximum.size() && significant <= QStringView(maximum));
+    return significant.size() < maximumView.size()
+           || (significant.size() == maximumView.size() && significant <= maximumView);
+}
+
+bool unsigned128(const QString &text)
+{
+    return unsignedAtMost(text, AppConstants::Validation::MaxUnsigned128);
+}
+
+// A feed's u64 setting, the range hc_strtoull() accepts.
+bool unsigned64(const QString &text)
+{
+    return unsignedAtMost(text, AppConstants::Validation::MaxUnsigned64);
 }
 
 // A free-text value against a shape from AppConstants::Validation.
@@ -309,16 +321,20 @@ bool repeatedSetting(const QStringList &keys, const QStringList &tokens, QString
     return false;
 }
 
-// The wordlist hashcat multiplies (its ?q slot): the second row of combination
-// and of mode 12. Everything else is a base wordlist and takes a folder - mode 7
-// spells its mask first, but hashcat reads the dictionary as the base, and its
-// rewrite leaves no second list at all.
-int amplifierWordlistRow(AttackMode mode)
+// The row hashcat reads as a one-shot list: the ?q side of modes 1 and 12,
+// the mode-7 wordlist without -O or rules, and PRINCE's only wordlist.
+int amplifierWordlistRow(AttackMode mode, bool optimizedKernel, bool rulesPass)
 {
     switch (mode) {
     case AttackMode::Combination:
     case AttackMode::Hybrid:
         return 1;
+    case AttackMode::HybridMaskWord:
+        // A pure-kernel run reads it as the one-shot list; -O or a rules pass
+        // makes it the base wordlist again.
+        return (optimizedKernel || rulesPass) ? -1 : 0;
+    case AttackMode::Prince:
+        return 0;
     default:
         return -1;
     }
@@ -447,19 +463,60 @@ LaunchError checkPcfgSettings(const HashcatOptions &options, QString *detail)
         }
     }
 
-    // The mask may come from the typed field or from the extra settings line;
-    // the feed sees one key either way, so every check below has to as well.
+    // The mask and the contains filter may come from the typed fields or from
+    // the extra settings line; the feed sees one key either way, so every
+    // check below has to as well.
     const QString mask = effectiveSetting(options.pcfgMask, options.pcfgExtraSettings,
                                           AppConstants::HashcatSettings::Mask);
+    const QString contains = effectiveSetting(options.pcfgContains, options.pcfgExtraSettings,
+                                              AppConstants::HashcatSettings::Contains);
 
+    // The feed refuses the pair; a mask fixes every position, so it wins the
+    // message.
+    if (!contains.isEmpty()) {
+        if (!mask.isEmpty()) {
+            return fail(namedSetting(AppConstants::HashcatSettings::Mask, mask));
+        }
+
+        // At most eight comma-separated pieces; empty and repeated ones are
+        // refused.
+        const QStringList pieces = contains.split(QLatin1Char(','), Qt::KeepEmptyParts);
+        if (pieces.size() > 8) {
+            return fail(namedSetting(AppConstants::HashcatSettings::Contains, contains));
+        }
+        QStringList seen;
+        for (const QString &piece : pieces) {
+            if (piece.trimmed().isEmpty() || seen.contains(piece)) {
+                return fail(namedSetting(AppConstants::HashcatSettings::Contains, contains));
+            }
+            // ?w/?q are no mask tokens in a contains piece.
+            const CommandBuilder::MaskMarkers markers = CommandBuilder::maskMarkers(piece);
+            if (markers.word > 0 || markers.second > 0) {
+                return fail(namedSetting(AppConstants::HashcatSettings::Contains, contains));
+            }
+            seen << piece;
+        }
+    } else if (hasSetting(options.pcfgExtraSettings, AppConstants::HashcatSettings::Contains)) {
+        // contains= with no value is reachable through the extra line only.
+        return fail(namedSetting(AppConstants::HashcatSettings::Contains, QString()));
+    }
+
+    // The ?w/?q markers belong to the hybrid mode 12, where hashcat rewrites
+    // them; the PCFG grammar would take them literally.
     if (!mask.isEmpty()) {
-        // The ?w/?q markers belong to the hybrid mode 12, where hashcat
-        // rewrites them; the PCFG grammar would take them literally.
         const CommandBuilder::MaskMarkers markers = CommandBuilder::maskMarkers(mask);
         if (markers.word > 0 || markers.second > 0) {
             return fail(namedSetting(AppConstants::HashcatSettings::Mask, mask));
         }
-        // The feed refuses a named, non-zero omen with the mask. omen is a
+    }
+
+    // The omen escape and the hint accounts are refused with either filter.
+    if (!mask.isEmpty() || !contains.isEmpty()) {
+        const QLatin1StringView filter = mask.isEmpty() ? AppConstants::HashcatSettings::Contains
+                                                        : AppConstants::HashcatSettings::Mask;
+        const QString filterValue = mask.isEmpty() ? contains : mask;
+
+        // The feed refuses a named, non-zero omen with the filter. omen is a
         // U64, so omen=01 is omen=1; a value that is not a number is the
         // feed's own refusal, not this conflict.
         const QString omen = effectiveSetting(QString(), options.pcfgExtraSettings,
@@ -467,10 +524,10 @@ LaunchError checkPcfgSettings(const HashcatOptions &options, QString *detail)
         bool omenOk = false;
         const qulonglong omenValue = omen.toULongLong(&omenOk, 10);
         if (omenOk && omenValue != 0) {
-            return fail(namedSetting(AppConstants::HashcatSettings::Mask, mask));
+            return fail(namedSetting(filter, filterValue));
         }
         // The hint words from the accounts have no source while the grammar
-        // is held to the mask - which is exactly the case without a named
+        // is held to the filter - which is exactly the case without a named
         // source; hintaccount=0 is no conflict.
         const QString hintaccount = effectiveSetting(QString(), options.pcfgExtraSettings,
                                                      AppConstants::HashcatSettings::Hintaccount);
@@ -479,15 +536,12 @@ LaunchError checkPcfgSettings(const HashcatOptions &options, QString *detail)
         if (hintOk && hintCount > 0
             && !hasSetting(options.pcfgExtraSettings, AppConstants::HashcatSettings::Hintwords)
             && !hasSetting(options.pcfgExtraSettings, AppConstants::HashcatSettings::Hintfile)) {
-            return fail(namedSetting(AppConstants::HashcatSettings::Mask, mask));
+            return fail(namedSetting(filter, filterValue));
         }
     }
 
-    // The feed refuses a named charset without a mask rather than ignoring it.
-    // The builder emits one only while its checkbox is on and it has a value.
-    // This is not a bad setting value: the mask is missing entirely, which is
-    // what the dedicated launch error says.
-    if (mask.isEmpty()) {
+    // A charset needs mask= or contains=; without either it does nothing.
+    if (mask.isEmpty() && contains.isEmpty()) {
         for (const auto &charset : options.customCharsets) {
             if (charset.enabled && !charset.value.isEmpty()) {
                 return LaunchError::PcfgCharsetWithoutMask;
@@ -504,8 +558,167 @@ LaunchError checkPcfgSettings(const HashcatOptions &options, QString *detail)
                           {options.pcfgMaxword, AppConstants::HashcatSettings::Maxword},
                           {options.pcfgMaxgain, AppConstants::HashcatSettings::Maxgain},
                           {options.pcfgWalk, AppConstants::HashcatSettings::Walk},
-                          {options.pcfgMask, AppConstants::HashcatSettings::Mask}}),
+                          {options.pcfgMask, AppConstants::HashcatSettings::Mask},
+                          {options.pcfgContains, AppConstants::HashcatSettings::Contains}}),
         options.pcfgExtraSettings, LaunchError::InvalidPcfgSetting, detail);
+}
+
+// The mode 10 (PRINCE) settings; hashcat parses them after backend init.
+LaunchError checkPrinceSettings(const HashcatOptions &options, QString *detail)
+{
+    const auto fail = [detail](const QString &what) -> LaunchError {
+        if (detail) {
+            *detail = what;
+        }
+        return LaunchError::InvalidPrinceSetting;
+    };
+
+    struct Bound {
+        QString value;
+        QLatin1StringView name;
+        qlonglong min;
+        qlonglong max;
+    };
+    // The feed's own parameter bounds.
+    const auto bounds = std::to_array<Bound>({
+        {options.princePwMin, AppConstants::HashcatSettings::PwMin, 1, 32},
+        {options.princePwMax, AppConstants::HashcatSettings::PwMax, 1, 32},
+        {options.princeElemCntMin, AppConstants::HashcatSettings::ElemCntMin, 1, 32},
+        {options.princeElemCntMax, AppConstants::HashcatSettings::ElemCntMax, 0, 32},
+        {options.princeKbits, AppConstants::HashcatSettings::Kbits, 4, 31},
+    });
+    for (const Bound &bound : bounds) {
+        if (!bound.value.trimmed().isEmpty() && !numberInRange(bound.value, bound.min, bound.max)) {
+            return fail(namedSetting(bound.name, bound.value));
+        }
+    }
+
+    if (!options.princeWlMax.trimmed().isEmpty() && !unsigned64(options.princeWlMax.trimmed())) {
+        return fail(namedSetting(AppConstants::HashcatSettings::WlMax, options.princeWlMax));
+    }
+
+    // Compare the resolved values: the feed's defaults apply when a key is
+    // absent, and the extra line counts as well.
+    const auto parse = [](const QString &text, bool *ok) -> qlonglong {
+        bool parsed = false;
+        const qlonglong value = text.trimmed().toLongLong(&parsed);
+        *ok = parsed;
+        return value;
+    };
+    const QString pwMinText = effectiveSetting(options.princePwMin, options.princeExtraSettings,
+                                               AppConstants::HashcatSettings::PwMin);
+    const QString pwMaxText = effectiveSetting(options.princePwMax, options.princeExtraSettings,
+                                               AppConstants::HashcatSettings::PwMax);
+    const QString elemMinText =
+        effectiveSetting(options.princeElemCntMin, options.princeExtraSettings,
+                         AppConstants::HashcatSettings::ElemCntMin);
+    const QString elemMaxText =
+        effectiveSetting(options.princeElemCntMax, options.princeExtraSettings,
+                         AppConstants::HashcatSettings::ElemCntMax);
+
+    bool pwMinParsed = true;
+    bool pwMaxParsed = true;
+    qlonglong pwMin = 1;
+    qlonglong pwMax = 16;
+    if (!pwMinText.isEmpty()) {
+        pwMin = parse(pwMinText, &pwMinParsed);
+    }
+    if (!pwMaxText.isEmpty()) {
+        pwMax = parse(pwMaxText, &pwMaxParsed);
+    }
+    if (pwMinParsed && pwMaxParsed && pwMin > pwMax) {
+        return fail(namedSetting(AppConstants::HashcatSettings::PwMin, QString::number(pwMin)));
+    }
+
+    bool elemMinParsed = true;
+    bool elemMaxParsed = true;
+    qlonglong elemMin = 1;
+    qlonglong elemMax = std::min<qlonglong>(pwMax, 8);
+    if (!elemMinText.isEmpty()) {
+        elemMin = parse(elemMinText, &elemMinParsed);
+    }
+    if (!elemMaxText.isEmpty()) {
+        const qlonglong parsed = parse(elemMaxText, &elemMaxParsed);
+        if (elemMaxParsed && parsed > 0) {
+            elemMax = parsed;
+        }
+    }
+    // An unparsable pw-max is the feed's own error; comparing would blame
+    // elem-cnt-min.
+    if (pwMaxParsed && elemMinParsed && elemMaxParsed && elemMin > elemMax) {
+        return fail(
+            namedSetting(AppConstants::HashcatSettings::ElemCntMin, QString::number(elemMin)));
+    }
+
+    QStringList typedKeys =
+        typedSettingKeys({{options.princePwMin, AppConstants::HashcatSettings::PwMin},
+                          {options.princePwMax, AppConstants::HashcatSettings::PwMax},
+                          {options.princeElemCntMin, AppConstants::HashcatSettings::ElemCntMin},
+                          {options.princeElemCntMax, AppConstants::HashcatSettings::ElemCntMax},
+                          {options.princeWlMax, AppConstants::HashcatSettings::WlMax},
+                          {options.princeKbits, AppConstants::HashcatSettings::Kbits}});
+    if (options.princeWlDistLen) {
+        typedKeys << QString(AppConstants::HashcatSettings::WlDistLen);
+    }
+    return checkExtraSettings(typedKeys, options.princeExtraSettings,
+                              LaunchError::InvalidPrinceSetting, detail);
+}
+
+// The checks of the mode 13 (token mask) settings, for the same reason.
+LaunchError checkTokenMaskSettings(const HashcatOptions &options, QString *detail)
+{
+    const auto fail = [detail](const QString &what) -> LaunchError {
+        if (detail) {
+            *detail = what;
+        }
+        return LaunchError::InvalidTokenMaskSetting;
+    };
+
+    struct Bound {
+        QString value;
+        QLatin1StringView name;
+        qlonglong min;
+        qlonglong max;
+    };
+    // 0 means "the hash mode's own limit"; the feed accepts up to 256.
+    const auto bounds = std::to_array<Bound>({
+        {options.tokenMaskPwMin, AppConstants::HashcatSettings::PwMin, 0, 256},
+        {options.tokenMaskPwMax, AppConstants::HashcatSettings::PwMax, 0, 256},
+    });
+    for (const Bound &bound : bounds) {
+        if (!bound.value.trimmed().isEmpty() && !numberInRange(bound.value, bound.min, bound.max)) {
+            return fail(namedSetting(bound.name, bound.value));
+        }
+    }
+
+    // hashcat silently produces nothing when the window is inverted; 0 is
+    // "unset" on either side.
+    const QString minText = effectiveSetting(options.tokenMaskPwMin, options.tokenMaskExtraSettings,
+                                             AppConstants::HashcatSettings::PwMin);
+    const QString maxText = effectiveSetting(options.tokenMaskPwMax, options.tokenMaskExtraSettings,
+                                             AppConstants::HashcatSettings::PwMax);
+    bool minParsed = false;
+    bool maxParsed = false;
+    const qlonglong min = minText.toLongLong(&minParsed);
+    const qlonglong max = maxText.toLongLong(&maxParsed);
+    if (minParsed && maxParsed && min > 0 && max > 0 && min > max) {
+        return fail(namedSetting(AppConstants::HashcatSettings::PwMin, QString::number(min)));
+    }
+
+    // An empty cN= defines nothing.
+    for (const QString &token : options.tokenMaskExtraSettings) {
+        const QString key = settingsKey(token);
+        if (key.size() == 2 && key.at(0) == QLatin1Char('c') && key.at(1) >= QLatin1Char('1')
+            && key.at(1) <= QLatin1Char('8')
+            && token.mid(token.indexOf(QLatin1Char('=')) + 1).trimmed().isEmpty()) {
+            return fail(token);
+        }
+    }
+
+    return checkExtraSettings(
+        typedSettingKeys({{options.tokenMaskPwMin, AppConstants::HashcatSettings::PwMin},
+                          {options.tokenMaskPwMax, AppConstants::HashcatSettings::PwMax}}),
+        options.tokenMaskExtraSettings, LaunchError::InvalidTokenMaskSetting, detail);
 }
 
 // The checks of the mode 5 (table) settings, for the same reason as the
@@ -670,6 +883,20 @@ LaunchError validateOptions(const HashcatOptions &options, const QString &resolv
         }
     }
 
+    if (options.attackMode == AttackMode::Prince) {
+        const LaunchError error = checkPrinceSettings(options, detail);
+        if (error != LaunchError::None) {
+            return error;
+        }
+    }
+
+    if (options.attackMode == AttackMode::TokenMask) {
+        const LaunchError error = checkTokenMaskSettings(options, detail);
+        if (error != LaunchError::None) {
+            return error;
+        }
+    }
+
     // The mode 9 settings exist only while the words come from the hash
     // file. With a wordlist hashcat checks a token like phases=words,rules
     // as a path and stops with an error naming the setting, not the problem.
@@ -728,17 +955,18 @@ LaunchError validateOptions(const HashcatOptions &options, const QString &resolv
     // rewrite them: hashcat only understands them in the hybrid mode 12.
     if (options.attackMode == AttackMode::BruteForce
         || options.attackMode == AttackMode::HybridWordMask
-        || options.attackMode == AttackMode::HybridMaskWord) {
+        || options.attackMode == AttackMode::HybridMaskWord
+        || options.attackMode == AttackMode::TokenMask) {
         const CommandBuilder::MaskMarkers markers = CommandBuilder::maskMarkers(options.mask);
         if (markers.word > 0 || markers.second > 0) {
             return LaunchError::MaskMarkersNotAllowed;
         }
     }
 
-    // A folder is a base wordlist; the list hashcat multiplies is read by one
-    // feed instance and has to be a file. The row follows from the mode, so the
-    // dialog can name the one that has to be changed.
-    const int amplifier = amplifierWordlistRow(options.attackMode);
+    // The row hashcat reads as a one-shot list has to be a file, not a folder.
+    const bool rulesPass = !options.rulesFiles.isEmpty() || options.generateRules > 0;
+    const int amplifier =
+        amplifierWordlistRow(options.attackMode, options.optimizedKernel, rulesPass);
     if (amplifier >= 0 && amplifier < wordlistCount) {
         const QString &path = options.wordlists.at(amplifier);
         if (!path.isEmpty()

@@ -110,8 +110,9 @@ void TestLaunchMessage::messageFor_data()
     QTest::newRow("WordlistMustBeFile")
         << int(Error::WordlistMustBeFile) << QStringLiteral("/tmp/folder") << straight << warning
         << plain
-        << QStringLiteral("This wordlist has to be a file: hashcat reads it as the multiplied "
-                          "wordlist (the ?q side), and a folder cannot be used there:\n"
+        << QStringLiteral("This wordlist has to be a file: hashcat reads it as a single list "
+                          "(the ?q side, a feed’s wordlist, or the mode 7 wordlist of a run "
+                          "without -O or rules), and a folder cannot be used there:\n"
                           "/tmp/folder");
 
     QTest::newRow("NoMask") << int(Error::NoMask) << QString() << straight << info << autoText
@@ -165,7 +166,8 @@ void TestLaunchMessage::messageFor_data()
         << int(Error::PcfgCharsetWithoutMask) << QString() << straight << info << autoText
         << QStringLiteral("A custom charset is used only inside a mask, and this run named no "
                           "mask. Add a mask= setting that references ?1–?4, for example "
-                          "mask=?1?1?1?1, or clear the custom charset.");
+                          "mask=?1?1?1?1, or a contains= setting such as contains=?1?d?d?d, or "
+                          "clear the custom charset.");
 
     QTest::newRow("TooManyPcfgRulesets")
         << int(Error::TooManyPcfgRulesets) << QStringLiteral("17") << int(AttackMode::Pcfg) << info
@@ -175,6 +177,15 @@ void TestLaunchMessage::messageFor_data()
     QTest::newRow("InvalidPcfgSetting")
         << int(Error::InvalidPcfgSetting) << QStringLiteral("scale=99") << straight << info << plain
         << QStringLiteral("The setting “scale=99” is not valid for this mode.");
+
+    QTest::newRow("InvalidPrinceSetting")
+        << int(Error::InvalidPrinceSetting) << QStringLiteral("pw-min=0") << int(AttackMode::Prince)
+        << info << plain << QStringLiteral("The setting “pw-min=0” is not valid for this mode.");
+
+    QTest::newRow("InvalidTokenMaskSetting")
+        << int(Error::InvalidTokenMaskSetting) << QStringLiteral("pw-max=300")
+        << int(AttackMode::TokenMask) << info << plain
+        << QStringLiteral("The setting “pw-max=300” is not valid for this mode.");
 
     QTest::newRow("InvalidTableSetting")
         << int(Error::InvalidTableSetting) << QStringLiteral("cap=x") << straight << info << plain

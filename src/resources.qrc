@@ -19,6 +19,8 @@
         <file>sessions/example_generic.json</file>
         <file>sessions/example_association.json</file>
         <file>sessions/example_hybrid.json</file>
+        <file>sessions/example_prince.json</file>
+        <file>sessions/example_tokenmask.json</file>
         <file>sessions/data/straight_words.txt</file>
         <file>sessions/data/straight.rule</file>
         <file>sessions/data/combination_left.txt</file>
@@ -32,5 +34,7 @@
         <file>sessions/data/association.hash</file>
         <file>sessions/data/hybrid_left.txt</file>
         <file>sessions/data/hybrid_right.txt</file>
+        <file>sessions/data/prince_words.txt</file>
+        <file>sessions/data/tokenmask_tokens.txt</file>
     </qresource>
 </RCC>

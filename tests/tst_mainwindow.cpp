@@ -270,7 +270,7 @@ void TestMainWindow::attackModeIdsTravelAsItemData()
 {
     MainWindow window;
 
-    const QList<int> expected{0, 1, 3, 4, 5, 6, 7, 8, 9, 12};
+    const QList<int> expected{0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13};
     QList<int> actual;
     for (int i = 0; i < MainWindowTestAccess::ui(window)->comboBox_attack->count(); ++i) {
         actual << MainWindowTestAccess::ui(window)->comboBox_attack->itemData(i).toInt();
@@ -316,10 +316,12 @@ void TestMainWindow::widgetsFollowTheBuilderPredicates()
         {AttackMode::Pcfg, false, false, false, true, false, false, true, false, false},
         {AttackMode::Table, false, false, true, true, false, false, false, true, true},
         {AttackMode::HybridWordMask, true, true, true, true, true, false, true, true, true},
-        {AttackMode::HybridMaskWord, true, true, true, true, true, true, true, true, true},
+        {AttackMode::HybridMaskWord, true, true, true, true, false, true, true, true, true},
         {AttackMode::Generic, false, false, false, true, true, false, false, true, true},
         {AttackMode::Association, false, false, true, true, true, false, false, true, true},
+        {AttackMode::Prince, false, false, true, true, false, false, false, false, false},
         {AttackMode::Hybrid, true, false, true, true, true, true, true, true, true},
+        {AttackMode::TokenMask, true, true, false, true, false, false, true, false, false},
     };
 
     const auto shown = [](QWidget *widget) { return !widget->isHidden(); };
@@ -368,6 +370,10 @@ void TestMainWindow::widgetsFollowTheBuilderPredicates()
                  mode == AttackMode::Table);
         QCOMPARE(shown(MainWindowTestAccess::ui(window)->groupBox_feed),
                  mode == AttackMode::Generic);
+        QCOMPARE(shown(MainWindowTestAccess::ui(window)->groupBox_prince),
+                 mode == AttackMode::Prince);
+        QCOMPARE(shown(MainWindowTestAccess::ui(window)->groupBox_tokenmask),
+                 mode == AttackMode::TokenMask);
         QCOMPARE(shown(MainWindowTestAccess::ui(window)->label_association_settings),
                  mode == AttackMode::Association);
         QCOMPARE(shown(MainWindowTestAccess::ui(window)->lineEdit_association_settings),
@@ -885,9 +891,14 @@ void TestMainWindow::modeHintFollowsTheAttackMode()
          QStringLiteral("This mode needs at most one wordlist. Without one the words come from "
                         "the hash file and the settings line can bound the run; with one the "
                         "two files are paired by line.")},
+        {AttackMode::Prince,
+         QStringLiteral("This mode needs exactly one wordlist; it builds chains of its words.")},
         {AttackMode::Hybrid,
          QStringLiteral("This mode needs a mask with exactly one ?w; a ?q after ?w "
                         "names a second wordlist.")},
+        {AttackMode::TokenMask,
+         QStringLiteral("This mode needs a mask whose ?1–?4 charsets hold whole tokens "
+                        "(a file of tokens or an inline set).")},
     };
 
     for (int i = 0; i < MainWindowTestAccess::ui(window)->comboBox_attack->count(); ++i) {
@@ -1117,7 +1128,9 @@ void TestMainWindow::widgetsFlowIntoTheOptions()
     // The increment widgets are hidden in the hybrid mode (12), which
     // refuses -i: a checked box a session stored there must not reach the
     // options.
-    MainWindowTestAccess::ui(window)->comboBox_attack->setCurrentIndex(9); // hybrid
+    MainWindowTestAccess::ui(window)->comboBox_attack->setCurrentIndex(
+        MainWindowTestAccess::ui(window)->comboBox_attack->findData(
+            static_cast<int>(AttackMode::Hybrid)));
     QCOMPARE(int(MainWindowTestAccess::collectHashcatOptions(window).attackMode),
              int(AttackMode::Hybrid));
     QVERIFY(MainWindowTestAccess::ui(window)->checkBox_increment->isChecked());
@@ -2294,8 +2307,8 @@ void TestMainWindow::everyCommandWidgetReachesThePreview()
         ++touched;
     }
 
-    // 42 line edits, 24 checkboxes, 2 radios, 6 spin boxes, 2 combos.
-    QCOMPARE(touched, 76);
+    // 53 line edits, 25 checkboxes, 2 radios, 6 spin boxes, 2 combos.
+    QCOMPARE(touched, 88);
 }
 
 // One owner per connection: a single list row event rebuilds the preview

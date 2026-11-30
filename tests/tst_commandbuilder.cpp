@@ -253,12 +253,18 @@ void TestCommandBuilder::argumentLayout_data()
     QTest::newRow("association") << int(AttackMode::Association)
                                  << QStringList{"--attack-mode", "9",        "--rules-file",
                                                 "r.rule",        "hash.txt", "dict.txt"};
+    QTest::newRow("prince") << int(AttackMode::Prince)
+                            << QStringList{"--attack-mode", "10",       "--rules-file",
+                                           "r.rule",        "hash.txt", "dict.txt"};
     // Hybrid 12: the mask comes before the wordlists, -1 and -r apply, and
     // -i is refused by the mode (so it is never emitted).
     QTest::newRow("hybrid") << int(AttackMode::Hybrid)
                             << QStringList{"--attack-mode",     "12",  "--rules-file", "r.rule",
                                            "--custom-charset1", "abc", "hash.txt",     "?d?d",
                                            "dict.txt"};
+    QTest::newRow("token mask") << int(AttackMode::TokenMask)
+                                << QStringList{"--attack-mode",     "13",  "--rules-file", "r.rule",
+                                               "--custom-charset1", "abc", "hash.txt",     "?d?d"};
 }
 
 void TestCommandBuilder::argumentLayout()
@@ -306,11 +312,11 @@ void TestCommandBuilder::hexCharsetFollowsTheCharsetModes()
         AttackMode::Straight,       AttackMode::Combination, AttackMode::BruteForce,
         AttackMode::Pcfg,           AttackMode::Table,       AttackMode::HybridWordMask,
         AttackMode::HybridMaskWord, AttackMode::Generic,     AttackMode::Association,
-        AttackMode::Hybrid,
+        AttackMode::Prince,         AttackMode::Hybrid,      AttackMode::TokenMask,
     };
     const QSet<AttackMode> charsetModes{
         AttackMode::BruteForce,     AttackMode::Pcfg,   AttackMode::HybridWordMask,
-        AttackMode::HybridMaskWord, AttackMode::Hybrid,
+        AttackMode::HybridMaskWord, AttackMode::Hybrid, AttackMode::TokenMask,
     };
 
     for (const AttackMode mode : modes) {
@@ -402,15 +408,16 @@ void TestCommandBuilder::incrementFollowsItsOwnModesAndTheFlag()
         AttackMode::Straight,       AttackMode::Combination, AttackMode::BruteForce,
         AttackMode::Pcfg,           AttackMode::Table,       AttackMode::HybridWordMask,
         AttackMode::HybridMaskWord, AttackMode::Generic,     AttackMode::Association,
-        AttackMode::Hybrid,
+        AttackMode::Prince,         AttackMode::Hybrid,      AttackMode::TokenMask,
     };
     // Mode 12 conflicts with -i upstream, and mode 1 takes it there but has
-    // no mask in the GUI, so the flag is offered in the three mask modes
-    // where a mask is in use.
+    // no mask in the GUI, so the flag is offered in the mask modes where a
+    // mask is in use and incrementing is accepted.
     const QSet<AttackMode> incrementModes{
         AttackMode::BruteForce,
         AttackMode::HybridWordMask,
         AttackMode::HybridMaskWord,
+        AttackMode::TokenMask,
     };
 
     for (const AttackMode mode : modes) {
@@ -451,7 +458,7 @@ void TestCommandBuilder::keepGuessingAndPotfilePathFollowTheirRules()
         AttackMode::Straight,       AttackMode::Combination, AttackMode::BruteForce,
         AttackMode::Pcfg,           AttackMode::Table,       AttackMode::HybridWordMask,
         AttackMode::HybridMaskWord, AttackMode::Generic,     AttackMode::Association,
-        AttackMode::Hybrid,
+        AttackMode::Prince,         AttackMode::Hybrid,      AttackMode::TokenMask,
     };
 
     for (const AttackMode mode : modes) {
@@ -478,12 +485,11 @@ void TestCommandBuilder::wordlistRulesFollowTheirSide()
         AttackMode::Straight,       AttackMode::Combination, AttackMode::BruteForce,
         AttackMode::Pcfg,           AttackMode::Table,       AttackMode::HybridWordMask,
         AttackMode::HybridMaskWord, AttackMode::Generic,     AttackMode::Association,
-        AttackMode::Hybrid,
+        AttackMode::Prince,         AttackMode::Hybrid,      AttackMode::TokenMask,
     };
     const QSet<AttackMode> leftModes{
-        AttackMode::Straight,       AttackMode::Combination, AttackMode::HybridWordMask,
-        AttackMode::HybridMaskWord, AttackMode::Generic,     AttackMode::Association,
-        AttackMode::Hybrid,
+        AttackMode::Straight, AttackMode::Combination, AttackMode::HybridWordMask,
+        AttackMode::Generic,  AttackMode::Association, AttackMode::Hybrid,
     };
     const QSet<AttackMode> rightModes{
         AttackMode::Combination,
@@ -521,7 +527,7 @@ void TestCommandBuilder::wordlistOptionsFollowWordlistModes()
         AttackMode::Straight,       AttackMode::Combination, AttackMode::BruteForce,
         AttackMode::Pcfg,           AttackMode::Table,       AttackMode::HybridWordMask,
         AttackMode::HybridMaskWord, AttackMode::Generic,     AttackMode::Association,
-        AttackMode::Hybrid,
+        AttackMode::Prince,         AttackMode::Hybrid,      AttackMode::TokenMask,
     };
     // The table feed reads its wordlist itself, but takes both the hex option
     // and the encoding pair like every other mode that reads one; the
@@ -992,6 +998,53 @@ void TestCommandBuilder::feedSettingsAreEmittedTrimmed()
 
     const QStringList pcfgExpected{"--attack-mode", "4", "hash.txt", "scale=2", "mask=?u?l"};
     QCOMPARE(CommandBuilder::build(pcfg), pcfgExpected);
+
+    // contains= is a filter of its own; it follows mask= in the same slot.
+    HashcatOptions contains;
+    contains.attackMode = AttackMode::Pcfg;
+    contains.hashFile = QStringLiteral("hash.txt");
+    contains.pcfgContains = QStringLiteral(" 19?d?d,tom ");
+
+    const QStringList containsExpected{"--attack-mode", "4", "hash.txt", "contains=19?d?d,tom"};
+    QCOMPARE(CommandBuilder::build(contains), containsExpected);
+
+    // PRINCE: the one wordlist, then the settings in a fixed order.
+    HashcatOptions prince;
+    prince.attackMode = AttackMode::Prince;
+    prince.hashFile = QStringLiteral("hash.txt");
+    prince.wordlists << QStringLiteral("words.txt");
+    prince.princePwMin = QStringLiteral(" 2 ");
+    prince.princePwMax = QStringLiteral(" 24 ");
+    prince.princeElemCntMin = QStringLiteral(" 2 ");
+    prince.princeElemCntMax = QStringLiteral(" 4 ");
+    prince.princeWlMax = QStringLiteral(" 100 ");
+    prince.princeWlDistLen = true;
+    prince.princeKbits = QStringLiteral(" 10 ");
+    prince.princeExtraSettings = {QStringLiteral("foo=bar")};
+
+    const QStringList princeExpected{"--attack-mode",  "10",
+                                     "hash.txt",       "words.txt",
+                                     "pw-min=2",       "pw-max=24",
+                                     "elem-cnt-min=2", "elem-cnt-max=4",
+                                     "wl-max=100",     "wl-dist-len=1",
+                                     "kbits=10",       "foo=bar"};
+    QCOMPARE(CommandBuilder::build(prince), princeExpected);
+
+    // Token mask: the mask, then the settings; the charsets stay options.
+    HashcatOptions token;
+    token.attackMode = AttackMode::TokenMask;
+    token.hashFile = QStringLiteral("hash.txt");
+    token.mask = QStringLiteral("?1?1");
+    token.customCharsets.at(0).enabled = true;
+    token.customCharsets.at(0).value = QStringLiteral("tokens.txt");
+    token.tokenMaskPwMin = QStringLiteral(" 2 ");
+    token.tokenMaskPwMax = QStringLiteral(" 64 ");
+    token.tokenMaskExtraSettings = {QStringLiteral("c5=more.txt")};
+
+    const QStringList tokenExpected{"--attack-mode", "13",        "--custom-charset1",
+                                    "tokens.txt",    "hash.txt",  "?1?1",
+                                    "pw-min=2",      "pw-max=64", "c5=more.txt"};
+    QCOMPARE(CommandBuilder::build(token), tokenExpected);
 }
 
 // A positional value that starts with a dash must not be read as a hashcat
@@ -1087,7 +1140,9 @@ void TestCommandBuilder::modeRequirements_data()
     // Zero wordlists is the form that reads the words from the hash file;
     // one is the GUI's cap for the paired form, hashcat takes two.
     QTest::newRow("association") << int(AttackMode::Association) << 0 << 1 << false;
+    QTest::newRow("prince") << int(AttackMode::Prince) << 1 << 1 << false;
     QTest::newRow("hybrid") << int(AttackMode::Hybrid) << 1 << 2 << true;
+    QTest::newRow("token mask") << int(AttackMode::TokenMask) << 0 << -1 << true;
 }
 
 void TestCommandBuilder::modeRequirements()
@@ -1219,10 +1274,12 @@ void TestCommandBuilder::predicates()
         {Mode::Pcfg, false, false, false, true, false, false, true, false, false},
         {Mode::Table, false, false, true, true, false, false, false, true, true},
         {Mode::HybridWordMask, true, true, true, true, true, false, true, true, true},
-        {Mode::HybridMaskWord, true, true, true, true, true, true, true, true, true},
+        {Mode::HybridMaskWord, true, true, true, true, false, true, true, true, true},
         {Mode::Generic, false, false, false, true, true, false, false, true, true},
         {Mode::Association, false, false, true, true, true, false, false, true, true},
+        {Mode::Prince, false, false, true, true, false, false, false, false, false},
         {Mode::Hybrid, true, false, true, true, true, true, true, true, true},
+        {Mode::TokenMask, true, true, false, true, false, false, true, false, false},
     };
 
     const auto name = [](Mode mode) { return QStringLiteral("attack mode %1").arg(int(mode)); };

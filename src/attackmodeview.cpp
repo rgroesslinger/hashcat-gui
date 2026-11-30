@@ -36,8 +36,12 @@ QString AttackModeView::name(AttackMode mode)
         return tr("Generic (feed)");
     case AttackMode::Association:
         return tr("Association");
+    case AttackMode::Prince:
+        return tr("PRINCE");
     case AttackMode::Hybrid:
         return tr("Hybrid (mask + ?w/?q)");
+    case AttackMode::TokenMask:
+        return tr("Token Mask");
     }
     return {};
 }
@@ -67,6 +71,8 @@ void AttackModeView::apply(AttackMode mode) const
     m_ui->groupBox_pcfg->setVisible(mode == AttackMode::Pcfg);
     m_ui->groupBox_table->setVisible(mode == AttackMode::Table);
     m_ui->groupBox_feed->setVisible(mode == AttackMode::Generic);
+    m_ui->groupBox_prince->setVisible(mode == AttackMode::Prince);
+    m_ui->groupBox_tokenmask->setVisible(mode == AttackMode::TokenMask);
     m_ui->label_association_settings->setVisible(mode == AttackMode::Association);
     m_ui->lineEdit_association_settings->setVisible(mode == AttackMode::Association);
 
@@ -128,9 +134,14 @@ QString AttackModeView::hint(AttackMode mode)
         return tr("This mode needs at most one wordlist. Without one the words come from the "
                   "hash file and the settings line can bound the run; with one the two files "
                   "are paired by line.");
+    case AttackMode::Prince:
+        return tr("This mode needs exactly one wordlist; it builds chains of its words.");
     case AttackMode::Hybrid:
         return tr("This mode needs a mask with exactly one ?w; a ?q after ?w "
                   "names a second wordlist.");
+    case AttackMode::TokenMask:
+        return tr("This mode needs a mask whose ?1–?4 charsets hold whole tokens "
+                  "(a file of tokens or an inline set).");
     }
     return {};
 }
