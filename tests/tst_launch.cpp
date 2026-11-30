@@ -209,11 +209,13 @@ void TestLaunch::launchValidationFollowsTheWidgets()
 
     // Association keeps the checked increment from the brute-force step (its
     // group box is disabled), but the command line carries no -i, so the
-    // launch validation has to ignore it. --remove is refused, and its box
-    // stays enabled so the user can clear it.
+    // launch validation has to ignore it. --remove is refused; its box is
+    // disabled while unchecked and enabled while checked so the user can
+    // clear a restored value.
     MainWindowTestAccess::ui(window)->comboBox_attack->setCurrentIndex(8); // association
     QCOMPARE(int(MainWindowTestAccess::ui(window)->comboBox_attack->currentData().toInt()),
              int(AttackMode::Association));
+    QVERIFY(!MainWindowTestAccess::ui(window)->checkBox_remove->isEnabled());
 
     // The three wordlists of the combination step are one too many for the
     // pairing; the cap takes the first one.
@@ -223,9 +225,11 @@ void TestLaunch::launchValidationFollowsTheWidgets()
              int(LaunchValidator::LaunchError::None));
 
     MainWindowTestAccess::ui(window)->checkBox_remove->setChecked(true);
+    QVERIFY(MainWindowTestAccess::ui(window)->checkBox_remove->isEnabled());
     QCOMPARE(int(validateOptions(MainWindowTestAccess::collectHashcatOptions(window)).code),
              int(LaunchValidator::LaunchError::RemoveInAssociation));
     MainWindowTestAccess::ui(window)->checkBox_remove->setChecked(false);
+    QVERIFY(!MainWindowTestAccess::ui(window)->checkBox_remove->isEnabled());
     QCOMPARE(int(validateOptions(MainWindowTestAccess::collectHashcatOptions(window)).code),
              int(LaunchValidator::LaunchError::None));
 }
@@ -272,6 +276,12 @@ void TestLaunch::aLaunchErrorFocusesItsField()
     // One error covers skip and limit; the offending value picks the field.
     ui->lineEdit_session->clear();
     ui->lineEdit_limit->setText(QStringLiteral("not-a-number"));
+    QVERIFY(startWithBox());
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_limit));
+
+    // Both fields can hold the same text; limit is the one with a minimum.
+    ui->lineEdit_skip->setText(QStringLiteral("0"));
+    ui->lineEdit_limit->setText(QStringLiteral("0"));
     QVERIFY(startWithBox());
     QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_limit));
 }

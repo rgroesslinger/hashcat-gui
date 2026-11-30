@@ -113,7 +113,8 @@ QString AttackModeView::hint(AttackMode mode)
     case AttackMode::Straight:
         return tr("This mode needs at least one wordlist.");
     case AttackMode::Combination:
-        return tr("This mode needs exactly 2 wordlists (left, right).");
+        return tr(
+            "This mode needs exactly 2 wordlists (left, right); the right one must be a file.");
     case AttackMode::BruteForce:
         return tr("This mode needs a mask.");
     case AttackMode::Pcfg:
@@ -122,8 +123,10 @@ QString AttackModeView::hint(AttackMode mode)
     case AttackMode::Table:
         return tr("This mode needs one wordlist and at least one table.");
     case AttackMode::HybridWordMask:
-    case AttackMode::HybridMaskWord:
         return tr("This mode needs a wordlist and a mask.");
+    case AttackMode::HybridMaskWord:
+        return tr("This mode needs a wordlist and a mask; the wordlist must be a file "
+                  "unless -O or rules are used.");
     case AttackMode::Generic:
         return tr("This mode needs a feed. Arguments depend on the feed: "
                   "random and stdin need none, wordlist needs a path.");
@@ -135,10 +138,10 @@ QString AttackModeView::hint(AttackMode mode)
                   "hash file and the settings line can bound the run; with one the two files "
                   "are paired by line.");
     case AttackMode::Prince:
-        return tr("This mode needs exactly one wordlist; it builds chains of its words.");
+        return tr("This mode needs exactly one wordlist file; it builds chains of its words.");
     case AttackMode::Hybrid:
         return tr("This mode needs a mask with exactly one ?w; a ?q after ?w "
-                  "names a second wordlist.");
+                  "names a second wordlist, which must be a file.");
     case AttackMode::TokenMask:
         return tr("This mode needs a mask whose ?1–?4 charsets hold whole tokens "
                   "(a file of tokens or an inline set).");

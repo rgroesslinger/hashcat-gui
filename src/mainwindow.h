@@ -166,6 +166,9 @@ private:
     // actions on every settings refresh would duplicate them.
     void initExampleSessionMenu();
     void updateViewAttackMode();
+    // --remove conflicts with --keep-guessing and Association mode; a restored
+    // check stays enabled so it can be cleared.
+    void updateRemoveKeepGuessing();
 
     [[nodiscard]] AttackMode currentAttackMode() const;
 
@@ -217,6 +220,7 @@ private:
     QString m_copyToolTip;
     QString m_copyPowerShellToolTip;
     QString m_potfileCheckToolTip;
+    QString m_removeToolTip;
 };
 
 #endif // MAINWINDOW_H

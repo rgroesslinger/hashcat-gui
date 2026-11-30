@@ -3,6 +3,7 @@
  * SPDX-FileCopyrightText: Rainer Größlinger
  */
 
+#include "pathlistactions.h"
 #include "pathlistcontroller.h"
 #include "testenvironment.h"
 
@@ -13,10 +14,15 @@
 #include <QFile>
 #include <QListWidget>
 #include <QMimeData>
+#include <QPushButton>
 #include <QSignalSpy>
 #include <QStyle>
 #include <QTemporaryDir>
+#include <QTest>
+#include <QToolButton>
 #include <QUrl>
+#include <QVBoxLayout>
+#include <QWidget>
 
 namespace
 {
@@ -60,6 +66,7 @@ class TestPathListController : public QObject
 private slots:
     void pathsAreAddedOnceAndChecked();
     void removeAndMoveFollowTheSelection();
+    void keyboardSelectionAndDeleteUseTheRowButtons();
     void decorationMarksUnusablePaths();
     void theDecorationIsNotACommandChange();
     void aModelResetRefreshesTheMonitor();
@@ -122,6 +129,47 @@ void TestPathListController::removeAndMoveFollowTheSelection()
     controller.removeSelected();
     QCOMPARE(list.count(), 2);
     QCOMPARE(list.item(0)->text(), QDir::toNativeSeparators(QStringLiteral("/tmp/c.txt")));
+}
+
+void TestPathListController::keyboardSelectionAndDeleteUseTheRowButtons()
+{
+    QWidget host;
+    auto *layout = new QVBoxLayout(&host);
+    auto *list = new QListWidget(&host);
+    auto *remove = new QPushButton(QStringLiteral("Remove"), &host);
+    auto *up = new QToolButton(&host);
+    auto *down = new QToolButton(&host);
+    layout->addWidget(list);
+    layout->addWidget(remove);
+    layout->addWidget(up);
+    layout->addWidget(down);
+
+    PathListController controller(list, nullptr);
+    PathListActions actions(controller, list, nullptr, nullptr, remove, up, down, QString(),
+                            QString(), &host);
+    actions.enableRowButtonsOnSelection();
+
+    QVERIFY(!remove->isEnabled());
+    controller.addPaths({QStringLiteral("a"), QStringLiteral("b")});
+
+    host.show();
+    host.activateWindow();
+    list->setFocus();
+    QApplication::processEvents();
+
+    // A keyboard selection, not a mouse click, enables the row buttons.
+    QTest::keyClick(list, Qt::Key_Down);
+    QCOMPARE(list->selectedItems().size(), 1);
+    QVERIFY(remove->isEnabled());
+    QVERIFY(up->isEnabled());
+    QVERIFY(down->isEnabled());
+
+    // Delete removes the selected row and disables the buttons again.
+    QTest::keyClick(list, Qt::Key_Delete);
+    QCOMPARE(list->count(), 1);
+    QVERIFY(!remove->isEnabled());
+    QVERIFY(!up->isEnabled());
+    QVERIFY(!down->isEnabled());
 }
 
 void TestPathListController::decorationMarksUnusablePaths()

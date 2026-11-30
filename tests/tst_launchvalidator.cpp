@@ -1268,6 +1268,13 @@ void TestLaunchValidator::sessionSuppliedValuesAreRevalidated()
     expect(options, LaunchValidator::LaunchError::InvalidSkipLimit, options.limit);
     options.limit = QStringLiteral("18446744073709551616");
     expect(options, LaunchValidator::LaunchError::None);
+    // --limit has a minimum of 1; leading zeros do not make zero legal.
+    options.limit = QStringLiteral("0");
+    expect(options, LaunchValidator::LaunchError::InvalidSkipLimit, options.limit);
+    options.limit = QStringLiteral("000");
+    expect(options, LaunchValidator::LaunchError::InvalidSkipLimit, options.limit);
+    options.limit = QStringLiteral("1");
+    expect(options, LaunchValidator::LaunchError::None);
     options.limit.clear();
 
     options.openclDeviceTypes = QStringLiteral("1,2");

@@ -113,6 +113,12 @@ bool unsigned128(const QString &text)
     return unsignedAtMost(text, AppConstants::Validation::MaxUnsigned128);
 }
 
+// hashcat's --limit has a minimum of 1; --skip may be 0.
+bool unsigned128IsZero(const QString &text)
+{
+    return unsigned128(text) && text.count(QLatin1Char('0')) == text.size();
+}
+
 // A feed's u64 setting, the range hc_strtoull() accepts.
 bool unsigned64(const QString &text)
 {
@@ -1042,6 +1048,12 @@ LaunchError validateOptions(const HashcatOptions &options, const QString &resolv
         return LaunchError::InvalidSkipLimit;
     }
     if (!options.limit.isEmpty() && !unsigned128(options.limit)) {
+        if (detail) {
+            *detail = options.limit;
+        }
+        return LaunchError::InvalidSkipLimit;
+    }
+    if (!options.limit.isEmpty() && unsigned128IsZero(options.limit)) {
         if (detail) {
             *detail = options.limit;
         }

@@ -290,7 +290,7 @@
                <bool>false</bool>
                 </property>
                 <property name="toolTip">
-               <string>Hash recipe, e.g. “md5(md5(salt) . pass)”. Wrap it in the shell’s outer quotes and put any inner strings in the other kind of quotes; PowerShell needs a backtick before $.</string>
+               <string>Hash recipe for mode 4000, e.g. md5(md5(salt) . pass). The GUI quotes it for the shell automatically.</string>
                 </property>
                </widget>
               </item>
@@ -348,7 +348,7 @@
                         <bool>false</bool>
                        </property>
                        <property name="toolTip">
-                        <string>Move selected wordlist up.</string>
+                        <string>Move the current wordlist up.</string>
                        </property>
                        <property name="autoRaise">
                         <bool>true</bool>
@@ -357,7 +357,7 @@
                         <enum>Qt::ArrowType::UpArrow</enum>
                        </property>
                        <property name="accessibleName">
-                        <string>Move selected wordlist up</string>
+                        <string>Move current wordlist up</string>
                        </property>
                       </widget>
                      </item>
@@ -367,7 +367,7 @@
                         <bool>false</bool>
                        </property>
                        <property name="toolTip">
-                        <string>Move selected wordlist down.</string>
+                        <string>Move the current wordlist down.</string>
                        </property>
                        <property name="autoRaise">
                         <bool>true</bool>
@@ -376,7 +376,7 @@
                         <enum>Qt::ArrowType::DownArrow</enum>
                        </property>
                        <property name="accessibleName">
-                        <string>Move selected wordlist down</string>
+                        <string>Move current wordlist down</string>
                        </property>
                       </widget>
                      </item>
@@ -481,20 +481,36 @@
                 </layout>
                </item>
                <item>
-                <widget class="QCheckBox" name="checkBox_hex_wordlist">
-                 <property name="toolTip">
-                  <string>Assume words in the wordlist are given in hexadecimal.</string>
-                 </property>
-                 <property name="text">
-                  <string>Wordlist is hex</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
                 <layout class="QHBoxLayout" name="horizontalLayout_encoding">
                  <property name="spacing">
                   <number>4</number>
                  </property>
+                 <item>
+                  <widget class="QCheckBox" name="checkBox_hex_wordlist">
+                   <property name="toolTip">
+                    <string>Assume words in the wordlist are given in hexadecimal.</string>
+                   </property>
+                   <property name="text">
+                    <string>Wordlist is hex</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="horizontalSpacer_hex_wordlist">
+                   <property name="orientation">
+                    <enum>Qt::Orientation::Horizontal</enum>
+                   </property>
+                   <property name="sizeType">
+                    <enum>QSizePolicy::Policy::Fixed</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>8</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
                  <item>
                   <widget class="QLabel" name="label_encoding_from">
                    <property name="text">
@@ -651,7 +667,7 @@
                </size>
               </property>
               <property name="toolTip">
-               <string>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; none runs default-passwords.</string>
+               <string>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; leaving the list empty runs default-passwords. At most 16 rulesets.</string>
               </property>
               <property name="alternatingRowColors">
                <bool>true</bool>
@@ -694,6 +710,9 @@
                      </item>
                      <item>
              <widget class="QPushButton" name="pushButton_remove_pcfg_ruleset">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="toolTip">
                <string>Remove the selected rulesets.</string>
               </property>
@@ -707,8 +726,11 @@
                      </item>
                      <item>
              <widget class="QToolButton" name="toolButton_pcfg_ruleset_up">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="toolTip">
-               <string>Move selected ruleset up.</string>
+               <string>Move the current ruleset up.</string>
               </property>
               <property name="autoRaise">
                <bool>true</bool>
@@ -717,14 +739,17 @@
                <enum>Qt::ArrowType::UpArrow</enum>
               </property>
               <property name="accessibleName">
-               <string>Move selected ruleset up</string>
+               <string>Move current ruleset up</string>
               </property>
              </widget>
                      </item>
                      <item>
              <widget class="QToolButton" name="toolButton_pcfg_ruleset_down">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="toolTip">
-               <string>Move selected ruleset down.</string>
+               <string>Move the current ruleset down.</string>
               </property>
               <property name="autoRaise">
                <bool>true</bool>
@@ -733,7 +758,7 @@
                <enum>Qt::ArrowType::DownArrow</enum>
               </property>
               <property name="accessibleName">
-               <string>Move selected ruleset down</string>
+               <string>Move current ruleset down</string>
               </property>
              </widget>
                      </item>
@@ -985,7 +1010,7 @@
                </size>
               </property>
               <property name="toolTip">
-               <string>Fragments every candidate must hold, written in mask syntax and separated by commas, e.g. 19?d?d,tom. At most 8 pieces; no piece may be empty or repeated, and the pieces must not share bytes. Cannot combine with mask, omen=1, or hintaccount without hintwords/hintfile.</string>
+               <string>Fragments every candidate must hold, in mask syntax, comma-separated, e.g. 19?d?d,tom. At most 8, non-empty and distinct; placements may not overlap. Cannot combine with mask, omen=1, or hintaccount without hintwords/hintfile.</string>
               </property>
               <property name="placeholderText">
                <string notr="true">19?d?d,tom</string>
@@ -1108,6 +1133,9 @@
                      </item>
                      <item>
              <widget class="QPushButton" name="pushButton_remove_table">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="toolTip">
                <string>Remove the selected tables.</string>
               </property>
@@ -1121,8 +1149,11 @@
                      </item>
                      <item>
              <widget class="QToolButton" name="toolButton_table_up">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="toolTip">
-               <string>Move selected table up.</string>
+               <string>Move the current table up.</string>
               </property>
               <property name="autoRaise">
                <bool>true</bool>
@@ -1131,14 +1162,17 @@
                <enum>Qt::ArrowType::UpArrow</enum>
               </property>
               <property name="accessibleName">
-               <string>Move selected table up</string>
+               <string>Move current table up</string>
               </property>
              </widget>
                      </item>
                      <item>
              <widget class="QToolButton" name="toolButton_table_down">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="toolTip">
-               <string>Move selected table down.</string>
+               <string>Move the current table down.</string>
               </property>
               <property name="autoRaise">
                <bool>true</bool>
@@ -1147,7 +1181,7 @@
                <enum>Qt::ArrowType::DownArrow</enum>
               </property>
               <property name="accessibleName">
-               <string>Move selected table down</string>
+               <string>Move current table down</string>
               </property>
              </widget>
                      </item>
@@ -1255,7 +1289,7 @@
                  <item row="3" column="0">
              <widget class="QLineEdit" name="lineEdit_table_cap">
                <property name="toolTip">
-                 <string>Keep only the first N replacements of each source word; 0 means no limit. Applies to single=1 too.</string>
+                 <string>Keep only the first N replacements of each source token in the table; 0 means no limit (max 4294967295). Applies to single=1 too.</string>
                </property>
               <property name="minimumSize">
                <size>
@@ -1358,7 +1392,7 @@
                  <string>Feed name or path. A slash means a path; otherwise hashcat tries feed_&lt;name&gt;, rust_&lt;name&gt;, then &lt;name&gt; in its feeds directory.</string>
                </property>
               <property name="placeholderText">
-               <string>wordlist, stdin, random, association, pcfg, table, hybrid, mask, or a feed path</string>
+               <string>wordlist, stdin, random, association, pcfg, table, hybrid, mask, prince, tokenmask, or a feed path</string>
               </property>
              </widget>
                  </item>
@@ -1425,7 +1459,7 @@
               <property name="maximumSize">
                <size>
                 <width>16777215</width>
-                <height>80</height>
+                <height>120</height>
                </size>
               </property>
               <property name="toolTip">
@@ -1446,6 +1480,9 @@
                  </property>
                  <item>
              <widget class="QPushButton" name="pushButton_remove_feed_argument">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="toolTip">
                <string>Remove the selected feed arguments.</string>
               </property>
@@ -1459,8 +1496,11 @@
                  </item>
                  <item>
              <widget class="QToolButton" name="toolButton_feed_argument_up">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="toolTip">
-               <string>Move selected feed argument up.</string>
+               <string>Move the current feed argument up.</string>
               </property>
               <property name="autoRaise">
                <bool>true</bool>
@@ -1469,14 +1509,17 @@
                <enum>Qt::ArrowType::UpArrow</enum>
               </property>
               <property name="accessibleName">
-               <string>Move selected feed argument up</string>
+               <string>Move current feed argument up</string>
               </property>
              </widget>
                  </item>
                  <item>
              <widget class="QToolButton" name="toolButton_feed_argument_down">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="toolTip">
-               <string>Move selected feed argument down.</string>
+               <string>Move the current feed argument down.</string>
               </property>
               <property name="autoRaise">
                <bool>true</bool>
@@ -1485,7 +1528,7 @@
                <enum>Qt::ArrowType::DownArrow</enum>
               </property>
               <property name="accessibleName">
-               <string>Move selected feed argument down</string>
+               <string>Move current feed argument down</string>
               </property>
              </widget>
                  </item>
@@ -1843,20 +1886,50 @@
                     <number>4</number>
                    </property>
                    <item>
-                    <widget class="QRadioButton" name="radioButton_use_rules_file">
-                     <property name="toolTip">
-                      <string>Read rules from the files below instead of generating them.</string>
+                    <layout class="QHBoxLayout" name="horizontalLayout_rules_file_choice">
+                     <property name="spacing">
+                      <number>4</number>
                      </property>
-                     <property name="text">
-                      <string>Use rules files:</string>
-                     </property>
-                     <property name="checked">
-                      <bool>true</bool>
-                     </property>
-                     <attribute name="buttonGroup">
-                      <string notr="true">buttonGroup</string>
-                     </attribute>
-                    </widget>
+                     <item>
+                      <widget class="QRadioButton" name="radioButton_use_rules_file">
+                       <property name="toolTip">
+                        <string>Read rules from the files below instead of generating them.</string>
+                       </property>
+                       <property name="text">
+                        <string>Use rules files:</string>
+                       </property>
+                       <property name="checked">
+                        <bool>true</bool>
+                       </property>
+                       <attribute name="buttonGroup">
+                        <string notr="true">buttonGroup</string>
+                       </attribute>
+                      </widget>
+                     </item>
+                     <item>
+                      <spacer name="horizontalSpacer_rules_choice">
+                       <property name="orientation">
+                        <enum>Qt::Orientation::Horizontal</enum>
+                       </property>
+                       <property name="sizeHint" stdset="0">
+                        <size>
+                         <width>40</width>
+                         <height>20</height>
+                        </size>
+                       </property>
+                      </spacer>
+                     </item>
+                     <item>
+                      <widget class="QCheckBox" name="checkBox_rules_concat">
+                       <property name="toolTip">
+                        <string>Treat every rules file as one list: rule counts add instead of multiplying.</string>
+                       </property>
+                       <property name="text">
+                        <string>Join rules files into one list</string>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
                    </item>
                    <item>
                     <layout class="QHBoxLayout" name="horizontalLayout_28">
@@ -2096,23 +2169,6 @@
                      </item>
                     </layout>
                    </item>
-                   <item>
-                    <layout class="QHBoxLayout" name="horizontalLayout_rules_concat">
-                     <property name="spacing">
-                      <number>4</number>
-                     </property>
-                     <item>
-                      <widget class="QCheckBox" name="checkBox_rules_concat">
-                       <property name="toolTip">
-                        <string>Treat every -r file as one list: rule counts add instead of multiplying.</string>
-                       </property>
-                       <property name="text">
-                        <string>Join -r files into one list</string>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
                   </layout>
                  </widget>
                 </item>
@@ -2189,6 +2245,9 @@
                    </property>
                    <item row="0" column="0">
                     <widget class="QLineEdit" name="lineEdit_mask">
+                     <property name="placeholderText">
+                      <string notr="true">?a?a?a?a?a?a</string>
+                     </property>
                      <property name="text">
                       <string/>
                      </property>
@@ -2555,7 +2614,7 @@
                  <item row="0" column="1">
                   <widget class="QLineEdit" name="lineEdit_session">
                    <property name="toolTip">
-                    <string>Name hashcat uses for its restore file and status output.</string>
+                    <string>Name hashcat uses for its restore file and status output. No path separators.</string>
                    </property>
                   </widget>
                  </item>
@@ -2569,7 +2628,7 @@
                  <item row="1" column="1">
                   <widget class="QSpinBox" name="spinBox_runtime">
                    <property name="toolTip">
-                    <string>Abort the session after this many seconds; 0 runs until hashcat finishes.</string>
+                    <string>Abort the session after this many seconds; 0 runs until hashcat finishes. Maximum: one year (31536000).</string>
                    </property>
                    <property name="suffix">
                     <string> s</string>
@@ -2621,7 +2680,7 @@
                    <item>
                     <widget class="QCheckBox" name="checkBox_status">
                       <property name="toolTip">
-                        <string>Keep updating the run status (speed, progress, ETA) instead of printing one final line.</string>
+                        <string>Periodically update the run status (speed, progress, ETA).</string>
                       </property>
                      <property name="text">
                       <string>Update status automatically</string>
@@ -2634,7 +2693,7 @@
                       <bool>false</bool>
                      </property>
                      <property name="toolTip">
-                      <string>Seconds between status updates; only used when automatic status is enabled.</string>
+                      <string>Seconds between status updates; only used with automatic status. Default: 10.</string>
                      </property>
                      <property name="suffix">
                       <string> s</string>
@@ -2819,14 +2878,14 @@
                      <item>
                       <widget class="QLineEdit" name="lineEdit_cpu_affinity">
                        <property name="toolTip">
-                        <string>Pin hashcat to these CPU devices, separated by commas. Leave empty to let hashcat decide.</string>
+                        <string>Pin hashcat to these host CPU cores (1-based), comma-separated. 0 clears the pinning; leave empty to let hashcat decide.</string>
                        </property>
                       </widget>
                      </item>
                      <item>
                       <widget class="QLineEdit" name="lineEdit_backend_devices">
                        <property name="toolTip">
-                        <string>Devices to use, separated by commas. Leave empty for all devices.</string>
+                        <string>Devices to use, separated by commas; ids are 1–255. Leave empty for all devices.</string>
                        </property>
                        <property name="text">
                         <string/>
@@ -2990,7 +3049,7 @@
                      <item>
                       <widget class="QCheckBox" name="checkBox_outfile_json">
                        <property name="toolTip">
-                        <string>Write the outfile as JSON. The outfile format is ignored.</string>
+                        <string>Write the outfile as JSON. Cannot be combined with an explicit outfile format.</string>
                        </property>
                        <property name="text">
                         <string>Write JSON</string>
@@ -3015,10 +3074,10 @@
                    <item>
                     <widget class="QCheckBox" name="checkBox_potfile_disable">
                      <property name="toolTip">
-                      <string>Do not write recovered hashes to the potfile.</string>
+                      <string>Disable the potfile entirely: already-cracked hashes are re-cracked and new cracks are not saved.</string>
                      </property>
                      <property name="text">
-                      <string>Do not write the potfile</string>
+                      <string>Disable the potfile</string>
                      </property>
                     </widget>
                    </item>
@@ -3095,7 +3154,7 @@
       <item>
        <widget class="QPushButton" name="pushButton_start">
         <property name="toolTip">
-         <string>Run hashcat in a terminal with these options.</string>
+         <string>Run hashcat in a terminal with these options. (Ctrl+Return)</string>
         </property>
         <property name="text">
          <string>Start</string>
@@ -3105,7 +3164,7 @@
       <item>
        <widget class="QPushButton" name="pushButton_copy_clipboard">
         <property name="toolTip">
-         <string>Copy command to clipboard.</string>
+         <string>Copy command to clipboard. (Ctrl+Shift+C)</string>
         </property>
         <property name="text">
          <string/>
@@ -3151,7 +3210,7 @@
     </property>
     <widget class="QMenu" name="menuLoadExampleSession">
      <property name="title">
-      <string>Load Example Session</string>
+      <string>&amp;Load Example Session</string>
      </property>
     </widget>
     <addaction name="menuLoadExampleSession"/>
@@ -3185,17 +3244,17 @@
   </widget>
   <action name="actionAbout">
    <property name="text">
-    <string>About</string>
+    <string>&amp;About</string>
    </property>
   </action>
   <action name="actionResetSession">
    <property name="text">
-    <string>Reset Session</string>
+    <string>&amp;Reset Session</string>
    </property>
   </action>
   <action name="actionQuit">
    <property name="text">
-    <string>Quit</string>
+    <string>&amp;Quit</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+Q</string>
@@ -3203,12 +3262,12 @@
   </action>
   <action name="actionAboutQt">
    <property name="text">
-    <string>About Qt</string>
+    <string>About &amp;Qt</string>
    </property>
   </action>
   <action name="actionSettings">
    <property name="text">
-    <string>Settings…</string>
+    <string>&amp;Settings…</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+,</string>
@@ -3216,7 +3275,7 @@
   </action>
   <action name="actionImportSettings">
    <property name="text">
-    <string>Import Settings…</string>
+    <string>Import Setti&amp;ngs…</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+Shift+O</string>
@@ -3224,7 +3283,7 @@
   </action>
   <action name="actionExportSettings">
    <property name="text">
-    <string>Export Settings…</string>
+    <string>Export Settin&amp;gs…</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+Shift+S</string>
@@ -3232,7 +3291,7 @@
   </action>
   <action name="actionExportSession">
    <property name="text">
-    <string>Export Session…</string>
+    <string>&amp;Export Session…</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+Shift+E</string>
@@ -3240,7 +3299,7 @@
   </action>
   <action name="actionImportSession">
    <property name="text">
-    <string>Import Session…</string>
+    <string>&amp;Import Session…</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+Shift+I</string>
@@ -3248,7 +3307,7 @@
   </action>
   <action name="actionCopyPowerShellScript">
    <property name="text">
-    <string>Copy as PowerShell Script</string>
+    <string>&amp;Copy as PowerShell Script</string>
    </property>
    <property name="toolTip">
     <string>Copy the unencoded PowerShell script that starts hashcat.</string>

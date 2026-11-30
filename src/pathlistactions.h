@@ -38,6 +38,7 @@ private:
     enum class TextMode : std::uint8_t { None, PathName, Argument };
 
     void setRowButtonsEnabled(bool enabled);
+    void removeSelection();
 
     PathListController &m_controller;
     QListWidget *m_list;

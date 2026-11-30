@@ -366,6 +366,25 @@ void TestLayout::hiddenRowsCollapse()
     QCoreApplication::processEvents();
     QVERIFY(ui->label_association_settings->isHidden());
     QCOMPARE(rowHeight(associationRow), 0);
+
+    // PRINCE keeps the wordlist group but hides the whole encoding row; the
+    // fixed spacer must not leave a strip behind.
+    auto *encodingRow =
+        window.findChild<QHBoxLayout *>(QStringLiteral("horizontalLayout_encoding"));
+    QVERIFY(encodingRow != nullptr);
+    const int prince = ui->comboBox_attack->findData(static_cast<int>(AttackMode::Prince));
+    QVERIFY(prince >= 0);
+
+    ui->comboBox_attack->setCurrentIndex(prince);
+    QCoreApplication::processEvents();
+    QVERIFY(ui->checkBox_hex_wordlist->isHidden());
+    QVERIFY(ui->label_encoding_from->isHidden());
+    QCOMPARE(rowHeight(encodingRow), 0);
+
+    ui->comboBox_attack->setCurrentIndex(straight);
+    QCoreApplication::processEvents();
+    QVERIFY(!ui->checkBox_hex_wordlist->isHidden());
+    QVERIFY(rowHeight(encodingRow) > 0);
 }
 
 // The command bar belongs to the window, not to one tab: switching tabs must

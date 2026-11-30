@@ -249,7 +249,7 @@ void TestIdentifyDialog::applyHandlerReceivesTheIdAndNulloptForUnchangedInput()
     dialog.setInput(QStringLiteral("hash-to-identify"));
     button(dialog, "pushButton_identify")->click();
     QTRY_COMPARE(results(dialog)->topLevelItemCount(), 2);
-    QCOMPARE(button(dialog, "pushButton_apply")->text(), QStringLiteral("Apply mode to attack"));
+    QCOMPARE(button(dialog, "pushButton_apply")->text(), QStringLiteral("&Apply mode to attack"));
 
     results(dialog)->setCurrentItem(results(dialog)->topLevelItem(1));
     button(dialog, "pushButton_apply")->click();
@@ -277,7 +277,7 @@ void TestIdentifyDialog::editedInputIsPassedRaw()
     button(dialog, "pushButton_identify")->click();
     QTRY_COMPARE(results(dialog)->topLevelItemCount(), 2);
     QCOMPARE(button(dialog, "pushButton_apply")->text(),
-             QStringLiteral("Apply mode and hash to attack"));
+             QStringLiteral("&Apply mode and hash to attack"));
 
     results(dialog)->setCurrentItem(results(dialog)->topLevelItem(0));
     button(dialog, "pushButton_apply")->click();

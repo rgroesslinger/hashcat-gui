@@ -141,7 +141,7 @@ void IdentifyDialog::setupButtonBox()
 {
     m_applyButton = ui->buttonBox->addButton(QDialogButtonBox::Ok);
     m_applyButton->setObjectName(QStringLiteral("pushButton_apply"));
-    m_applyButton->setText(tr("Apply mode to attack"));
+    m_applyButton->setText(tr("&Apply mode to attack"));
     m_applyButton->setToolTip(tr("Use the selected hash type in the attack."));
     m_applyButton->setAutoDefault(false);
     m_applyButton->setEnabled(false);
@@ -376,8 +376,8 @@ void IdentifyDialog::showMessage(const QString &message)
 
 void IdentifyDialog::updateApplyButton()
 {
-    m_applyButton->setText(inputChanged() ? tr("Apply mode and hash to attack")
-                                          : tr("Apply mode to attack"));
+    m_applyButton->setText(inputChanged() ? tr("&Apply mode and hash to attack")
+                                          : tr("&Apply mode to attack"));
 }
 
 void IdentifyDialog::cancelQuery()

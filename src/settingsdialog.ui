@@ -170,7 +170,7 @@
       <item row="1" column="0">
        <widget class="QLabel" name="label_color_scheme">
         <property name="text">
-         <string>&amp;Color scheme</string>
+         <string>Color sc&amp;heme</string>
         </property>
        </widget>
       </item>
@@ -228,7 +228,7 @@
         <item row="0" column="0">
          <widget class="QLabel" name="label_session_path_text">
           <property name="text">
-           <string>&amp;Session file</string>
+           <string>Session f&amp;ile</string>
           </property>
          </widget>
         </item>

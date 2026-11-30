@@ -54,6 +54,7 @@
 #include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QShortcut>
 #include <QStandardPaths>
 #include <QStyle>
 #include <QTimer>
@@ -276,8 +277,8 @@ void MainWindow::initStateWidgets()
         ui->checkBox_hex_salt,         ui->checkBox_remove,
         ui->checkBox_ignoreusername,   ui->checkBox_keep_guessing,
         ui->checkBox_hex_wordlist,     ui->checkBox_prince_wl_dist_len,
-        ui->checkBox_rulesfile_1,      ui->checkBox_rulesfile_2,
-        ui->checkBox_rulesfile_3,      ui->checkBox_rules_concat,
+        ui->checkBox_rules_concat,     ui->checkBox_rulesfile_1,
+        ui->checkBox_rulesfile_2,      ui->checkBox_rulesfile_3,
         ui->checkBox_increment,        ui->checkBox_increment_inverse,
         ui->checkBox_custom_charset1,  ui->checkBox_custom_charset2,
         ui->checkBox_custom_charset3,  ui->checkBox_custom_charset4,
@@ -335,7 +336,7 @@ void MainWindow::configureWidgets()
     // The combo's normal-state tooltip: what Auto-detect does and that the
     // list is searchable. The controller restores this text after a load.
     ui->comboBox_hash_type->setToolTip(
-        tr("The hash algorithm (-m). Auto-detect omits -m and lets hashcat identify the type. "
+        tr("The hash algorithm (-m). Auto-detect omits -m and needs exactly one matching mode. "
            "Type to search the list."));
 
     // Keep the .ui tooltips for the restore after loading.
@@ -343,6 +344,7 @@ void MainWindow::configureWidgets()
     m_copyToolTip = ui->pushButton_copy_clipboard->toolTip();
     m_copyPowerShellToolTip = ui->actionCopyPowerShellScript->toolTip();
     m_potfileCheckToolTip = ui->actionPotfileCheck->toolTip();
+    m_removeToolTip = ui->checkBox_remove->toolTip();
 
     // The path rows say what they are at a glance: a file, a folder, or the
     // warning of a path hashcat cannot use. The style owns the pixmaps, and
@@ -378,6 +380,7 @@ void MainWindow::configureWidgets()
         ui->pushButton_open_pcfg_ruleset_folder, ui->pushButton_remove_pcfg_ruleset,
         ui->toolButton_pcfg_ruleset_up, ui->toolButton_pcfg_ruleset_down, tr("Add rulesets"),
         tr("Add ruleset folder"), this);
+    m_pcfgActions->enableRowButtonsOnSelection();
     m_pcfgActions->bindNameField(ui->lineEdit_pcfg_ruleset_name,
                                  ui->pushButton_add_pcfg_ruleset_name);
 
@@ -385,11 +388,13 @@ void MainWindow::configureWidgets()
         *m_tableList, ui->listWidget_tables, ui->pushButton_open_table, nullptr,
         ui->pushButton_remove_table, ui->toolButton_table_up, ui->toolButton_table_down,
         tr("Add tables"), QString(), this);
+    m_tableActions->enableRowButtonsOnSelection();
 
     m_feedActions = std::make_unique<PathListActions>(
         *m_feedArgumentList, ui->listWidget_feed_arguments, nullptr, nullptr,
         ui->pushButton_remove_feed_argument, ui->toolButton_feed_argument_up,
         ui->toolButton_feed_argument_down, QString(), QString(), this);
+    m_feedActions->enableRowButtonsOnSelection();
     m_feedActions->bindArgumentField(ui->lineEdit_feed_argument, ui->pushButton_add_feed_argument);
 
     // -s and -l take a plain number; a digit-only validator keeps a value
@@ -462,9 +467,9 @@ void MainWindow::configureWidgets()
     ui->lineEdit_custom_charset3->setToolTip(charsetTip);
     ui->lineEdit_custom_charset4->setToolTip(charsetTip);
 
-    const QString outfileFormatTip = tr("Outfile format to use, separated by commas.\nDefault: 1,2")
-                                     + QLatin1String("\n\n")
-                                     + QString::fromUtf8(AppConstants::HelpText::OutfileFormats);
+    const QString outfileFormatTip =
+        tr("Outfile format to use, comma-separated with no spaces.\nDefault: 1,2")
+        + QLatin1String("\n\n") + QString::fromUtf8(AppConstants::HelpText::OutfileFormats);
     ui->lineEdit_outfile_format->setToolTip(outfileFormatTip);
 
     const QString encodingTip = tr("Common encodings:") + QLatin1String("\n\n")
@@ -553,6 +558,20 @@ void MainWindow::configureWidgets()
 
     ui->pushButton_start->setShortcut(QKeySequence(QStringLiteral("Ctrl+Return")));
     ui->pushButton_copy_clipboard->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+C")));
+
+    // Ctrl+PgUp/Ctrl+PgDn switch the Attack and General tabs.
+    const auto switchTab = [this](int delta) {
+        const int count = ui->tabWidget_main->count();
+        if (count == 0) {
+            return;
+        }
+        const int index = (ui->tabWidget_main->currentIndex() + delta + count) % count;
+        ui->tabWidget_main->setCurrentIndex(index);
+    };
+    auto *nextTab = new QShortcut(QKeySequence(QStringLiteral("Ctrl+PgDown")), this);
+    connect(nextTab, &QShortcut::activated, this, [switchTab] { switchTab(1); });
+    auto *previousTab = new QShortcut(QKeySequence(QStringLiteral("Ctrl+PgUp")), this);
+    connect(previousTab, &QShortcut::activated, this, [switchTab] { switchTab(-1); });
 
     updatePathMonitorBasePaths();
 
@@ -673,17 +692,9 @@ void MainWindow::connectDependencySignals()
     bindDisabled(ui->checkBox_potfile_disable, {ui->label_potfile_path, ui->lineEdit_potfile_path,
                                                 ui->pushButton_open_potfile_path});
 
-    // hashcat refuses --remove with --keep-guessing. Disable the other box; a
-    // restored pair stays enabled so one can be cleared. Validation is the guard.
-    const auto updateRemoveKeepGuessing = [this] {
-        const bool remove = ui->checkBox_remove->isChecked();
-        const bool keep = ui->checkBox_keep_guessing->isChecked();
-        const bool both = remove && keep;
-        ui->checkBox_remove->setEnabled(!keep || both);
-        ui->checkBox_keep_guessing->setEnabled(!remove || both);
-    };
-    connect(ui->checkBox_remove, &QCheckBox::toggled, this, updateRemoveKeepGuessing);
-    connect(ui->checkBox_keep_guessing, &QCheckBox::toggled, this, updateRemoveKeepGuessing);
+    connect(ui->checkBox_remove, &QCheckBox::toggled, this, &MainWindow::updateRemoveKeepGuessing);
+    connect(ui->checkBox_keep_guessing, &QCheckBox::toggled, this,
+            &MainWindow::updateRemoveKeepGuessing);
     updateRemoveKeepGuessing();
 
     // The option dependencies that follow a checkbox, not the attack mode.
@@ -1104,6 +1115,7 @@ void MainWindow::resetSessionTriggered()
     // The recipe row and the mode's fields follow the restored defaults.
     updateHashTypeDependencies();
     m_attackModeView.apply(currentAttackMode());
+    updateRemoveKeepGuessing();
 }
 
 void MainWindow::settingsTriggered()
@@ -1420,7 +1432,26 @@ void MainWindow::attackIndexChanged([[maybe_unused]] int index)
 void MainWindow::updateViewAttackMode()
 {
     m_attackModeView.apply(currentAttackMode());
+    updateRemoveKeepGuessing();
     commandChanged();
+}
+
+void MainWindow::updateRemoveKeepGuessing()
+{
+    const bool association = currentAttackMode() == AttackMode::Association;
+    const bool remove = ui->checkBox_remove->isChecked();
+    const bool keep = ui->checkBox_keep_guessing->isChecked();
+    const bool both = remove && keep;
+    ui->checkBox_remove->setEnabled((!association || remove) && (!keep || both));
+    ui->checkBox_keep_guessing->setEnabled(!remove || both);
+    if (!association) {
+        ui->checkBox_remove->setToolTip(m_removeToolTip);
+    } else if (remove) {
+        ui->checkBox_remove->setToolTip(
+            tr("Not available in Association mode. Uncheck to launch."));
+    } else {
+        ui->checkBox_remove->setToolTip(tr("Not available in Association mode."));
+    }
 }
 
 AttackMode MainWindow::currentAttackMode() const
@@ -1696,9 +1727,10 @@ void MainWindow::focusProblemField(const LaunchValidator::LaunchProblem &problem
         field = ui->lineEdit_potfile_path;
         break;
     case Error::InvalidSkipLimit:
-        // One error covers two fields; the detail is the offending value.
+        // Prefer limit when both fields hold the same text; only limit has a
+        // minimum of 1.
         field =
-            problem.detail == ui->lineEdit_skip->text() ? ui->lineEdit_skip : ui->lineEdit_limit;
+            problem.detail == ui->lineEdit_limit->text() ? ui->lineEdit_limit : ui->lineEdit_skip;
         break;
     case Error::InvalidOpenclDeviceTypes:
         field = ui->lineEdit_opencl_device_types;

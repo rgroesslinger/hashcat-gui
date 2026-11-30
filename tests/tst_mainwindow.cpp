@@ -45,6 +45,7 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSet>
+#include <QShortcut>
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTimer>
@@ -77,6 +78,7 @@ private slots:
     void freshWindowMatchesTheDefaultOptions();
     void copyButtonHasAnIconWithoutATheme();
     void pathListsAcceptDrops();
+    void rowButtonsFollowSelectionOnEveryList();
     void hashTypeComboIsSearchable();
     void hashTypeEditingFinishedRestoresTheSelectedName();
     void attackModeIdsTravelAsItemData();
@@ -130,9 +132,10 @@ private slots:
     void retryingTheSamePathAfterAFailureReQueries();
     void aReloadRebuildsThePreviewOnce();
     void anIdentifyResultDuringAReloadSaysTheListIsStillLoading();
-    void toolsMenuMnemonicsAreUnique();
+    void menuMnemonicsAreUnique();
     void labelMnemonicsAreUnique();
     void primaryShortcutsAreSet();
+    void tabShortcutsSwitchTabs();
     void applyingAKnownModeKeepsAnUnchangedInput();
     void applyingAnEditedInputWritesTheRawText();
     void anUnknownModeIsRefused();
@@ -188,6 +191,35 @@ void TestMainWindow::primaryShortcutsAreSet()
              QKeySequence(QStringLiteral("Ctrl+Shift+C")));
 }
 
+void TestMainWindow::tabShortcutsSwitchTabs()
+{
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+
+    QShortcut *next = nullptr;
+    QShortcut *previous = nullptr;
+    const auto shortcuts = window.findChildren<QShortcut *>();
+    for (QShortcut *shortcut : shortcuts) {
+        if (shortcut->key() == QKeySequence(QStringLiteral("Ctrl+PgDown"))) {
+            next = shortcut;
+        } else if (shortcut->key() == QKeySequence(QStringLiteral("Ctrl+PgUp"))) {
+            previous = shortcut;
+        }
+    }
+    QVERIFY(next);
+    QVERIFY(previous);
+
+    const int count = ui->tabWidget_main->count();
+    QVERIFY(count > 1);
+    ui->tabWidget_main->setCurrentIndex(0);
+    QMetaObject::invokeMethod(next, "activated", Qt::DirectConnection);
+    QCOMPARE(ui->tabWidget_main->currentIndex(), 1);
+    QMetaObject::invokeMethod(previous, "activated", Qt::DirectConnection);
+    QCOMPARE(ui->tabWidget_main->currentIndex(), 0);
+    QMetaObject::invokeMethod(previous, "activated", Qt::DirectConnection);
+    QCOMPARE(ui->tabWidget_main->currentIndex(), count - 1);
+}
+
 // The path lists accept drops; feed arguments are typed values, not paths.
 void TestMainWindow::pathListsAcceptDrops()
 {
@@ -202,6 +234,50 @@ void TestMainWindow::pathListsAcceptDrops()
     }
     QVERIFY(!ui->listWidget_feed_arguments->acceptDrops());
     QVERIFY(!ui->listWidget_feed_arguments->viewport()->acceptDrops());
+}
+
+// Every list gates Remove/Up/Down on a selection, not on the last mouse click.
+void TestMainWindow::rowButtonsFollowSelectionOnEveryList()
+{
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+
+    struct Row {
+        QListWidget *list;
+        QAbstractButton *remove;
+        QAbstractButton *up;
+        QAbstractButton *down;
+    };
+    const QList<Row> rows{
+        {ui->listWidget_wordlist, ui->pushButton_remove_wordlist, ui->toolButton_wordlist_move_up,
+         ui->toolButton_wordlist_move_down},
+        {ui->listWidget_pcfg_rulesets, ui->pushButton_remove_pcfg_ruleset,
+         ui->toolButton_pcfg_ruleset_up, ui->toolButton_pcfg_ruleset_down},
+        {ui->listWidget_tables, ui->pushButton_remove_table, ui->toolButton_table_up,
+         ui->toolButton_table_down},
+        {ui->listWidget_feed_arguments, ui->pushButton_remove_feed_argument,
+         ui->toolButton_feed_argument_up, ui->toolButton_feed_argument_down},
+    };
+
+    for (const Row &row : rows) {
+        const QByteArray name = row.list->objectName().toLatin1();
+        row.list->clear();
+        row.list->addItem(QStringLiteral("row"));
+
+        QVERIFY2(!row.remove->isEnabled(), name);
+        QVERIFY2(!row.up->isEnabled(), name);
+        QVERIFY2(!row.down->isEnabled(), name);
+
+        row.list->setCurrentRow(0);
+        QVERIFY2(row.remove->isEnabled(), name);
+        QVERIFY2(row.up->isEnabled(), name);
+        QVERIFY2(row.down->isEnabled(), name);
+
+        row.list->clearSelection();
+        QVERIFY2(!row.remove->isEnabled(), name);
+        QVERIFY2(!row.up->isEnabled(), name);
+        QVERIFY2(!row.down->isEnabled(), name);
+    }
 }
 
 void TestMainWindow::hashTypeComboIsSearchable()
@@ -876,14 +952,17 @@ void TestMainWindow::modeHintFollowsTheAttackMode()
     const QList<Expectation> expectations{
         {AttackMode::Straight, QStringLiteral("This mode needs at least one wordlist.")},
         {AttackMode::Combination,
-         QStringLiteral("This mode needs exactly 2 wordlists (left, right).")},
+         QStringLiteral("This mode needs exactly 2 wordlists (left, right); "
+                        "the right one must be a file.")},
         {AttackMode::BruteForce, QStringLiteral("This mode needs a mask.")},
         {AttackMode::Pcfg,
          QStringLiteral("This mode runs hashcat’s bundled default-passwords ruleset; "
                         "name one or more to use your own.")},
         {AttackMode::Table, QStringLiteral("This mode needs one wordlist and at least one table.")},
         {AttackMode::HybridWordMask, QStringLiteral("This mode needs a wordlist and a mask.")},
-        {AttackMode::HybridMaskWord, QStringLiteral("This mode needs a wordlist and a mask.")},
+        {AttackMode::HybridMaskWord,
+         QStringLiteral("This mode needs a wordlist and a mask; the wordlist must be a file "
+                        "unless -O or rules are used.")},
         {AttackMode::Generic,
          QStringLiteral("This mode needs a feed. Arguments depend on the feed: "
                         "random and stdin need none, wordlist needs a path.")},
@@ -892,10 +971,11 @@ void TestMainWindow::modeHintFollowsTheAttackMode()
                         "the hash file and the settings line can bound the run; with one the "
                         "two files are paired by line.")},
         {AttackMode::Prince,
-         QStringLiteral("This mode needs exactly one wordlist; it builds chains of its words.")},
+         QStringLiteral(
+             "This mode needs exactly one wordlist file; it builds chains of its words.")},
         {AttackMode::Hybrid,
          QStringLiteral("This mode needs a mask with exactly one ?w; a ?q after ?w "
-                        "names a second wordlist.")},
+                        "names a second wordlist, which must be a file.")},
         {AttackMode::TokenMask,
          QStringLiteral("This mode needs a mask whose ?1–?4 charsets hold whole tokens "
                         "(a file of tokens or an inline set).")},
@@ -1575,7 +1655,7 @@ void TestMainWindow::hashTypesAreFilledFromHashcat()
     QVERIFY(MainWindowTestAccess::ui(window)->actionCopyPowerShellScript->isEnabled());
     QVERIFY(MainWindowTestAccess::ui(window)->actionPotfileCheck->isEnabled());
     QCOMPARE(MainWindowTestAccess::ui(window)->pushButton_start->toolTip(),
-             QStringLiteral("Run hashcat in a terminal with these options."));
+             QStringLiteral("Run hashcat in a terminal with these options. (Ctrl+Return)"));
     QCOMPARE(MainWindowTestAccess::ui(window)->comboBox_hash_type->toolTip(),
              MainWindowTestAccess::hashTypeBaseToolTip(window));
     // Comparing against the member alone would also pass if both were empty;
@@ -1704,7 +1784,7 @@ void TestMainWindow::failedQueryReenablesTheHashTypeCombo()
     QVERIFY(MainWindowTestAccess::ui(window)->actionCopyPowerShellScript->isEnabled());
     QVERIFY(MainWindowTestAccess::ui(window)->actionPotfileCheck->isEnabled());
     QCOMPARE(MainWindowTestAccess::ui(window)->pushButton_start->toolTip(),
-             QStringLiteral("Run hashcat in a terminal with these options."));
+             QStringLiteral("Run hashcat in a terminal with these options. (Ctrl+Return)"));
 }
 
 // The failure box carries hashcat's stderr verbatim: markup-like text in it
@@ -2488,25 +2568,29 @@ void TestMainWindow::anIdentifyResultDuringAReloadSaysTheListIsStillLoading()
                              AppConstants::Hashcat::QueryTimeoutMs);
 }
 
-void TestMainWindow::toolsMenuMnemonicsAreUnique()
+void TestMainWindow::menuMnemonicsAreUnique()
 {
     MainWindow window;
-    QMenu *tools = MainWindowTestAccess::ui(window)->menuTools;
-    QSet<QChar> seen;
-    const QList<QAction *> actions = tools->actions();
-    for (QAction *action : actions) {
-        if (action->isSeparator() || !action->isEnabled()) {
-            continue;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+
+    for (QMenu *menu : {ui->menuFile, ui->menuTools, ui->menuHelp}) {
+        QSet<QChar> seen;
+        const QList<QAction *> actions = menu->actions();
+        for (QAction *action : actions) {
+            if (action->isSeparator() || !action->isEnabled()) {
+                continue;
+            }
+            const QString text = action->text();
+            const qsizetype amp = text.indexOf(QLatin1Char('&'));
+            if (amp < 0 || amp + 1 >= text.size()) {
+                continue;
+            }
+            const QChar mnemonic = text.at(amp + 1).toLower();
+            QVERIFY2(!seen.contains(mnemonic),
+                     qPrintable(QStringLiteral("duplicate %1 mnemonic: %2")
+                                    .arg(menu->title(), QString(mnemonic))));
+            seen.insert(mnemonic);
         }
-        const QString text = action->text();
-        const qsizetype amp = text.indexOf(QLatin1Char('&'));
-        if (amp < 0 || amp + 1 >= text.size()) {
-            continue;
-        }
-        const QChar mnemonic = text.at(amp + 1).toLower();
-        QVERIFY2(!seen.contains(mnemonic),
-                 qPrintable(QStringLiteral("duplicate Tools mnemonic: %1").arg(mnemonic)));
-        seen.insert(mnemonic);
     }
 }
 

@@ -9,10 +9,12 @@
 #include "pathlistcontroller.h"
 
 #include <QFileDialog>
+#include <QKeySequence>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QListWidgetItem>
 #include <QPushButton>
+#include <QShortcut>
 #include <QToolButton>
 
 PathListActions::PathListActions(PathListController &controller, QListWidget *list,
@@ -38,12 +40,11 @@ PathListActions::PathListActions(PathListController &controller, QListWidget *li
         });
     }
     if (remove) {
-        connect(remove, &QPushButton::clicked, this, [this] {
-            m_controller.removeSelected();
-            if (m_selectionControls) {
-                setRowButtonsEnabled(false);
-            }
-        });
+        connect(remove, &QPushButton::clicked, this, &PathListActions::removeSelection);
+        // The rows are not editable, so Delete needs no editor guard.
+        auto *deleteShortcut = new QShortcut(QKeySequence::Delete, m_list);
+        deleteShortcut->setContext(Qt::WidgetWithChildrenShortcut);
+        connect(deleteShortcut, &QShortcut::activated, this, &PathListActions::removeSelection);
     }
     if (moveUp) {
         connect(moveUp, &QToolButton::clicked, this, [this] { m_controller.moveSelected(-1); });
@@ -77,7 +78,20 @@ void PathListActions::enableRowButtonsOnSelection()
 {
     m_selectionControls = true;
     setRowButtonsEnabled(false);
-    connect(m_list, &QListWidget::itemClicked, this, [this] { setRowButtonsEnabled(true); });
+    // Follow selection changes, so keyboard selection enables the buttons too.
+    connect(m_list, &QListWidget::itemSelectionChanged, this,
+            [this] { setRowButtonsEnabled(!m_list->selectedItems().isEmpty()); });
+}
+
+void PathListActions::removeSelection()
+{
+    if (m_list->selectedItems().isEmpty()) {
+        return;
+    }
+    m_controller.removeSelected();
+    if (m_selectionControls) {
+        setRowButtonsEnabled(false);
+    }
 }
 
 void PathListActions::addNameFromField()

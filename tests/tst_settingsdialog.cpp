@@ -22,10 +22,13 @@
 #include <QGroupBox>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSet>
 #include <QStandardItemModel>
 #include <QStandardPaths>
+#include <QStringList>
 #include <QThread>
 #include <QTimer>
 #include <iterator>
@@ -150,6 +153,7 @@ private slots:
     void aMissingConfiguredTerminalSurvivesTheSave();
     void anImportedEmptyTerminalStillSavesEmpty();
     void saveIsTheDefaultButton();
+    void mnemonicsAreUnique();
     void savedSettingsHoldTheKnownSettings();
     void syncRefusesToOverwriteAMalformedFile();
     void moveFileAsidePreservesTheFileAndSaves();
@@ -833,6 +837,47 @@ void TestSettingsDialog::saveIsTheDefaultButton()
     QPushButton *save = dialog.findChild<QPushButton *>(QStringLiteral("pushButton_save"));
     QVERIFY(save);
     QVERIFY(save->isDefault());
+}
+
+void TestSettingsDialog::mnemonicsAreUnique()
+{
+    SettingsDialog dialog(nullptr, quietQuery());
+
+    QSet<QChar> seen;
+    QStringList duplicates;
+    const auto collect = [&seen, &duplicates](const QString &text) {
+        for (qsizetype i = 0; i < text.size(); ++i) {
+            if (text.at(i) != QLatin1Char('&')) {
+                continue;
+            }
+            if (i + 1 >= text.size()) {
+                break;
+            }
+            if (text.at(i + 1) == QLatin1Char('&')) {
+                ++i;
+                continue;
+            }
+            const QChar mnemonic = text.at(i + 1).toLower();
+            if (seen.contains(mnemonic)) {
+                duplicates << QString(mnemonic);
+            } else {
+                seen.insert(mnemonic);
+            }
+            break;
+        }
+    };
+
+    for (const QLabel *label : dialog.findChildren<QLabel *>()) {
+        collect(label->text());
+    }
+    for (const QAbstractButton *button : dialog.findChildren<QAbstractButton *>()) {
+        collect(button->text());
+    }
+
+    QVERIFY2(
+        duplicates.isEmpty(),
+        qPrintable(
+            QStringLiteral("duplicate mnemonics: %1").arg(duplicates.join(QStringLiteral(", ")))));
 }
 
 // The export holds the settings the application runs with, so that they can

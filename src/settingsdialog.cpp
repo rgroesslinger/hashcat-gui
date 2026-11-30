@@ -144,11 +144,11 @@ SettingsDialog::SettingsDialog(QWidget *parent, HashcatRunner::Query query)
     ui->buttonBox->setStandardButtons(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
     QPushButton *saveButton = ui->buttonBox->button(QDialogButtonBox::Save);
     saveButton->setObjectName(QStringLiteral("pushButton_save"));
-    saveButton->setText(tr("Save"));
+    saveButton->setText(tr("&Save"));
     saveButton->setDefault(true);
     QPushButton *cancelButton = ui->buttonBox->button(QDialogButtonBox::Cancel);
     cancelButton->setObjectName(QStringLiteral("pushButton_cancel"));
-    cancelButton->setText(tr("Cancel"));
+    cancelButton->setText(tr("&Cancel"));
 
     connect(&m_versionProbe, &HashcatVersionProbe::resultReady, this,
             &SettingsDialog::applyVersionVerdict);
