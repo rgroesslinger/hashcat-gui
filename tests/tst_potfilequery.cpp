@@ -184,13 +184,26 @@ void TestPotfileQuery::defaultPotfileCandidatesCoverBothLayouts()
     QVERIFY(dir.isValid());
     const QString program = dir.filePath(QStringLiteral("hashcat"));
     const QStringList candidates = PotfileQuery::defaultPotfileCandidates(program);
-    QVERIFY(candidates.contains(
-        QFileInfo(dir.filePath(QStringLiteral("hashcat.potfile"))).absoluteFilePath()));
-#ifndef Q_OS_WIN
-    const QString xdg = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-                        + QStringLiteral("/hashcat/hashcat.potfile");
-    QVERIFY(candidates.contains(QFileInfo(xdg).absoluteFilePath()));
+    const QString besideBinary =
+        QFileInfo(dir.filePath(QStringLiteral("hashcat.potfile"))).absoluteFilePath();
+    const QString profile =
+        QFileInfo(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+                  + QStringLiteral("/hashcat/hashcat.potfile"))
+            .absoluteFilePath();
+    QVERIFY(candidates.contains(besideBinary));
+    QVERIFY(candidates.contains(profile));
+
+    // The inspector pre-fills the first candidate that exists. A Windows
+    // installed copy keeps its potfile in %LOCALAPPDATA%; elsewhere the
+    // beside-binary file is the portable location.
+#ifdef Q_OS_WIN
+    QCOMPARE(candidates.first(), profile);
+    QCOMPARE(candidates.at(1), besideBinary);
+#else
+    QCOMPARE(candidates.first(), besideBinary);
+    QCOMPARE(candidates.at(1), profile);
 #endif
+
     // Canonical and de-duplicated.
     QStringList deduped = candidates;
     deduped.removeDuplicates();

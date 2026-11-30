@@ -80,16 +80,36 @@ QStringList PotfileQuery::defaultPotfileCandidates(const QString &hashcatPath)
         return {};
     }
 
-    QStringList candidates;
     const QString directory = ProgramDirectory::forProgram(hashcatPath);
-    if (!directory.isEmpty()) {
-        candidates << QDir(directory).filePath(QStringLiteral("hashcat.potfile"));
-    }
-#ifndef Q_OS_WIN
+    const QString besideBinary = directory.isEmpty()
+                                     ? QString()
+                                     : QDir(directory).filePath(QStringLiteral("hashcat.potfile"));
     const QString dataLocation =
         QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
-    if (!dataLocation.isEmpty()) {
-        candidates << QDir(dataLocation).filePath(QStringLiteral("hashcat/hashcat.potfile"));
+    const QString profile =
+        dataLocation.isEmpty()
+            ? QString()
+            : QDir(dataLocation).filePath(QStringLiteral("hashcat/hashcat.potfile"));
+
+    // 8.1.0 keeps an installed Windows copy's potfile in %LOCALAPPDATA% and a
+    // portable one beside hashcat.exe; the first existing candidate wins, so
+    // the profile file comes first there and beside-binary stays first on
+    // Unix. A portable copy with a leftover profile potfile, or an installed
+    // copy before its first crack, can show the other file.
+    QStringList candidates;
+#ifdef Q_OS_WIN
+    if (!profile.isEmpty()) {
+        candidates << profile;
+    }
+    if (!besideBinary.isEmpty()) {
+        candidates << besideBinary;
+    }
+#else
+    if (!besideBinary.isEmpty()) {
+        candidates << besideBinary;
+    }
+    if (!profile.isEmpty()) {
+        candidates << profile;
     }
 #endif
 
