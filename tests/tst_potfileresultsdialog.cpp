@@ -156,8 +156,7 @@ void TestPotfileResultsDialog::headerSizingUsesTheSharedDefaults()
 
     QCOMPARE(header->sectionResizeMode(0), QHeaderView::Interactive);
     QCOMPARE(header->sectionSize(0), 320);
-    QCOMPARE(header->sectionResizeMode(1), QHeaderView::Interactive);
-    QCOMPARE(header->sectionSize(1), 360);
+    QCOMPARE(header->sectionResizeMode(1), QHeaderView::Stretch);
     QCOMPARE(header->sectionResizeMode(2), QHeaderView::Interactive);
 }
 

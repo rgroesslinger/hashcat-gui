@@ -10,6 +10,7 @@
 #include "potfiletesthelpers.h"
 #include "programdirectory.h"
 #include "settingsmanager.h"
+#include "shortcutregistry.h"
 #include "testenvironment.h"
 
 #include <QApplication>
@@ -94,6 +95,7 @@ private slots:
     void statisticsDuringAStaleFilterStayUnknown();
     void destroyWhileReadingIsSafe();
     void reloadHasTheF5Shortcut();
+    void registryEntryMatchesTheLiveShortcut();
 };
 
 void TestPotfileInspector::init()
@@ -618,6 +620,22 @@ void TestPotfileInspector::reloadHasTheF5Shortcut()
     QPushButton *reload = button(dialog, QStringLiteral("pushButton_reload"));
     QVERIFY(reload != nullptr);
     QCOMPARE(reload->shortcut(), QKeySequence(QStringLiteral("F5")));
+}
+
+void TestPotfileInspector::registryEntryMatchesTheLiveShortcut()
+{
+    PotfileInspectorDialog dialog;
+
+    QPushButton *reload = button(dialog, QStringLiteral("pushButton_reload"));
+    QVERIFY(reload != nullptr);
+
+    const QList<ShortcutEntry> entries =
+        ShortcutRegistry::instance().entriesForScope(QStringLiteral("PotfileInspectorDialog"));
+    QVERIFY(!entries.isEmpty());
+    for (const ShortcutEntry &entry : entries) {
+        QCOMPARE(reload->shortcut(), entry.sequence);
+        QCOMPARE(normalizeShortcutText(reload->text()), normalizeShortcutText(entry.description));
+    }
 }
 
 int main(int argc, char *argv[])

@@ -11,10 +11,12 @@
 #include "potfilequery.h"
 #include "potfilestatisticsdialog.h"
 #include "settingsmanager.h"
+#include "shortcutregistry.h"
 #include "textutils.h"
 #include "ui_potfileinspector.h"
 
 #include <QCloseEvent>
+#include <QCoreApplication>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
@@ -27,6 +29,21 @@
 
 #include <atomic>
 #include <utility>
+
+namespace
+{
+const ShortcutSpec kReloadShortcut{
+    "PotfileInspectorDialog",
+    "reload",
+    QT_TRANSLATE_NOOP("PotfileInspectorDialog", "Potfile inspector"),
+    QT_TRANSLATE_NOOP("PotfileInspectorDialog", "Actions"),
+    QT_TRANSLATE_NOOP("PotfileInspectorDialog", "&Reload"),
+    "F5",
+    20,
+};
+[[maybe_unused]] const bool kReloadShortcutRegistered =
+    ShortcutRegistry::instance().add(kReloadShortcut);
+} // namespace
 
 PotfileInspectorDialog::PotfileInspectorDialog(QWidget *parent)
     : QDialog(parent), ui(new Ui::PotfileInspectorDialog)
@@ -47,7 +64,7 @@ PotfileInspectorDialog::PotfileInspectorDialog(QWidget *parent)
 
     connect(ui->pushButton_browse, &QPushButton::clicked, this,
             &PotfileInspectorDialog::browseClicked);
-    ui->pushButton_reload->setShortcut(QKeySequence(QStringLiteral("F5")));
+    ui->pushButton_reload->setShortcut(ShortcutRegistry::sequence(kReloadShortcut));
     connect(ui->pushButton_reload, &QPushButton::clicked, this,
             &PotfileInspectorDialog::reloadClicked);
     connect(ui->pushButton_stop, &QPushButton::clicked, this, &PotfileInspectorDialog::stopClicked);

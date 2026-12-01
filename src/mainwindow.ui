@@ -3201,6 +3201,8 @@
     <property name="title">
      <string>&amp;Help</string>
     </property>
+    <addaction name="actionKeyboardShortcuts"/>
+    <addaction name="separator"/>
     <addaction name="actionAboutQt"/>
     <addaction name="actionAbout"/>
    </widget>
@@ -3242,6 +3244,14 @@
    <addaction name="menuTools"/>
    <addaction name="menuHelp"/>
   </widget>
+  <action name="actionKeyboardShortcuts">
+   <property name="text">
+    <string>&amp;Keyboard Shortcuts…</string>
+   </property>
+   <property name="toolTip">
+    <string>Show the active keyboard shortcuts.</string>
+   </property>
+  </action>
   <action name="actionAbout">
    <property name="text">
     <string>&amp;About</string>

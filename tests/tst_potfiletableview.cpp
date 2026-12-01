@@ -4,10 +4,12 @@
  */
 
 #include "potfiletableview.h"
+#include "shortcutregistry.h"
 #include "testenvironment.h"
 
 #include "appconstants.h"
 
+#include <QAction>
 #include <QApplication>
 #include <QClipboard>
 #include <QDialog>
@@ -22,6 +24,8 @@
 #include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace
 {
@@ -74,6 +78,7 @@ private slots:
     void visibleRowsMapBackViaSourceIndex();
     void enterDoesNotFireTheDialogDefault();
     void contextMenuTargetsTheRowUnderTheCursor();
+    void registryEntryMatchesTheLiveCopyShortcut();
 };
 
 void TestPotfileTableView::init()
@@ -437,6 +442,31 @@ void TestPotfileTableView::contextMenuTargetsTheRowUnderTheCursor()
     timer.stop();
 
     QCOMPARE(QApplication::clipboard()->text(), QStringLiteral("hash-two\ttwo"));
+}
+
+void TestPotfileTableView::registryEntryMatchesTheLiveCopyShortcut()
+{
+    PotfileTableView view;
+
+    const QList<ShortcutEntry> entries =
+        ShortcutRegistry::instance().entriesForScope(QStringLiteral("PotfileTableView"));
+    const auto entry = std::ranges::find_if(entries, [](const ShortcutEntry &candidate) {
+        return candidate.description == QStringLiteral("Copy selected rows");
+    });
+    QVERIFY(entry != entries.end());
+
+    QAction *copy = nullptr;
+    const auto actions = view.findChildren<QAction *>();
+    for (QAction *action : actions) {
+        if (action->shortcut() == entry->sequence) {
+            copy = action;
+        }
+    }
+    if (copy == nullptr) {
+        QFAIL("copy action not found");
+    }
+    QCOMPARE(copy->shortcutContext(), Qt::WidgetWithChildrenShortcut);
+    QCOMPARE(normalizeShortcutText(copy->text()), normalizeShortcutText(entry->description));
 }
 
 int main(int argc, char *argv[])

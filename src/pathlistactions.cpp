@@ -8,20 +8,20 @@
 #include "checkeditemlist.h"
 #include "pathlistcontroller.h"
 
+#include <QAction>
 #include <QFileDialog>
 #include <QKeySequence>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QListWidgetItem>
 #include <QPushButton>
-#include <QShortcut>
 #include <QToolButton>
 
 PathListActions::PathListActions(PathListController &controller, QListWidget *list,
                                  QPushButton *addFiles, QPushButton *addFolder, QPushButton *remove,
                                  QToolButton *moveUp, QToolButton *moveDown,
                                  const QString &addFilesTitle, const QString &addFolderTitle,
-                                 QObject *parent)
+                                 const QString &removeText, QObject *parent)
     : QObject(parent), m_controller(controller), m_list(list), m_remove(remove), m_moveUp(moveUp),
       m_moveDown(moveDown)
 {
@@ -42,9 +42,19 @@ PathListActions::PathListActions(PathListController &controller, QListWidget *li
     if (remove) {
         connect(remove, &QPushButton::clicked, this, &PathListActions::removeSelection);
         // The rows are not editable, so Delete needs no editor guard.
-        auto *deleteShortcut = new QShortcut(QKeySequence::Delete, m_list);
-        deleteShortcut->setContext(Qt::WidgetWithChildrenShortcut);
-        connect(deleteShortcut, &QShortcut::activated, this, &PathListActions::removeSelection);
+        auto *deleteAction = new QAction(m_list);
+        deleteAction->setShortcut(QKeySequence::Delete);
+        deleteAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+        QString text = removeText;
+        if (text.isEmpty()) {
+            const QString name = m_list->accessibleName();
+            text = name.isEmpty() ? tr("Remove selected rows") : tr("Remove selected %1").arg(name);
+        }
+        deleteAction->setText(text);
+        deleteAction->setProperty("shortcutGroup", tr("Lists"));
+        deleteAction->setProperty("shortcutGroupOrder", 3);
+        m_list->addAction(deleteAction);
+        connect(deleteAction, &QAction::triggered, this, &PathListActions::removeSelection);
     }
     if (moveUp) {
         connect(moveUp, &QToolButton::clicked, this, [this] { m_controller.moveSelected(-1); });

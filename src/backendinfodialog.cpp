@@ -9,8 +9,10 @@
 #include "executable.h"
 #include "hashcatrunner.h"
 #include "settingsmanager.h"
+#include "shortcutregistry.h"
 #include "ui_backendinfodialog.h"
 
+#include <QCoreApplication>
 #include <QDialogButtonBox>
 #include <QFontDatabase>
 #include <QFutureWatcher>
@@ -23,6 +25,21 @@
 #include <memory>
 #include <utility>
 
+namespace
+{
+const ShortcutSpec kRefreshShortcut{
+    "BackendInfoDialog",
+    "refresh",
+    QT_TRANSLATE_NOOP("BackendInfoDialog", "Backend information"),
+    QT_TRANSLATE_NOOP("BackendInfoDialog", "Actions"),
+    QT_TRANSLATE_NOOP("BackendInfoDialog", "&Refresh"),
+    "F5",
+    10,
+};
+[[maybe_unused]] const bool kRefreshShortcutRegistered =
+    ShortcutRegistry::instance().add(kRefreshShortcut);
+} // namespace
+
 BackendInfoDialog::BackendInfoDialog(QWidget *parent, Query query)
     : QDialog(parent), ui(new Ui::BackendInfoDialog), m_query(std::move(query))
 {
@@ -34,7 +51,7 @@ BackendInfoDialog::BackendInfoDialog(QWidget *parent, Query query)
     m_refreshButton->setObjectName(QStringLiteral("pushButton_refresh"));
     m_refreshButton->setToolTip(tr("Query hashcat again for backend information."));
     m_refreshButton->setAutoDefault(false);
-    m_refreshButton->setShortcut(QKeySequence(QStringLiteral("F5")));
+    m_refreshButton->setShortcut(ShortcutRegistry::sequence(kRefreshShortcut));
 
     m_stopButton = ui->buttonBox->addButton(tr("&Stop"), QDialogButtonBox::ActionRole);
     m_stopButton->setObjectName(QStringLiteral("pushButton_stop"));

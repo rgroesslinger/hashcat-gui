@@ -8,6 +8,7 @@
 #include "hashcatquerytesthelpers.h"
 #include "hashcatrunner.h"
 #include "settingsmanager.h"
+#include "shortcutregistry.h"
 #include "testenvironment.h"
 
 #include <QKeySequence>
@@ -33,6 +34,7 @@ private slots:
     void destructionCancelsTheQuery();
     void closeButtonRejectsTheDialog();
     void refreshHasTheF5Shortcut();
+    void registryEntryMatchesTheLiveShortcut();
 
 private:
     static QLabel *status(BackendInfoDialog &dialog)
@@ -206,6 +208,23 @@ void TestBackendInfoDialog::refreshHasTheF5Shortcut()
     auto *refresh = dialog.findChild<QPushButton *>(QStringLiteral("pushButton_refresh"));
     QVERIFY(refresh != nullptr);
     QCOMPARE(refresh->shortcut(), QKeySequence(QStringLiteral("F5")));
+}
+
+void TestBackendInfoDialog::registryEntryMatchesTheLiveShortcut()
+{
+    TestEnvironment::useMissingHashcatPath();
+    BackendInfoDialog dialog;
+
+    auto *refresh = dialog.findChild<QPushButton *>(QStringLiteral("pushButton_refresh"));
+    QVERIFY(refresh != nullptr);
+
+    const QList<ShortcutEntry> entries =
+        ShortcutRegistry::instance().entriesForScope(QStringLiteral("BackendInfoDialog"));
+    QVERIFY(!entries.isEmpty());
+    for (const ShortcutEntry &entry : entries) {
+        QCOMPARE(refresh->shortcut(), entry.sequence);
+        QCOMPARE(normalizeShortcutText(refresh->text()), normalizeShortcutText(entry.description));
+    }
 }
 
 int main(int argc, char *argv[])

@@ -146,7 +146,7 @@ void TestPathListController::keyboardSelectionAndDeleteUseTheRowButtons()
 
     PathListController controller(list, nullptr);
     PathListActions actions(controller, list, nullptr, nullptr, remove, up, down, QString(),
-                            QString(), &host);
+                            QString(), QString(), &host);
     actions.enableRowButtonsOnSelection();
 
     QVERIFY(!remove->isEnabled());

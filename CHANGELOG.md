@@ -6,7 +6,7 @@
 - The minimum hashcat version is now 8.1.0
 - The potfile inspector prefers `%LOCALAPPDATA%\hashcat\hashcat.potfile` on Windows, where hashcat 8.1.0 keeps an installed copy’s potfile
 - The settings dialog shows the version of the configured hashcat and warns when it is older than the recommended minimum version ([#23](https://github.com/rgroesslinger/hashcat-gui/issues/23))
-- Lists can be managed from the keyboard: Delete removes the selected rows and Remove/Up/Down follow the selection on every list; the Attack/General tabs switch with `Ctrl+PgUp`/`Ctrl+PgDn`, Start/Copy show their shortcuts, and menus and dialog buttons have complete mnemonics
+- `Help → Keyboard Shortcuts` lists the active shortcuts; menus and dialog buttons now have complete mnemonics
 - `--limit 0` is refused before launch, and `--remove` is disabled in Association mode instead of failing at launch
 - Corrected multiple misleading tooltips
 

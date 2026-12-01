@@ -27,6 +27,7 @@
 #include "sessiontransfer.h"
 #include "settingsdialog.h"
 #include "settingsmanager.h"
+#include "shortcutsdialog.h"
 #include "statefile.h"
 #include "statewidgets.h"
 #include "terminalcatalog.h"
@@ -54,7 +55,6 @@
 #include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
-#include <QShortcut>
 #include <QStandardPaths>
 #include <QStyle>
 #include <QTimer>
@@ -372,14 +372,14 @@ void MainWindow::configureWidgets()
         *m_wordlistList, ui->listWidget_wordlist, ui->pushButton_add_wordlist,
         ui->pushButton_add_wordlist_folder, ui->pushButton_remove_wordlist,
         ui->toolButton_wordlist_move_up, ui->toolButton_wordlist_move_down, tr("Add wordlists"),
-        tr("Add wordlist folder"), this);
+        tr("Add wordlist folder"), tr("Remove selected wordlists"), this);
     m_wordlistActions->enableRowButtonsOnSelection();
 
     m_pcfgActions = std::make_unique<PathListActions>(
         *m_pcfgRulesetList, ui->listWidget_pcfg_rulesets, ui->pushButton_open_pcfg_ruleset,
         ui->pushButton_open_pcfg_ruleset_folder, ui->pushButton_remove_pcfg_ruleset,
         ui->toolButton_pcfg_ruleset_up, ui->toolButton_pcfg_ruleset_down, tr("Add rulesets"),
-        tr("Add ruleset folder"), this);
+        tr("Add ruleset folder"), tr("Remove selected PCFG rulesets"), this);
     m_pcfgActions->enableRowButtonsOnSelection();
     m_pcfgActions->bindNameField(ui->lineEdit_pcfg_ruleset_name,
                                  ui->pushButton_add_pcfg_ruleset_name);
@@ -387,13 +387,14 @@ void MainWindow::configureWidgets()
     m_tableActions = std::make_unique<PathListActions>(
         *m_tableList, ui->listWidget_tables, ui->pushButton_open_table, nullptr,
         ui->pushButton_remove_table, ui->toolButton_table_up, ui->toolButton_table_down,
-        tr("Add tables"), QString(), this);
+        tr("Add tables"), QString(), tr("Remove selected tables"), this);
     m_tableActions->enableRowButtonsOnSelection();
 
     m_feedActions = std::make_unique<PathListActions>(
         *m_feedArgumentList, ui->listWidget_feed_arguments, nullptr, nullptr,
         ui->pushButton_remove_feed_argument, ui->toolButton_feed_argument_up,
-        ui->toolButton_feed_argument_down, QString(), QString(), this);
+        ui->toolButton_feed_argument_down, QString(), QString(),
+        tr("Remove selected feed arguments"), this);
     m_feedActions->enableRowButtonsOnSelection();
     m_feedActions->bindArgumentField(ui->lineEdit_feed_argument, ui->pushButton_add_feed_argument);
 
@@ -568,10 +569,21 @@ void MainWindow::configureWidgets()
         const int index = (ui->tabWidget_main->currentIndex() + delta + count) % count;
         ui->tabWidget_main->setCurrentIndex(index);
     };
-    auto *nextTab = new QShortcut(QKeySequence(QStringLiteral("Ctrl+PgDown")), this);
-    connect(nextTab, &QShortcut::activated, this, [switchTab] { switchTab(1); });
-    auto *previousTab = new QShortcut(QKeySequence(QStringLiteral("Ctrl+PgUp")), this);
-    connect(previousTab, &QShortcut::activated, this, [switchTab] { switchTab(-1); });
+    auto *nextTab = new QAction(tr("Next tab"), this);
+    nextTab->setShortcut(QKeySequence(QStringLiteral("Ctrl+PgDown")));
+    nextTab->setShortcutContext(Qt::WindowShortcut);
+    nextTab->setProperty("shortcutGroup", tr("Navigation"));
+    nextTab->setProperty("shortcutGroupOrder", 1);
+    connect(nextTab, &QAction::triggered, this, [switchTab] { switchTab(1); });
+    addAction(nextTab);
+
+    auto *previousTab = new QAction(tr("Previous tab"), this);
+    previousTab->setShortcut(QKeySequence(QStringLiteral("Ctrl+PgUp")));
+    previousTab->setShortcutContext(Qt::WindowShortcut);
+    previousTab->setProperty("shortcutGroup", tr("Navigation"));
+    previousTab->setProperty("shortcutGroupOrder", 1);
+    connect(previousTab, &QAction::triggered, this, [switchTab] { switchTab(-1); });
+    addAction(previousTab);
 
     updatePathMonitorBasePaths();
 
@@ -603,6 +615,8 @@ void MainWindow::connectActionSignals()
 {
     /* ---------- menu actions ---------- */
     connect(ui->actionAbout, &QAction::triggered, this, &MainWindow::aboutTriggered);
+    connect(ui->actionKeyboardShortcuts, &QAction::triggered, this,
+            &MainWindow::keyboardShortcutsTriggered);
     connect(ui->actionResetSession, &QAction::triggered, this, &MainWindow::resetSessionTriggered);
     connect(ui->actionQuit, &QAction::triggered, this, &MainWindow::quitTriggered);
     connect(ui->actionExportSession, &QAction::triggered, this, &MainWindow::exportTriggered);
@@ -1140,6 +1154,12 @@ void MainWindow::aboutTriggered()
 {
     AboutDialog about(this);
     about.exec();
+}
+
+void MainWindow::keyboardShortcutsTriggered()
+{
+    ShortcutsDialog dialog(combinedShortcuts(*this), this);
+    dialog.exec();
 }
 
 void MainWindow::identifyHashTriggered()

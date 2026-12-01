@@ -67,6 +67,7 @@ private slots:
     void resetSessionTriggered();
     void aboutQtTriggered();
     void aboutTriggered();
+    void keyboardShortcutsTriggered();
     void identifyHashTriggered();
     void backendInfoTriggered();
     void potfileCheckTriggered();

@@ -27,7 +27,8 @@ public:
     PathListActions(PathListController &controller, QListWidget *list, QPushButton *addFiles,
                     QPushButton *addFolder, QPushButton *remove, QToolButton *moveUp,
                     QToolButton *moveDown, const QString &addFilesTitle,
-                    const QString &addFolderTitle, QObject *parent = nullptr);
+                    const QString &addFolderTitle, const QString &removeText,
+                    QObject *parent = nullptr);
 
     void bindNameField(QLineEdit *field, QPushButton *addButton = nullptr);
     void bindArgumentField(QLineEdit *field, QPushButton *addButton = nullptr);

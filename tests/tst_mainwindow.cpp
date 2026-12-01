@@ -12,6 +12,7 @@
 #include "mainwindowtestaccess.h"
 #include "mainwindowtesthelpers.h"
 #include "settingsmanager.h"
+#include "shortcutsdialog.h"
 #include "statefile.h"
 #include "statewidgets.h"
 #include "testenvironment.h"
@@ -45,13 +46,15 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSet>
-#include <QShortcut>
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTimer>
 #include <QToolButton>
 #include <QToolTip>
+#include <QTreeWidget>
 #include <QWidget>
+#include <algorithm>
+#include <functional>
 #include <utility>
 #ifndef Q_OS_WIN
 // POSIX kill()/pid_t: include-cleaner maps them past this C++ wrapper.
@@ -136,6 +139,7 @@ private slots:
     void labelMnemonicsAreUnique();
     void primaryShortcutsAreSet();
     void tabShortcutsSwitchTabs();
+    void keyboardShortcutsAreCollected();
     void applyingAKnownModeKeepsAnUnchangedInput();
     void applyingAnEditedInputWritesTheRawText();
     void anUnknownModeIsRefused();
@@ -196,28 +200,98 @@ void TestMainWindow::tabShortcutsSwitchTabs()
     MainWindow window;
     Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
 
-    QShortcut *next = nullptr;
-    QShortcut *previous = nullptr;
-    const auto shortcuts = window.findChildren<QShortcut *>();
-    for (QShortcut *shortcut : shortcuts) {
-        if (shortcut->key() == QKeySequence(QStringLiteral("Ctrl+PgDown"))) {
-            next = shortcut;
-        } else if (shortcut->key() == QKeySequence(QStringLiteral("Ctrl+PgUp"))) {
-            previous = shortcut;
+    QAction *next = nullptr;
+    QAction *previous = nullptr;
+    const auto actions = window.findChildren<QAction *>();
+    for (QAction *action : actions) {
+        if (action->shortcut() == QKeySequence(QStringLiteral("Ctrl+PgDown"))) {
+            next = action;
+        } else if (action->shortcut() == QKeySequence(QStringLiteral("Ctrl+PgUp"))) {
+            previous = action;
         }
     }
-    QVERIFY(next);
-    QVERIFY(previous);
+    if (next == nullptr || previous == nullptr) {
+        QFAIL("tab navigation shortcuts not found");
+    }
 
     const int count = ui->tabWidget_main->count();
     QVERIFY(count > 1);
     ui->tabWidget_main->setCurrentIndex(0);
-    QMetaObject::invokeMethod(next, "activated", Qt::DirectConnection);
+    next->trigger();
     QCOMPARE(ui->tabWidget_main->currentIndex(), 1);
-    QMetaObject::invokeMethod(previous, "activated", Qt::DirectConnection);
+    previous->trigger();
     QCOMPARE(ui->tabWidget_main->currentIndex(), 0);
-    QMetaObject::invokeMethod(previous, "activated", Qt::DirectConnection);
+    previous->trigger();
     QCOMPARE(ui->tabWidget_main->currentIndex(), count - 1);
+}
+
+void TestMainWindow::keyboardShortcutsAreCollected()
+{
+    MainWindow window;
+    const QList<ShortcutEntry> entries = combinedShortcuts(window);
+
+    const auto has = [&entries](const QKeySequence &sequence, const QString &prefix,
+                                const QString &scope) {
+        return std::ranges::any_of(entries, [&](const ShortcutEntry &entry) {
+            return entry.sequence == sequence && entry.scope == scope
+                   && entry.description.startsWith(prefix);
+        });
+    };
+
+    const QString mainScope = QStringLiteral("Main window");
+    QVERIFY(has(QKeySequence(QStringLiteral("Ctrl+Return")), QStringLiteral("Start"), mainScope));
+    QVERIFY(has(QKeySequence(QStringLiteral("Ctrl+Shift+C")), QStringLiteral("Copy"), mainScope));
+    QVERIFY(
+        has(QKeySequence(QStringLiteral("Ctrl+PgDown")), QStringLiteral("Next tab"), mainScope));
+    QVERIFY(
+        has(QKeySequence(QStringLiteral("Ctrl+PgUp")), QStringLiteral("Previous tab"), mainScope));
+    QVERIFY(has(QKeySequence(Qt::Key_Delete), QStringLiteral("Remove selected"), mainScope));
+    QVERIFY(has(QKeySequence(Qt::Key_Delete), QStringLiteral("Remove selected PCFG rulesets"),
+                mainScope));
+    QVERIFY(has(QKeySequence(QStringLiteral("Ctrl+Q")), QStringLiteral("Quit"), mainScope));
+
+    QVERIFY(has(QKeySequence(QStringLiteral("F5")), QStringLiteral("Refresh"),
+                QStringLiteral("Backend information")));
+    QVERIFY(has(QKeySequence(QStringLiteral("F5")), QStringLiteral("Reload"),
+                QStringLiteral("Potfile inspector")));
+    QVERIFY(has(QKeySequence(QStringLiteral("Ctrl+C")), QStringLiteral("Copy selected"),
+                QStringLiteral("Potfile table")));
+
+    for (const ShortcutEntry &entry : entries) {
+        QVERIFY(!entry.scope.isEmpty());
+        QVERIFY(!entry.group.isEmpty());
+        QVERIFY(!entry.description.isEmpty());
+        QVERIFY(!entry.sequence.isEmpty());
+    }
+
+    ShortcutsDialog dialog(entries);
+    auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("treeWidget_shortcuts"));
+    QVERIFY(tree);
+
+    const std::function<int(const QTreeWidgetItem *)> countLeaves =
+        [&countLeaves](const QTreeWidgetItem *item) {
+            if (item->childCount() == 0) {
+                return 1;
+            }
+            int count = 0;
+            for (int i = 0; i < item->childCount(); ++i) {
+                count += countLeaves(item->child(i));
+            }
+            return count;
+        };
+
+    int rows = 0;
+    QStringList scopes;
+    for (int i = 0; i < tree->topLevelItemCount(); ++i) {
+        const QTreeWidgetItem *scope = tree->topLevelItem(i);
+        scopes.append(scope->text(0));
+        rows += countLeaves(scope);
+    }
+    QCOMPARE(rows, entries.size());
+    QCOMPARE(scopes.count(mainScope), 1);
+    QCOMPARE(scopes.count(QStringLiteral("Backend information")), 1);
+    QCOMPARE(scopes.count(QStringLiteral("Potfile inspector")), 1);
+    QCOMPARE(scopes.count(QStringLiteral("Potfile table")), 1);
 }
 
 // The path lists accept drops; feed arguments are typed values, not paths.

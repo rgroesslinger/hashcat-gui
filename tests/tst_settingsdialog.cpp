@@ -867,10 +867,12 @@ void TestSettingsDialog::mnemonicsAreUnique()
         }
     };
 
-    for (const QLabel *label : dialog.findChildren<QLabel *>()) {
+    const auto labels = dialog.findChildren<QLabel *>();
+    for (const QLabel *label : labels) {
         collect(label->text());
     }
-    for (const QAbstractButton *button : dialog.findChildren<QAbstractButton *>()) {
+    const auto buttons = dialog.findChildren<QAbstractButton *>();
+    for (const QAbstractButton *button : buttons) {
         collect(button->text());
     }
 

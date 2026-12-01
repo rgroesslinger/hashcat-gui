@@ -95,12 +95,16 @@ set(HASHCAT_GUI_SOURCES
     src/pathlistcontroller.cpp
     src/settingsdialog.h
     src/settingsdialog.cpp
+    src/shortcutsdialog.h
+    src/shortcutsdialog.cpp
     src/sessioncontroller.h
     src/sessioncontroller.cpp
     src/sessiontransfer.h
     src/sessiontransfer.cpp
     src/settingsmanager.h
     src/settingsmanager.cpp
+    src/shortcutregistry.h
+    src/shortcutregistry.cpp
     src/statefile.h
     src/statefile.cpp
     src/statewidgets.h
@@ -268,6 +272,7 @@ set(HASHCAT_GUI_TESTS
     tst_session
     tst_sessiontransfer
     tst_settingsdialog
+    tst_shortcutregistry
     tst_statefile
     tst_terminalcatalog
     tst_translations

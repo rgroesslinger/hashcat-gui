@@ -6,11 +6,14 @@
 #include "potfiletableview.h"
 
 #include "appconstants.h"
+#include "shortcutregistry.h"
 #include "textutils.h"
 #include "ui_potfiletableview.h"
 
+#include <QAction>
 #include <QApplication>
 #include <QClipboard>
+#include <QCoreApplication>
 #include <QCursor>
 #include <QHeaderView>
 #include <QKeyEvent>
@@ -18,7 +21,6 @@
 #include <QMenu>
 #include <QPalette>
 #include <QPushButton>
-#include <QShortcut>
 #include <QSignalBlocker>
 #include <QStackedLayout>
 #include <QToolTip>
@@ -46,6 +48,19 @@ public:
         return QTreeWidgetItem::operator<(other);
     }
 };
+
+const ShortcutSpec kCopyShortcut{
+    "PotfileTableView",
+    "copy",
+    QT_TRANSLATE_NOOP("PotfileTableView", "Potfile table"),
+    QT_TRANSLATE_NOOP("PotfileTableView", "Actions"),
+    QT_TRANSLATE_NOOP("PotfileTableView", "Copy selected rows"),
+    nullptr,
+    30,
+    QKeySequence::Copy,
+};
+[[maybe_unused]] const bool kCopyShortcutRegistered =
+    ShortcutRegistry::instance().add(kCopyShortcut);
 } // namespace
 
 #include <algorithm>
@@ -65,9 +80,9 @@ PotfileTableView::PotfileTableView(QWidget *parent) : QWidget(parent), ui(new Ui
     ui->treeWidget_results->viewport()->installEventFilter(this);
     ui->lineEdit_search->installEventFilter(this);
 
-    auto *copyShortcut = new QShortcut(QKeySequence::Copy, ui->treeWidget_results);
-    copyShortcut->setContext(Qt::WidgetWithChildrenShortcut);
-    connect(copyShortcut, &QShortcut::activated, this, &PotfileTableView::copySelected);
+    QAction *copyShortcut = ShortcutRegistry::makeAction(ui->treeWidget_results, kCopyShortcut,
+                                                         Qt::WidgetWithChildrenShortcut);
+    connect(copyShortcut, &QAction::triggered, this, &PotfileTableView::copySelected);
     ui->treeWidget_results->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui->treeWidget_results, &QTreeWidget::customContextMenuRequested, this,
             &PotfileTableView::showContextMenu);
@@ -101,11 +116,14 @@ void PotfileTableView::setExtraColumns(const QStringList &headers)
     ui->treeWidget_results->setHeaderLabels(labels);
 
     QHeaderView *header = ui->treeWidget_results->header();
+    header->setStretchLastSection(false);
     for (int column = 0; column < labels.size(); ++column) {
         header->setSectionResizeMode(column, QHeaderView::Interactive);
     }
+    // Let the plaintext column absorb leftover width and keep the table free
+    // of a horizontal scrollbar at its default size.
+    header->setSectionResizeMode(1, QHeaderView::Stretch);
     header->resizeSection(0, 320);
-    header->resizeSection(1, 360);
     for (int column = 2; column < labels.size(); ++column) {
         header->resizeSection(column, 90);
     }
