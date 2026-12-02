@@ -187,29 +187,39 @@ ShortcutsDialog::ShortcutsDialog(const QList<ShortcutEntry> &entries, QWidget *p
     tree->header()->setSectionResizeMode(0, QHeaderView::Stretch);
     tree->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
 
+    // Populate only once the whole layout exists. Breeze derives an item view's
+    // frame width from its parent layout when the view is polished, so filling
+    // the tree first would cache no frame and then paint one over the scrollbar.
+    layout->addWidget(tree, 1);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
+    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    layout->addWidget(buttons);
+
+    const auto makeSection = [tree](QTreeWidgetItem *parent, const QString &text) {
+        auto *section =
+            parent ? new QTreeWidgetItem(parent, {text}) : new QTreeWidgetItem(tree, {text});
+        section->setFirstColumnSpanned(true);
+        section->setExpanded(true);
+        QFont font = section->font(0);
+        font.setBold(true);
+        section->setFont(0, font);
+        return section;
+    };
+
     QHash<QString, QTreeWidgetItem *> scopes;
     QHash<QString, QTreeWidgetItem *> groups;
     for (const ShortcutEntry &entry : entries) {
         QTreeWidgetItem *scope = scopes.value(entry.scope);
         if (!scope) {
-            scope = new QTreeWidgetItem(tree, {entry.scope});
-            scope->setFirstColumnSpanned(true);
-            scope->setExpanded(true);
-            QFont font = scope->font(0);
-            font.setBold(true);
-            scope->setFont(0, font);
+            scope = makeSection(nullptr, entry.scope);
             scopes.insert(entry.scope, scope);
         }
 
         const QString groupKey = entry.scope + QLatin1Char('\x1f') + entry.group;
         QTreeWidgetItem *group = groups.value(groupKey);
         if (!group) {
-            group = new QTreeWidgetItem(scope, {entry.group});
-            group->setFirstColumnSpanned(true);
-            group->setExpanded(true);
-            QFont font = group->font(0);
-            font.setBold(true);
-            group->setFont(0, font);
+            group = makeSection(scope, entry.group);
             groups.insert(groupKey, group);
         }
 
@@ -218,12 +228,9 @@ ShortcutsDialog::ShortcutsDialog(const QList<ShortcutEntry> &entries, QWidget *p
             entry.sequence.toString(QKeySequence::NativeText) + QStringLiteral("  ");
         auto *item = new QTreeWidgetItem(group, {entry.description, shortcut});
         item->setTextAlignment(1, Qt::AlignRight | Qt::AlignVCenter);
+        // The action column elides; keep the full text within reach.
+        item->setToolTip(0, entry.description);
     }
-    layout->addWidget(tree, 1);
-
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
-    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-    layout->addWidget(buttons);
 
     resize(520, 420);
 }
