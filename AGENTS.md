@@ -37,9 +37,9 @@ is frozen; preview, clipboard and tests depend on it.
   Mode 7 and PRINCE wordlists are one-shot lists, so `LaunchValidator` requires a file there
   (mode 7 unless `-O` or a rules pass). Unchecked rows stay in the session but are omitted from
   command and validation.
-- Hash types load asynchronously: never block the GUI thread; read `QSettings` on the calling
-  thread only. `HashTypeController` keeps the pending session id; actions stay disabled until the
-  list loads.
+- Hash types load asynchronously: the hashcat process runs off the GUI thread; `QSettings` is read
+  on the calling thread. The short JSON parse stays on the GUI thread. `HashTypeController` keeps
+  the pending session id; actions stay disabled until the list loads.
 - Hash type `-2` = GUI-only Auto-detect sentinel (`AppConstants::Hashcat::AutoDetectHashType`); any
   negative `hashType` omits `-m`, the only autodetect trigger. Unknown ids fall back with a warning.
 
@@ -78,9 +78,10 @@ is frozen; preview, clipboard and tests depend on it.
   unknown files.
 - Serialization changes: update `tests/data/golden_session.json` and
   `tst_session::theSerializedKeySetIsFrozen`.
-- Restored sessions bypass validators; `LaunchValidator` rechecks every non-empty field and
-  `SettingsManager::getKey` rejects wrong-typed values. `SessionController::restore()` runs before
-  `show()`; `save()` refuses before it.
+- Restored sessions bypass validators; `LaunchValidator` rechecks syntax, bounds, enumerations and
+  path-role collisions (existence only where the role is known); `SettingsManager::getKey`
+  rejects wrong-typed values. `SessionController::restore()` runs before `show()`; `save()` refuses
+  before it.
 - `SettingsManager`: `QSettings::IniFormat`; `setKey()` buffers until `sync()`, which never rewrites
   a malformed file. Keys/defaults in `AppConstants::SettingsKeys::All`; never set the organization
   name (it moves `AppDataLocation`).
