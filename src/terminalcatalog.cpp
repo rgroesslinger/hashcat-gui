@@ -75,8 +75,9 @@ QMap<QString, QString> TerminalCatalog::availableTerminals()
 
     const QStringList offered = offeredTerminals();
     for (const QString &terminal : offered) {
-        if (isInstalled(terminal)) {
-            terminals.insert(terminal, Executable::resolve(terminal));
+        const QString path = Executable::resolve(terminal);
+        if (!path.isEmpty()) {
+            terminals.insert(terminal, path);
         }
     }
 
