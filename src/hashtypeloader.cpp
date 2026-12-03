@@ -45,14 +45,13 @@ void HashTypeLoader::reload(const QString &hashcatPath)
             return;
         }
         const HashcatResult result = m_watcher->result();
-        setLoading(false);
-
         if (result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
             HashTypeFailure failure;
             failure.kind = result.timedOut ? HashTypeFailure::Kind::Timeout
                                            : HashTypeFailure::Kind::ProcessFailed;
             failure.detail = result.standardError;
             emit failed(failure);
+            setLoading(false);
             return;
         }
 
@@ -60,9 +59,13 @@ void HashTypeLoader::reload(const QString &hashcatPath)
         QString error;
         if (!HashcatInfoParser::parseExampleHashes(result.standardOutput, parsed, &error)) {
             emit failed({HashTypeFailure::Kind::Unparseable, error});
+            setLoading(false);
             return;
         }
+        // Parsing is part of handling the reply: the loader stays busy until
+        // the parsed list has been handed to the consumer.
         emit loaded(parsed);
+        setLoading(false);
     });
     // Own session: probes would otherwise collide on hashcat's pidfile.
     QStringList args;

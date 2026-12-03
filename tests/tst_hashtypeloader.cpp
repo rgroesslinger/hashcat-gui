@@ -36,6 +36,7 @@ private slots:
     void unparseableOutputIsReported();
     void anEmptyPathStartsNoQuery();
     void theLoadingStateIsAnnounced();
+    void loadedIsEmittedBeforeLoadingEnds();
     void aSupersededQueryDoesNotEmit();
     void aSupersededQueryIsCancelled();
     void destructionCancelsTheQuery();
@@ -184,6 +185,22 @@ void TestHashTypeLoader::theLoadingStateIsAnnounced()
     QTRY_VERIFY_WITH_TIMEOUT(!loader.isLoading(), 5000);
     QCOMPARE(loading.count(), 2);
     QCOMPARE(loading.at(1).at(0).toBool(), false);
+}
+
+void TestHashTypeLoader::loadedIsEmittedBeforeLoadingEnds()
+{
+    HashTypeLoader loader(
+        nullptr,
+        cannedQuery(normalResult(QStringLiteral(R"({"0":{"name":"MD5"}})")), nullptr, nullptr, 50));
+    QSignalSpy loaded(&loader, &HashTypeLoader::loaded);
+    bool stillLoading = false;
+    connect(&loader, &HashTypeLoader::loaded, this,
+            [&stillLoading, &loader] { stillLoading = loader.isLoading(); });
+
+    loader.reload(QStringLiteral("hashcat"));
+    QTRY_COMPARE_WITH_TIMEOUT(loaded.count(), 1, 5000);
+    QVERIFY(stillLoading);
+    QVERIFY(!loader.isLoading());
 }
 
 void TestHashTypeLoader::aSupersededQueryDoesNotEmit()
