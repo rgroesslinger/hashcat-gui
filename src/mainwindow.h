@@ -140,11 +140,14 @@ private:
     std::unique_ptr<PathListActions> m_tableActions;
     std::unique_ptr<PathListActions> m_feedActions;
 
-    // The last outfile name generated from the hash file name, see
+    // The last outfile name generated from an existing hash file, see
     // hashFileTextChanged(). It is not cleared when the user types a name of
     // their own: the field is only overwritten again while it still holds
     // this suggestion.
     QString m_suggestedOutfile;
+    // A session restore/import/reset must not invent an outfile from the
+    // restored hash input; see hashFileTextChanged().
+    bool m_suppressOutfileSuggestion = false;
 
     // The constructor's halves: widget setup and the four connection groups.
     void configureWidgets();

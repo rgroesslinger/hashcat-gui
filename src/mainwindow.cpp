@@ -14,6 +14,7 @@
 #include "examples.h"
 #include "examplesession.h"
 #include "executable.h"
+#include "hashinput.h"
 #include "hashtypecontroller.h"
 #include "identifydialog.h"
 #include "launchmessage.h"
@@ -183,6 +184,8 @@ MainWindow::MainWindow(QWidget *parent)
             });
     connect(m_sessionController.get(), &SessionController::recoveryRequested, this,
             &MainWindow::offerSessionFileRecovery);
+    connect(m_sessionController.get(), &SessionController::bulkApplyChanged, this,
+            [this](bool applying) { m_suppressOutfileSuggestion = applying; });
     initExampleSessionMenu();
     updateViewAttackMode();
     // The hash type list arrives asynchronously, but the recipe row can only
@@ -1591,14 +1594,18 @@ void MainWindow::openRulesFile3Clicked()
 
 void MainWindow::hashFileTextChanged(const QString &text)
 {
-    if (text.isEmpty()) {
+    if (m_suppressOutfileSuggestion) {
         return;
     }
 
-    // Suggest "<hash file>.out", but never overwrite a value that is no longer
-    // ours: the suggestion only follows the hash file name while the field
-    // still holds the suggestion generated for the previous one.
-    const QString suggestion = text + AppConstants::Defaults::OutfileSuffix;
+    // Suggest "<hash file>.out" only for an existing file; the suggestion
+    // follows the hash name until the user takes the field over.
+    const QString hashcatPath = Executable::resolve(
+        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath));
+    const HashInput input = HashInput::resolve(text, hashcatPath);
+    const QString suggestion = input.kind == HashInput::Kind::File
+                                   ? input.text + AppConstants::Defaults::OutfileSuffix
+                                   : QString();
     QLineEdit *outfile = ui->lineEdit_outfile;
     if (outfile->text().isEmpty() || outfile->text() == m_suggestedOutfile) {
         m_suggestedOutfile = suggestion;
@@ -1762,17 +1769,20 @@ void MainWindow::focusProblemField(const LaunchValidator::LaunchProblem &problem
     case Error::InvalidOutfileFormat:
         field = ui->lineEdit_outfile_format;
         break;
+    case Error::InvalidOutfilePath:
+        field = ui->lineEdit_outfile;
+        break;
     case Error::InvalidCachePath:
         field = ui->lineEdit_cache_path;
         break;
     case Error::InvalidPotfilePath:
         field = ui->lineEdit_potfile_path;
         break;
-    case Error::InvalidSkipLimit:
-        // Prefer limit when both fields hold the same text; only limit has a
-        // minimum of 1.
-        field =
-            problem.detail == ui->lineEdit_limit->text() ? ui->lineEdit_limit : ui->lineEdit_skip;
+    case Error::InvalidSkip:
+        field = ui->lineEdit_skip;
+        break;
+    case Error::InvalidLimit:
+        field = ui->lineEdit_limit;
         break;
     case Error::InvalidOpenclDeviceTypes:
         field = ui->lineEdit_opencl_device_types;
@@ -1786,7 +1796,7 @@ void MainWindow::focusProblemField(const LaunchValidator::LaunchProblem &problem
     case Error::InvalidSessionName:
         field = ui->lineEdit_session;
         break;
-    case Error::InvalidRulesetPath:
+    case Error::RulesFileMustBeFile:
         for (QLineEdit *rules :
              {ui->lineEdit_rulesfile_1, ui->lineEdit_rulesfile_2, ui->lineEdit_rulesfile_3}) {
             if (rules->text() == problem.detail) {
@@ -1794,6 +1804,9 @@ void MainWindow::focusProblemField(const LaunchValidator::LaunchProblem &problem
                 break;
             }
         }
+        break;
+    case Error::InvalidPcfgRulesetPath:
+        field = ui->listWidget_pcfg_rulesets;
         break;
     // The rest point into Settings or name fields left unfocused here.
     default:

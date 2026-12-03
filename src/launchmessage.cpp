@@ -35,8 +35,10 @@ QString pathRoleName(LaunchValidator::PathRole role)
         return QCoreApplication::translate("LaunchMessage", "potfile");
     case LaunchValidator::PathRole::Wordlist:
         return QCoreApplication::translate("LaunchMessage", "wordlist");
-    case LaunchValidator::PathRole::Ruleset:
+    case LaunchValidator::PathRole::RulesFile:
         return QCoreApplication::translate("LaunchMessage", "rules file");
+    case LaunchValidator::PathRole::PcfgRuleset:
+        return QCoreApplication::translate("LaunchMessage", "PCFG ruleset");
     case LaunchValidator::PathRole::Table:
         return QCoreApplication::translate("LaunchMessage", "table");
     case LaunchValidator::PathRole::Cache:
@@ -324,6 +326,15 @@ LaunchMessage messageFor(const LaunchValidator::LaunchProblem &problem,
                                  .arg(problem.detail);
         break;
 
+    case LaunchValidator::LaunchError::InvalidOutfilePath:
+        message.format = Qt::PlainText;
+        message.text =
+            QCoreApplication::translate("LaunchMessage",
+                                        "The outfile must be a writable file, or a new file in an "
+                                        "existing writable folder:\n%1")
+                .arg(problem.detail);
+        break;
+
     case LaunchValidator::LaunchError::InvalidCachePath:
         message.format = Qt::PlainText;
         message.text = QCoreApplication::translate(
@@ -340,11 +351,19 @@ LaunchMessage messageFor(const LaunchValidator::LaunchProblem &problem,
                 .arg(problem.detail);
         break;
 
-    case LaunchValidator::LaunchError::InvalidSkipLimit:
+    case LaunchValidator::LaunchError::InvalidSkip:
         message.format = Qt::PlainText;
         message.text =
-            QCoreApplication::translate(
-                "LaunchMessage", "The skip or limit value must be a whole number from 0 to %1:\n%2")
+            QCoreApplication::translate("LaunchMessage",
+                                        "The skip value must be a whole number from 0 to %1:\n%2")
+                .arg(QString(AppConstants::Validation::MaxUnsigned128), problem.detail);
+        break;
+
+    case LaunchValidator::LaunchError::InvalidLimit:
+        message.format = Qt::PlainText;
+        message.text =
+            QCoreApplication::translate("LaunchMessage",
+                                        "The limit value must be a whole number from 1 to %1:\n%2")
                 .arg(QString(AppConstants::Validation::MaxUnsigned128), problem.detail);
         break;
 
@@ -381,12 +400,21 @@ LaunchMessage messageFor(const LaunchValidator::LaunchProblem &problem,
                 .arg(problem.detail);
         break;
 
-    case LaunchValidator::LaunchError::InvalidRulesetPath:
+    case LaunchValidator::LaunchError::RulesFileMustBeFile:
         message.format = Qt::PlainText;
         message.text =
-            QCoreApplication::translate(
-                "LaunchMessage", "A ruleset folder needs Grammar/grammar.txt; choose a rules file "
-                                 "instead:\n%1")
+            QCoreApplication::translate("LaunchMessage",
+                                        "A rules file has to be a file; hashcat does not read a "
+                                        "folder with -r:\n%1")
+                .arg(problem.detail);
+        break;
+
+    case LaunchValidator::LaunchError::InvalidPcfgRulesetPath:
+        message.format = Qt::PlainText;
+        message.text =
+            QCoreApplication::translate("LaunchMessage",
+                                        "A PCFG ruleset folder needs Grammar/grammar.txt; choose a "
+                                        "ruleset file instead:\n%1")
                 .arg(problem.detail);
         break;
 

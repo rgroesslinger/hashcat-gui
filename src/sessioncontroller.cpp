@@ -70,6 +70,8 @@ void SessionController::load()
 
 QStringList SessionController::applyDocument(const StateFile::Document &document)
 {
+    emit bulkApplyChanged(true);
+
     QStringList ignoredWidgets{AppConstants::Files::PreviewWidget};
     for (const QLatin1StringView &retired : AppConstants::Sessions::RetiredWidgetNames) {
         ignoredWidgets.append(QString(retired));
@@ -84,6 +86,7 @@ QStringList SessionController::applyDocument(const StateFile::Document &document
             notes << problem;
         }
     }
+    emit bulkApplyChanged(false);
     m_command.rebuild();
     return notes;
 }
@@ -103,13 +106,15 @@ bool SessionController::resetToDefaults()
         return false;
     }
 
+    emit bulkApplyChanged(true);
     {
         const CommandController::Silence silence(m_command);
-        WidgetStateSerializer::applyToWidgets(m_defaults.value(), m_widgets,
+        WidgetStateSerializer::applyToWidgets(m_defaults.value_or(QJsonObject{}), m_widgets,
                                               {AppConstants::Files::PreviewWidget});
         m_hashTypes.setPendingId(-1);
         m_ui.comboBox_hash_type->setCurrentIndex(0);
     }
+    emit bulkApplyChanged(false);
     m_command.rebuild();
     return true;
 }

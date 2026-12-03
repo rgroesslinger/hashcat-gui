@@ -1258,21 +1258,21 @@ void TestLaunchValidator::sessionSuppliedValuesAreRevalidated()
     options.skip = QString(AppConstants::Validation::MaxUnsigned128);
     expect(options, LaunchValidator::LaunchError::None);
     options.skip = QStringLiteral("340282366920938463463374607431768211456");
-    expect(options, LaunchValidator::LaunchError::InvalidSkipLimit, options.skip);
+    expect(options, LaunchValidator::LaunchError::InvalidSkip, options.skip);
     options.skip = QStringLiteral("000000000000000000000000000000000000000042");
     expect(options, LaunchValidator::LaunchError::None);
     options.skip = QStringLiteral("abc");
-    expect(options, LaunchValidator::LaunchError::InvalidSkipLimit, options.skip);
+    expect(options, LaunchValidator::LaunchError::InvalidSkip, options.skip);
     options.skip.clear();
     options.limit = QStringLiteral("-1");
-    expect(options, LaunchValidator::LaunchError::InvalidSkipLimit, options.limit);
+    expect(options, LaunchValidator::LaunchError::InvalidLimit, options.limit);
     options.limit = QStringLiteral("18446744073709551616");
     expect(options, LaunchValidator::LaunchError::None);
     // --limit has a minimum of 1; leading zeros do not make zero legal.
     options.limit = QStringLiteral("0");
-    expect(options, LaunchValidator::LaunchError::InvalidSkipLimit, options.limit);
+    expect(options, LaunchValidator::LaunchError::InvalidLimit, options.limit);
     options.limit = QStringLiteral("000");
-    expect(options, LaunchValidator::LaunchError::InvalidSkipLimit, options.limit);
+    expect(options, LaunchValidator::LaunchError::InvalidLimit, options.limit);
     options.limit = QStringLiteral("1");
     expect(options, LaunchValidator::LaunchError::None);
     options.limit.clear();
@@ -1327,16 +1327,43 @@ void TestLaunchValidator::sessionSuppliedValuesAreRevalidated()
     options.rulesFiles = QStringList{QStringLiteral("hashcat.rules")};
     expect(options, LaunchValidator::LaunchError::None);
     options.rulesFiles = QStringList{QStringLiteral("empty-rules")};
-    expect(options, LaunchValidator::LaunchError::InvalidRulesetPath, options.rulesFiles.first());
+    expect(options, LaunchValidator::LaunchError::RulesFileMustBeFile, options.rulesFiles.first());
+    // A grammar folder is the PCFG form; -r takes a file only.
     options.rulesFiles = QStringList{QStringLiteral("grammar-rules")};
-    expect(options, LaunchValidator::LaunchError::None);
+    expect(options, LaunchValidator::LaunchError::RulesFileMustBeFile, options.rulesFiles.first());
     options.rulesFiles.clear();
+
+    options.attackMode = AttackMode::Pcfg;
+    options.pcfgRulesets = QStringList{QStringLiteral("grammar-rules")};
+    expect(options, LaunchValidator::LaunchError::None);
+    options.pcfgRulesets = QStringList{QStringLiteral("empty-rules")};
+    expect(options, LaunchValidator::LaunchError::InvalidPcfgRulesetPath,
+           options.pcfgRulesets.first());
+    options.pcfgRulesets = QStringList{QStringLiteral("hashcat.rules")};
+    expect(options, LaunchValidator::LaunchError::None);
+    options.pcfgRulesets.clear();
+    options.attackMode = AttackMode::Straight;
 
     options.attackMode = AttackMode::Table;
     options.tableFiles = QStringList{QStringLiteral("table-folder")};
     expect(options, LaunchValidator::LaunchError::InvalidTablePath, options.tableFiles.first());
     options.tableFiles = QStringList{QStringLiteral("table.txt")};
     expect(options, LaunchValidator::LaunchError::None);
+    options.attackMode = AttackMode::Straight;
+
+    // An enabled outfile has to be writable, and must not be hashcat's
+    // default potfile: the two writers would corrupt each other.
+    options.outfileEnabled = true;
+    options.outfile = QStringLiteral("cache");
+    expect(options, LaunchValidator::LaunchError::InvalidOutfilePath, options.outfile);
+    options.outfile = QStringLiteral("missing/out.txt");
+    expect(options, LaunchValidator::LaunchError::InvalidOutfilePath, options.outfile);
+    options.outfile = directory.filePath(QStringLiteral("hashcat.potfile"));
+    expect(options, LaunchValidator::LaunchError::PathCollision, options.outfile);
+    options.outfile = QStringLiteral("out.txt");
+    expect(options, LaunchValidator::LaunchError::None);
+    options.outfileEnabled = false;
+    options.outfile.clear();
 }
 
 // hashcat opens the potfile and outfile for writing and does not check the
@@ -1416,8 +1443,8 @@ void TestLaunchValidator::pathCollisionsAreRefused()
     options.attackMode = AttackMode::Pcfg;
     options.pcfgRulesets = QStringList{rulesFile};
     options.potfilePath = rulesFile;
-    expectCollision(options, LaunchValidator::PathRole::Potfile, LaunchValidator::PathRole::Ruleset,
-                    rulesFile);
+    expectCollision(options, LaunchValidator::PathRole::Potfile,
+                    LaunchValidator::PathRole::PcfgRuleset, rulesFile);
     options.pcfgRulesets.clear();
     options.potfilePath.clear();
     options.attackMode = AttackMode::Straight;
@@ -1431,10 +1458,13 @@ void TestLaunchValidator::pathCollisionsAreRefused()
     expectCollision(options, LaunchValidator::PathRole::Outfile, LaunchValidator::PathRole::Potfile,
                     outfile);
     options.potfilePath.clear();
+    // A cache path is a directory, so it can only ever be refused as an
+    // outfile, not collided with as a file.
     options.cachePath = QStringLiteral("cache");
     options.outfile = QStringLiteral("cache");
-    expectCollision(options, LaunchValidator::PathRole::Outfile, LaunchValidator::PathRole::Cache,
-                    QStringLiteral("cache"));
+    QCOMPARE(int(validateOptionsAt(options, program).code),
+             int(LaunchValidator::LaunchError::InvalidOutfilePath));
+    options.cachePath.clear();
 
     // A symlink is the same file to hashcat's stat(), so it collides even
     // though the two spellings differ.
@@ -1526,6 +1556,8 @@ void TestLaunchValidator::outfileFormatIsValidated()
         HashcatOptions options;
         options.wordlists = QStringList{QStringLiteral("/tmp/a.txt")};
         options.outfileEnabled = true;
+        options.outfile =
+            TestEnvironment::scratchDir().filePath(QStringLiteral("outfile-format-test.txt"));
         return options;
     };
 

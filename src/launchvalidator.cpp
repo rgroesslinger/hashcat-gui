@@ -7,6 +7,7 @@
 
 #include "appconstants.h"
 #include "commandbuilder.h"
+#include "potfilequery.h"
 #include "programdirectory.h"
 
 #include <QDir>
@@ -79,7 +80,7 @@ LaunchError validateLaunch(const LaunchContext &context, QString *detail)
 
 // The value of a numeric setting when its text is a number in the given
 // range. A session file sets widget text directly and bypasses the input
-// validators, so every non-empty field is checked here again.
+// validators, so the checks re-read the text instead of trusting the widget.
 bool numberInRange(const QString &text, qlonglong min, qlonglong max)
 {
     bool ok = false;
@@ -177,13 +178,23 @@ LaunchError findPathCollision(const HashcatOptions &options, const QString &reso
         // hashcat will actually open.
         add(PathRole::Outfile,
             CommandBuilder::expandOutfileTemplate(options.outfile, options.hashFile,
-                                                  options.unixTime),
+                                                  options.unixTime, options.hashInputIsLiteral),
             true);
     }
     // --speed-only turns the potfile off upstream, so its path is no writer.
     if (options.attackMode != AttackMode::Association && !options.potfileDisable
-        && !options.speedOnly && !options.potfilePath.isEmpty()) {
-        add(PathRole::Potfile, options.potfilePath, true);
+        && !options.speedOnly) {
+        if (!options.potfilePath.isEmpty()) {
+            add(PathRole::Potfile, options.potfilePath, true);
+        } else if (options.outfileEnabled) {
+            // hashcat falls back to one of its default potfiles; the outfile
+            // must not be one of them.
+            const QStringList candidates =
+                PotfileQuery::defaultPotfileCandidates(resolvedHashcatPath);
+            for (const QString &candidate : candidates) {
+                add(PathRole::Potfile, candidate, true);
+            }
+        }
     }
     if (!options.cachePath.isEmpty()) {
         add(PathRole::Cache, options.cachePath, true);
@@ -195,13 +206,13 @@ LaunchError findPathCollision(const HashcatOptions &options, const QString &reso
     }
     if (CommandBuilder::attackUsesRules(options.attackMode)) {
         for (const QString &rulesFile : options.rulesFiles) {
-            add(PathRole::Ruleset, rulesFile, false);
+            add(PathRole::RulesFile, rulesFile, false);
         }
     }
     // Mode 4 reads its rulesets as positional inputs, not through -r.
     if (options.attackMode == AttackMode::Pcfg) {
         for (const QString &ruleset : options.pcfgRulesets) {
-            add(PathRole::Ruleset, ruleset, false);
+            add(PathRole::PcfgRuleset, ruleset, false);
         }
     }
     if (options.attackMode == AttackMode::Table) {
@@ -1045,19 +1056,19 @@ LaunchError validateOptions(const HashcatOptions &options, const QString &resolv
         if (detail) {
             *detail = options.skip;
         }
-        return LaunchError::InvalidSkipLimit;
+        return LaunchError::InvalidSkip;
     }
     if (!options.limit.isEmpty() && !unsigned128(options.limit)) {
         if (detail) {
             *detail = options.limit;
         }
-        return LaunchError::InvalidSkipLimit;
+        return LaunchError::InvalidLimit;
     }
     if (!options.limit.isEmpty() && unsigned128IsZero(options.limit)) {
         if (detail) {
             *detail = options.limit;
         }
-        return LaunchError::InvalidSkipLimit;
+        return LaunchError::InvalidLimit;
     }
     if (!options.openclDeviceTypes.isEmpty()
         && !hasShape(options.openclDeviceTypes, AppConstants::Validation::DeviceTypes)) {
@@ -1104,18 +1115,47 @@ LaunchError validateOptions(const HashcatOptions &options, const QString &resolv
         }
     }
 
-    // Base wordlists and rulesets may be folders; tables must be files.
+    // An enabled outfile has to be writable before hashcat starts. The
+    // placeholders are expanded first: hashcat opens the expanded path.
+    if (options.outfileEnabled) {
+        const QString expanded = CommandBuilder::expandOutfileTemplate(
+            options.outfile, options.hashFile, options.unixTime, options.hashInputIsLiteral);
+        const QFileInfo outfile(ProgramPath::forHashcat(expanded, resolvedHashcatPath));
+        const QFileInfo parent(outfile.absolutePath());
+        const bool usable =
+            !expanded.isEmpty() && !outfile.isDir()
+            && (outfile.exists() ? outfile.isWritable() : parent.isDir() && parent.isWritable());
+        if (!usable) {
+            if (detail) {
+                *detail = expanded;
+            }
+            return LaunchError::InvalidOutfilePath;
+        }
+    }
+
+    // -r takes files only; a folder is hashcat's PCFG ruleset form, not a
+    // rules file. PCFG itself still accepts a folder named by its grammar.
     if (CommandBuilder::attackUsesRules(options.attackMode)) {
         for (const QString &rulesFile : options.rulesFiles) {
-            const QFileInfo rules(ProgramPath::forHashcat(rulesFile, resolvedHashcatPath));
+            if (QFileInfo(ProgramPath::forHashcat(rulesFile, resolvedHashcatPath)).isDir()) {
+                if (detail) {
+                    *detail = rulesFile;
+                }
+                return LaunchError::RulesFileMustBeFile;
+            }
+        }
+    }
+    if (options.attackMode == AttackMode::Pcfg) {
+        for (const QString &ruleset : options.pcfgRulesets) {
+            const QFileInfo rules(ProgramPath::forHashcat(ruleset, resolvedHashcatPath));
             if (rules.isDir()
                 && !QFileInfo(
                         QDir(rules.filePath()).filePath(QStringLiteral("Grammar/grammar.txt")))
                         .isFile()) {
                 if (detail) {
-                    *detail = rulesFile;
+                    *detail = ruleset;
                 }
-                return LaunchError::InvalidRulesetPath;
+                return LaunchError::InvalidPcfgRulesetPath;
             }
         }
     }

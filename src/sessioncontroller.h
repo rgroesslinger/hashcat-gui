@@ -49,6 +49,9 @@ public:
 signals:
     void warningRequested(const QString &title, const QString &text);
     void recoveryRequested(const QString &file, const QString &message);
+    // True while a document or the defaults are written into the widgets. A
+    // consumer that reacts to a widget change must not treat it as user input.
+    void bulkApplyChanged(bool applying);
 
 private:
     friend struct MainWindowTestAccess;

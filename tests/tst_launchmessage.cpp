@@ -221,6 +221,36 @@ void TestLaunchMessage::messageFor_data()
         << QStringLiteral("Enter an outfile format: one or more comma-separated numbers from "
                           "1 to 6.");
 
+    QTest::newRow("InvalidOutfilePath")
+        << int(Error::InvalidOutfilePath) << QStringLiteral("/tmp/gone/out.txt") << straight
+        << warning << plain
+        << QStringLiteral("The outfile must be a writable file, or a new file in an existing "
+                          "writable folder:\n/tmp/gone/out.txt");
+
+    QTest::newRow("RulesFileMustBeFile")
+        << int(Error::RulesFileMustBeFile) << QStringLiteral("/tmp/rules") << straight << warning
+        << plain
+        << QStringLiteral("A rules file has to be a file; hashcat does not read a folder with "
+                          "-r:\n/tmp/rules");
+
+    QTest::newRow("InvalidPcfgRulesetPath")
+        << int(Error::InvalidPcfgRulesetPath) << QStringLiteral("/tmp/rules") << straight << warning
+        << plain
+        << QStringLiteral("A PCFG ruleset folder needs Grammar/grammar.txt; choose a ruleset "
+                          "file instead:\n/tmp/rules");
+
+    QTest::newRow("InvalidSkip") << int(Error::InvalidSkip) << QStringLiteral("abc") << straight
+                                 << warning << plain
+                                 << QStringLiteral(
+                                        "The skip value must be a whole number from 0 to %1:\nabc")
+                                        .arg(QString(AppConstants::Validation::MaxUnsigned128));
+
+    QTest::newRow("InvalidLimit") << int(Error::InvalidLimit) << QStringLiteral("0") << straight
+                                  << warning << plain
+                                  << QStringLiteral(
+                                         "The limit value must be a whole number from 1 to %1:\n0")
+                                         .arg(QString(AppConstants::Validation::MaxUnsigned128));
+
     QTest::newRow("InvalidCachePath")
         << int(Error::InvalidCachePath) << QStringLiteral("/tmp/gone") << straight << warning
         << plain << QStringLiteral("The cache path must be an existing directory:\n/tmp/gone");

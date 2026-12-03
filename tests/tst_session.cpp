@@ -51,12 +51,14 @@
 #include <QSet>
 #include <QSignalSpy>
 #include <QSpinBox>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QToolTip>
 #include <QWidget>
 #include <array>
 
 using TestEnvironment::validateOptions;
+using TestEnvironment::writeFile;
 
 // The session half of the main window: persistence, import/export, version
 // notes, retired names and the frozen format guards.
@@ -113,6 +115,7 @@ private slots:
     void restoringTheSessionTwiceIsHarmless();
     void savingBeforeRestoringDoesNotOverwriteTheSession();
     void anEarlyReturningRestoreStillSaves();
+    void restoringASessionDoesNotInventAnOutfile();
 
 private:
     MainWindowFixture m_fixture;
@@ -1302,8 +1305,7 @@ void TestSession::theEscapingSessionRoundTrips()
     const HashcatOptions options = MainWindowTestAccess::collectHashcatOptions(window);
     // The file stores the values a session can carry, not the values the
     // widgets would accept: the launch check has to refuse them now.
-    QCOMPARE(int(validateOptions(options).code),
-             int(LaunchValidator::LaunchError::InvalidSkipLimit));
+    QCOMPARE(int(validateOptions(options).code), int(LaunchValidator::LaunchError::InvalidSkip));
 
     const QString recipe = QStringLiteral("md5($p.'x’y')");
     const QString session = QStringLiteral("sess 'one' & two");
@@ -1665,6 +1667,33 @@ void TestSession::anEarlyReturningRestoreStillSaves()
         MainWindowTestAccess::saveSession(window);
         QVERIFY(!QFile::exists(session));
     }
+    SettingsManager::instance().setKey(AppConstants::SettingsKeys::RestoreSession, true);
+}
+
+// Applying a session is not user input: an empty saved outfile must stay
+// empty even when the restored hash input is a real file, or the restore
+// would silently add an --outfile to the command.
+void TestSession::restoringASessionDoesNotInventAnOutfile()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString hashFile = directory.filePath(QStringLiteral("hashes.txt"));
+    QVERIFY(writeFile(hashFile));
+
+    MainWindow window;
+    window.restoreSession();
+
+    StateFile::Document document;
+    document.status = StateFile::Status::Read;
+    document.version = AppConstants::Sessions::Version;
+    document.values.insert(QStringLiteral("lineEdit_hashfile"), hashFile);
+    document.values.insert(QStringLiteral("lineEdit_outfile"), QString());
+    document.values.insert(QStringLiteral("checkBox_outfile"), true);
+
+    const QStringList notes = MainWindowTestAccess::applySessionFile(window, document);
+    QVERIFY2(notes.isEmpty(), qPrintable(notes.join(QStringLiteral("\n"))));
+    QCOMPARE(MainWindowTestAccess::ui(window)->lineEdit_outfile->text(), QString());
+    QVERIFY(!MainWindowTestAccess::generateArguments(window).contains(QStringLiteral("--outfile")));
 }
 
 int main(int argc, char *argv[])

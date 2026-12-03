@@ -2995,7 +2995,7 @@
                        <property name="toolTip">
                         <string>The file the recovered hashes are written to. Format variables:
 
-&lt;hash&gt; = current hash filename or hash
+&lt;hash&gt; = the hash file's name, or the whole literal hash with path-unsafe characters replaced by _ (up to 100 characters)
 &lt;unixtime&gt; = current Unix timestamp</string>
                        </property>
                        <property name="text">

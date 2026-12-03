@@ -2141,27 +2141,44 @@ void TestMainWindow::staleQueryDoesNotReplaceTheNewerList()
 // every later hash file edit, and an empty field is nobody's value at all.
 void TestMainWindow::outfileSuggestionFollowsUntilTheUserTakesOver()
 {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString first = directory.filePath(QStringLiteral("first.hash"));
+    const QString second = directory.filePath(QStringLiteral("second.hash"));
+    const QString third = directory.filePath(QStringLiteral("third.hash"));
+    const QString fourth = directory.filePath(QStringLiteral("fourth.hash"));
+    QVERIFY(writeFile(first));
+    QVERIFY(writeFile(second));
+    QVERIFY(writeFile(third));
+    QVERIFY(writeFile(fourth));
+
     MainWindow window;
     QLineEdit *hashFile = MainWindowTestAccess::ui(window)->lineEdit_hashfile;
     QLineEdit *outfile = MainWindowTestAccess::ui(window)->lineEdit_outfile;
     QVERIFY(outfile->text().isEmpty());
 
-    hashFile->setText(QStringLiteral("/tmp/first.hash"));
-    QCOMPARE(outfile->text(), QStringLiteral("/tmp/first.hash.out"));
+    hashFile->setText(first);
+    QCOMPARE(outfile->text(), first + QStringLiteral(".out"));
 
     // still our own suggestion, so it keeps following
-    hashFile->setText(QStringLiteral("/tmp/second.hash"));
-    QCOMPARE(outfile->text(), QStringLiteral("/tmp/second.hash.out"));
+    hashFile->setText(second);
+    QCOMPARE(outfile->text(), second + QStringLiteral(".out"));
 
     // the user takes ownership - from here on the field is left alone
     outfile->setText(QStringLiteral("/tmp/mine.txt"));
-    hashFile->setText(QStringLiteral("/tmp/third.hash"));
+    hashFile->setText(third);
     QCOMPARE(outfile->text(), QStringLiteral("/tmp/mine.txt"));
 
     // an empty field is nobody's value, so suggesting starts afresh
     outfile->clear();
-    hashFile->setText(QStringLiteral("/tmp/fourth.hash"));
-    QCOMPARE(outfile->text(), QStringLiteral("/tmp/fourth.hash.out"));
+    hashFile->setText(fourth);
+    QCOMPARE(outfile->text(), fourth + QStringLiteral(".out"));
+
+    // A literal hash is not a path, even when it contains '/': no suggestion,
+    // and a previous suggestion is cleared instead of following the hash text.
+    hashFile->setText(QStringLiteral("$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/"
+                                     "LewdBPj4J/HS.iK8i"));
+    QVERIFY(outfile->text().isEmpty());
 }
 
 // The move buttons are a no-op with nothing current - or with nothing there at

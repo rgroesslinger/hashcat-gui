@@ -458,7 +458,9 @@ QString SettingsDialog::applyValue(const QString &key, const QJsonValue &value, 
             ui->comboBox_terminal->setCurrentIndex(-1);
             return {};
         }
-        return tr("The terminal “%1” is not installed and was not applied.").arg(terminal);
+        return tr("The terminal “%1” is not installed. It stays configured for when it becomes "
+                  "available.")
+            .arg(terminal);
     }
 
     if (key == AppConstants::SettingsKeys::UseShortParameters) {
