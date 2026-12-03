@@ -22,7 +22,7 @@ PotfileQueryInput input()
 {
     PotfileQueryInput value;
     value.hashInput = QStringLiteral("5d41402abc4b2a76b9719d911017c592");
-    value.hashType = 0;
+    value.parse.hashType = 0;
     return value;
 }
 
@@ -402,7 +402,7 @@ void TestPotfileCheck::autoDetectIsRefusedBeforeAnyQuery()
     QSignalSpy spy(&check, &PotfileCheck::finished);
 
     PotfileQueryInput autodetect = input();
-    autodetect.hashType = AppConstants::Hashcat::AutoDetectHashType;
+    autodetect.parse.hashType = AppConstants::Hashcat::AutoDetectHashType;
     check.start(QStringLiteral("hashcat"), autodetect);
     QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 2000);
 

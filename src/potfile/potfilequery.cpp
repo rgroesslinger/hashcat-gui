@@ -6,6 +6,7 @@
 #include "potfilequery.h"
 
 #include "hashcatrunner.h"
+#include "hashinput.h"
 #include "programdirectory.h"
 
 #include <QDir>
@@ -27,13 +28,20 @@ QStringList queryArgs(QLatin1StringView action, const PotfileQueryInput &input, 
     if (json) {
         args << AppConstants::Hashcat::Json;
     }
-    if (input.hashType >= 0) {
-        args << AppConstants::Hashcat::HashTypeShort << QString::number(input.hashType);
+    if (input.parse.hashType >= 0) {
+        args << AppConstants::Hashcat::HashTypeShort << QString::number(input.parse.hashType);
+    }
+    if (input.parse.hashType == AppConstants::Hashcat::RecipeHashType
+        && !input.parse.hashRecipe.trimmed().isEmpty()) {
+        args << AppConstants::Hashcat::HashRecipe << input.parse.hashRecipe;
+    }
+    if (input.parse.hexSalt) {
+        args << AppConstants::Hashcat::HexSalt;
     }
     if (!input.potfilePath.isEmpty()) {
         args << AppConstants::Hashcat::PotfilePath << input.potfilePath;
     }
-    if (input.username) {
+    if (input.parse.username) {
         args << AppConstants::Hashcat::Username;
     }
     if (input.hashInput.startsWith(QLatin1Char('-'))) {
@@ -68,10 +76,10 @@ QString PotfileQuery::resolvePath(const QString &entered, const QString &hashcat
 
 QString PotfileQuery::resolveHashInput(const QString &entered, const QString &hashcatPath)
 {
-    // Only an existing path is a path: bcrypt hashes contain '/' too. The
+    // Only an existing file is a path: bcrypt hashes contain '/' too. The
     // resolution matches the working directory a launch gives hashcat.
-    const QString resolved = resolvePath(entered, hashcatPath);
-    return QFileInfo::exists(resolved) ? resolved : entered;
+    const HashInput input = HashInput::resolve(entered, hashcatPath);
+    return input.kind == HashInput::Kind::File ? input.resolved : input.text;
 }
 
 QStringList PotfileQuery::defaultPotfileCandidates(const QString &hashcatPath)

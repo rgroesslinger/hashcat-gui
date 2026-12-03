@@ -1167,6 +1167,11 @@ void MainWindow::identifyHashTriggered()
     // Stack-local like AboutDialog: persistent widgets enter session serialization.
     IdentifyDialog dialog(this);
     dialog.setInput(ui->lineEdit_hashfile->text());
+    const QVariant hashType = ui->comboBox_hash_type->currentData();
+    dialog.setParseOptions(
+        {hashType.isValid() ? hashType.toInt() : AppConstants::Hashcat::AutoDetectHashType,
+         ui->lineEdit_hash_recipe->text(), ui->checkBox_hex_salt->isChecked(),
+         ui->checkBox_ignoreusername->isChecked()});
     dialog.setApplyHandler([this](int hashTypeId, const std::optional<QString> &input) {
         return applyIdentifiedHashType(hashTypeId, input);
     });
@@ -1204,20 +1209,30 @@ bool MainWindow::preparePotfileQuery(const QString &title, PotfileQueryInput &in
     }
 
     const QVariant hashTypeData = ui->comboBox_hash_type->currentData();
-    input.hashType =
+    input.parse.hashType =
         hashTypeData.isValid() ? hashTypeData.toInt() : AppConstants::Hashcat::AutoDetectHashType;
     // Auto-detect is best-effort: a wrong mode silently miscounts the potfile.
-    if (input.hashType < 0) {
+    if (input.parse.hashType < 0) {
         showPlainMessage(this, QMessageBox::Information, title,
                          PotfileCheck::missingHashTypeMessage());
         ui->comboBox_hash_type->setFocus();
+        return false;
+    }
+    input.parse.hashRecipe = ui->lineEdit_hash_recipe->text();
+    input.parse.hexSalt = ui->checkBox_hex_salt->isChecked();
+    // The recipe is part of mode 4000; without it hashcat refuses even --show.
+    if (input.parse.hashType == AppConstants::Hashcat::RecipeHashType
+        && input.parse.hashRecipe.trimmed().isEmpty()) {
+        LaunchValidator::LaunchProblem problem;
+        problem.code = LaunchValidator::LaunchError::NoHashRecipe;
+        showLaunchError(problem, LaunchValidator::LaunchContext{});
         return false;
     }
     input.hashInput = PotfileQuery::resolveHashInput(entered, hashcatPath);
     // Resolve against the directory hashcat runs in, so the query reads the
     // same potfile a launch would.
     input.potfilePath = PotfileQuery::resolvePath(ui->lineEdit_potfile_path->text(), hashcatPath);
-    input.username = ui->checkBox_ignoreusername->isChecked();
+    input.parse.username = ui->checkBox_ignoreusername->isChecked();
     // The editor may hold a name that was never selected; the results title
     // must name the mode the query uses.
     const int typeIndex = ui->comboBox_hash_type->currentIndex();

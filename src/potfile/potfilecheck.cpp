@@ -80,7 +80,7 @@ void PotfileCheck::start(const QString &hashcatPath, const PotfileQueryInput &in
         return;
     }
     // Auto-detect is best-effort: a wrong mode silently miscounts the potfile.
-    if (m_input.hashType < 0) {
+    if (m_input.parse.hashType < 0) {
         m_result.status = PotfileCheckResult::Status::ShowFailed;
         m_result.diagnostic = missingHashTypeMessage();
         finish();

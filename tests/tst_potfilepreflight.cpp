@@ -154,6 +154,7 @@ private slots:
     void emptyInputIsRefusedWithoutAQuery();
     void disabledPotfileStillAllowsTheReadOnlyCheck();
     void autoDetectIsRefusedAndFocusesTheCombo();
+    void recipeWithoutValueIsRefusedWithoutAQuery();
     void invalidHashcatPathIsRefusedWithoutAQuery();
     void whitespaceAroundAnInlineHashIsTrimmed();
     void whitespaceAroundAFilePathIsTrimmed();
@@ -232,6 +233,26 @@ void TestPotfilePreflight::autoDetectIsRefusedAndFocusesTheCombo()
     // Offscreen never activates the window; focusWidget() still names the
     // widget setFocus() targeted.
     QCOMPARE(window.focusWidget(), ui->comboBox_hash_type);
+}
+
+// Mode 4000 describes its hashes as a recipe; --show refuses the query
+// without one, so the GUI asks for it before starting anything.
+void TestPotfilePreflight::recipeWithoutValueIsRefusedWithoutAQuery()
+{
+    MainWindow window;
+    QVERIFY2(!configureExecutable().isEmpty(), "the stand-in executable could not be written");
+    auto *ui = MainWindowTestAccess::ui(window);
+    ui->comboBox_hash_type->addItem(QStringLiteral("4000 | Hashcat"), 4000);
+    ui->comboBox_hash_type->setCurrentIndex(ui->comboBox_hash_type->count() - 1);
+    ui->lineEdit_hashfile->setText(QStringLiteral("a-hash"));
+
+    QList<QStringList> args;
+    installCheck(window, normalResult(showLine()), normalResult(), 0, &args);
+
+    const CapturedUi captured = triggerAndCapture(window, false);
+    QVERIFY(captured.message.contains(QStringLiteral("hash type 4000")));
+    QVERIFY(args.isEmpty());
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_hash_recipe));
 }
 
 void TestPotfilePreflight::invalidHashcatPathIsRefusedWithoutAQuery()

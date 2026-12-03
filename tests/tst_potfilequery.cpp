@@ -23,6 +23,7 @@ private slots:
     void leftArgsOmitJsonAndTheFormat();
     void emptyPotfilePathIsOmitted();
     void autoDetectOmitsTheHashType();
+    void recipeAndHexSaltAreForwarded();
     void aLeadingDashIsProtected();
     void sessionsAreUnique();
     void resolveOnlyTreatsExistingPathsAsPaths();
@@ -35,9 +36,9 @@ void TestPotfileQuery::showArgsHaveAStableOrder()
 {
     PotfileQueryInput input;
     input.hashInput = QStringLiteral("5d41402abc4b2a76b9719d911017c592");
-    input.hashType = 0;
+    input.parse.hashType = 0;
     input.potfilePath = QStringLiteral("/tmp/my.potfile");
-    input.username = true;
+    input.parse.username = true;
 
     const QStringList args = PotfileQuery::showArgs(input);
     int i = 0;
@@ -59,7 +60,7 @@ void TestPotfileQuery::leftArgsOmitJsonAndTheFormat()
 {
     PotfileQueryInput input;
     input.hashInput = QStringLiteral("hash");
-    input.hashType = 1000;
+    input.parse.hashType = 1000;
 
     const QStringList args = PotfileQuery::leftArgs(input);
     QCOMPARE(args.first(), QStringLiteral("--left"));
@@ -83,12 +84,35 @@ void TestPotfileQuery::autoDetectOmitsTheHashType()
 {
     PotfileQueryInput input;
     input.hashInput = QStringLiteral("hash");
-    input.hashType = AppConstants::Hashcat::AutoDetectHashType;
+    input.parse.hashType = AppConstants::Hashcat::AutoDetectHashType;
 
     QVERIFY(!PotfileQuery::showArgs(input).contains(QStringLiteral("-m")));
 
-    input.hashType = -1;
+    input.parse.hashType = -1;
     QVERIFY(!PotfileQuery::showArgs(input).contains(QStringLiteral("-m")));
+}
+
+// Mode 4000 needs its recipe for --show as well, and a hex salt changes how
+// every query reads the input.
+void TestPotfileQuery::recipeAndHexSaltAreForwarded()
+{
+    PotfileQueryInput input;
+    input.hashInput = QStringLiteral("a-hash");
+    input.parse.hashType = AppConstants::Hashcat::RecipeHashType;
+    input.parse.hashRecipe = QStringLiteral("md5(md5(salt) . pass)");
+    input.parse.hexSalt = true;
+
+    const QStringList args = PotfileQuery::showArgs(input);
+    const qsizetype type = args.indexOf(QStringLiteral("-m"));
+    QCOMPARE(args.value(type + 1), QString::number(AppConstants::Hashcat::RecipeHashType));
+    const qsizetype recipe = args.indexOf(QStringLiteral("--hash-recipe"));
+    QVERIFY(recipe > type);
+    QCOMPARE(args.value(recipe + 1), input.parse.hashRecipe);
+    QVERIFY(args.contains(QStringLiteral("--hex-salt")));
+
+    // A recipe for another type is stale and stays out, like the builder.
+    input.parse.hashType = 0;
+    QVERIFY(!PotfileQuery::showArgs(input).contains(QStringLiteral("--hash-recipe")));
 }
 
 void TestPotfileQuery::aLeadingDashIsProtected()

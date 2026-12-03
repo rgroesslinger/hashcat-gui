@@ -7,6 +7,7 @@
 #define IDENTIFYDIALOG_H
 
 #include "hashcatinfoparser.h"
+#include "hashcatparseoptions.h"
 #include "hashcatrunner.h"
 
 #include <QDialog>
@@ -66,6 +67,10 @@ public:
 
     // Prefilled from the attack form's "Hash file or hash:" field.
     void setInput(const QString &input);
+    // The parse switches the attack form has selected. Identify has no -m of
+    // its own, but a username prefix, a hex salt and a recipe change how the
+    // input is read.
+    void setParseOptions(const HashcatParseOptions &options);
     void setApplyHandler(ApplyHandler handler);
 
 protected:
@@ -92,6 +97,7 @@ private:
     Ui::IdentifyDialog *ui;
     Query m_query;
     ApplyHandler m_applyHandler;
+    HashcatParseOptions m_parseOptions;
     QPushButton *m_applyButton = nullptr;
     QPushButton *m_stopButton = nullptr;
     std::unique_ptr<QFutureWatcher<HashcatResult>> m_watcher;

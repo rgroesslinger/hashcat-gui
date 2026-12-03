@@ -89,6 +89,7 @@ class TestIdentifyDialog : public QObject
 private slots:
     void init();
     void fillsTheTableFromIdentifyOutput();
+    void parseSwitchesAreForwarded();
     void twoQueriesUseDifferentSessions();
     void singleMatchIsPreselected();
     void noMatchIsAnEmptyAnswer();
@@ -142,13 +143,15 @@ void TestIdentifyDialog::fillsTheTableFromIdentifyOutput()
     button(dialog, "pushButton_identify")->click();
 
     QTRY_COMPARE(results(dialog)->topLevelItemCount(), 2);
-    // --identify, --logfile-disable, a session of its own, then the hash.
-    QCOMPARE(args.size(), 4);
+    // --identify, --logfile-disable, --deprecated-check-disable, a session of
+    // its own, then the hash.
+    QCOMPARE(args.size(), 5);
     QCOMPARE(args.at(0), QString(AppConstants::Hashcat::Identify));
     QCOMPARE(args.at(1), QString(AppConstants::Hashcat::LogfileDisable));
+    QCOMPARE(args.at(2), QString(AppConstants::Hashcat::DeprecatedCheckDisable));
     QVERIFY(sessionArg(args).startsWith(
         QStringLiteral("--session=%1").arg(QString(AppConstants::Hashcat::IdentifySessionPrefix))));
-    QCOMPARE(args.at(3), QStringLiteral("5d41402abc4b2a76b9719d911017c592"));
+    QCOMPARE(args.at(4), QStringLiteral("5d41402abc4b2a76b9719d911017c592"));
     QCOMPARE(results(dialog)->topLevelItem(1)->text(0), QStringLiteral("1000"));
     QCOMPARE(results(dialog)->topLevelItem(1)->text(1), QStringLiteral("NTLM"));
     QVERIFY(status(dialog)->text().contains(QStringLiteral("2 hash modes match")));
@@ -156,6 +159,29 @@ void TestIdentifyDialog::fillsTheTableFromIdentifyOutput()
 
     results(dialog)->setCurrentItem(results(dialog)->topLevelItem(1));
     QVERIFY(button(dialog, "pushButton_apply")->isEnabled());
+}
+
+// Identify runs without -m, but the form's parse switches still decide how
+// the input is read: a username prefix, a hex salt and a recipe.
+void TestIdentifyDialog::parseSwitchesAreForwarded()
+{
+    QTemporaryDir dir;
+    SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath, fakeProgram(dir));
+
+    QStringList args;
+    IdentifyDialog dialog(nullptr,
+                          cannedQuery(normalResult(QString::fromUtf8(IdentifyTable)), &args));
+    dialog.setInput(QStringLiteral("a-hash"));
+    dialog.setParseOptions({AppConstants::Hashcat::RecipeHashType,
+                            QStringLiteral("md5(md5(salt) . pass)"), true, true});
+    button(dialog, "pushButton_identify")->click();
+
+    QTRY_VERIFY(!args.isEmpty());
+    QVERIFY(args.contains(QStringLiteral("--username")));
+    QVERIFY(args.contains(QStringLiteral("--hex-salt")));
+    const qsizetype recipe = args.indexOf(QStringLiteral("--hash-recipe"));
+    QVERIFY(recipe >= 0);
+    QCOMPARE(args.value(recipe + 1), QStringLiteral("md5(md5(salt) . pass)"));
 }
 
 void TestIdentifyDialog::twoQueriesUseDifferentSessions()
@@ -339,9 +365,9 @@ void TestIdentifyDialog::leadingDashIsProtectedByTheTerminator()
     button(dialog, "pushButton_identify")->click();
 
     QTRY_VERIFY(!args.isEmpty());
-    QCOMPARE(args.size(), 5);
-    QCOMPARE(args.at(3), QString(AppConstants::Hashcat::OptionTerminator));
-    QCOMPARE(args.at(4), QStringLiteral("-suspicious"));
+    QCOMPARE(args.size(), 6);
+    QCOMPARE(args.at(4), QString(AppConstants::Hashcat::OptionTerminator));
+    QCOMPARE(args.at(5), QStringLiteral("-suspicious"));
 }
 
 // A relative path is resolved against hashcat's working directory for the

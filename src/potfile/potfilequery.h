@@ -6,7 +6,7 @@
 #ifndef POTFILEQUERY_H
 #define POTFILEQUERY_H
 
-#include "appconstants.h"
+#include "hashcatparseoptions.h"
 
 #include <QString>
 #include <QStringList>
@@ -16,9 +16,8 @@
 // empty to let hashcat use its default.
 struct PotfileQueryInput {
     QString hashInput;
-    int hashType = AppConstants::Hashcat::AutoDetectHashType;
+    HashcatParseOptions parse;
     QString potfilePath;
-    bool username = false;
 };
 
 // The argv half of the read-only potfile queries, kept free of widgets and

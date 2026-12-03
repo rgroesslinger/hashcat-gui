@@ -166,6 +166,11 @@ void IdentifyDialog::setInput(const QString &input)
     updateApplyButton();
 }
 
+void IdentifyDialog::setParseOptions(const HashcatParseOptions &options)
+{
+    m_parseOptions = options;
+}
+
 void IdentifyDialog::setApplyHandler(ApplyHandler handler)
 {
     m_applyHandler = std::move(handler);
@@ -206,8 +211,19 @@ void IdentifyDialog::identifyClicked()
     // Own session: the default pidfile is shared with a running attack.
     QStringList args;
     args << AppConstants::Hashcat::Identify << AppConstants::Hashcat::LogfileDisable
+         << AppConstants::Hashcat::DeprecatedCheckDisable
          << QStringLiteral("--session=%1")
                 .arg(HashcatRunner::uniqueSession(AppConstants::Hashcat::IdentifySessionPrefix));
+    if (m_parseOptions.hashType == AppConstants::Hashcat::RecipeHashType
+        && !m_parseOptions.hashRecipe.trimmed().isEmpty()) {
+        args << AppConstants::Hashcat::HashRecipe << m_parseOptions.hashRecipe;
+    }
+    if (m_parseOptions.hexSalt) {
+        args << AppConstants::Hashcat::HexSalt;
+    }
+    if (m_parseOptions.username) {
+        args << AppConstants::Hashcat::Username;
+    }
     if (input.startsWith(QLatin1Char('-'))) {
         args << AppConstants::Hashcat::OptionTerminator;
     }
