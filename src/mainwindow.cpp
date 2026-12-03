@@ -430,6 +430,22 @@ void MainWindow::configureWidgets()
     ui->lineEdit_pcfg_kbits->setValidator(new QIntValidator(0, 27, ui->lineEdit_pcfg_kbits));
     ui->lineEdit_pcfg_walk->setValidator(new QIntValidator(0, 1, ui->lineEdit_pcfg_walk));
 
+    // The PRINCE and token-mask feeds have the same delayed-validation problem
+    // as PCFG/table, so their numeric fields get the same guards.
+    ui->lineEdit_prince_pw_min->setValidator(new QIntValidator(1, 32, ui->lineEdit_prince_pw_min));
+    ui->lineEdit_prince_pw_max->setValidator(new QIntValidator(1, 32, ui->lineEdit_prince_pw_max));
+    ui->lineEdit_prince_elem_cnt_min->setValidator(
+        new QIntValidator(1, 32, ui->lineEdit_prince_elem_cnt_min));
+    ui->lineEdit_prince_elem_cnt_max->setValidator(
+        new QIntValidator(0, 32, ui->lineEdit_prince_elem_cnt_max));
+    ui->lineEdit_prince_wl_max->setValidator(
+        makeValidator(AppConstants::Validation::Digits, ui->lineEdit_prince_wl_max));
+    ui->lineEdit_prince_kbits->setValidator(new QIntValidator(4, 31, ui->lineEdit_prince_kbits));
+    ui->lineEdit_tokenmask_pw_min->setValidator(
+        new QIntValidator(0, 256, ui->lineEdit_tokenmask_pw_min));
+    ui->lineEdit_tokenmask_pw_max->setValidator(
+        new QIntValidator(0, 256, ui->lineEdit_tokenmask_pw_max));
+
     // The shapes that are not a plain integer range: the colon separated
     // weights list, maxword's multiple of 16, the dot separated decimal and
     // the boolean flags of the table feed.

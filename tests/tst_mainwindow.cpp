@@ -103,6 +103,7 @@ private slots:
     void widgetsFlowIntoTheOptions();
     void statusTimerReachesTheCommandLine();
     void skipAndLimitAcceptOnlyNumbers();
+    void feedNumericFieldsHaveValidators();
     void deviceTypesAcceptOnlyTheSupportedOnes();
     void checkedWordlistsEndUpInTheCommand();
     void missingWordlistsAreMarked();
@@ -1350,6 +1351,37 @@ void TestMainWindow::skipAndLimitAcceptOnlyNumbers()
     limit->clear();
     QVERIFY(skip->text().isEmpty());
     QVERIFY(limit->text().isEmpty());
+}
+
+// The PRINCE and token-mask fields are parsed by hashcat itself and were the
+// only feed numbers without a widget-side range. Typing stays inside the
+// feed's bounds; the launch check remains the final word.
+void TestMainWindow::feedNumericFieldsHaveValidators()
+{
+    MainWindow window;
+    auto *ui = MainWindowTestAccess::ui(window);
+
+    const std::array<QLineEdit *, 8> fields{
+        ui->lineEdit_prince_pw_min,       ui->lineEdit_prince_pw_max,
+        ui->lineEdit_prince_elem_cnt_min, ui->lineEdit_prince_elem_cnt_max,
+        ui->lineEdit_prince_wl_max,       ui->lineEdit_prince_kbits,
+        ui->lineEdit_tokenmask_pw_min,    ui->lineEdit_tokenmask_pw_max,
+    };
+    for (QLineEdit *field : fields) {
+        QVERIFY2(field->validator() != nullptr, qPrintable(field->objectName()));
+    }
+
+    const auto accepts = [](QLineEdit *field, const QString &text) {
+        field->setText(text);
+        return field->hasAcceptableInput();
+    };
+    QVERIFY(!accepts(ui->lineEdit_prince_pw_min, QStringLiteral("0")));
+    QVERIFY(accepts(ui->lineEdit_prince_pw_min, QStringLiteral("8")));
+    QVERIFY(!accepts(ui->lineEdit_prince_kbits, QStringLiteral("3")));
+    QVERIFY(accepts(ui->lineEdit_prince_kbits, QStringLiteral("8")));
+    QVERIFY(!accepts(ui->lineEdit_tokenmask_pw_max, QStringLiteral("257")));
+    QVERIFY(accepts(ui->lineEdit_tokenmask_pw_max, QStringLiteral("256")));
+    QVERIFY(accepts(ui->lineEdit_prince_wl_max, QStringLiteral("0")));
 }
 
 // -D 3, the accelerators, is gone with hashcat 8.0.0. The field only lets the

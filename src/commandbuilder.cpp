@@ -591,7 +591,7 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
                       options.princeElemCntMax);
         appendSetting(arguments, AppConstants::HashcatSettings::WlMax, options.princeWlMax);
         if (options.princeWlDistLen) {
-            arguments << QStringLiteral("wl-dist-len=1");
+            arguments << QStringLiteral("%1=1").arg(AppConstants::HashcatSettings::WlDistLen);
         }
         appendSetting(arguments, AppConstants::HashcatSettings::Kbits, options.princeKbits);
         for (const QString &token : options.princeExtraSettings) {
