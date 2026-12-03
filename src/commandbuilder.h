@@ -98,9 +98,10 @@ public:
 
     // Substitutes <unixtime> (from the collected seconds) and <hash> in the
     // outfile template. The caller owns the clock read, so build() stays
-    // reproducible.
+    // reproducible. A literal hash contributes its sanitized whole text; a
+    // file contributes its name.
     static QString expandOutfileTemplate(const QString &tmplate, const QString &hashFile,
-                                         qint64 unixTime);
+                                         qint64 unixTime, bool hashIsLiteral = false);
 
     // The ?w and ?q markers in a mask. ?? is a literal question mark and
     // every other ?x is a charset token, so the count cannot be derived

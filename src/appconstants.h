@@ -380,6 +380,7 @@ inline constexpr QLatin1StringView Left{"--left"};
 inline constexpr QLatin1StringView LogfileDisable{"--logfile-disable"};
 inline constexpr QLatin1StringView Json{"--json"};
 inline constexpr QLatin1StringView Username{"--username"};
+inline constexpr QLatin1StringView HexSalt{"--hex-salt"};
 inline constexpr QLatin1StringView PotfilePath{"--potfile-path"};
 inline constexpr QLatin1StringView HashTypeShort{"-m"};
 inline constexpr QLatin1StringView PotfileSessionPrefix{"hcgui-pot-"};

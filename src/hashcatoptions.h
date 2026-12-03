@@ -151,6 +151,9 @@ struct HashcatOptions {
     QString backendDevices = AppConstants::Defaults::BackendDevices;
 
     QString hashFile;
+    // True when hashFile holds a literal hash instead of a path. The caller
+    // resolves it in hashcat's directory; the builder uses it for <hash>.
+    bool hashInputIsLiteral = false;
 
     // The ticked wordlists, in list order
     QStringList wordlists;

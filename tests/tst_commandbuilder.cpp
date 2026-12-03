@@ -744,6 +744,15 @@ void TestCommandBuilder::expandOutfileTemplateSubstitutesUnixTimeAndHash()
     QCOMPARE(CommandBuilder::expandOutfileTemplate(QStringLiteral("<UNIXTIME>.txt"),
                                                    QStringLiteral("/tmp/My.Hash.TXT"), moment),
              QStringLiteral("<UNIXTIME>.txt"));
+
+    // A literal hash keeps its whole text, but path separators become one
+    // component: a bcrypt hash is not a directory tree.
+    const QString bcrypt = QStringLiteral("$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/"
+                                          "LewdBPj4J/HS.iK8i");
+    QCOMPARE(
+        CommandBuilder::expandOutfileTemplate(QStringLiteral("<hash>.out"), bcrypt, moment, true),
+        QStringLiteral("$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8_LewdBPj4J_HS.iK8i"
+                       ".out"));
 }
 
 // A password may hold characters outside ASCII: the mask, charset and paths

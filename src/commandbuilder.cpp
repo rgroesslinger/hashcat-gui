@@ -6,6 +6,7 @@
 #include "commandbuilder.h"
 
 #include "appconstants.h"
+#include "hashinput.h"
 
 #include <QFileInfo>
 #include <QMap>
@@ -101,12 +102,13 @@ bool CommandBuilder::attackUsesWordlistEncoding(AttackMode mode)
 }
 
 QString CommandBuilder::expandOutfileTemplate(const QString &tmplate, const QString &hashFile,
-                                              qint64 unixTime)
+                                              qint64 unixTime, bool hashIsLiteral)
 {
     QString outfile = tmplate;
     outfile.replace(AppConstants::Placeholders::UnixTime, QString::number(unixTime));
-    outfile.replace(AppConstants::Placeholders::Hash, QFileInfo(hashFile).fileName(),
-                    Qt::CaseInsensitive);
+    const QString hashName =
+        hashIsLiteral ? HashInput::safeName(hashFile) : QFileInfo(hashFile).fileName();
+    outfile.replace(AppConstants::Placeholders::Hash, hashName, Qt::CaseInsensitive);
     return outfile;
 }
 
@@ -237,7 +239,7 @@ QString CommandBuilder::parameterName(Parameter key, bool useShort)
         {Parameter::HashType, {QStringLiteral("-m"), QStringLiteral("--hash-type")}},
         {Parameter::HashRecipe, {QString(), QString(AppConstants::Hashcat::HashRecipe)}},
         {Parameter::HexCharset, {QString(), QStringLiteral("--hex-charset")}},
-        {Parameter::HexSalt, {QString(), QStringLiteral("--hex-salt")}},
+        {Parameter::HexSalt, {QString(), QString(AppConstants::Hashcat::HexSalt)}},
         {Parameter::HexWordlist, {QString(), QStringLiteral("--hex-wordlist")}},
         {Parameter::HwmonTempAbort, {QString(), QStringLiteral("--hwmon-temp-abort")}},
         {Parameter::Increment, {QStringLiteral("-i"), QStringLiteral("--increment")}},
@@ -483,7 +485,8 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
 
     if (options.outfileEnabled && !options.outfile.isEmpty()) {
         arguments << parameterName(Parameter::Outfile, useShort)
-                  << expandOutfileTemplate(options.outfile, options.hashFile, options.unixTime);
+                  << expandOutfileTemplate(options.outfile, options.hashFile, options.unixTime,
+                                           options.hashInputIsLiteral);
     }
 
     // The two outfile shapes are exclusive and only exist while it is on;

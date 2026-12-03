@@ -8,6 +8,8 @@
 #include "appconstants.h"
 #include "commandbuilder.h"
 #include "commandpreview.h"
+#include "executable.h"
+#include "hashinput.h"
 #include "optioncollector.h"
 #include "settingsmanager.h"
 #include "terminalcatalog.h"
@@ -114,8 +116,16 @@ QString CommandController::previewText() const
 
 HashcatOptions CommandController::collectOptions() const
 {
-    return OptionCollector::collect(m_ui, SettingsManager::instance().getKey<bool>(
-                                              AppConstants::SettingsKeys::UseShortParameters));
+    HashcatOptions options = OptionCollector::collect(
+        m_ui,
+        SettingsManager::instance().getKey<bool>(AppConstants::SettingsKeys::UseShortParameters));
+    // <hash> follows the same rule as the hash-input consumers: only an
+    // existing file is a path; everything else is a literal hash.
+    const QString hashcatPath = Executable::resolve(
+        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath));
+    options.hashInputIsLiteral =
+        HashInput::resolve(options.hashFile, hashcatPath).kind == HashInput::Kind::Literal;
+    return options;
 }
 
 QStringList CommandController::arguments() const
