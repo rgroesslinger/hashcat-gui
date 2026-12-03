@@ -25,6 +25,7 @@ private slots:
     void capsRetainedEntriesButKeepsTheTotal();
     void emptyOutputIsAValidEmptyAnswer();
     void malformedLinesAreCounted();
+    void malformedPasswordHexIsNotCracked();
     void autoDetectPreambleIsSkipped();
     void legacyDirectoryBlockIsSkippedWhole();
     void oldPotfileBlockIsSkipped();
@@ -134,6 +135,21 @@ void TestPotfileShowParser::malformedLinesAreCounted()
     QCOMPARE(result.totalCount, 1);
     QCOMPARE(result.malformedCount, 2);
     QCOMPARE(result.entries.size(), 1);
+}
+
+// A password_hex that does not decode is not a cracked entry with an empty
+// password: it is a malformed line, and the count must say so.
+void TestPotfileShowParser::malformedPasswordHexIsNotCracked()
+{
+    QJsonObject object;
+    object.insert(QStringLiteral("hash_hex"), hexBytes(QByteArrayLiteral("hash")));
+    object.insert(QStringLiteral("password_hex"), QStringLiteral("zz"));
+    const QString output = QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Compact));
+
+    const PotfileShowParser::Result result = PotfileShowParser::parse(output);
+    QCOMPARE(result.totalCount, 0);
+    QCOMPARE(result.malformedCount, 1);
+    QVERIFY(result.entries.isEmpty());
 }
 
 void TestPotfileShowParser::autoDetectPreambleIsSkipped()

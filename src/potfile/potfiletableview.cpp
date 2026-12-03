@@ -370,7 +370,7 @@ void PotfileTableView::populateRows()
         auto *item = new SortableTreeItem(ui->treeWidget_results);
         item->setText(0, hashDisplayFor(row));
         item->setToolTip(0, row.hashIsFile ? tr("Binary hash file; hashcat reports the file name.")
-                                           : row.hash);
+                                           : escapeRichText(row.hash));
         item->setText(1, plainTextFor(row));
         for (int column = 0; column < row.extraColumns.size(); ++column) {
             const QString text = row.extraColumns.at(column);

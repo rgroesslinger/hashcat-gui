@@ -110,7 +110,7 @@ void PotfileResultsDialog::exportClicked()
         protectedPaths << m_potfilePath;
     }
     PotfileExportUi::exportRows(this, QDir::homePath() + QStringLiteral("/cracked-hashes"), rows,
-                                true, true, m_result.totalCount, protectedPaths);
+                                true, false, m_result.totalCount, protectedPaths);
 }
 
 void PotfileResultsDialog::statisticsClicked()

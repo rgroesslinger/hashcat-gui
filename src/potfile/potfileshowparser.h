@@ -36,7 +36,7 @@ public:
         Entries entries;
         // Every valid line, including the ones beyond the retention cap.
         int totalCount = 0;
-        // Lines that are not a JSON object carrying a usable hash_hex.
+        // Lines that are not a JSON object carrying a usable hash and password.
         int malformedCount = 0;
         // The scan stopped early because the caller cancelled the query.
         bool cancelled = false;

@@ -13,19 +13,24 @@
 #include "shortcutregistry.h"
 #include "testenvironment.h"
 
+#include <QAbstractButton>
 #include <QApplication>
 #include <QClipboard>
+#include <QDialog>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QStackedLayout>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
@@ -65,6 +70,43 @@ QString statisticsSummary(PotfileInspectorDialog &dialog)
     timer.stop();
     return text;
 }
+
+// Picks the file and confirms the plaintext warning, so the export writes.
+void driveExport(PotfileInspectorDialog &dialog, const QString &path)
+{
+    QTimer timer;
+    timer.setInterval(20);
+    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
+        QWidget *modal = QApplication::activeModalWidget();
+        if (!modal) {
+            return;
+        }
+        if (auto *fileDialog = qobject_cast<QFileDialog *>(modal)) {
+            if (QWidget *focused = fileDialog->focusWidget()) {
+                focused->clearFocus();
+            }
+            if (!fileDialog->selectedFiles().contains(path)) {
+                fileDialog->selectFile(path);
+                return;
+            }
+            static_cast<QDialog *>(fileDialog)->accept();
+            return;
+        }
+        if (auto *box = qobject_cast<QMessageBox *>(modal)) {
+            const auto buttons = box->buttons();
+            for (QAbstractButton *button : buttons) {
+                if (box->buttonRole(button) == QMessageBox::AcceptRole) {
+                    button->click();
+                    return;
+                }
+            }
+            box->close();
+        }
+    });
+    timer.start();
+    button(dialog, QStringLiteral("pushButton_export"))->click();
+    timer.stop();
+}
 } // namespace
 
 class TestPotfileInspector : public QObject
@@ -90,6 +132,8 @@ private slots:
     void reloadPicksUpAChangedFile();
     void reloadPreservesFilterAndReveal();
     void exportSuggestionIsUnderHome();
+    void exportOmitsAnEmptyUsernameColumn();
+    void bothDefaultPotfilesAreNamed();
     void filterWithNoMatchesShowsItsEmptyState();
     void statisticsMarkFilteredDuplicateCountsUnknown();
     void statisticsDuringAStaleFilterStayUnknown();
@@ -522,6 +566,54 @@ void TestPotfileInspector::exportSuggestionIsUnderHome()
 
     QVERIFY(initial.startsWith(QDir::homePath()));
     QVERIFY(initial.contains(QStringLiteral("my-entries")));
+}
+
+// A potfile line has no username field, so the export must not reserve a
+// column for one.
+void TestPotfileInspector::exportOmitsAnEmptyUsernameColumn()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("my.potfile"));
+    QVERIFY(writeFile(path, QByteArrayLiteral("hash:plain\n")));
+
+    PotfileInspectorDialog dialog;
+    dialog.setPotfilePath(path);
+    QTRY_COMPARE_WITH_TIMEOUT(tree(dialog)->topLevelItemCount(), 1, 5000);
+    button(dialog, QStringLiteral("pushButton_reveal"))->click();
+
+    const QString exportPath = dir.filePath(QStringLiteral("entries.csv"));
+    driveExport(dialog, exportPath);
+    QFile file(exportPath);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QString content = QString::fromUtf8(file.readAll());
+    QVERIFY2(content.startsWith(QStringLiteral("hash,plaintext,duplicate,line,encrypted\n")),
+             qPrintable(content));
+}
+
+// Two default potfile locations can exist; the heuristic must say that the
+// shown path is only one of them.
+void TestPotfileInspector::bothDefaultPotfilesAreNamed()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString program = fakeProgram(dir);
+    QVERIFY(!program.isEmpty());
+    SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath, program);
+
+    const QString beside = dir.filePath(QStringLiteral("hashcat.potfile"));
+    QVERIFY(writeFile(beside, QByteArrayLiteral("hash:plain\n")));
+    const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    const QString profile = QDir(data).filePath(QStringLiteral("hashcat/hashcat.potfile"));
+    QVERIFY(QDir().mkpath(QFileInfo(profile).absolutePath()));
+    QVERIFY(writeFile(profile, QByteArrayLiteral("hash:plain\n")));
+
+    PotfileInspectorDialog dialog;
+    dialog.setPotfilePath(QString());
+    auto *note = dialog.findChild<QLabel *>(QStringLiteral("label_heuristic"));
+    QVERIFY(note);
+    QVERIFY2(note->text().contains(QStringLiteral("Both default potfile locations")),
+             qPrintable(note->text()));
 }
 
 void TestPotfileInspector::filterWithNoMatchesShowsItsEmptyState()

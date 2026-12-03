@@ -435,6 +435,7 @@ void TestPotfileResultsDialog::filterHidesRowsFromExportAndStatistics()
     QFile file(path);
     QVERIFY(file.open(QIODevice::ReadOnly));
     const QString content = QString::fromUtf8(file.readAll());
+    QVERIFY(content.startsWith(QStringLiteral("hash,plaintext,username,encrypted\n")));
     QVERIFY(content.contains(QStringLiteral("hash-two")));
     QVERIFY(!content.contains(QStringLiteral("hash-one")));
 

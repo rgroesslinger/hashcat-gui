@@ -15,22 +15,23 @@
 #include <QStringTokenizer>
 
 #include <algorithm>
+#include <optional>
 
 namespace
 {
 
-// The JSON field is the hex of the literal $HEX[…] the potfile stores, so the
-// outer layer is hex and the inner layer is the potfile escaping.
-QString stringField(const QJsonObject &object, const QString &key)
+// The field is the hex of the potfile's literal $HEX[…] value. Missing and
+// malformed hex are both no value; the caller decides what that means.
+std::optional<QString> stringField(const QJsonObject &object, const QString &key)
 {
     const QJsonValue value = object.value(key);
     if (!value.isString()) {
-        return {};
+        return std::nullopt;
     }
 
     QByteArray bytes;
     if (!PotfileEncoding::decodeHex(value.toString(), &bytes)) {
-        return {};
+        return std::nullopt;
     }
     return QString::fromUtf8(bytes);
 }
@@ -83,14 +84,20 @@ PotfileShowParser::Result PotfileShowParser::parse(const QString &output, int ma
             continue;
         }
 
+        const std::optional<QString> password = stringField(object, QStringLiteral("password_hex"));
+        if (!password.has_value()) {
+            ++result.malformedCount;
+            continue;
+        }
+
         Entry entry;
         // The hash field carries the input text, so a salt with non-UTF-8
         // bytes is replaced with U+FFFD here; a lossless fallback would need
         // one escaping rule shared by display, copy, search and export.
         entry.hash = QString::fromUtf8(hashBytes);
-        entry.plain =
-            PotfileEncoding::decodePlain(stringField(object, QStringLiteral("password_hex")));
-        entry.username = stringField(object, QStringLiteral("username_hex"));
+        entry.plain = PotfileEncoding::decodePlain(password.value());
+        const std::optional<QString> username = stringField(object, QStringLiteral("username_hex"));
+        entry.username = username.value_or(QString());
         entry.emptyPlain = entry.plain.isEmpty();
         entry.encrypted = entry.plain.startsWith(QStringLiteral("$HCENC$"));
         entry.hashIsFile = hashIsFile;

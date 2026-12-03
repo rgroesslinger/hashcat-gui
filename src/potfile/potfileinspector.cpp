@@ -214,7 +214,7 @@ void PotfileInspectorDialog::exportClicked()
     if (!ui->lineEdit_potfile->text().isEmpty()) {
         protectedPaths << ui->lineEdit_potfile->text();
     }
-    PotfileExportUi::exportRows(this, suggested, rows, true, true, m_result.totalCount,
+    PotfileExportUi::exportRows(this, suggested, rows, false, true, m_result.totalCount,
                                 protectedPaths);
 }
 
@@ -327,7 +327,24 @@ void PotfileInspectorDialog::populateRows()
 
 void PotfileInspectorDialog::updateHeuristicLabel()
 {
-    ui->label_heuristic->setVisible(m_heuristic);
+    if (!m_heuristic) {
+        ui->label_heuristic->setVisible(false);
+        return;
+    }
+
+    int existing = 0;
+    const QStringList candidates = PotfileQuery::defaultPotfileCandidates(resolvedHashcatPath());
+    for (const QString &candidate : candidates) {
+        if (QFileInfo::exists(candidate)) {
+            ++existing;
+        }
+    }
+    ui->label_heuristic->setText(
+        existing > 1
+            ? tr("Both default potfile locations exist. The inspector shows the first one; use "
+                 "Browse to choose the other.")
+            : tr("The prefilled path is a heuristic; hashcat may use another path."));
+    ui->label_heuristic->setVisible(true);
 }
 
 void PotfileInspectorDialog::updateStatus()
