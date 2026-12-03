@@ -131,10 +131,68 @@ void HashTypeController::reset()
 
 void HashTypeController::editingFinished()
 {
+    commitEditor();
+}
+
+int HashTypeController::itemForTypedText(const QString &text) const
+{
+    QComboBox *combo = m_ui.comboBox_hash_type;
+    const QString typed = text.trimmed();
+    if (typed.isEmpty()) {
+        return -1;
+    }
+
+    // A full item text, without regard to case, like the completer.
+    for (int i = 0; i < combo->count(); ++i) {
+        if (combo->itemText(i).compare(typed, Qt::CaseInsensitive) == 0) {
+            return i;
+        }
+    }
+
+    // A bare id selects its entry; a user may also type "2500 | something".
+    bool numeric = false;
+    const int id = typed.toInt(&numeric);
+    if (numeric) {
+        const int index = combo->findData(id);
+        if (index >= 0) {
+            return index;
+        }
+    }
+    const qsizetype separator = typed.indexOf(QStringLiteral(" | "));
+    if (separator > 0) {
+        bool prefixIsId = false;
+        const int prefix = typed.left(separator).toInt(&prefixIsId);
+        if (prefixIsId) {
+            const int index = combo->findData(prefix);
+            if (index >= 0) {
+                return index;
+            }
+        }
+    }
+
+    // A unique mode name, with or without the "<id> | " prefix. Two entries
+    // sharing a name are ambiguous and keep the current selection.
+    int match = -1;
+    for (int i = 0; i < combo->count(); ++i) {
+        const QString item = combo->itemText(i);
+        const qsizetype itemSeparator = item.indexOf(QStringLiteral(" | "));
+        const QString name = itemSeparator >= 0 ? item.mid(itemSeparator + 3) : item;
+        if (name.compare(typed, Qt::CaseInsensitive) == 0) {
+            if (match >= 0) {
+                return -1;
+            }
+            match = i;
+        }
+    }
+    return match;
+}
+
+void HashTypeController::commitEditor()
+{
     QComboBox *combo = m_ui.comboBox_hash_type;
     QLineEdit *editor = combo->lineEdit();
 
-    const int typed = combo->findText(editor->text(), Qt::MatchFixedString);
+    const int typed = itemForTypedText(editor->text());
     if (typed >= 0) {
         combo->setCurrentIndex(typed);
     }

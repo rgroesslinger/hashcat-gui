@@ -130,6 +130,9 @@ void SessionController::save()
         return;
     }
 
+    // A typed mode counts as selected before the session stores it.
+    m_hashTypes.commitEditor();
+
     QDir().mkpath(QFileInfo(file).absolutePath());
 
     QString error;

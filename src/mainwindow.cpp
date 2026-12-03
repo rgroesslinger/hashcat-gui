@@ -1164,6 +1164,7 @@ void MainWindow::keyboardShortcutsTriggered()
 
 void MainWindow::identifyHashTriggered()
 {
+    m_hashTypeController->commitEditor();
     // Stack-local like AboutDialog: persistent widgets enter session serialization.
     IdentifyDialog dialog(this);
     dialog.setInput(ui->lineEdit_hashfile->text());
@@ -1252,6 +1253,7 @@ void MainWindow::potfileCheckTriggered()
     if (refuseWhileHashTypesLoad(tr("Check Against Potfile"))) {
         return;
     }
+    m_hashTypeController->commitEditor();
     PotfileQueryInput input;
     QString modeName;
     QString hashcatPath;
@@ -1609,6 +1611,8 @@ void MainWindow::copyCommandToClipboard()
     if (refuseWhileHashTypesLoad(tr("Copy command"))) {
         return;
     }
+    // A typed mode counts before the preview is built.
+    m_hashTypeController->commitEditor();
     // A pending text edit must not leave the clipboard with the previous command.
     const QString text = m_commandController->previewText();
     // QApplication::clipboard() is null on platforms without clipboard support
@@ -1627,6 +1631,7 @@ void MainWindow::copyPowerShellScript()
     if (refuseWhileHashTypesLoad(tr("Copy as PowerShell Script"))) {
         return;
     }
+    m_hashTypeController->commitEditor();
     auto &settings = SettingsManager::instance();
     const QString hashcatPath = settings.getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
     const QString resolved = Executable::resolve(hashcatPath);
@@ -1661,6 +1666,8 @@ void MainWindow::startClicked()
     if (refuseWhileHashTypesLoad(tr("Start"))) {
         return;
     }
+    // A typed mode is a selection even when the field never lost focus.
+    m_hashTypeController->commitEditor();
     // Everything the validation reads is collected here, on the GUI thread;
     // the validator itself looks at no settings. The option checks run first:
     // they are what the user has just configured, and hashcat would only

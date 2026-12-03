@@ -34,6 +34,9 @@ public:
     void reload(const QString &fileMenuLabel, const QString &settingsMenuLabel);
     [[nodiscard]] bool shouldReload() const;
     void editingFinished();
+    // Resolve whatever the editable combo currently holds: a full item, an
+    // id, or a unique mode name. An unmatched text reverts to the selection.
+    void commitEditor();
 
     [[nodiscard]] bool hasPending() const;
     [[nodiscard]] int pendingId() const;
@@ -56,6 +59,7 @@ private:
 
     void addAutoDetect();
     void reset();
+    [[nodiscard]] int itemForTypedText(const QString &text) const;
 
     Ui::MainWindow &m_ui;
     CommandController &m_command;

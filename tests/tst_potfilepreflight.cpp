@@ -161,6 +161,7 @@ private slots:
     void relativePotfilePathUsesTheHashcatDirectory();
     void successOpensTheResultsDialog();
     void theResultsNameTheSelectedHashType();
+    void aTypedHashTypeIsCommittedBeforeTheQuery();
     void noHashesLoadedShowsTheMappedDiagnostic();
     void unknownFailureShowsTheCombinedDiagnostic();
     void leftFailureShowsRemainingUnknown();
@@ -367,8 +368,8 @@ void TestPotfilePreflight::theResultsNameTheSelectedHashType()
     ui->lineEdit_hashfile->setText(QStringLiteral("5d41402abc4b2a76b9719d911017c592"));
     selectExplicitHashType(window);
 
-    // A menu-triggered check gets no focus-out, so the editor still holds an
-    // unselected name; the results must name the id, not the typed text.
+    // A menu-triggered check gets no focus-out. The commit reverts an unmatched
+    // name to the selection; the results must name the id, not the typed text.
     ui->comboBox_hash_type->lineEdit()->setText(QStringLiteral("9999 | Bogus"));
     QCOMPARE(ui->comboBox_hash_type->currentText(), QStringLiteral("9999 | Bogus"));
 
@@ -379,6 +380,33 @@ void TestPotfilePreflight::theResultsNameTheSelectedHashType()
              qPrintable(captured.resultTitle));
     QVERIFY2(!captured.resultTitle.contains(QStringLiteral("Bogus")),
              qPrintable(captured.resultTitle));
+}
+
+// A typed mode that matches an entry is a selection even without focus-out:
+// the check commits it before the query reads the combo, so argv and the
+// results title carry the typed mode, not the previous one.
+void TestPotfilePreflight::aTypedHashTypeIsCommittedBeforeTheQuery()
+{
+    MainWindow window;
+    QVERIFY2(!configureExecutable().isEmpty(), "the stand-in executable could not be written");
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    ui->lineEdit_hashfile->setText(QStringLiteral("5d41402abc4b2a76b9719d911017c592"));
+    selectExplicitHashType(window);
+    ui->comboBox_hash_type->addItem(QStringLiteral("1000 | NTLM"), 1000);
+    ui->comboBox_hash_type->lineEdit()->setText(QStringLiteral("1000"));
+    QCOMPARE(ui->comboBox_hash_type->currentData().toInt(), 0);
+
+    QList<QStringList> args;
+    installCheck(window, normalResult(showLine()), normalResult(QStringLiteral("hash-left\n")), 0,
+                 &args);
+    const CapturedUi captured = triggerAndCapture(window, false);
+    QVERIFY(captured.sawResultsDialog);
+    QVERIFY2(captured.resultTitle.contains(QStringLiteral("1000 | NTLM")),
+             qPrintable(captured.resultTitle));
+    QCOMPARE(args.size(), 2);
+    const qsizetype type = args.at(0).indexOf(QStringLiteral("-m"));
+    QVERIFY(type >= 0);
+    QCOMPARE(args.at(0).at(type + 1), QStringLiteral("1000"));
 }
 
 void TestPotfilePreflight::noHashesLoadedShowsTheMappedDiagnostic()

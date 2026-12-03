@@ -414,6 +414,20 @@ void TestMainWindow::hashTypeEditingFinishedRestoresTheSelectedName()
     QCOMPARE(editor->text(), QStringLiteral("1000 | NTLM"));
     QCOMPARE(ui->comboBox_hash_type->currentData().toInt(), 1000);
     QCOMPARE(MainWindowTestAccess::generateArguments(window), withNtlm);
+
+    // A bare id selects its entry, so the user can type the mode number.
+    editor->setText(QStringLiteral("0 | MD5"));
+    QVERIFY(QMetaObject::invokeMethod(editor, "editingFinished"));
+    editor->setText(QStringLiteral("1000"));
+    QVERIFY(QMetaObject::invokeMethod(editor, "editingFinished"));
+    QCOMPARE(editor->text(), QStringLiteral("1000 | NTLM"));
+    QCOMPARE(ui->comboBox_hash_type->currentData().toInt(), 1000);
+
+    // A unique mode name without the id prefix does the same.
+    editor->setText(QStringLiteral("md5"));
+    QVERIFY(QMetaObject::invokeMethod(editor, "editingFinished"));
+    QCOMPARE(editor->text(), QStringLiteral("0 | MD5"));
+    QCOMPARE(ui->comboBox_hash_type->currentData().toInt(), 0);
 }
 
 void TestMainWindow::attackModeIdsTravelAsItemData()

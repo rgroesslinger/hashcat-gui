@@ -74,6 +74,7 @@ private slots:
     void copyingTheCommandPutsItOnTheClipboard();
     void copyingFlushesAPendingTextEdit();
     void copyingThePowerShellScriptPutsItOnTheClipboard();
+    void startCommitsTheTypedHashType();
 
 private:
     MainWindowFixture m_fixture;
@@ -454,6 +455,37 @@ void TestLaunch::copyingThePowerShellScriptPutsItOnTheClipboard()
     QVERIFY(
         QApplication::clipboard()->text().contains(QStringLiteral("command received by hashcat")));
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::ShowLaunchCommand, false);
+}
+
+// A typed hash type is committed by Start even when the field never lost
+// focus. Validation may still refuse the launch; the mode is selected first.
+void TestLaunch::startCommitsTheTypedHashType()
+{
+    TestEnvironment::useMissingHashcatPath();
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    ui->comboBox_hash_type->clear();
+    ui->comboBox_hash_type->addItem(QStringLiteral("0 | MD5"), 0);
+    ui->comboBox_hash_type->addItem(QStringLiteral("2500 | WPA-EAPOL-PBKDF2"), 2500);
+    ui->comboBox_hash_type->setCurrentIndex(0);
+    ui->lineEdit_hashfile->setText(QStringLiteral("a-hash"));
+    ui->comboBox_hash_type->lineEdit()->setText(QStringLiteral("2500"));
+
+    // The launch is refused for the missing executable, but the box is closed
+    // and the mode is committed before validation runs.
+    QTimer timer;
+    timer.setInterval(10);
+    QObject::connect(&timer, &QTimer::timeout, &timer, [] {
+        if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+            box->close();
+        }
+    });
+    timer.start();
+    ui->pushButton_start->click();
+    timer.stop();
+
+    QCOMPARE(ui->comboBox_hash_type->lineEdit()->text(), QStringLiteral("2500 | WPA-EAPOL-PBKDF2"));
+    QCOMPARE(MainWindowTestAccess::collectHashcatOptions(window).hashType, 2500);
 }
 
 int main(int argc, char *argv[])
