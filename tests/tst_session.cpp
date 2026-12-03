@@ -80,7 +80,7 @@ private slots:
     void theSessionRoundTrips();
     void autoDetectHashTypeRoundTripsThroughASession();
     void hashTypeWaitsForAWorkingHashcatPath();
-    void turningTheSessionOffRemovesTheStoredSession();
+    void turningTheSessionOffKeepsTheStoredSession();
     void sessionHashTypeSurvivesTheAsynchronousQuery();
     void aFailedQueryKeepsTheSessionHashTypeOnSave();
     void anInFlightQueryKeepsTheSessionHashTypeOnSave();
@@ -252,10 +252,9 @@ void TestSession::theSessionRoundTrips()
              QStringLiteral("hashcat --attack-mode 3 --runtime 64"));
 }
 
-// The session is stored only while it is wanted: the session of an earlier
-// run goes when the setting is off, so that it cannot come back as stale
-// state once the setting returns.
-void TestSession::turningTheSessionOffRemovesTheStoredSession()
+// The session is stored only while it is wanted: turning the setting off
+// stops writing, but a preference must not delete the file of an earlier run.
+void TestSession::turningTheSessionOffKeepsTheStoredSession()
 {
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::RestoreSession, true);
 
@@ -265,11 +264,14 @@ void TestSession::turningTheSessionOffRemovesTheStoredSession()
     MainWindowTestAccess::saveSession(writer);
     const QString session = MainWindowTestAccess::sessionFile(writer);
     QVERIFY(QFile::exists(session));
+    const QJsonObject before = readJsonObject(session);
 
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::RestoreSession, false);
+    MainWindowTestAccess::ui(writer)->spinBox_runtime->setValue(99);
     MainWindowTestAccess::saveSession(writer);
 
-    QVERIFY(!QFile::exists(session));
+    QVERIFY(QFile::exists(session));
+    QCOMPARE(readJsonObject(session), before);
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::RestoreSession, true);
 }
 
@@ -1655,8 +1657,8 @@ void TestSession::anEarlyReturningRestoreStillSaves()
                  64);
     }
 
-    // Restore disabled: the early return still lets the save remove the
-    // session of an earlier run.
+    // Restore disabled: the early return does not save, and it does not remove
+    // the session of an earlier run either.
     QFile::remove(session);
     QVERIFY(StateFile::write(session, AppConstants::FileSections::Session,
                              AppConstants::Sessions::Version, {}, nullptr));
@@ -1665,7 +1667,7 @@ void TestSession::anEarlyReturningRestoreStillSaves()
         MainWindow window;
         window.restoreSession();
         MainWindowTestAccess::saveSession(window);
-        QVERIFY(!QFile::exists(session));
+        QVERIFY(QFile::exists(session));
     }
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::RestoreSession, true);
 }

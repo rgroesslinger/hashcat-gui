@@ -131,7 +131,8 @@ void SessionController::save()
     }
 
     if (!restoreEnabled()) {
-        QFile::remove(file);
+        // A preference must not delete data: the stored session stays for the
+        // moment the user turns restoring back on.
         return;
     }
 
