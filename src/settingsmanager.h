@@ -23,6 +23,8 @@ public:
     template <typename T>
     [[nodiscard]] T getKey(const QString &key, const T &defaultValue = T()) const
     {
+        static_assert(std::is_same_v<T, bool> || std::is_same_v<T, QString>,
+                      "SettingsManager::getKey supports bool and QString only");
         // A set but unsaved value is what the application runs with.
         const QVariant value = m_pending.contains(key)
                                    ? m_pending.value(key)

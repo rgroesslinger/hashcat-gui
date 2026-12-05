@@ -77,8 +77,9 @@ HashcatVersionProbe::HashcatVersionProbe(QObject *parent, Query query)
                     const QVersionNumber found = QVersionNumber::fromString(answer.version);
                     const QVersionNumber minimum =
                         QVersionNumber::fromString(QString(AppConstants::Hashcat::MinimumVersion));
-                    answer.verdict = found >= minimum ? HashcatVersion::Verdict::Compatible
-                                                      : HashcatVersion::Verdict::TooOld;
+                    answer.verdict = found.normalized() >= minimum.normalized()
+                                         ? HashcatVersion::Verdict::Compatible
+                                         : HashcatVersion::Verdict::TooOld;
                     emit resultReady(answer);
                 });
 

@@ -32,6 +32,8 @@ private slots:
     void aMissingFileIsRefused();
     void aNegativeVersionIsRefused();
     void aStringVersionIsRefused();
+    void aStringVersionIsRefusedWithoutThePresenceFlag();
+    void anOversizedFileIsRefused();
     void aWriteThatFailsIsReported();
     void theErrorIsClearedOnSuccess();
     void nameListFormatsTheNames();
@@ -307,6 +309,38 @@ void TestStateFile::aStringVersionIsRefused()
              StateFile::Status::Read);
 }
 
+void TestStateFile::aStringVersionIsRefusedWithoutThePresenceFlag()
+{
+    const QString path = scratchFile(QStringLiteral("string-version-direct.json"));
+    QVERIFY(
+        writeFile(path, R"({"sections": {"session": {"version": "99", "values": {"kept": 1}}}})"));
+
+    QJsonObject values;
+    values.insert(QStringLiteral("stale"), true);
+    int version = 0;
+    QString errorMessage;
+    QVERIFY(!StateFile::read(path, AppConstants::FileSections::Session, &values, &version, nullptr,
+                             &errorMessage));
+    QVERIFY(values.isEmpty());
+    QCOMPARE(version, -1);
+    QVERIFY(errorMessage.contains(QStringLiteral("not a number")));
+}
+
+void TestStateFile::anOversizedFileIsRefused()
+{
+    const QString path = scratchFile(QStringLiteral("oversized.json"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QVERIFY(file.write(QByteArray(AppConstants::Files::MaxStateFileBytes + 1, ' '))
+            == AppConstants::Files::MaxStateFileBytes + 1);
+    file.close();
+
+    QString errorMessage;
+    QVERIFY(!StateFile::read(path, AppConstants::FileSections::Session, nullptr, nullptr, nullptr,
+                             &errorMessage));
+    QVERIFY(errorMessage.contains(QStringLiteral("too large")));
+}
+
 // A write that cannot succeed is reported, and a nullptr errorMessage is the
 // documented default and must be just as valid on the failing path.
 void TestStateFile::aWriteThatFailsIsReported()
@@ -357,6 +391,11 @@ void TestStateFile::nameListCountsTheNamesItLeavesOut()
     QVERIFY(list.contains(QStringLiteral("name9")));
     QVERIFY(!list.contains(QStringLiteral("name10")));
     QVERIFY(list.contains(QStringLiteral("3 more")));
+
+    // A zero or negative limit must not produce an empty list sentence.
+    const QString clamped = StateFile::nameList(names, 0);
+    QVERIFY(clamped.contains(QStringLiteral("name0")));
+    QVERIFY(clamped.contains(QStringLiteral("12 more")));
 }
 
 // The note about the values a file names that this version does not know names

@@ -14,6 +14,8 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 
+#include <algorithm>
+
 namespace
 {
 // Reports a failure through errorMessage when the caller asked for it
@@ -114,6 +116,10 @@ bool StateFile::read(const QString &filename, QLatin1StringView section, QJsonOb
                  tr("Could not open “%1” for reading: %2").arg(filename, file.errorString()));
         return false;
     }
+    if (file.size() > AppConstants::Files::MaxStateFileBytes) {
+        setError(errorMessage, tr("The file “%1” is too large to read.").arg(filename));
+        return false;
+    }
 
     QJsonParseError parseError;
     const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
@@ -166,18 +172,19 @@ bool StateFile::read(const QString &filename, QLatin1StringView section, QJsonOb
         return false;
     }
 
+    const QJsonValue versionValue = sectionObject.value(QStringLiteral("version"));
+    const bool hasVersion = sectionObject.contains(QStringLiteral("version"));
+    if (hasVersion && !versionValue.isDouble()) {
+        setError(
+            errorMessage,
+            tr("The “%1” section names a version that is not a number.").arg(QString(section)));
+        return false;
+    }
     if (values) {
         *values = sectionObject.value(QStringLiteral("values")).toObject();
     }
-    const QJsonValue versionValue = sectionObject.value(QStringLiteral("version"));
     if (versionPresent) {
-        *versionPresent = sectionObject.contains(QStringLiteral("version"));
-        if (*versionPresent && !versionValue.isDouble()) {
-            setError(
-                errorMessage,
-                tr("The “%1” section names a version that is not a number.").arg(QString(section)));
-            return false;
-        }
+        *versionPresent = hasVersion;
     }
     if (version) {
         *version = versionValue.toInt(-1);
@@ -196,6 +203,7 @@ QString StateFile::nameList(const QStringList &names, int limit)
     if (names.size() == 1) {
         return names.first();
     }
+    limit = std::max(1, limit);
 
     if (names.size() <= limit) {
         return names.mid(0, names.size() - 1).join(QStringLiteral(", ")) + tr(" and ")

@@ -129,8 +129,11 @@ void TestUpdateChecker::acceptsDifferentComponentCounts()
 {
     const UpdateCheckResult result =
         UpdateChecker::evaluateResponse(releaseJson("v0.9"), QStringLiteral("0.9.0"));
-
     QCOMPARE(result.status, UpdateCheckResult::Status::UpToDate);
+
+    const UpdateCheckResult padded =
+        UpdateChecker::evaluateResponse(releaseJson("v0.9.0"), QStringLiteral("0.9"));
+    QCOMPARE(padded.status, UpdateCheckResult::Status::UpToDate);
 }
 
 void TestUpdateChecker::stripsThePrefixAndWhitespace()

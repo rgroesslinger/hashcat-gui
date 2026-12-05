@@ -134,7 +134,7 @@ UpdateCheckResult UpdateChecker::evaluateResponse(const QByteArray &body,
     }
 
     result.latestVersion = latestVersion;
-    result.status = QVersionNumber::compare(latest, current) > 0
+    result.status = QVersionNumber::compare(latest.normalized(), current.normalized()) > 0
                         ? UpdateCheckResult::Status::UpdateAvailable
                         : UpdateCheckResult::Status::UpToDate;
     return result;

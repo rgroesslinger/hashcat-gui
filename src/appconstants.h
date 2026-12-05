@@ -160,6 +160,8 @@ inline constexpr QLatin1StringView SettingsExport{"hashcat-gui-settings.json"};
 // The command preview: it is regenerated on every change, so it must never
 // be part of a stored session.
 inline constexpr QLatin1StringView PreviewWidget{"lineEdit_command"};
+// A session or settings file larger than this is refused unparsed.
+inline constexpr qint64 MaxStateFileBytes = Q_INT64_C(8) * 1024 * 1024;
 } // namespace Files
 
 // The session format: widgets are stored by object name, so a name is part of
