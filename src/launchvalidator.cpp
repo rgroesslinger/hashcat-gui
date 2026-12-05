@@ -7,6 +7,7 @@
 
 #include "appconstants.h"
 #include "commandbuilder.h"
+#include "feedsettings.h"
 #include "potfilequery.h"
 #include "programdirectory.h"
 
@@ -16,7 +17,6 @@
 #include <QRegularExpression>
 #include <QStringView>
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <optional>
 #include <utility>
@@ -78,16 +78,6 @@ LaunchError validateLaunch(const LaunchContext &context, QString *detail)
     return LaunchError::None;
 }
 
-// The value of a numeric setting when its text is a number in the given
-// range. A session file sets widget text directly and bypasses the input
-// validators, so the checks re-read the text instead of trusting the widget.
-bool numberInRange(const QString &text, qlonglong min, qlonglong max)
-{
-    bool ok = false;
-    const qlonglong value = text.trimmed().toLongLong(&ok);
-    return ok && value >= min && value <= max;
-}
-
 // --skip/--limit use hc_strtou128(); u64 is too narrow.
 bool unsignedAtMost(const QString &text, QLatin1StringView maximum)
 {
@@ -118,12 +108,6 @@ bool unsigned128(const QString &text)
 bool unsigned128IsZero(const QString &text)
 {
     return unsigned128(text) && text.count(QLatin1Char('0')) == text.size();
-}
-
-// A feed's u64 setting, the range hc_strtoull() accepts.
-bool unsigned64(const QString &text)
-{
-    return unsignedAtMost(text, AppConstants::Validation::MaxUnsigned64);
 }
 
 // A free-text value against a shape from AppConstants::Validation.
@@ -304,20 +288,6 @@ std::optional<bool> feedBoolean(const QString &value)
     return std::nullopt;
 }
 
-// The keys of the settings a typed field holds, counted once per field that
-// is not empty. The field's own name is the key it is emitted under.
-QStringList
-typedSettingKeys(const std::initializer_list<std::pair<QString, QLatin1StringView>> &typed)
-{
-    QStringList keys;
-    for (const auto &[value, name] : typed) {
-        if (!value.trimmed().isEmpty()) {
-            keys << QString(name);
-        }
-    }
-    return keys;
-}
-
 // A key both a typed field and an extra token (or two tokens) hold: every
 // feed refuses one ("<key>: given more than once"), but only after backend
 // device init - and the GUI can create the collision itself, from a typed
@@ -422,26 +392,11 @@ LaunchError checkPcfgSettings(const HashcatOptions &options, QString *detail)
         return LaunchError::InvalidPcfgSetting;
     };
 
-    struct Bound {
-        QString value;
-        QLatin1StringView name;
-        qlonglong min;
-        qlonglong max;
-    };
-    // These are the feed's own parameter bounds. The auto default for threads
-    // (16 on a fast hash, 8 on a slow one, capped by the machine) only fills
-    // an absent setting; it does not widen the range a named one may take.
-    const auto bounds = std::to_array<Bound>({
-        {options.pcfgScale, AppConstants::HashcatSettings::Scale, 1, 64},
-        {options.pcfgCostmax, AppConstants::HashcatSettings::Costmax, 1, 64},
-        {options.pcfgThreads, AppConstants::HashcatSettings::Threads, 0, 16},
-        {options.pcfgKbits, AppConstants::HashcatSettings::Kbits, 0, 27},
-        {options.pcfgWalk, AppConstants::HashcatSettings::Walk, 0, 1},
-    });
-    for (const Bound &bound : bounds) {
-        if (!bound.value.trimmed().isEmpty() && !numberInRange(bound.value, bound.min, bound.max)) {
-            return fail(namedSetting(bound.name, bound.value));
-        }
+    // The feed's own parameter bounds. The auto default for threads (16 on a
+    // fast hash, 8 on a slow one, capped by the machine) only fills an absent
+    // setting; it does not widen the range a named one may take.
+    if (const FeedSettings::Spec *bad = FeedSettings::firstInvalid(options, FeedSettings::Pcfg)) {
+        return fail(namedSetting(bad->key, FeedSettings::value(options, *bad)));
     }
 
     // maxword is a multiple of 16 that the kernel builds on: exactly 0, 16
@@ -451,14 +406,6 @@ LaunchError checkPcfgSettings(const HashcatOptions &options, QString *detail)
         if (maxword != QLatin1String("0") && maxword != QLatin1String("16")
             && maxword != QLatin1String("32")) {
             return fail(namedSetting(AppConstants::HashcatSettings::Maxword, maxword));
-        }
-    }
-
-    if (!options.pcfgMaxgain.trimmed().isEmpty()) {
-        bool ok = false;
-        const double maxgain = options.pcfgMaxgain.trimmed().toDouble(&ok);
-        if (!ok || maxgain < 1.0 || maxgain > 64.0) {
-            return fail(namedSetting(AppConstants::HashcatSettings::Maxgain, options.pcfgMaxgain));
         }
     }
 
@@ -566,18 +513,8 @@ LaunchError checkPcfgSettings(const HashcatOptions &options, QString *detail)
         }
     }
 
-    return checkExtraSettings(
-        typedSettingKeys({{options.pcfgScale, AppConstants::HashcatSettings::Scale},
-                          {options.pcfgCostmax, AppConstants::HashcatSettings::Costmax},
-                          {options.pcfgWeights, AppConstants::HashcatSettings::Weights},
-                          {options.pcfgThreads, AppConstants::HashcatSettings::Threads},
-                          {options.pcfgKbits, AppConstants::HashcatSettings::Kbits},
-                          {options.pcfgMaxword, AppConstants::HashcatSettings::Maxword},
-                          {options.pcfgMaxgain, AppConstants::HashcatSettings::Maxgain},
-                          {options.pcfgWalk, AppConstants::HashcatSettings::Walk},
-                          {options.pcfgMask, AppConstants::HashcatSettings::Mask},
-                          {options.pcfgContains, AppConstants::HashcatSettings::Contains}}),
-        options.pcfgExtraSettings, LaunchError::InvalidPcfgSetting, detail);
+    return checkExtraSettings(FeedSettings::typedKeys(options, FeedSettings::Pcfg),
+                              options.pcfgExtraSettings, LaunchError::InvalidPcfgSetting, detail);
 }
 
 // The mode 10 (PRINCE) settings; hashcat parses them after backend init.
@@ -590,28 +527,8 @@ LaunchError checkPrinceSettings(const HashcatOptions &options, QString *detail)
         return LaunchError::InvalidPrinceSetting;
     };
 
-    struct Bound {
-        QString value;
-        QLatin1StringView name;
-        qlonglong min;
-        qlonglong max;
-    };
-    // The feed's own parameter bounds.
-    const auto bounds = std::to_array<Bound>({
-        {options.princePwMin, AppConstants::HashcatSettings::PwMin, 1, 32},
-        {options.princePwMax, AppConstants::HashcatSettings::PwMax, 1, 32},
-        {options.princeElemCntMin, AppConstants::HashcatSettings::ElemCntMin, 1, 32},
-        {options.princeElemCntMax, AppConstants::HashcatSettings::ElemCntMax, 0, 32},
-        {options.princeKbits, AppConstants::HashcatSettings::Kbits, 4, 31},
-    });
-    for (const Bound &bound : bounds) {
-        if (!bound.value.trimmed().isEmpty() && !numberInRange(bound.value, bound.min, bound.max)) {
-            return fail(namedSetting(bound.name, bound.value));
-        }
-    }
-
-    if (!options.princeWlMax.trimmed().isEmpty() && !unsigned64(options.princeWlMax.trimmed())) {
-        return fail(namedSetting(AppConstants::HashcatSettings::WlMax, options.princeWlMax));
+    if (const FeedSettings::Spec *bad = FeedSettings::firstInvalid(options, FeedSettings::Prince)) {
+        return fail(namedSetting(bad->key, FeedSettings::value(options, *bad)));
     }
 
     // Compare the resolved values: the feed's defaults apply when a key is
@@ -667,13 +584,7 @@ LaunchError checkPrinceSettings(const HashcatOptions &options, QString *detail)
             namedSetting(AppConstants::HashcatSettings::ElemCntMin, QString::number(elemMin)));
     }
 
-    QStringList typedKeys =
-        typedSettingKeys({{options.princePwMin, AppConstants::HashcatSettings::PwMin},
-                          {options.princePwMax, AppConstants::HashcatSettings::PwMax},
-                          {options.princeElemCntMin, AppConstants::HashcatSettings::ElemCntMin},
-                          {options.princeElemCntMax, AppConstants::HashcatSettings::ElemCntMax},
-                          {options.princeWlMax, AppConstants::HashcatSettings::WlMax},
-                          {options.princeKbits, AppConstants::HashcatSettings::Kbits}});
+    QStringList typedKeys = FeedSettings::typedKeys(options, FeedSettings::Prince);
     if (options.princeWlDistLen) {
         typedKeys << QString(AppConstants::HashcatSettings::WlDistLen);
     }
@@ -691,21 +602,10 @@ LaunchError checkTokenMaskSettings(const HashcatOptions &options, QString *detai
         return LaunchError::InvalidTokenMaskSetting;
     };
 
-    struct Bound {
-        QString value;
-        QLatin1StringView name;
-        qlonglong min;
-        qlonglong max;
-    };
     // 0 means "the hash mode's own limit"; the feed accepts up to 256.
-    const auto bounds = std::to_array<Bound>({
-        {options.tokenMaskPwMin, AppConstants::HashcatSettings::PwMin, 0, 256},
-        {options.tokenMaskPwMax, AppConstants::HashcatSettings::PwMax, 0, 256},
-    });
-    for (const Bound &bound : bounds) {
-        if (!bound.value.trimmed().isEmpty() && !numberInRange(bound.value, bound.min, bound.max)) {
-            return fail(namedSetting(bound.name, bound.value));
-        }
+    if (const FeedSettings::Spec *bad =
+            FeedSettings::firstInvalid(options, FeedSettings::TokenMask)) {
+        return fail(namedSetting(bad->key, FeedSettings::value(options, *bad)));
     }
 
     // hashcat silently produces nothing when the window is inverted; 0 is
@@ -732,10 +632,9 @@ LaunchError checkTokenMaskSettings(const HashcatOptions &options, QString *detai
         }
     }
 
-    return checkExtraSettings(
-        typedSettingKeys({{options.tokenMaskPwMin, AppConstants::HashcatSettings::PwMin},
-                          {options.tokenMaskPwMax, AppConstants::HashcatSettings::PwMax}}),
-        options.tokenMaskExtraSettings, LaunchError::InvalidTokenMaskSetting, detail);
+    return checkExtraSettings(FeedSettings::typedKeys(options, FeedSettings::TokenMask),
+                              options.tokenMaskExtraSettings, LaunchError::InvalidTokenMaskSetting,
+                              detail);
 }
 
 // The checks of the mode 5 (table) settings, for the same reason as the
@@ -749,18 +648,10 @@ LaunchError checkTableSettings(const HashcatOptions &options, QString *detail)
         return LaunchError::InvalidTableSetting;
     };
 
-    // The three flags: empty (the default) or one of the feed's boolean
-    // spellings - the typed field takes the same ones as the extra line.
-    const auto flags = std::to_array<std::pair<QString, QLatin1StringView>>({
-        {options.tableIdentity, AppConstants::HashcatSettings::Identity},
-        {options.tableTemplate, AppConstants::HashcatSettings::Template},
-        {options.tableSingle, AppConstants::HashcatSettings::Single},
-    });
-    for (const auto &[value, name] : flags) {
-        const QString trimmed = value.trimmed();
-        if (!trimmed.isEmpty() && !feedBoolean(trimmed)) {
-            return fail(namedSetting(name, value));
-        }
+    // The simple settings: empty (the default) or a valid number/boolean in the
+    // feed's own spellings.
+    if (const FeedSettings::Spec *bad = FeedSettings::firstInvalid(options, FeedSettings::Table)) {
+        return fail(namedSetting(bad->key, FeedSettings::value(options, *bad)));
     }
     // One substitution needs the other positions left alone. Either flag may
     // arrive typed or as an extra token, in any boolean spelling.
@@ -772,30 +663,8 @@ LaunchError checkTableSettings(const HashcatOptions &options, QString *detail)
         return fail(namedSetting(AppConstants::HashcatSettings::Identity, identity));
     }
 
-    // cap and maxperm reach beyond every Qt integer type (0...0xffffffff
-    // and a full u64), so the digits are filtered with their own bounds.
-    if (!options.tableCap.trimmed().isEmpty()) {
-        bool ok = false;
-        const qlonglong cap = options.tableCap.trimmed().toLongLong(&ok);
-        if (!ok || cap < 0 || cap > Q_INT64_C(0xffffffff)) {
-            return fail(namedSetting(AppConstants::HashcatSettings::Cap, options.tableCap));
-        }
-    }
-    if (!options.tableMaxperm.trimmed().isEmpty()) {
-        bool ok = false;
-        options.tableMaxperm.trimmed().toULongLong(&ok);
-        if (!ok) {
-            return fail(namedSetting(AppConstants::HashcatSettings::Maxperm, options.tableMaxperm));
-        }
-    }
-
-    return checkExtraSettings(
-        typedSettingKeys({{options.tableIdentity, AppConstants::HashcatSettings::Identity},
-                          {options.tableTemplate, AppConstants::HashcatSettings::Template},
-                          {options.tableSingle, AppConstants::HashcatSettings::Single},
-                          {options.tableCap, AppConstants::HashcatSettings::Cap},
-                          {options.tableMaxperm, AppConstants::HashcatSettings::Maxperm}}),
-        options.tableExtraSettings, LaunchError::InvalidTableSetting, detail);
+    return checkExtraSettings(FeedSettings::typedKeys(options, FeedSettings::Table),
+                              options.tableExtraSettings, LaunchError::InvalidTableSetting, detail);
 }
 
 // NUL and every C0/C1 control except tab. A NUL would silently end the token

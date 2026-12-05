@@ -70,6 +70,8 @@ set(HASHCAT_GUI_SOURCES
     src/examplesession.h
     src/examplesession.cpp
     src/executable.h
+    src/feedsettings.h
+    src/feedsettings.cpp
     src/hashcatenvironment.h
     src/hashcatenvironment.cpp
     src/hashcatinfoparser.h

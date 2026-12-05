@@ -7,6 +7,7 @@
 
 #include "appconstants.h"
 #include "attackmodeinfo.h"
+#include "feedsettings.h"
 #include "hashinput.h"
 
 #include <QFileInfo>
@@ -230,6 +231,11 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
     const bool useShort = options.useShortParameters;
     const AttackMode mode = options.attackMode;
     QStringList arguments;
+    const auto appendSettings = [&arguments, &options](const auto &specs) {
+        for (const FeedSettings::Spec &spec : specs) {
+            appendSetting(arguments, spec.key, FeedSettings::value(options, spec));
+        }
+    };
 
     // hash type - left out while none is selected
     if (options.hashType >= 0) {
@@ -477,16 +483,7 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
         // The rulesets come first, the settings behind them; an empty list
         // of rulesets means the one bundled default.
         arguments << options.pcfgRulesets;
-        appendSetting(arguments, AppConstants::HashcatSettings::Scale, options.pcfgScale);
-        appendSetting(arguments, AppConstants::HashcatSettings::Costmax, options.pcfgCostmax);
-        appendSetting(arguments, AppConstants::HashcatSettings::Weights, options.pcfgWeights);
-        appendSetting(arguments, AppConstants::HashcatSettings::Threads, options.pcfgThreads);
-        appendSetting(arguments, AppConstants::HashcatSettings::Kbits, options.pcfgKbits);
-        appendSetting(arguments, AppConstants::HashcatSettings::Maxword, options.pcfgMaxword);
-        appendSetting(arguments, AppConstants::HashcatSettings::Maxgain, options.pcfgMaxgain);
-        appendSetting(arguments, AppConstants::HashcatSettings::Walk, options.pcfgWalk);
-        appendSetting(arguments, AppConstants::HashcatSettings::Mask, options.pcfgMask);
-        appendSetting(arguments, AppConstants::HashcatSettings::Contains, options.pcfgContains);
+        appendSettings(FeedSettings::Pcfg);
         for (const QString &token : options.pcfgExtraSettings) {
             if (!token.isEmpty()) {
                 arguments << token;
@@ -499,11 +496,7 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
         // settings.
         arguments << options.wordlists;
         arguments << options.tableFiles;
-        appendSetting(arguments, AppConstants::HashcatSettings::Identity, options.tableIdentity);
-        appendSetting(arguments, AppConstants::HashcatSettings::Template, options.tableTemplate);
-        appendSetting(arguments, AppConstants::HashcatSettings::Single, options.tableSingle);
-        appendSetting(arguments, AppConstants::HashcatSettings::Cap, options.tableCap);
-        appendSetting(arguments, AppConstants::HashcatSettings::Maxperm, options.tableMaxperm);
+        appendSettings(FeedSettings::Table);
         for (const QString &token : options.tableExtraSettings) {
             if (!token.isEmpty()) {
                 arguments << token;
@@ -521,17 +514,12 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
     case AttackMode::Prince:
         // The one wordlist, then the feed's key=value settings.
         arguments << options.wordlists;
-        appendSetting(arguments, AppConstants::HashcatSettings::PwMin, options.princePwMin);
-        appendSetting(arguments, AppConstants::HashcatSettings::PwMax, options.princePwMax);
-        appendSetting(arguments, AppConstants::HashcatSettings::ElemCntMin,
-                      options.princeElemCntMin);
-        appendSetting(arguments, AppConstants::HashcatSettings::ElemCntMax,
-                      options.princeElemCntMax);
-        appendSetting(arguments, AppConstants::HashcatSettings::WlMax, options.princeWlMax);
-        if (options.princeWlDistLen) {
-            arguments << QStringLiteral("%1=1").arg(AppConstants::HashcatSettings::WlDistLen);
+        for (const FeedSettings::Spec &spec : FeedSettings::Prince) {
+            appendSetting(arguments, spec.key, FeedSettings::value(options, spec));
+            if (spec.key == AppConstants::HashcatSettings::WlMax && options.princeWlDistLen) {
+                arguments << QStringLiteral("%1=1").arg(AppConstants::HashcatSettings::WlDistLen);
+            }
         }
-        appendSetting(arguments, AppConstants::HashcatSettings::Kbits, options.princeKbits);
         for (const QString &token : options.princeExtraSettings) {
             if (!token.isEmpty()) {
                 arguments << token;
@@ -544,8 +532,7 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
         if (!maskBeforeDict.isEmpty()) {
             arguments << maskBeforeDict;
         }
-        appendSetting(arguments, AppConstants::HashcatSettings::PwMin, options.tokenMaskPwMin);
-        appendSetting(arguments, AppConstants::HashcatSettings::PwMax, options.tokenMaskPwMax);
+        appendSettings(FeedSettings::TokenMask);
         for (const QString &token : options.tokenMaskExtraSettings) {
             if (!token.isEmpty()) {
                 arguments << token;

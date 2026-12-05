@@ -8,6 +8,7 @@
 #include "appconstants.h"
 #include "checkeditemlist.h"
 #include "commandbuilder.h"
+#include "feedsettings.h"
 #include "ui_mainwindow.h"
 
 #include <QComboBox>
@@ -17,7 +18,64 @@
 #include <QRadioButton>
 #include <QRegularExpression>
 #include <QSpinBox>
+#include <algorithm>
 #include <array>
+#include <type_traits>
+
+namespace
+{
+constexpr auto PcfgWidgets = std::to_array<QLineEdit * Ui::MainWindow::*>({
+    &Ui::MainWindow::lineEdit_pcfg_scale,
+    &Ui::MainWindow::lineEdit_pcfg_costmax,
+    &Ui::MainWindow::lineEdit_pcfg_weights,
+    &Ui::MainWindow::lineEdit_pcfg_threads,
+    &Ui::MainWindow::lineEdit_pcfg_kbits,
+    &Ui::MainWindow::lineEdit_pcfg_maxword,
+    &Ui::MainWindow::lineEdit_pcfg_maxgain,
+    &Ui::MainWindow::lineEdit_pcfg_walk,
+    &Ui::MainWindow::lineEdit_pcfg_mask,
+    &Ui::MainWindow::lineEdit_pcfg_contains,
+});
+
+constexpr auto TableWidgets = std::to_array<QLineEdit * Ui::MainWindow::*>({
+    &Ui::MainWindow::lineEdit_table_identity,
+    &Ui::MainWindow::lineEdit_table_template,
+    &Ui::MainWindow::lineEdit_table_single,
+    &Ui::MainWindow::lineEdit_table_cap,
+    &Ui::MainWindow::lineEdit_table_maxperm,
+});
+
+constexpr auto PrinceWidgets = std::to_array<QLineEdit * Ui::MainWindow::*>({
+    &Ui::MainWindow::lineEdit_prince_pw_min,
+    &Ui::MainWindow::lineEdit_prince_pw_max,
+    &Ui::MainWindow::lineEdit_prince_elem_cnt_min,
+    &Ui::MainWindow::lineEdit_prince_elem_cnt_max,
+    &Ui::MainWindow::lineEdit_prince_wl_max,
+    &Ui::MainWindow::lineEdit_prince_kbits,
+});
+
+constexpr auto TokenMaskWidgets = std::to_array<QLineEdit * Ui::MainWindow::*>({
+    &Ui::MainWindow::lineEdit_tokenmask_pw_min,
+    &Ui::MainWindow::lineEdit_tokenmask_pw_max,
+});
+
+static_assert(std::tuple_size_v<decltype(PcfgWidgets)> == FeedSettings::Pcfg.size());
+static_assert(std::tuple_size_v<decltype(TableWidgets)> == FeedSettings::Table.size());
+static_assert(std::tuple_size_v<decltype(PrinceWidgets)> == FeedSettings::Prince.size());
+static_assert(std::tuple_size_v<decltype(TokenMaskWidgets)> == FeedSettings::TokenMask.size());
+
+template <typename Specs, typename Widgets>
+void readSettings(HashcatOptions &options, const Ui::MainWindow &ui, const Specs &specs,
+                  const Widgets &widgets)
+{
+    static_assert(std::tuple_size_v<std::remove_cvref_t<Specs>>
+                  == std::tuple_size_v<std::remove_cvref_t<Widgets>>);
+    std::size_t index = 0;
+    std::ranges::for_each(specs, [&](const FeedSettings::Spec &spec) {
+        options.*spec.target = (ui.*widgets.at(index++))->text().trimmed();
+    });
+}
+} // namespace
 
 HashcatOptions OptionCollector::collect(const Ui::MainWindow &ui, bool useShortParameters)
 {
@@ -135,37 +193,18 @@ HashcatOptions OptionCollector::collect(const Ui::MainWindow &ui, bool useShortP
     };
 
     options.pcfgRulesets = CheckedItemList::checkedItems(ui.listWidget_pcfg_rulesets);
-    options.pcfgScale = ui.lineEdit_pcfg_scale->text().trimmed();
-    options.pcfgCostmax = ui.lineEdit_pcfg_costmax->text().trimmed();
-    options.pcfgWeights = ui.lineEdit_pcfg_weights->text().trimmed();
-    options.pcfgThreads = ui.lineEdit_pcfg_threads->text().trimmed();
-    options.pcfgKbits = ui.lineEdit_pcfg_kbits->text().trimmed();
-    options.pcfgMaxword = ui.lineEdit_pcfg_maxword->text().trimmed();
-    options.pcfgMaxgain = ui.lineEdit_pcfg_maxgain->text().trimmed();
-    options.pcfgWalk = ui.lineEdit_pcfg_walk->text().trimmed();
-    options.pcfgMask = ui.lineEdit_pcfg_mask->text().trimmed();
-    options.pcfgContains = ui.lineEdit_pcfg_contains->text().trimmed();
+    readSettings(options, ui, FeedSettings::Pcfg, PcfgWidgets);
     options.pcfgExtraSettings = splitSettings(ui.lineEdit_pcfg_extra->text());
 
     options.tableFiles = CheckedItemList::checkedItems(ui.listWidget_tables);
-    options.tableIdentity = ui.lineEdit_table_identity->text().trimmed();
-    options.tableTemplate = ui.lineEdit_table_template->text().trimmed();
-    options.tableSingle = ui.lineEdit_table_single->text().trimmed();
-    options.tableCap = ui.lineEdit_table_cap->text().trimmed();
-    options.tableMaxperm = ui.lineEdit_table_maxperm->text().trimmed();
+    readSettings(options, ui, FeedSettings::Table, TableWidgets);
     options.tableExtraSettings = splitSettings(ui.lineEdit_table_extra->text());
 
-    options.princePwMin = ui.lineEdit_prince_pw_min->text().trimmed();
-    options.princePwMax = ui.lineEdit_prince_pw_max->text().trimmed();
-    options.princeElemCntMin = ui.lineEdit_prince_elem_cnt_min->text().trimmed();
-    options.princeElemCntMax = ui.lineEdit_prince_elem_cnt_max->text().trimmed();
-    options.princeWlMax = ui.lineEdit_prince_wl_max->text().trimmed();
+    readSettings(options, ui, FeedSettings::Prince, PrinceWidgets);
     options.princeWlDistLen = ui.checkBox_prince_wl_dist_len->isChecked();
-    options.princeKbits = ui.lineEdit_prince_kbits->text().trimmed();
     options.princeExtraSettings = splitSettings(ui.lineEdit_prince_extra->text());
 
-    options.tokenMaskPwMin = ui.lineEdit_tokenmask_pw_min->text().trimmed();
-    options.tokenMaskPwMax = ui.lineEdit_tokenmask_pw_max->text().trimmed();
+    readSettings(options, ui, FeedSettings::TokenMask, TokenMaskWidgets);
     options.tokenMaskExtraSettings = splitSettings(ui.lineEdit_tokenmask_extra->text());
 
     options.feedName = ui.lineEdit_feed->text().trimmed();
