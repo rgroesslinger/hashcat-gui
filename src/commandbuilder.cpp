@@ -6,6 +6,7 @@
 #include "commandbuilder.h"
 
 #include "appconstants.h"
+#include "attackmodeinfo.h"
 #include "hashinput.h"
 
 #include <QFileInfo>
@@ -16,9 +17,7 @@
 
 bool CommandBuilder::attackUsesMask(AttackMode mode)
 {
-    return mode == AttackMode::BruteForce || mode == AttackMode::HybridWordMask
-           || mode == AttackMode::HybridMaskWord || mode == AttackMode::Hybrid
-           || mode == AttackMode::TokenMask;
+    return AttackModes::of(mode).usesMask;
 }
 
 // -i walks a mask up from its minimum length. Hashcat takes it in mode 1 as
@@ -28,8 +27,7 @@ bool CommandBuilder::attackUsesMask(AttackMode mode)
 // increments over token positions.
 bool CommandBuilder::attackUsesIncrement(AttackMode mode)
 {
-    return mode == AttackMode::BruteForce || mode == AttackMode::HybridWordMask
-           || mode == AttackMode::HybridMaskWord || mode == AttackMode::TokenMask;
+    return AttackModes::of(mode).usesIncrement;
 }
 
 // Modes 3, 4, 8 and 13 make their candidates without a word list; every other
@@ -37,8 +35,7 @@ bool CommandBuilder::attackUsesIncrement(AttackMode mode)
 // ModeRequirements, not of this predicate.
 bool CommandBuilder::attackUsesWordlists(AttackMode mode)
 {
-    return mode != AttackMode::BruteForce && mode != AttackMode::Pcfg && mode != AttackMode::Generic
-           && mode != AttackMode::TokenMask;
+    return AttackModes::of(mode).usesWordlists;
 }
 
 // Rules apply in every attack mode since hashcat 8.0.0 (upstream AM_ALL);
@@ -46,12 +43,7 @@ bool CommandBuilder::attackUsesWordlists(AttackMode mode)
 // the group box empty. PRINCE and the token mask take them through their feed.
 bool CommandBuilder::attackUsesRules(AttackMode mode)
 {
-    return mode == AttackMode::Straight || mode == AttackMode::Combination
-           || mode == AttackMode::BruteForce || mode == AttackMode::Pcfg
-           || mode == AttackMode::Table || mode == AttackMode::HybridWordMask
-           || mode == AttackMode::HybridMaskWord || mode == AttackMode::Generic
-           || mode == AttackMode::Association || mode == AttackMode::Prince
-           || mode == AttackMode::Hybrid || mode == AttackMode::TokenMask;
+    return AttackModes::of(mode).usesRules;
 }
 
 // -j names the left wordlist: the only one in modes 0, 6 and 9, the first in
@@ -59,17 +51,14 @@ bool CommandBuilder::attackUsesRules(AttackMode mode)
 // candidates themselves.
 bool CommandBuilder::attackUsesRuleLeft(AttackMode mode)
 {
-    return mode == AttackMode::Straight || mode == AttackMode::Combination
-           || mode == AttackMode::HybridWordMask || mode == AttackMode::Generic
-           || mode == AttackMode::Association || mode == AttackMode::Hybrid;
+    return AttackModes::of(mode).usesRuleLeft;
 }
 
 // -k applies to the wordlist on the right, which only combination mode (two
 // wordlists) and the mask + wordlist modes provide.
 bool CommandBuilder::attackUsesRuleRight(AttackMode mode)
 {
-    return mode == AttackMode::Combination || mode == AttackMode::HybridMaskWord
-           || mode == AttackMode::Hybrid;
+    return AttackModes::of(mode).usesRuleRight;
 }
 
 // Custom charsets name parts of a mask (-1 ... -4). The PCFG feed takes the
@@ -77,17 +66,12 @@ bool CommandBuilder::attackUsesRuleRight(AttackMode mode)
 // has no mask field of its own, and the token mask uses them as token sets.
 bool CommandBuilder::attackUsesCustomCharset(AttackMode mode)
 {
-    return mode == AttackMode::BruteForce || mode == AttackMode::Pcfg
-           || mode == AttackMode::HybridWordMask || mode == AttackMode::HybridMaskWord
-           || mode == AttackMode::Hybrid || mode == AttackMode::TokenMask;
+    return AttackModes::of(mode).usesCustomCharset;
 }
 
 bool CommandBuilder::attackUsesHexWordlist(AttackMode mode)
 {
-    return mode == AttackMode::Straight || mode == AttackMode::Combination
-           || mode == AttackMode::Table || mode == AttackMode::HybridWordMask
-           || mode == AttackMode::HybridMaskWord || mode == AttackMode::Generic
-           || mode == AttackMode::Association || mode == AttackMode::Hybrid;
+    return AttackModes::of(mode).usesHexWordlist;
 }
 
 // The table feed reads its own wordlist, but hashcat still hands what it
@@ -95,10 +79,7 @@ bool CommandBuilder::attackUsesHexWordlist(AttackMode mode)
 // like it does for every other wordlist mode.
 bool CommandBuilder::attackUsesWordlistEncoding(AttackMode mode)
 {
-    return mode == AttackMode::Straight || mode == AttackMode::Combination
-           || mode == AttackMode::Table || mode == AttackMode::HybridWordMask
-           || mode == AttackMode::HybridMaskWord || mode == AttackMode::Generic
-           || mode == AttackMode::Association || mode == AttackMode::Hybrid;
+    return AttackModes::of(mode).usesWordlistEncoding;
 }
 
 QString CommandBuilder::expandOutfileTemplate(const QString &tmplate, const QString &hashFile,
@@ -167,54 +148,11 @@ void appendSetting(QStringList &arguments, QLatin1StringView key, const QString 
 // the predicates above, so groups, hint and launch validation agree.
 CommandBuilder::ModeRequirements CommandBuilder::modeRequirements(AttackMode mode)
 {
+    const AttackModes::Info &info = AttackModes::of(mode);
     ModeRequirements requirements;
-
-    requirements.needsMask = attackUsesMask(mode);
-
-    switch (mode) {
-    case AttackMode::Combination:
-        // Combination multiplies two word lists. Hashcat answers every other
-        // number with a usage error.
-        requirements.minWordlists = 2;
-        requirements.maxWordlists = 2;
-        break;
-    case AttackMode::Table:
-        // The table feed treats every argument after the wordlist as a
-        // table, so exactly one wordlist and at least one table.
-        requirements.minWordlists = 1;
-        requirements.maxWordlists = 1;
-        break;
-    case AttackMode::Association:
-        // The GUI caps the pairing at one wordlist; hashcat reads two.
-        // Without one the words come from the hash file, so zero is valid.
-        requirements.minWordlists = 0;
-        requirements.maxWordlists = 1;
-        break;
-    case AttackMode::Hybrid:
-        // The ?w/?q hybrid pairs one or two wordlists with the mask.
-        requirements.minWordlists = 1;
-        requirements.maxWordlists = 2;
-        break;
-    case AttackMode::Prince:
-        // PRINCE reads one wordlist; hashcat's usage line takes no second one.
-        requirements.minWordlists = 1;
-        requirements.maxWordlists = 1;
-        break;
-    case AttackMode::BruteForce:
-    case AttackMode::Pcfg:
-    case AttackMode::Generic:
-    case AttackMode::TokenMask:
-        // These modes never read the wordlist list: it is hidden in the UI
-        // and the builder does not emit it, so a row left checked there must
-        // not count towards a limit. max stays -1, "unchecked".
-        requirements.minWordlists = 0;
-        break;
-    default:
-        // Any number of word lists, but at least one.
-        requirements.minWordlists = 1;
-        break;
-    }
-
+    requirements.needsMask = info.usesMask;
+    requirements.minWordlists = info.minWordlists;
+    requirements.maxWordlists = info.maxWordlists;
     return requirements;
 }
 

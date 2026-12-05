@@ -52,6 +52,8 @@ set(HASHCAT_GUI_SOURCES
     src/appearance.h
     src/appearance.cpp
     src/argumentquoting.h
+    src/attackmodeinfo.h
+    src/attackmodeinfo.cpp
     src/attackmodeview.h
     src/attackmodeview.cpp
     src/backendinfodialog.h
