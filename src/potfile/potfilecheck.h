@@ -6,6 +6,7 @@
 #ifndef POTFILECHECK_H
 #define POTFILECHECK_H
 
+#include "hashcatquerytask.h"
 #include "hashcatrunner.h"
 #include "potfilequery.h"
 #include "potfileshowparser.h"
@@ -70,12 +71,11 @@ private:
     [[nodiscard]] static QString diagnosticText(const HashcatResult &result);
     static int countLines(const QString &output);
 
-    Query m_query;
     PotfileQueryInput m_input;
     QString m_hashcatPath;
-    std::unique_ptr<QFutureWatcher<HashcatResult>> m_showWatcher;
+    HashcatQueryTask m_showTask;
+    HashcatQueryTask m_leftTask;
     std::unique_ptr<QFutureWatcher<PotfileShowParser::Result>> m_parseWatcher;
-    std::unique_ptr<QFutureWatcher<HashcatResult>> m_leftWatcher;
     HashcatRunner::CancelToken m_cancel;
     PotfileCheckResult m_result;
     bool m_running = false;

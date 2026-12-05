@@ -71,6 +71,8 @@ set(HASHCAT_GUI_SOURCES
     src/hashcatinfoparser.h
     src/hashcatinfoparser.cpp
     src/hashcatoptions.h
+    src/hashcatquerytask.h
+    src/hashcatquerytask.cpp
     src/hashcatrunner.h
     src/hashcatrunner.cpp
     src/hashcatversionprobe.h
@@ -247,6 +249,7 @@ set(HASHCAT_GUI_TESTS
     tst_examplesession
     tst_executable
     tst_hashcatinfoparser
+    tst_hashcatquerytask
     tst_hashcatrunner
     tst_hashtypeloader
     tst_identifydialog

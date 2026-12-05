@@ -6,11 +6,10 @@
 #ifndef BACKENDINFODIALOG_H
 #define BACKENDINFODIALOG_H
 
+#include "hashcatquerytask.h"
 #include "hashcatrunner.h"
 
 #include <QDialog>
-#include <QFutureWatcher>
-#include <memory>
 
 class QPushButton;
 
@@ -48,11 +47,9 @@ private:
     void showMessage(const QString &message);
 
     Ui::BackendInfoDialog *ui;
-    Query m_query;
+    HashcatQueryTask m_task;
     QPushButton *m_refreshButton = nullptr;
     QPushButton *m_stopButton = nullptr;
-    std::unique_ptr<QFutureWatcher<HashcatResult>> m_watcher;
-    HashcatRunner::CancelToken m_cancel;
 };
 
 #endif // BACKENDINFODIALOG_H

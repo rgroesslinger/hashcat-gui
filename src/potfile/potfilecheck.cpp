@@ -48,20 +48,77 @@ bool isTextOutput(const QString &output)
 } // namespace
 
 PotfileCheck::PotfileCheck(QObject *parent, Query query)
-    : QObject(parent), m_query(std::move(query))
+    : QObject(parent), m_showTask(nullptr, query), m_leftTask(nullptr, std::move(query))
 {
+    connect(&m_showTask, &HashcatQueryTask::finished, this, [this](const HashcatResult &result) {
+        if (result.cancelled) {
+            m_result.status = PotfileCheckResult::Status::Cancelled;
+            finish();
+            return;
+        }
+        if (result.truncated) {
+            m_result.status = PotfileCheckResult::Status::ShowFailed;
+            m_result.diagnostic = tr("hashcat returned more output than expected.");
+            finish();
+            return;
+        }
+        if (result.timedOut || result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
+            failShow(result);
+            return;
+        }
+
+        startParse(result);
+    });
+
+    connect(&m_leftTask, &HashcatQueryTask::finished, this, [this](const HashcatResult &result) {
+        if (result.cancelled) {
+            m_result.status = PotfileCheckResult::Status::Cancelled;
+            finish();
+            return;
+        }
+        if (result.truncated) {
+            m_result.status = PotfileCheckResult::Status::LeftUnknown;
+            m_result.left = -1;
+            m_result.diagnostic = tr("hashcat returned more output than expected.");
+            finish();
+            return;
+        }
+        if (result.timedOut || result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
+            m_result.status = PotfileCheckResult::Status::LeftUnknown;
+            m_result.left = -1;
+            m_result.diagnostic = diagnosticText(result);
+            finish();
+            return;
+        }
+
+        if (!isTextOutput(result.standardOutput)) {
+            // Some modes write their remaining hashes as binary records (no
+            // EOL); a line count would not be a hash count.
+            m_result.status = PotfileCheckResult::Status::LeftUnknown;
+            m_result.left = -1;
+            m_result.diagnostic = tr("The remaining hashes are binary data; the count is unknown.");
+            finish();
+            return;
+        }
+
+        m_result.left = countLines(result.standardOutput);
+        m_result.status = PotfileCheckResult::Status::Ok;
+        finish();
+    });
 }
 
 PotfileCheck::~PotfileCheck()
 {
-    teardownHashcatQuery(m_cancel, m_showWatcher, m_parseWatcher, m_leftWatcher);
+    teardownHashcatQuery(m_cancel, m_parseWatcher);
 }
 
 void PotfileCheck::start(const QString &hashcatPath, const PotfileQueryInput &input)
 {
     // A new check supersedes an in-flight one, the way a reload does for the
     // hash-type list. MainWindow also disables the action while busy.
-    resetHashcatQuery(m_cancel, m_showWatcher, m_parseWatcher, m_leftWatcher);
+    m_showTask.invalidate();
+    m_leftTask.invalidate();
+    resetHashcatQuery(m_cancel, m_parseWatcher);
 
     m_hashcatPath = hashcatPath;
     m_input = input;
@@ -114,6 +171,8 @@ QString PotfileCheck::missingHashTypeMessage()
 
 void PotfileCheck::cancel()
 {
+    m_showTask.cancel();
+    m_leftTask.cancel();
     if (m_cancel) {
         m_cancel->store(true);
     }
@@ -126,31 +185,8 @@ bool PotfileCheck::isRunning() const
 
 void PotfileCheck::startShow()
 {
-    m_showWatcher = std::make_unique<QFutureWatcher<HashcatResult>>();
-    connect(m_showWatcher.get(), &QFutureWatcher<HashcatResult>::finished, this, [this] {
-        HashcatResult result = m_showWatcher->result();
-
-        if (result.cancelled) {
-            m_result.status = PotfileCheckResult::Status::Cancelled;
-            finish();
-            return;
-        }
-        if (result.truncated) {
-            m_result.status = PotfileCheckResult::Status::ShowFailed;
-            m_result.diagnostic = tr("hashcat returned more output than expected.");
-            finish();
-            return;
-        }
-        if (result.timedOut || result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
-            failShow(result);
-            return;
-        }
-
-        startParse(std::move(result));
-    });
-
-    m_showWatcher->setFuture(m_query(m_hashcatPath, PotfileQuery::showArgs(m_input),
-                                     AppConstants::Hashcat::ShowTimeoutMs, m_cancel));
+    m_showTask.start(m_hashcatPath, PotfileQuery::showArgs(m_input),
+                     AppConstants::Hashcat::ShowTimeoutMs);
 }
 
 void PotfileCheck::startParse(HashcatResult showResult)
@@ -198,48 +234,9 @@ void PotfileCheck::startLeft()
         return;
     }
 
-    m_leftWatcher = std::make_unique<QFutureWatcher<HashcatResult>>();
-    connect(m_leftWatcher.get(), &QFutureWatcher<HashcatResult>::finished, this, [this] {
-        const HashcatResult result = m_leftWatcher->result();
-
-        if (result.cancelled) {
-            m_result.status = PotfileCheckResult::Status::Cancelled;
-            finish();
-            return;
-        }
-        if (result.truncated) {
-            m_result.status = PotfileCheckResult::Status::LeftUnknown;
-            m_result.left = -1;
-            m_result.diagnostic = tr("hashcat returned more output than expected.");
-            finish();
-            return;
-        }
-        if (result.timedOut || result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
-            m_result.status = PotfileCheckResult::Status::LeftUnknown;
-            m_result.left = -1;
-            m_result.diagnostic = diagnosticText(result);
-            finish();
-            return;
-        }
-
-        if (!isTextOutput(result.standardOutput)) {
-            // Some modes write their remaining hashes as binary records (no
-            // EOL); a line count would not be a hash count.
-            m_result.status = PotfileCheckResult::Status::LeftUnknown;
-            m_result.left = -1;
-            m_result.diagnostic = tr("The remaining hashes are binary data; the count is unknown.");
-            finish();
-            return;
-        }
-
-        m_result.left = countLines(result.standardOutput);
-        m_result.status = PotfileCheckResult::Status::Ok;
-        finish();
-    });
-
     // Each query gets the full deadline; a slow --show must not eat --left's.
-    m_leftWatcher->setFuture(m_query(m_hashcatPath, PotfileQuery::leftArgs(m_input),
-                                     AppConstants::Hashcat::LeftTimeoutMs, m_cancel));
+    m_leftTask.start(m_hashcatPath, PotfileQuery::leftArgs(m_input),
+                     AppConstants::Hashcat::LeftTimeoutMs);
 }
 
 void PotfileCheck::finish()

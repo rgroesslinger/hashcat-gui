@@ -30,61 +30,48 @@ QString parseVersion(const QString &output)
 } // namespace
 
 HashcatVersionProbe::HashcatVersionProbe(QObject *parent, Query query)
-    : QObject(parent), m_query(std::move(query))
+    : QObject(parent), m_task(nullptr, std::move(query))
 {
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(AppConstants::Hashcat::VersionProbeDebounceMs);
+
+    connect(&m_task, &HashcatQueryTask::finished, this, [this](const HashcatResult &result) {
+        HashcatVersion answer;
+        if (result.truncated) {
+            answer.text = tr("hashcat returned more output than expected.");
+            emit resultReady(answer);
+            return;
+        }
+        if (result.cancelled || result.timedOut || result.exitStatus != QProcess::NormalExit
+            || result.exitCode != 0) {
+            answer.text = result.standardError.simplified();
+            emit resultReady(answer);
+            return;
+        }
+
+        answer.ok = true;
+        answer.text = result.standardOutput.simplified();
+        answer.version = parseVersion(result.standardOutput);
+        if (answer.version.isEmpty()) {
+            emit resultReady(answer);
+            return;
+        }
+
+        const QVersionNumber found = QVersionNumber::fromString(answer.version);
+        const QVersionNumber minimum =
+            QVersionNumber::fromString(QString(AppConstants::Hashcat::MinimumVersion));
+        answer.verdict = found.normalized() >= minimum.normalized()
+                             ? HashcatVersion::Verdict::Compatible
+                             : HashcatVersion::Verdict::TooOld;
+        emit resultReady(answer);
+    });
 
     connect(&m_debounce, &QTimer::timeout, this, [this] {
         if (m_path.isEmpty()) {
             return;
         }
-
-        const quint64 generation = m_generation;
-        m_watcher = std::make_unique<QFutureWatcher<HashcatResult>>(nullptr);
-        m_cancel = std::make_shared<std::atomic_bool>(false);
-
-        connect(m_watcher.get(), &QFutureWatcher<HashcatResult>::finished, this,
-                [this, generation] {
-                    // A third request cancels the watcher, but a query that finished
-                    // just before that can still be on its way here.
-                    if (generation != m_generation) {
-                        return;
-                    }
-
-                    const HashcatResult result = m_watcher->result();
-                    HashcatVersion answer;
-                    if (result.truncated) {
-                        answer.text = tr("hashcat returned more output than expected.");
-                        emit resultReady(answer);
-                        return;
-                    }
-                    if (result.cancelled || result.timedOut
-                        || result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
-                        answer.text = result.standardError.simplified();
-                        emit resultReady(answer);
-                        return;
-                    }
-
-                    answer.ok = true;
-                    answer.text = result.standardOutput.simplified();
-                    answer.version = parseVersion(result.standardOutput);
-                    if (answer.version.isEmpty()) {
-                        emit resultReady(answer);
-                        return;
-                    }
-
-                    const QVersionNumber found = QVersionNumber::fromString(answer.version);
-                    const QVersionNumber minimum =
-                        QVersionNumber::fromString(QString(AppConstants::Hashcat::MinimumVersion));
-                    answer.verdict = found.normalized() >= minimum.normalized()
-                                         ? HashcatVersion::Verdict::Compatible
-                                         : HashcatVersion::Verdict::TooOld;
-                    emit resultReady(answer);
-                });
-
-        m_watcher->setFuture(m_query(m_path, QStringList{QString(AppConstants::Hashcat::Version)},
-                                     AppConstants::Hashcat::QueryTimeoutMs, m_cancel));
+        m_task.start(m_path, QStringList{QString(AppConstants::Hashcat::Version)},
+                     AppConstants::Hashcat::QueryTimeoutMs);
     });
 }
 
@@ -95,25 +82,22 @@ HashcatVersionProbe::~HashcatVersionProbe()
 
 void HashcatVersionProbe::request(const QString &resolvedPath)
 {
-    ++m_generation;
     m_path = resolvedPath;
-    resetHashcatQuery(m_cancel, m_watcher);
+    m_task.invalidate();
     // Restarting a running timer is enough to settle on the last path typed.
     m_debounce.start();
 }
 
 void HashcatVersionProbe::clear()
 {
-    ++m_generation;
     m_path.clear();
     m_debounce.stop();
-    resetHashcatQuery(m_cancel, m_watcher);
+    m_task.invalidate();
 }
 
 void HashcatVersionProbe::shutdown()
 {
-    ++m_generation;
     m_path.clear();
     m_debounce.stop();
-    teardownHashcatQuery(m_cancel, m_watcher);
+    m_task.stop();
 }

@@ -6,14 +6,13 @@
 #ifndef HASHTYPELOADER_H
 #define HASHTYPELOADER_H
 
+#include "hashcatquerytask.h"
 #include "hashcatrunner.h"
 
-#include <QFutureWatcher>
 #include <QMap>
 #include <QObject>
 #include <QString>
 #include <cstdint>
-#include <memory>
 
 // Why a hash-type query failed. There is no "not configured": an empty path
 // starts no query at all. The caller maps each kind to its own message.
@@ -68,11 +67,8 @@ signals:
 private:
     void setLoading(bool loading);
 
-    Query m_query;
     QString m_queriedHashcatPath;
-    std::unique_ptr<QFutureWatcher<HashcatResult>> m_watcher;
-    HashcatRunner::CancelToken m_cancel;
-    quint64 m_generation = 0;
+    HashcatQueryTask m_task;
     bool m_loading = false;
 };
 

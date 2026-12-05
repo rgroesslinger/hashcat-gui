@@ -8,15 +8,14 @@
 
 #include "hashcatinfoparser.h"
 #include "hashcatparseoptions.h"
+#include "hashcatquerytask.h"
 #include "hashcatrunner.h"
 
 #include <QDialog>
 #include <QElapsedTimer>
-#include <QFutureWatcher>
 #include <QLineEdit>
 #include <QList>
 #include <functional>
-#include <memory>
 #include <optional>
 
 class QCloseEvent;
@@ -95,13 +94,11 @@ private:
     [[nodiscard]] static QString queryErrorMessage(const QString &standardError);
 
     Ui::IdentifyDialog *ui;
-    Query m_query;
+    HashcatQueryTask m_task;
     ApplyHandler m_applyHandler;
     HashcatParseOptions m_parseOptions;
     QPushButton *m_applyButton = nullptr;
     QPushButton *m_stopButton = nullptr;
-    std::unique_ptr<QFutureWatcher<HashcatResult>> m_watcher;
-    HashcatRunner::CancelToken m_cancel;
     QString m_originalInput;
     QString m_queriedInput;
     QElapsedTimer m_queryClock;

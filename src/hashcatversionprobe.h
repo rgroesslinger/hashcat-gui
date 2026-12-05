@@ -6,14 +6,13 @@
 #ifndef HASHCATVERSIONPROBE_H
 #define HASHCATVERSIONPROBE_H
 
+#include "hashcatquerytask.h"
 #include "hashcatrunner.h"
 
-#include <QFutureWatcher>
 #include <QMetaType>
 #include <QObject>
 #include <QString>
 #include <QTimer>
-#include <memory>
 
 // What one --version query found: the settings dialog reads the verdict, the
 // about dialog shows the text.
@@ -66,12 +65,9 @@ signals:
     void resultReady(const HashcatVersion &result);
 
 private:
-    Query m_query;
     QString m_path;
     QTimer m_debounce;
-    HashcatRunner::CancelToken m_cancel;
-    std::unique_ptr<QFutureWatcher<HashcatResult>> m_watcher;
-    quint64 m_generation = 0;
+    HashcatQueryTask m_task;
 };
 
 #endif // HASHCATVERSIONPROBE_H

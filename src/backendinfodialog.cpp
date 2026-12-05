@@ -15,14 +15,12 @@
 #include <QCoreApplication>
 #include <QDialogButtonBox>
 #include <QFontDatabase>
-#include <QFutureWatcher>
 #include <QKeySequence>
 #include <QProcess>
 #include <QPushButton>
 #include <QStringList>
 #include <QTextCursor>
 
-#include <memory>
 #include <utility>
 
 namespace
@@ -41,7 +39,7 @@ const ShortcutSpec kRefreshShortcut{
 } // namespace
 
 BackendInfoDialog::BackendInfoDialog(QWidget *parent, Query query)
-    : QDialog(parent), ui(new Ui::BackendInfoDialog), m_query(std::move(query))
+    : QDialog(parent), ui(new Ui::BackendInfoDialog), m_task(nullptr, std::move(query))
 {
     ui->setupUi(this);
     ui->label_status->setTextFormat(Qt::PlainText);
@@ -80,42 +78,8 @@ BackendInfoDialog::BackendInfoDialog(QWidget *parent, Query query)
         ui->plainTextEdit_output->setTextCursor(cursor);
     });
     connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &BackendInfoDialog::reject);
-
-    refreshClicked();
-}
-
-BackendInfoDialog::~BackendInfoDialog()
-{
-    teardownHashcatQuery(m_cancel, m_watcher);
-    delete ui;
-}
-
-void BackendInfoDialog::refreshClicked()
-{
-    const QString configured =
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
-    if (configured.isEmpty()) {
-        showMessage(tr("No hashcat executable is configured. Set one in Settings."));
-        return;
-    }
-    const QString resolved = Executable::resolve(configured);
-    if (resolved.isEmpty()) {
-        showMessage(tr("The configured hashcat executable is not found:\n%1").arg(configured));
-        return;
-    }
-
-    // A second refresh kills the earlier query's process, not just its reply.
-    resetHashcatQuery(m_cancel, m_watcher);
-    m_watcher = std::make_unique<QFutureWatcher<HashcatResult>>(this);
-    m_cancel = std::make_shared<std::atomic_bool>(false);
-
-    ui->plainTextEdit_output->clear();
-    showMessage(tr("Reading backend information…"));
-    setBusy(true);
-
-    connect(m_watcher.get(), &QFutureWatcher<HashcatResult>::finished, this, [this] {
+    connect(&m_task, &HashcatQueryTask::finished, this, [this](const HashcatResult &result) {
         setBusy(false);
-        const HashcatResult result = m_watcher->result();
 
         if (result.cancelled) {
             showMessage(tr("Backend query cancelled."));
@@ -142,28 +106,49 @@ void BackendInfoDialog::refreshClicked()
         showMessage(tr("Backend information reported by hashcat."));
     });
 
+    refreshClicked();
+}
+
+BackendInfoDialog::~BackendInfoDialog()
+{
+    delete ui;
+}
+
+void BackendInfoDialog::refreshClicked()
+{
+    const QString configured =
+        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
+    if (configured.isEmpty()) {
+        showMessage(tr("No hashcat executable is configured. Set one in Settings."));
+        return;
+    }
+    const QString resolved = Executable::resolve(configured);
+    if (resolved.isEmpty()) {
+        showMessage(tr("The configured hashcat executable is not found:\n%1").arg(configured));
+        return;
+    }
+
+    ui->plainTextEdit_output->clear();
+    showMessage(tr("Reading backend information…"));
+    setBusy(true);
+
     // Own session: probes would otherwise collide on hashcat's pidfile.
     QStringList args;
     args << AppConstants::Hashcat::BackendInfo << AppConstants::Hashcat::LogfileDisable
          << QStringLiteral("--session=%1")
                 .arg(HashcatRunner::uniqueSession(AppConstants::Hashcat::BackendInfoSessionPrefix));
-    m_watcher->setFuture(
-        m_query(resolved, args, AppConstants::Hashcat::BackendInfoTimeoutMs, m_cancel));
+    m_task.start(resolved, args, AppConstants::Hashcat::BackendInfoTimeoutMs);
 }
 
 void BackendInfoDialog::reject()
 {
-    if (m_cancel) {
-        m_cancel->store(true);
-    }
+    m_task.cancel();
     QDialog::reject();
 }
 
 void BackendInfoDialog::stopClicked()
 {
-    if (m_cancel) {
-        m_cancel->store(true);
-    }
+    m_task.cancel();
     // The finished handler re-enables Refresh once the runner has killed and
     // reaped the process. Re-enabling now would let a second query hit
     // hashcat's single-instance pid lock while this one is still alive.

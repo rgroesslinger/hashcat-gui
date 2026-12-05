@@ -15,7 +15,6 @@
 
 #include <QDialogButtonBox>
 #include <QFileDialog>
-#include <QFutureWatcher>
 #include <QHeaderView>
 #include <QKeyEvent>
 #include <QProcess>
@@ -24,8 +23,6 @@
 #include <QTimer>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
-
-#include <memory>
 #include <utility>
 
 namespace
@@ -74,7 +71,7 @@ HashInputLineEdit::HashInputLineEdit(QWidget *parent) : QLineEdit(parent)
 }
 
 IdentifyDialog::IdentifyDialog(QWidget *parent, Query query)
-    : QDialog(parent), ui(new Ui::IdentifyDialog), m_query(std::move(query)),
+    : QDialog(parent), ui(new Ui::IdentifyDialog), m_task(nullptr, std::move(query)),
       m_progressTimer(new QTimer(this))
 {
     ui->setupUi(this);
@@ -128,11 +125,39 @@ IdentifyDialog::IdentifyDialog(QWidget *parent, Query query)
             },
             Qt::QueuedConnection);
     });
+    connect(&m_task, &HashcatQueryTask::finished, this, [this](const HashcatResult &result) {
+        setBusy(false);
+
+        if (result.cancelled) {
+            showMessage(tr("Identification cancelled."));
+            return;
+        }
+        if (result.timedOut) {
+            showMessage(tr("hashcat timed out while identifying the hash."));
+            return;
+        }
+        if (result.truncated) {
+            showMessage(tr("hashcat returned more output than expected."));
+            return;
+        }
+
+        // "No match" goes to stderr with exit 255; parse both streams.
+        const QString reply = result.standardOutput + QStringLiteral("\n") + result.standardError;
+        const HashcatInfoParser::IdentifyResult parsed = HashcatInfoParser::parseIdentify(reply);
+        if (parsed.status == HashcatInfoParser::IdentifyResult::Status::Matched) {
+            showResults(parsed.matches);
+            return;
+        }
+        if (parsed.status == HashcatInfoParser::IdentifyResult::Status::NoMatch) {
+            showMessage(tr("No hash modes match this structure."));
+            return;
+        }
+        showMessage(queryErrorMessage(result.standardError));
+    });
 }
 
 IdentifyDialog::~IdentifyDialog()
 {
-    teardownHashcatQuery(m_cancel, m_watcher);
     delete ui;
 }
 
@@ -229,49 +254,13 @@ void IdentifyDialog::identifyClicked()
     }
     args << input;
 
-    resetHashcatQuery(m_cancel, m_watcher);
-    m_watcher = std::make_unique<QFutureWatcher<HashcatResult>>(this);
-    m_cancel = std::make_shared<std::atomic_bool>(false);
-
     m_hasResults = false;
     ui->treeWidget_results->clear();
     m_applyButton->setEnabled(false);
     showMessage(tr("Identifying hash…"));
     setBusy(true);
 
-    connect(m_watcher.get(), &QFutureWatcher<HashcatResult>::finished, this, [this] {
-        setBusy(false);
-        const HashcatResult result = m_watcher->result();
-
-        if (result.cancelled) {
-            showMessage(tr("Identification cancelled."));
-            return;
-        }
-        if (result.timedOut) {
-            showMessage(tr("hashcat timed out while identifying the hash."));
-            return;
-        }
-        if (result.truncated) {
-            showMessage(tr("hashcat returned more output than expected."));
-            return;
-        }
-
-        // "No match" goes to stderr with exit 255; parse both streams.
-        const QString reply = result.standardOutput + QStringLiteral("\n") + result.standardError;
-        const HashcatInfoParser::IdentifyResult parsed = HashcatInfoParser::parseIdentify(reply);
-        if (parsed.status == HashcatInfoParser::IdentifyResult::Status::Matched) {
-            showResults(parsed.matches);
-            return;
-        }
-        if (parsed.status == HashcatInfoParser::IdentifyResult::Status::NoMatch) {
-            showMessage(tr("No hash modes match this structure."));
-            return;
-        }
-        showMessage(queryErrorMessage(result.standardError));
-    });
-
-    m_watcher->setFuture(
-        m_query(resolved, args, AppConstants::Hashcat::IdentifyTimeoutMs, m_cancel));
+    m_task.start(resolved, args, AppConstants::Hashcat::IdentifyTimeoutMs);
 }
 
 void IdentifyDialog::showResults(const QList<HashcatInfoParser::IdentifiedHashMode> &matches)
@@ -402,9 +391,7 @@ void IdentifyDialog::updateApplyButton()
 
 void IdentifyDialog::cancelQuery()
 {
-    if (m_cancel) {
-        m_cancel->store(true);
-    }
+    m_task.cancel();
 }
 
 bool IdentifyDialog::inputChanged() const
