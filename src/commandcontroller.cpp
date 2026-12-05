@@ -8,7 +8,6 @@
 #include "appconstants.h"
 #include "commandbuilder.h"
 #include "commandpreview.h"
-#include "executable.h"
 #include "hashinput.h"
 #include "optioncollector.h"
 #include "settingsmanager.h"
@@ -33,8 +32,8 @@ CommandPreview::Dialect previewDialect(const QString &terminal)
 } // namespace
 
 CommandController::CommandController(Ui::MainWindow &ui, const StateWidgetLists &widgets,
-                                     QObject *parent)
-    : QObject(parent), m_ui(ui), m_widgets(widgets)
+                                     QObject *parent, HashcatEnvironment environment)
+    : QObject(parent), m_ui(ui), m_widgets(widgets), m_environment(std::move(environment))
 {
     m_timer.setSingleShot(true);
     m_timer.setInterval(AppConstants::Hashcat::CommandPreviewDebounceMs);
@@ -87,6 +86,11 @@ void CommandController::scheduleRebuild()
     m_timer.start();
 }
 
+void CommandController::setEnvironment(const HashcatEnvironment &environment)
+{
+    m_environment = environment;
+}
+
 void CommandController::rebuild()
 {
     m_timer.stop();
@@ -106,11 +110,10 @@ void CommandController::rebuild()
 
 QString CommandController::previewText() const
 {
-    auto &settings = SettingsManager::instance();
-    const QString hashcatPath = settings.getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
+    const QString hashcatPath = m_environment.configuredPath();
     const QString binary = hashcatPath.isEmpty() ? QString() : QFileInfo(hashcatPath).fileName();
-    const CommandPreview::Dialect dialect =
-        previewDialect(settings.getKey<QString>(AppConstants::SettingsKeys::Terminal));
+    const CommandPreview::Dialect dialect = previewDialect(
+        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::Terminal));
     return CommandPreview::format(binary, arguments(), dialect);
 }
 
@@ -121,10 +124,9 @@ HashcatOptions CommandController::collectOptions() const
         SettingsManager::instance().getKey<bool>(AppConstants::SettingsKeys::UseShortParameters));
     // <hash> follows the same rule as the hash-input consumers: only an
     // existing file is a path; everything else is a literal hash.
-    const QString hashcatPath = Executable::resolve(
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath));
     options.hashInputIsLiteral =
-        HashInput::resolve(options.hashFile, hashcatPath).kind == HashInput::Kind::Literal;
+        HashInput::resolve(options.hashFile, m_environment.resolvedPath()).kind
+        == HashInput::Kind::Literal;
     return options;
 }
 

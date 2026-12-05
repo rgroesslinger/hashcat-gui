@@ -13,7 +13,6 @@
 #include "commandcontroller.h"
 #include "examples.h"
 #include "examplesession.h"
-#include "executable.h"
 #include "hashinput.h"
 #include "hashtypecontroller.h"
 #include "identifydialog.h"
@@ -157,8 +156,10 @@ MainWindow::MainWindow(QWidget *parent)
     m_potfileCheck = std::make_unique<PotfileCheck>(this);
 
     configureWidgets();
-    m_commandController = std::make_unique<CommandController>(*ui, m_stateWidgets, this);
-    m_hashTypeController = std::make_unique<HashTypeController>(*ui, *m_commandController, this);
+    m_commandController =
+        std::make_unique<CommandController>(*ui, m_stateWidgets, this, m_hashcatEnvironment);
+    m_hashTypeController =
+        std::make_unique<HashTypeController>(*ui, *m_commandController, this, m_hashcatEnvironment);
     m_sessionController = std::make_unique<SessionController>(
         *ui, m_stateWidgets, *m_commandController, *m_hashTypeController, this);
     connect(m_hashTypeController.get(), &HashTypeController::busyChanged, this,
@@ -614,8 +615,7 @@ void MainWindow::configureWidgets()
 
 void MainWindow::updatePathMonitorBasePaths()
 {
-    const QString hashcatPath = Executable::resolve(
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath));
+    const QString hashcatPath = m_hashcatEnvironment.resolvedPath();
     m_wordlistList->setHashcatPath(hashcatPath);
     m_pcfgRulesetList->setHashcatPath(hashcatPath);
     m_tableList->setHashcatPath(hashcatPath);
@@ -1207,6 +1207,7 @@ void MainWindow::backendInfoTriggered()
 bool MainWindow::preparePotfileQuery(const QString &title, PotfileQueryInput &input,
                                      QString &modeName, QString &hashcatPath)
 {
+    refreshHashcatEnvironment();
     const QString entered = ui->lineEdit_hashfile->text().trimmed();
     if (entered.isEmpty()) {
         showPlainMessage(this, QMessageBox::Information, title,
@@ -1214,14 +1215,13 @@ bool MainWindow::preparePotfileQuery(const QString &title, PotfileQueryInput &in
         return false;
     }
 
-    const QString configured =
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
+    const QString configured = m_hashcatEnvironment.configuredPath();
     if (configured.isEmpty()) {
         showPlainMessage(this, QMessageBox::Information, title,
                          tr("No hashcat executable is configured. Set one in Settings."));
         return false;
     }
-    hashcatPath = Executable::resolve(configured);
+    hashcatPath = m_hashcatEnvironment.resolvedPath();
     if (hashcatPath.isEmpty()) {
         showPlainMessage(this, QMessageBox::Warning, title,
                          tr("The configured hashcat executable is not found:\n%1").arg(configured));
@@ -1468,9 +1468,16 @@ void MainWindow::initAttackModes()
 // be usable now - and rebuild the preview, which carries the binary name and
 // the short/long parameter choice. The comparison uses the resolved program,
 // the one the loader records.
+void MainWindow::refreshHashcatEnvironment()
+{
+    m_hashcatEnvironment.reloadFromSettings();
+    m_commandController->setEnvironment(m_hashcatEnvironment);
+}
+
 void MainWindow::refreshAfterSettingsChange()
 {
     // The refresh after the settings were saved or imported: ...
+    refreshHashcatEnvironment();
     if (m_hashTypeController->shouldReload()) {
         m_hashTypeController->reload(fileMenuLabel(), settingsMenuLabel());
     }
@@ -1616,9 +1623,7 @@ void MainWindow::hashFileTextChanged(const QString &text)
 
     // Suggest "<hash file>.out" only for an existing file; the suggestion
     // follows the hash name until the user takes the field over.
-    const QString hashcatPath = Executable::resolve(
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath));
-    const HashInput input = HashInput::resolve(text, hashcatPath);
+    const HashInput input = HashInput::resolve(text, m_hashcatEnvironment.resolvedPath());
     const QString suggestion = input.kind == HashInput::Kind::File
                                    ? input.text + AppConstants::Defaults::OutfileSuffix
                                    : QString();
@@ -1654,10 +1659,10 @@ void MainWindow::copyPowerShellScript()
     if (refuseWhileHashTypesLoad(tr("Copy as PowerShell Script"))) {
         return;
     }
+    refreshHashcatEnvironment();
     m_hashTypeController->commitEditor();
-    auto &settings = SettingsManager::instance();
-    const QString hashcatPath = settings.getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
-    const QString resolved = Executable::resolve(hashcatPath);
+    const QString hashcatPath = m_hashcatEnvironment.configuredPath();
+    const QString resolved = m_hashcatEnvironment.resolvedPath();
 
     if (resolved.isEmpty()) {
         // The path is user supplied, so the message is plain text: a '<' in
@@ -1689,6 +1694,7 @@ void MainWindow::startClicked()
     if (refuseWhileHashTypesLoad(tr("Start"))) {
         return;
     }
+    refreshHashcatEnvironment();
     // A typed mode is a selection even when the field never lost focus.
     m_hashTypeController->commitEditor();
     // Everything the validation reads is collected here, on the GUI thread;
@@ -1699,8 +1705,8 @@ void MainWindow::startClicked()
     context.options = m_commandController->collectOptions();
 
     auto &settings = SettingsManager::instance();
-    context.hashcatPath = settings.getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
-    context.resolvedHashcatPath = Executable::resolve(context.hashcatPath);
+    context.hashcatPath = m_hashcatEnvironment.configuredPath();
+    context.resolvedHashcatPath = m_hashcatEnvironment.resolvedPath();
     context.configuredTerminal = settings.getKey<QString>(AppConstants::SettingsKeys::Terminal);
     const QMap<QString, QString> terminals = TerminalCatalog::availableTerminals();
     context.availableTerminals = terminals.keys();

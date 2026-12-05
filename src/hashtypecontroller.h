@@ -6,6 +6,7 @@
 #ifndef HASHTYPECONTROLLER_H
 #define HASHTYPECONTROLLER_H
 
+#include "hashcatenvironment.h"
 #include "hashtypeloader.h"
 
 #include <QJsonObject>
@@ -29,7 +30,8 @@ class HashTypeController : public QObject
     Q_OBJECT
 
 public:
-    HashTypeController(Ui::MainWindow &ui, CommandController &command, QObject *parent = nullptr);
+    HashTypeController(Ui::MainWindow &ui, CommandController &command, QObject *parent = nullptr,
+                       HashcatEnvironment environment = HashcatEnvironment::fromSettings());
 
     void reload(const QString &fileMenuLabel, const QString &settingsMenuLabel);
     [[nodiscard]] bool shouldReload() const;
@@ -63,6 +65,7 @@ private:
 
     Ui::MainWindow &m_ui;
     CommandController &m_command;
+    HashcatEnvironment m_environment;
     HashTypeLoader m_loader;
     QString m_baseToolTip;
     QString m_path;

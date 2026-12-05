@@ -95,6 +95,10 @@ void PathMonitor::setHashcatPath(const QString &hashcatPath)
 
 bool PathMonitor::isUsable(const QString &path) const
 {
+    // A bundled ruleset is a name hashcat resolves; do not stat the CWD.
+    if (m_kind == Kind::Pcfg && isBundledName(path)) {
+        return true;
+    }
     const QFileInfo info(resolvePath(path));
 
     switch (m_kind) {

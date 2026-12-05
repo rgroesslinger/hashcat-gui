@@ -5,12 +5,8 @@
 
 #include "potfileresultsdialog.h"
 
-#include "appconstants.h"
-#include "executable.h"
 #include "potfileexportui.h"
-#include "potfilequery.h"
 #include "potfilestatisticsdialog.h"
-#include "settingsmanager.h"
 #include "textutils.h"
 #include "ui_potfileresultsdialog.h"
 
@@ -102,10 +98,8 @@ void PotfileResultsDialog::exportClicked()
         return;
     }
     const QList<PotfileExporter::Row> rows = resultRows();
-    const QString configured =
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
-    QStringList protectedPaths =
-        PotfileQuery::defaultPotfileCandidates(Executable::resolve(configured));
+    m_environment.reloadFromSettings();
+    QStringList protectedPaths = m_environment.defaultPotfileCandidates();
     if (!m_potfilePath.isEmpty()) {
         protectedPaths << m_potfilePath;
     }

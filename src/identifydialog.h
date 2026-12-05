@@ -6,6 +6,7 @@
 #ifndef IDENTIFYDIALOG_H
 #define IDENTIFYDIALOG_H
 
+#include "hashcatenvironment.h"
 #include "hashcatinfoparser.h"
 #include "hashcatparseoptions.h"
 #include "hashcatquerytask.h"
@@ -94,6 +95,7 @@ private:
     [[nodiscard]] static QString queryErrorMessage(const QString &standardError);
 
     Ui::IdentifyDialog *ui;
+    HashcatEnvironment m_environment = HashcatEnvironment::fromSettings();
     HashcatQueryTask m_task;
     ApplyHandler m_applyHandler;
     HashcatParseOptions m_parseOptions;

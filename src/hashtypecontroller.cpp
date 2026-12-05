@@ -7,18 +7,18 @@
 
 #include "appconstants.h"
 #include "commandcontroller.h"
-#include "executable.h"
-#include "settingsmanager.h"
 #include "ui_mainwindow.h"
 
 #include <QComboBox>
 #include <QLineEdit>
 #include <QMap>
 
+#include <utility>
+
 HashTypeController::HashTypeController(Ui::MainWindow &ui, CommandController &command,
-                                       QObject *parent)
-    : QObject(parent), m_ui(ui), m_command(command), m_loader(this),
-      m_baseToolTip(ui.comboBox_hash_type->toolTip())
+                                       QObject *parent, HashcatEnvironment environment)
+    : QObject(parent), m_ui(ui), m_command(command), m_environment(std::move(environment)),
+      m_loader(this), m_baseToolTip(ui.comboBox_hash_type->toolTip())
 {
     connect(&m_loader, &HashTypeLoader::loadingChanged, this, [this](bool loading) {
         m_ui.comboBox_hash_type->setEnabled(!loading);
@@ -94,25 +94,24 @@ HashTypeController::HashTypeController(Ui::MainWindow &ui, CommandController &co
 
 void HashTypeController::reload(const QString &fileMenuLabel, const QString &settingsMenuLabel)
 {
-    const QString hashcatPath =
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
-    const QString resolved = Executable::resolve(hashcatPath);
+    m_environment.reloadFromSettings();
+    const QString resolved = m_environment.resolvedPath();
     if (resolved.isEmpty()) {
         reset();
         m_ui.comboBox_hash_type->setToolTip(
-            hashcatPath.isEmpty()
+            m_environment.configuredPath().isEmpty()
                 ? tr("Set the hashcat path under %1 → %2 to load the available hash types.")
                       .arg(fileMenuLabel, settingsMenuLabel)
-                : tr("The configured hashcat executable is not found: %1").arg(hashcatPath));
+                : tr("The configured hashcat executable is not found: %1")
+                      .arg(m_environment.configuredPath()));
     }
     m_loader.reload(resolved);
 }
 
 bool HashTypeController::shouldReload() const
 {
-    const QString hashcatPath =
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
-    return Executable::resolve(hashcatPath) != m_loader.queriedPath() || m_needsRetry
+    const HashcatEnvironment current = HashcatEnvironment::fromSettings();
+    return current.resolvedPath() != m_loader.queriedPath() || m_needsRetry
            || (m_path.isEmpty() && !m_loader.isLoading());
 }
 

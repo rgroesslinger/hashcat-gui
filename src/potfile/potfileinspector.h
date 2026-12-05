@@ -6,6 +6,7 @@
 #ifndef POTFILEINSPECTOR_H
 #define POTFILEINSPECTOR_H
 
+#include "hashcatenvironment.h"
 #include "potfileexporter.h"
 #include "potfileparser.h"
 
@@ -67,10 +68,10 @@ private:
     [[nodiscard]] QList<PotfileExporter::Row> resultRows() const;
     [[nodiscard]] QStringList protectedExportPaths() const;
     [[nodiscard]] QString suggestedPotfilePath() const;
-    [[nodiscard]] QString resolvedHashcatPath() const;
     [[nodiscard]] QString absolutePath(const QString &path) const;
 
     Ui::PotfileInspectorDialog *ui;
+    HashcatEnvironment m_environment = HashcatEnvironment::fromSettings();
     QPushButton *m_exportButton = nullptr;
     QPushButton *m_statisticsButton = nullptr;
     std::unique_ptr<QFutureWatcher<PotfileParser::Result>> m_watcher;

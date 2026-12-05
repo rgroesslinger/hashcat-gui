@@ -6,11 +6,8 @@
 #include "potfileinspector.h"
 
 #include "appconstants.h"
-#include "executable.h"
 #include "potfileexportui.h"
-#include "potfilequery.h"
 #include "potfilestatisticsdialog.h"
-#include "settingsmanager.h"
 #include "shortcutregistry.h"
 #include "textutils.h"
 #include "ui_potfileinspector.h"
@@ -116,6 +113,7 @@ PotfileInspectorDialog::~PotfileInspectorDialog()
 
 void PotfileInspectorDialog::setPotfilePath(const QString &path)
 {
+    m_environment.reloadFromSettings();
     const QString trimmed = path.trimmed();
     if (!trimmed.isEmpty()) {
         m_heuristic = false;
@@ -198,7 +196,7 @@ QList<PotfileExporter::Row> PotfileInspectorDialog::resultRows() const
 
 QStringList PotfileInspectorDialog::protectedExportPaths() const
 {
-    QStringList paths = PotfileQuery::defaultPotfileCandidates(resolvedHashcatPath());
+    QStringList paths = m_environment.defaultPotfileCandidates();
     if (!m_loadedPath.isEmpty()) {
         paths << m_loadedPath;
     }
@@ -360,7 +358,7 @@ void PotfileInspectorDialog::updateHeuristicLabel()
     }
 
     int existing = 0;
-    const QStringList candidates = PotfileQuery::defaultPotfileCandidates(resolvedHashcatPath());
+    const QStringList candidates = m_environment.defaultPotfileCandidates();
     for (const QString &candidate : candidates) {
         if (QFileInfo::exists(candidate)) {
             ++existing;
@@ -440,7 +438,7 @@ void PotfileInspectorDialog::updateButtons()
 
 QString PotfileInspectorDialog::suggestedPotfilePath() const
 {
-    const QStringList candidates = PotfileQuery::defaultPotfileCandidates(resolvedHashcatPath());
+    const QStringList candidates = m_environment.defaultPotfileCandidates();
     for (const QString &candidate : candidates) {
         if (QFileInfo::exists(candidate)) {
             return candidate;
@@ -449,18 +447,10 @@ QString PotfileInspectorDialog::suggestedPotfilePath() const
     return {};
 }
 
-QString PotfileInspectorDialog::resolvedHashcatPath() const
-{
-    const QString configured =
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
-    return Executable::resolve(configured);
-}
-
 QString PotfileInspectorDialog::absolutePath(const QString &enteredPath) const
 {
-    const QString hashcatPath = resolvedHashcatPath();
-    if (!hashcatPath.isEmpty()) {
-        return PotfileQuery::resolvePath(enteredPath, hashcatPath);
+    if (!m_environment.resolvedPath().isEmpty()) {
+        return m_environment.resolveDataPath(enteredPath);
     }
     return QFileInfo(enteredPath).absoluteFilePath();
 }

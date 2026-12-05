@@ -6,6 +6,7 @@
 #ifndef BACKENDINFODIALOG_H
 #define BACKENDINFODIALOG_H
 
+#include "hashcatenvironment.h"
 #include "hashcatquerytask.h"
 #include "hashcatrunner.h"
 
@@ -47,6 +48,7 @@ private:
     void showMessage(const QString &message);
 
     Ui::BackendInfoDialog *ui;
+    HashcatEnvironment m_environment = HashcatEnvironment::fromSettings();
     HashcatQueryTask m_task;
     QPushButton *m_refreshButton = nullptr;
     QPushButton *m_stopButton = nullptr;

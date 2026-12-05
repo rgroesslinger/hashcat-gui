@@ -68,6 +68,8 @@ set(HASHCAT_GUI_SOURCES
     src/examplesession.h
     src/examplesession.cpp
     src/executable.h
+    src/hashcatenvironment.h
+    src/hashcatenvironment.cpp
     src/hashcatinfoparser.h
     src/hashcatinfoparser.cpp
     src/hashcatoptions.h
@@ -248,6 +250,7 @@ set(HASHCAT_GUI_TESTS
     tst_controllers
     tst_examplesession
     tst_executable
+    tst_hashcatenvironment
     tst_hashcatinfoparser
     tst_hashcatquerytask
     tst_hashcatrunner

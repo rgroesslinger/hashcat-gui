@@ -6,6 +6,7 @@
 #ifndef POTFILERESULTSDIALOG_H
 #define POTFILERESULTSDIALOG_H
 
+#include "hashcatenvironment.h"
 #include "potfilecheck.h"
 #include "potfileexporter.h"
 
@@ -52,6 +53,7 @@ private:
     [[nodiscard]] QList<PotfileExporter::Row> resultRows() const;
 
     Ui::PotfileResultsDialog *ui;
+    HashcatEnvironment m_environment = HashcatEnvironment::fromSettings();
     QPushButton *m_exportButton = nullptr;
     QPushButton *m_statisticsButton = nullptr;
     PotfileCheckResult m_result;

@@ -6,7 +6,7 @@
 #include "aboutdialog.h"
 
 #include "appconstants.h"
-#include "executable.h"
+#include "hashcatenvironment.h"
 #include "settingsmanager.h"
 #include "ui_aboutdialog.h"
 #include "updatechecker.h"
@@ -235,9 +235,9 @@ void AboutDialog::updateLicense()
 
 void AboutDialog::updateVersionLabel()
 {
-    auto &settings = SettingsManager::instance();
-    const QString path = settings.getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
-    const QString resolved = Executable::resolve(path);
+    const HashcatEnvironment environment = HashcatEnvironment::fromSettings();
+    const QString path = environment.configuredPath();
+    const QString resolved = environment.resolvedPath();
 
     if (path.isEmpty()) {
         // No hashcat is configured, so there is no version to show. The

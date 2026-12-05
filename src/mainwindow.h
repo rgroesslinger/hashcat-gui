@@ -7,6 +7,7 @@
 #define MAINWINDOW_H
 
 #include "attackmodeview.h"
+#include "hashcatenvironment.h"
 #include "hashcatoptions.h"
 #include "hashcatrunner.h"
 #include "launchvalidator.h"
@@ -115,6 +116,7 @@ private:
     friend struct MainWindowTestAccess;
 
     Ui::MainWindow *ui;
+    HashcatEnvironment m_hashcatEnvironment = HashcatEnvironment::fromSettings();
 
     // The command preview and option collection, owned before delete ui.
     std::unique_ptr<CommandController> m_commandController;
@@ -152,6 +154,7 @@ private:
     // The constructor's halves: widget setup and the four connection groups.
     void configureWidgets();
     void initStateWidgets();
+    void refreshHashcatEnvironment();
     void connectCommandSignals();
     void connectActionSignals();
     void connectListSignals();

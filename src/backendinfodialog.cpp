@@ -6,9 +6,7 @@
 #include "backendinfodialog.h"
 
 #include "appconstants.h"
-#include "executable.h"
 #include "hashcatrunner.h"
-#include "settingsmanager.h"
 #include "shortcutregistry.h"
 #include "ui_backendinfodialog.h"
 
@@ -116,13 +114,13 @@ BackendInfoDialog::~BackendInfoDialog()
 
 void BackendInfoDialog::refreshClicked()
 {
-    const QString configured =
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
+    m_environment.reloadFromSettings();
+    const QString configured = m_environment.configuredPath();
     if (configured.isEmpty()) {
         showMessage(tr("No hashcat executable is configured. Set one in Settings."));
         return;
     }
-    const QString resolved = Executable::resolve(configured);
+    const QString resolved = m_environment.resolvedPath();
     if (resolved.isEmpty()) {
         showMessage(tr("The configured hashcat executable is not found:\n%1").arg(configured));
         return;

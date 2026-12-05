@@ -7,7 +7,7 @@
 
 #include "appconstants.h"
 #include "appearance.h"
-#include "executable.h"
+#include "hashcatenvironment.h"
 #include "settingsmanager.h"
 #include "statefile.h"
 #include "terminalcatalog.h"
@@ -433,7 +433,7 @@ QString SettingsDialog::applyValue(const QString &key, const QJsonValue &value, 
         // applied - the user reviews the dialog before saving - and named, so
         // that the missing file is not a surprise later.
         if (source == ValueSource::Imported && !path.isEmpty()
-            && Executable::resolve(path).isEmpty()) {
+            && HashcatEnvironment(path).resolvedPath().isEmpty()) {
             return tr("The hashcat path “%1” was not found on this computer.").arg(path);
         }
         return {};
@@ -524,7 +524,8 @@ void SettingsDialog::updateStatusLabels()
 void SettingsDialog::updateHashcatStatus()
 {
     const QString path = ui->lineEdit_hc_path->text();
-    const QString resolved = Executable::resolve(path);
+    const HashcatEnvironment environment(path);
+    const QString resolved = environment.resolvedPath();
     const bool executable = !resolved.isEmpty();
 
     // A path that is still being typed, or one that cannot resolve, has no

@@ -6,11 +6,9 @@
 #include "identifydialog.h"
 
 #include "appconstants.h"
-#include "executable.h"
 #include "hashcatinfoparser.h"
 #include "hashcatrunner.h"
 #include "potfilequery.h"
-#include "settingsmanager.h"
 #include "ui_identifydialog.h"
 
 #include <QDialogButtonBox>
@@ -211,19 +209,19 @@ void IdentifyDialog::browseClicked()
 
 void IdentifyDialog::identifyClicked()
 {
+    m_environment.reloadFromSettings();
     const QString entered = ui->lineEdit_input->text().trimmed();
     if (entered.isEmpty()) {
         showMessage(tr("Enter a hash or select a hash file first."));
         return;
     }
 
-    const QString configured =
-        SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::HashcatPath);
+    const QString configured = m_environment.configuredPath();
     if (configured.isEmpty()) {
         showMessage(tr("No hashcat executable is configured. Set one in Settings."));
         return;
     }
-    const QString resolved = Executable::resolve(configured);
+    const QString resolved = m_environment.resolvedPath();
     if (resolved.isEmpty()) {
         showMessage(tr("The configured hashcat executable is not found:\n%1").arg(configured));
         return;

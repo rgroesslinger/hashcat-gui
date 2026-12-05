@@ -6,6 +6,7 @@
 #ifndef COMMANDCONTROLLER_H
 #define COMMANDCONTROLLER_H
 
+#include "hashcatenvironment.h"
 #include "hashcatoptions.h"
 #include "statewidgets.h"
 
@@ -27,8 +28,10 @@ class CommandController : public QObject
 
 public:
     CommandController(Ui::MainWindow &ui, const StateWidgetLists &widgets,
-                      QObject *parent = nullptr);
+                      QObject *parent = nullptr,
+                      HashcatEnvironment environment = HashcatEnvironment::fromSettings());
 
+    void setEnvironment(const HashcatEnvironment &environment);
     [[nodiscard]] HashcatOptions collectOptions() const;
     [[nodiscard]] QStringList arguments() const;
     [[nodiscard]] QString previewText() const;
@@ -56,6 +59,7 @@ public slots:
 private:
     Ui::MainWindow &m_ui;
     const StateWidgetLists &m_widgets;
+    HashcatEnvironment m_environment;
     QTimer m_timer;
     int m_silenceDepth = 0;
     int m_rebuildCount = 0;
