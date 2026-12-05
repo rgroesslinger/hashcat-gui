@@ -269,6 +269,7 @@ set(HASHCAT_GUI_TESTS
     tst_potfilestatistics
     tst_potfilestatisticsdialog
     tst_potfiletableview
+    tst_realhashcat
     tst_session
     tst_sessiontransfer
     tst_settingsdialog
@@ -311,6 +312,9 @@ elseif(Qt6Test_FOUND)
         list(APPEND ANALYSIS_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/tests/${test}.cpp)
         list(APPEND ANALYSIS_DEPS ${test}_autogen)
     endforeach()
+
+    # The opt-in real-binary examples need more than the default test timeout.
+    set_tests_properties(tst_realhashcat PROPERTIES TIMEOUT 600)
 
     # The .ui ellipsis check needs the source tree, not the generated headers.
     target_compile_definitions(tst_layout PRIVATE
