@@ -10,10 +10,16 @@
 #include "potfiletesthelpers.h"
 #include "testenvironment.h"
 
+#include <QFile>
+#include <QFileInfo>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QThread>
 #include <QtConcurrent/QtConcurrentRun>
+#ifndef Q_OS_WIN
+#include <sys/stat.h>
+#endif
 
 namespace
 {
@@ -54,6 +60,7 @@ private slots:
     void binaryHashFileShowIsAnOkResult();
     void noHashesLoadedIsMapped();
     void unknownFailureReportsTheCombinedStreams();
+    void diagnosticIsCappedAndRedacted();
     void emptyOutputWithExit255IsMapped();
     void identifyTableBecomesChooseAHashType();
     void leftFailureKeepsTheShowCount();
@@ -70,6 +77,7 @@ private slots:
     void leftCountIgnoresLeadingDiagnostics();
     void leftCountOfDiagnosticsOnlyOutputIsZero();
     void autoDetectIsRefusedBeforeAnyQuery();
+    void fifoPotfileIsRejectedBeforeQuery();
     void cancelStopsTheQuery();
     void destructionCancelsTheToken();
     void startingAgainCancelsThePreviousToken();
@@ -160,6 +168,30 @@ void TestPotfileCheck::unknownFailureReportsTheCombinedStreams()
     QCOMPARE(result.status, PotfileCheckResult::Status::ShowFailed);
     QVERIFY(result.diagnostic.contains(QStringLiteral("Hash parsing error")));
     QVERIFY(result.diagnostic.contains(QStringLiteral("something unexpected")));
+}
+
+void TestPotfileCheck::diagnosticIsCappedAndRedacted()
+{
+    const QString passwordSecret = QStringLiteral("736563726574");
+    const QString usernameSecret = QStringLiteral("616c696365");
+    QString stdout = QStringLiteral("{\"password_hex\": \"%1\", \"username_hex\": \"%2\"}\n")
+                         .arg(passwordSecret, usernameSecret);
+    stdout += QString(20000, QLatin1Char('x'));
+    const HashcatResult failed = failedResult(1, stdout, QStringLiteral("stderr detail"));
+
+    PotfileCheck check(nullptr, queryFrom(failed, normalResult()));
+    QSignalSpy spy(&check, &PotfileCheck::finished);
+
+    check.start(QStringLiteral("hashcat"), input());
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 5000);
+
+    const PotfileCheckResult result = spy.at(0).at(0).value<PotfileCheckResult>();
+    QCOMPARE(result.status, PotfileCheckResult::Status::ShowFailed);
+    QVERIFY(result.diagnostic.contains(QStringLiteral("stderr detail")));
+    QVERIFY(result.diagnostic.contains(QStringLiteral("<redacted>")));
+    QVERIFY(!result.diagnostic.contains(passwordSecret));
+    QVERIFY(!result.diagnostic.contains(usernameSecret));
+    QVERIFY(result.diagnostic.size() <= AppConstants::Hashcat::PotfileDiagnosticLimitChars + 1);
 }
 
 void TestPotfileCheck::emptyOutputWithExit255IsMapped()
@@ -506,6 +538,36 @@ void TestPotfileCheck::anEmptyInputStartsNoQuery()
     QCOMPARE(result.status, PotfileCheckResult::Status::ShowFailed);
     QVERIFY(result.diagnostic.contains(QStringLiteral("Enter a hash")));
     QVERIFY(args.isEmpty());
+}
+
+void TestPotfileCheck::fifoPotfileIsRejectedBeforeQuery()
+{
+#ifdef Q_OS_WIN
+    QSKIP("FIFOs are not available on this platform");
+#else
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("fifo.potfile"));
+    QCOMPARE(::mkfifo(QFile::encodeName(path).constData(), 0600), 0);
+
+    int calls = 0;
+    PotfileCheck check(nullptr, [&calls](const QString &, const QStringList &, int,
+                                         const HashcatRunner::CancelToken &) {
+        ++calls;
+        return QtConcurrent::run([] { return HashcatResult{}; });
+    });
+    QSignalSpy spy(&check, &PotfileCheck::finished);
+
+    PotfileQueryInput value = input();
+    value.potfilePath = path;
+    check.start(QStringLiteral("hashcat"), value);
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 5000);
+
+    const PotfileCheckResult result = spy.at(0).at(0).value<PotfileCheckResult>();
+    QCOMPARE(calls, 0);
+    QCOMPARE(result.status, PotfileCheckResult::Status::ShowFailed);
+    QVERIFY(result.diagnostic.contains(QStringLiteral("regular file")));
+#endif
 }
 
 int main(int argc, char *argv[])

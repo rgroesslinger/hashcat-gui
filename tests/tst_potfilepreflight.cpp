@@ -441,7 +441,10 @@ void TestPotfilePreflight::unknownFailureShowsTheCombinedDiagnostic()
 
     const CapturedUi captured = triggerAndCapture(window, false);
     QVERIFY(!captured.sawResultsDialog);
-    QVERIFY(captured.message.contains(QStringLiteral("Hash parsing error")));
+    // The summary takes the first line of the preferred stream; both remain
+    // in the details.
+    QVERIFY(captured.message.contains(QStringLiteral("something unexpected")));
+    QVERIFY(captured.detailedMessage.contains(QStringLiteral("Hash parsing error")));
     QVERIFY(captured.detailedMessage.contains(QStringLiteral("something unexpected")));
     QVERIFY(captured.plainTextMessage);
 }

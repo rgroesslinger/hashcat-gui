@@ -35,6 +35,9 @@
 #include <QTest>
 #include <QTimer>
 #include <QTreeWidget>
+#ifndef Q_OS_WIN
+#include <sys/stat.h>
+#endif
 
 using TestEnvironment::appendFile;
 using TestEnvironment::writeFile;
@@ -129,6 +132,7 @@ private slots:
     void revealedCopyIsTabSeparated();
     void copyIsDisabledWhileMasked();
     void wrongPathIsReportedWithoutCreatingAFile();
+    void fifoPathIsRejectedWithoutOpeningIt();
     void heuristicPathIsLabelled();
     void heuristicSurvivesFocusLossAndReloadAndDisappearsOnEdit();
     void focusLossDoesNotLoad();
@@ -309,6 +313,27 @@ void TestPotfileInspector::wrongPathIsReportedWithoutCreatingAFile()
         label(dialog, QStringLiteral("label_status"))->text().contains(QStringLiteral("not found")),
         5000);
     QVERIFY(!QFile::exists(path));
+}
+
+void TestPotfileInspector::fifoPathIsRejectedWithoutOpeningIt()
+{
+#ifdef Q_OS_WIN
+    QSKIP("FIFOs are not available on this platform");
+#else
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("fifo.potfile"));
+    QCOMPARE(::mkfifo(QFile::encodeName(path).constData(), 0600), 0);
+
+    PotfileInspectorDialog dialog;
+    dialog.setPotfilePath(path);
+
+    QTRY_VERIFY_WITH_TIMEOUT(label(dialog, QStringLiteral("label_status"))
+                                 ->text()
+                                 .contains(QStringLiteral("regular file")),
+                             5000);
+    QCOMPARE(tree(dialog)->topLevelItemCount(), 0);
+#endif
 }
 
 void TestPotfileInspector::heuristicPathIsLabelled()

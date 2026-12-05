@@ -262,11 +262,20 @@ void PotfileInspectorDialog::loadPath(bool preserveViewState)
     }
 
     ui->lineEdit_potfile->setText(absolute);
-    if (!QFileInfo::exists(absolute)) {
+    const QFileInfo fileInfo(absolute);
+    if (!fileInfo.exists()) {
         m_loadedPath.clear();
         m_loading = false;
         ui->table_view->clearRows(m_preserveViewState);
         ui->label_status->setText(tr("Potfile not found: %1").arg(absolute));
+        updateButtons();
+        return;
+    }
+    if (!fileInfo.isFile()) {
+        m_loadedPath.clear();
+        m_loading = false;
+        ui->table_view->clearRows(m_preserveViewState);
+        ui->label_status->setText(tr("Not a regular file: %1").arg(absolute));
         updateButtons();
         return;
     }

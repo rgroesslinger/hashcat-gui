@@ -7,7 +7,9 @@
 
 #include "appconstants.h"
 
+#include <QFileInfo>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QStringList>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -85,6 +87,19 @@ void PotfileCheck::start(const QString &hashcatPath, const PotfileQueryInput &in
         m_result.diagnostic = missingHashTypeMessage();
         finish();
         return;
+    }
+
+    // A missing potfile is legal: hashcat creates it. An existing FIFO or
+    // device would block the query instead.
+    if (!m_input.potfilePath.trimmed().isEmpty()) {
+        const QFileInfo potfile(PotfileQuery::resolvePath(m_input.potfilePath, m_hashcatPath));
+        if (potfile.exists() && !potfile.isFile()) {
+            m_result.status = PotfileCheckResult::Status::ShowFailed;
+            m_result.diagnostic =
+                tr("The potfile path is not a regular file:\n%1").arg(m_input.potfilePath);
+            finish();
+            return;
+        }
     }
 
     startShow();
@@ -202,7 +217,7 @@ void PotfileCheck::startLeft()
         if (result.timedOut || result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
             m_result.status = PotfileCheckResult::Status::LeftUnknown;
             m_result.left = -1;
-            m_result.diagnostic = combinedOutput(result);
+            m_result.diagnostic = diagnosticText(result);
             finish();
             return;
         }
@@ -248,7 +263,7 @@ void PotfileCheck::failShow(const HashcatResult &result)
         m_result.diagnostic = tr("hashcat could not parse the input for the selected hash type. "
                                  "Check the hash and the hash type.");
     } else {
-        m_result.diagnostic = text;
+        m_result.diagnostic = diagnosticText(result);
     }
     finish();
 }
@@ -257,6 +272,32 @@ QString PotfileCheck::combinedOutput(const HashcatResult &result) const
 {
     const QString text = result.standardOutput + QStringLiteral("\n") + result.standardError;
     return text.trimmed().isEmpty() ? tr("hashcat could not query the potfile.") : text;
+}
+
+QString PotfileCheck::diagnosticText(const HashcatResult &result)
+{
+    QStringList parts;
+    if (!result.standardError.trimmed().isEmpty()) {
+        parts << result.standardError.trimmed();
+    }
+    if (!result.standardOutput.trimmed().isEmpty()) {
+        parts << result.standardOutput.trimmed();
+    }
+    if (parts.isEmpty()) {
+        return tr("hashcat could not query the potfile.");
+    }
+    QString text = parts.join(QLatin1Char('\n'));
+
+    // The diagnostic can be copied, so redact both secrets in a --show --json record.
+    static const QRegularExpression passwordHex(QStringLiteral(R"("password_hex"\s*:\s*"[^"]*")"));
+    text.replace(passwordHex, QStringLiteral("\"password_hex\": \"<redacted>\""));
+    static const QRegularExpression usernameHex(QStringLiteral(R"("username_hex"\s*:\s*"[^"]*")"));
+    text.replace(usernameHex, QStringLiteral("\"username_hex\": \"<redacted>\""));
+
+    if (text.size() > AppConstants::Hashcat::PotfileDiagnosticLimitChars) {
+        text = text.left(AppConstants::Hashcat::PotfileDiagnosticLimitChars) + QStringLiteral("…");
+    }
+    return text;
 }
 
 int PotfileCheck::countLines(const QString &output)

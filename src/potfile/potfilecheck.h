@@ -67,6 +67,7 @@ private:
     void finish();
     void failShow(const HashcatResult &result);
     [[nodiscard]] QString combinedOutput(const HashcatResult &result) const;
+    [[nodiscard]] static QString diagnosticText(const HashcatResult &result);
     static int countLines(const QString &output);
 
     Query m_query;
