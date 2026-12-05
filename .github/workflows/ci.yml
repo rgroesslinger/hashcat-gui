@@ -48,7 +48,8 @@ jobs:
       - name: Build (Linux)
         if: runner.os == 'Linux'
         run: |
-          cmake -B build -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+          cmake -B build -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} \
+            -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
           cmake --build build
 
       - name: Test (Linux)
@@ -77,7 +78,8 @@ jobs:
         if: runner.os == 'Windows'
         shell: msys2 {0}
         run: |
-          cmake -B build -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+          cmake -B build -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} \
+            -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
           cmake --build build
 
       - name: Test (Windows)
@@ -115,6 +117,7 @@ jobs:
       - name: Build
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
             -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer"
           cmake --build build
 
