@@ -86,6 +86,12 @@ public:
     // change something the user did not ask for. An empty list gives an empty
     // string.
     static QString wrongTypeValuesNote(const QStringList &names);
+
+    // The note for numbers a spin box had to clamp.
+    static QString clampedValuesNote(const QStringList &names);
+
+    // The note for combo box identifiers that no longer exist.
+    static QString unknownSelectionsNote(const QStringList &names);
 };
 
 #endif // STATEFILE_H

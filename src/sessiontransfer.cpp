@@ -29,6 +29,17 @@ QStringList SessionTransfer::applyToWidgets(const StateFile::Document &document,
         notes << wrongTypeNote;
     }
 
+    const QString clampedNote = StateFile::clampedValuesNote(notApplied.clampedValues);
+    if (!clampedNote.isEmpty()) {
+        notes << clampedNote;
+    }
+
+    const QString unknownSelectionNote =
+        StateFile::unknownSelectionsNote(notApplied.unknownComboIds);
+    if (!unknownSelectionNote.isEmpty()) {
+        notes << unknownSelectionNote;
+    }
+
     return notes;
 }
 

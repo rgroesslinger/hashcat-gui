@@ -35,6 +35,12 @@ public:
         // widget keeps the value it had: applying what the file holds would
         // change something the user did not ask for.
         QStringList wrongTypes;
+
+        // Numbers outside a spin box's range; the widget clamped them.
+        QStringList clampedValues;
+
+        // Combo boxes whose stored identifier no longer exists.
+        QStringList unknownComboIds;
     };
 
     // Applies a JSON object and reports the values that could not be applied.

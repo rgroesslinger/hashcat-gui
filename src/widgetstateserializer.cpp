@@ -164,12 +164,16 @@ WidgetStateSerializer::applyToWidgets(const QJsonObject &values, const StateWidg
             const int index = comboBox->findData(stored.toVariant());
             if (index >= 0) {
                 comboBox->setCurrentIndex(index);
+            } else {
+                result.unknownComboIds << name;
             }
         } else {
             // No entry has an identifier, so the position is all that is left.
             const int index = stored.toInt(-1);
             if (index >= 0 && index < comboBox->count()) {
                 comboBox->setCurrentIndex(index);
+            } else {
+                result.unknownComboIds << name;
             }
         }
     }
@@ -206,7 +210,11 @@ WidgetStateSerializer::applyToWidgets(const QJsonObject &values, const StateWidg
             result.wrongTypes << name;
             continue;
         }
-        spinBox->setValue(value.toInt());
+        const int number = value.toInt();
+        if (number < spinBox->minimum() || number > spinBox->maximum()) {
+            result.clampedValues << name;
+        }
+        spinBox->setValue(number);
     }
 
     for (QDoubleSpinBox *doubleSpinBox : widgets.doubleSpinBoxes) {
@@ -222,7 +230,11 @@ WidgetStateSerializer::applyToWidgets(const QJsonObject &values, const StateWidg
             result.wrongTypes << name;
             continue;
         }
-        doubleSpinBox->setValue(value.toDouble());
+        const double number = value.toDouble();
+        if (number < doubleSpinBox->minimum() || number > doubleSpinBox->maximum()) {
+            result.clampedValues << name;
+        }
+        doubleSpinBox->setValue(number);
     }
 
     for (QListWidget *listWidget : widgets.listWidgets) {

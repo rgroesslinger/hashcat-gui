@@ -226,16 +226,20 @@ QString HashTypeController::restoreFromSession(const QJsonObject &values)
         return {};
     }
 
-    if (namesType && m_ui.comboBox_hash_type->findData(id) < 0) {
-        const int autoIndex =
-            m_ui.comboBox_hash_type->findData(AppConstants::Hashcat::AutoDetectHashType);
-        if (autoIndex >= 0) {
-            m_ui.comboBox_hash_type->setCurrentIndex(autoIndex);
+    if (namesType) {
+        const int index = m_ui.comboBox_hash_type->findData(id);
+        if (index < 0) {
+            const int autoIndex =
+                m_ui.comboBox_hash_type->findData(AppConstants::Hashcat::AutoDetectHashType);
+            if (autoIndex >= 0) {
+                m_ui.comboBox_hash_type->setCurrentIndex(autoIndex);
+            }
+            m_pendingId = -1;
+            return tr("The session names the hash type %1, which this hashcat version does not "
+                      "support.")
+                .arg(id);
         }
-        m_pendingId = -1;
-        return tr("The session names the hash type %1, which this hashcat version does not "
-                  "support.")
-            .arg(id);
+        m_ui.comboBox_hash_type->setCurrentIndex(index);
     }
 
     m_pendingId = -1;

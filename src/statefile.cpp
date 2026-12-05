@@ -235,3 +235,24 @@ QString StateFile::wrongTypeValuesNote(const QStringList &names)
     return tr("The file holds values of the wrong type, so they were not applied: %1.")
         .arg(nameList(names));
 }
+
+QString StateFile::clampedValuesNote(const QStringList &names)
+{
+    if (names.isEmpty()) {
+        return {};
+    }
+
+    return tr("The file holds numbers outside their allowed range, so they were clamped: %1.")
+        .arg(nameList(names));
+}
+
+QString StateFile::unknownSelectionsNote(const QStringList &names)
+{
+    if (names.isEmpty()) {
+        return {};
+    }
+
+    return tr("The file names selections this version does not offer, so the current selection "
+              "was kept: %1.")
+        .arg(nameList(names));
+}

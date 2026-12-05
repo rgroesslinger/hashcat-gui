@@ -37,6 +37,7 @@ private slots:
     void aValueNoWidgetClaimedIsReported();
     void aValueOfTheWrongTypeIsNotApplied();
     void aFractionalNumberIsNotAppliedToASpinBox();
+    void outOfRangeNumbersAreReportedAsClamped();
     void aListWithAMalformedEntryIsNotApplied();
     void aListWithMalformedFieldsIsNotApplied();
     void theInputIsNotModified();
@@ -212,8 +213,10 @@ void TestWidgetStateSerializer::anUnknownIdentifierChangesNothing()
     Form restored;
     restored.comboBoxWithData->setCurrentIndex(1); // NTLM
 
-    WidgetStateSerializer::applyToWidgets(values, restored.widgets);
+    const WidgetStateSerializer::ApplyResult result =
+        WidgetStateSerializer::applyToWidgets(values, restored.widgets);
 
+    QCOMPARE(result.unknownComboIds, QStringList{QStringLiteral("comboBox_hash_type")});
     QCOMPARE(restored.comboBoxWithData->currentIndex(), 1);
     QCOMPARE(restored.comboBoxWithData->currentData().toUInt(), 1000U);
 }
@@ -380,6 +383,24 @@ void TestWidgetStateSerializer::aFractionalNumberIsNotAppliedToASpinBox()
     QCOMPARE(result.wrongTypes, QStringList{QStringLiteral("spinBox_runtime")});
     QVERIFY(result.unknownKeys.isEmpty());
     QCOMPARE(restored.spinBox->value(), 32);
+}
+
+// An out-of-range number is applied as the widget's bound, but the caller has
+// to be able to say that the file's value was not the value shown.
+void TestWidgetStateSerializer::outOfRangeNumbersAreReportedAsClamped()
+{
+    QJsonObject values;
+    values.insert(QStringLiteral("spinBox_runtime"), 1000);
+    values.insert(QStringLiteral("doubleSpinBox_ratio"), -5.5);
+
+    Form restored;
+    const WidgetStateSerializer::ApplyResult result =
+        WidgetStateSerializer::applyToWidgets(values, restored.widgets);
+
+    QCOMPARE(result.clampedValues, QStringList({QStringLiteral("spinBox_runtime"),
+                                                QStringLiteral("doubleSpinBox_ratio")}));
+    QCOMPARE(restored.spinBox->value(), restored.spinBox->maximum());
+    QCOMPARE(restored.doubleSpinBox->value(), restored.doubleSpinBox->minimum());
 }
 
 // The entries of a list have to be the objects the exporter wrote. A list

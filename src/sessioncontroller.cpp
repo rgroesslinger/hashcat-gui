@@ -73,7 +73,8 @@ QStringList SessionController::applyDocument(const StateFile::Document &document
 {
     emit bulkApplyChanged(true);
 
-    QStringList ignoredWidgets{AppConstants::Files::PreviewWidget};
+    QStringList ignoredWidgets{AppConstants::Files::PreviewWidget,
+                               QStringLiteral("comboBox_hash_type")};
     for (const QLatin1StringView &retired : AppConstants::Sessions::RetiredWidgetNames) {
         ignoredWidgets.append(QString(retired));
     }
