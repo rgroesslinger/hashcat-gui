@@ -173,10 +173,10 @@ void TestPotfileCheck::diagnosticIsCappedAndRedacted()
 {
     const QString passwordSecret = QStringLiteral("736563726574");
     const QString usernameSecret = QStringLiteral("616c696365");
-    QString stdout = QStringLiteral("{\"password_hex\": \"%1\", \"username_hex\": \"%2\"}\n")
-                         .arg(passwordSecret, usernameSecret);
-    stdout += QString(20000, QLatin1Char('x'));
-    const HashcatResult failed = failedResult(1, stdout, QStringLiteral("stderr detail"));
+    QString showOutput = QStringLiteral("{\"password_hex\": \"%1\", \"username_hex\": \"%2\"}\n")
+                             .arg(passwordSecret, usernameSecret);
+    showOutput += QString(20000, QLatin1Char('x'));
+    const HashcatResult failed = failedResult(1, showOutput, QStringLiteral("stderr detail"));
 
     PotfileCheck check(nullptr, queryFrom(failed, normalResult()));
     QSignalSpy spy(&check, &PotfileCheck::finished);
