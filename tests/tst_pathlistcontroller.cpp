@@ -65,6 +65,7 @@ class TestPathListController : public QObject
 
 private slots:
     void pathsAreAddedOnceAndChecked();
+    void caseDistinctPathsAreBothKept();
     void removeAndMoveFollowTheSelection();
     void keyboardSelectionAndDeleteUseTheRowButtons();
     void decorationMarksUnusablePaths();
@@ -102,6 +103,19 @@ void TestPathListController::pathsAreAddedOnceAndChecked()
     QCOMPARE(list.count(), 2);
     QCOMPARE(controller.checkedItems(),
              QStringList{QDir::toNativeSeparators(QStringLiteral("/tmp/b.txt"))});
+}
+
+void TestPathListController::caseDistinctPathsAreBothKept()
+{
+    QListWidget list;
+    PathListController controller(&list, nullptr);
+    controller.addPaths({QStringLiteral("/tmp/README"), QStringLiteral("/tmp/readme")});
+
+#ifdef Q_OS_WIN
+    QCOMPARE(list.count(), 1);
+#else
+    QCOMPARE(list.count(), 2);
+#endif
 }
 
 void TestPathListController::removeAndMoveFollowTheSelection()

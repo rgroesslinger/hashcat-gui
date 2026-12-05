@@ -13,6 +13,27 @@
 #include <QModelIndex>
 #include <QSignalBlocker>
 
+namespace
+{
+// Qt matches item text case-sensitively. Windows paths are not, so two rows
+// must not name the same file by different casing there.
+bool hasPath(const QListWidget *list, const QString &path)
+{
+    for (int i = 0; i < list->count(); ++i) {
+#ifdef Q_OS_WIN
+        if (list->item(i)->text().compare(path, Qt::CaseInsensitive) == 0) {
+            return true;
+        }
+#else
+        if (list->item(i)->text() == path) {
+            return true;
+        }
+#endif
+    }
+    return false;
+}
+} // namespace
+
 void CheckedItemList::addPaths(QListWidget *list, const QStringList &paths)
 {
     // The file and folder dialogs and the ruleset name field end here: the
@@ -21,7 +42,7 @@ void CheckedItemList::addPaths(QListWidget *list, const QStringList &paths)
     // the list but leaves it out of the command.
     for (const QString &path : paths) {
         const QString native = QDir::toNativeSeparators(path);
-        if (native.isEmpty() || !list->findItems(native, Qt::MatchExactly).isEmpty()) {
+        if (native.isEmpty() || hasPath(list, native)) {
             continue;
         }
 
