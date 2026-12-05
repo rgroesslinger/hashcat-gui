@@ -31,6 +31,7 @@ LaunchValidator::LaunchProblem validateLaunch(const QString &hashFile, const QSt
     context.options.hashFile = hashFile;
     context.options.attackMode = AttackMode::Straight;
     context.options.wordlists = QStringList{QStringLiteral("/tmp/a.txt")};
+    context.checkInputExistence = false;
     return LaunchValidator::validate(context);
 }
 
@@ -74,6 +75,7 @@ private slots:
     void validateLaunch();
     void validateOptions_data();
     void validateOptions();
+    void missingInputsAreRefused();
     void optionConflictsAreRefused();
     void feedModeRequirements();
     void amplifierFolderIsRefused();
@@ -351,6 +353,51 @@ void TestLaunchValidator::validateOptions()
 
     QCOMPARE(int(problem.code), expected);
     QCOMPARE(problem.detail, expectedDetail);
+}
+
+void TestLaunchValidator::missingInputsAreRefused()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString hashFile = directory.filePath(QStringLiteral("hashes.txt"));
+    const QString wordlist = directory.filePath(QStringLiteral("words.txt"));
+    QVERIFY(TestEnvironment::writeFile(hashFile));
+    QVERIFY(TestEnvironment::writeFile(wordlist));
+
+    const auto validate = [](const HashcatOptions &options) {
+        LaunchValidator::LaunchContext context;
+        context.options = options;
+        context.hashcatPath = QStringLiteral("hashcat");
+        context.resolvedHashcatPath = QStringLiteral("/usr/bin/hashcat");
+        context.configuredTerminal = QStringLiteral("konsole");
+        context.availableTerminals = QStringList{QStringLiteral("konsole")};
+        return LaunchValidator::validate(context);
+    };
+
+    HashcatOptions options;
+    options.attackMode = AttackMode::Straight;
+    options.hashFile = hashFile;
+    options.wordlists = {directory.filePath(QStringLiteral("missing-words.txt"))};
+    LaunchValidator::LaunchProblem problem = validate(options);
+    QCOMPARE(problem.code, LaunchValidator::LaunchError::MissingInput);
+    QCOMPARE(problem.firstRole, LaunchValidator::PathRole::Wordlist);
+    QCOMPARE(problem.detail, options.wordlists.first());
+
+    options.wordlists = {wordlist};
+    options.hashFile = directory.filePath(QStringLiteral("missing-hashes.txt"));
+    problem = validate(options);
+    QCOMPARE(problem.code, LaunchValidator::LaunchError::MissingInput);
+    QCOMPARE(problem.firstRole, LaunchValidator::PathRole::HashFile);
+
+    options.hashFile = hashFile;
+    options.hashInputIsLiteral = true;
+    QCOMPARE(validate(options).code, LaunchValidator::LaunchError::None);
+
+    options.attackMode = AttackMode::Pcfg;
+    options.hashInputIsLiteral = false;
+    options.wordlists.clear();
+    options.pcfgRulesets = {QStringLiteral("default-passwords")};
+    QCOMPARE(validate(options).code, LaunchValidator::LaunchError::None);
 }
 
 // The option pair hashcat answers with a usage error: keep-guessing with
@@ -1180,6 +1227,8 @@ void TestLaunchValidator::relativePathsResolveAgainstTheProgramDirectory()
     QVERIFY(binary.open(QIODevice::WriteOnly));
     binary.close();
     QVERIFY(QDir(directory.path()).mkpath(QStringLiteral("cache")));
+    QVERIFY(TestEnvironment::writeFile(directory.filePath(QStringLiteral("hash.txt"))));
+    QVERIFY(TestEnvironment::writeFile(directory.filePath(QStringLiteral("words.txt"))));
 
     HashcatOptions options;
     options.attackMode = AttackMode::Straight;
@@ -1224,6 +1273,10 @@ void TestLaunchValidator::sessionSuppliedValuesAreRevalidated()
     binary.close();
     QVERIFY(QDir(directory.path()).mkpath(QStringLiteral("cache")));
     QVERIFY(QDir(directory.path()).mkpath(QStringLiteral("empty-rules")));
+    QVERIFY(TestEnvironment::writeFile(directory.filePath(QStringLiteral("hash.txt"))));
+    QVERIFY(TestEnvironment::writeFile(directory.filePath(QStringLiteral("words.txt"))));
+    QVERIFY(TestEnvironment::writeFile(directory.filePath(QStringLiteral("hashcat.rules"))));
+    QVERIFY(TestEnvironment::writeFile(directory.filePath(QStringLiteral("table.txt"))));
     QVERIFY(QDir(directory.path()).mkpath(QStringLiteral("grammar-rules/Grammar")));
     QFile grammar(directory.filePath(QStringLiteral("grammar-rules/Grammar/grammar.txt")));
     QVERIFY(grammar.open(QIODevice::WriteOnly));
@@ -1413,8 +1466,8 @@ void TestLaunchValidator::pathCollisionsAreRefused()
             QCOMPARE(problem.detail, expectedDetail);
         };
     const auto expectClean = [&program](const HashcatOptions &checked) {
-        QCOMPARE(int(validateOptionsAt(checked, program).code),
-                 int(LaunchValidator::LaunchError::None));
+        const LaunchValidator::LaunchProblem problem = validateOptionsAt(checked, program);
+        QVERIFY2(problem.code == LaunchValidator::LaunchError::None, qPrintable(problem.detail));
     };
 
     // The potfile is the writer that hashcat itself does not check.
@@ -1474,6 +1527,17 @@ void TestLaunchValidator::pathCollisionsAreRefused()
     options.outfile = link;
     expectCollision(options, LaunchValidator::PathRole::Outfile,
                     LaunchValidator::PathRole::Wordlist, link + QLatin1Char('\n') + wordlist);
+
+    // A missing file under a symlinked parent resolves to the real parent.
+    const QString linkDirectory = directory.filePath(QStringLiteral("link-directory"));
+    QVERIFY(QFile::link(directory.path(), linkDirectory));
+    const QString linkedOutfile = linkDirectory + QStringLiteral("/new-out.txt");
+    const QString realOutfile = directory.filePath(QStringLiteral("new-out.txt"));
+    options.outfile = linkedOutfile;
+    options.potfilePath = realOutfile;
+    expectCollision(options, LaunchValidator::PathRole::Outfile, LaunchValidator::PathRole::Potfile,
+                    linkedOutfile + QLatin1Char('\n') + realOutfile);
+    options.potfilePath.clear();
 #endif
 
     // Distinct paths pass, and readers may share one.
@@ -1487,6 +1551,8 @@ void TestLaunchValidator::pathCollisionsAreRefused()
 
     // The outfile placeholders are expanded before launch, so the collision
     // check has to use the expanded path and compare case-insensitively.
+    QVERIFY(QDir(directory.path()).mkpath(QStringLiteral("work")));
+    QVERIFY(writeFile(directory.filePath(QStringLiteral("work/hashes.txt"))));
     options.hashFile = directory.filePath(QStringLiteral("work/hashes.txt"));
     options.outfileEnabled = true;
     options.outfile = QStringLiteral("<HASH>");

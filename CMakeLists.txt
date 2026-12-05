@@ -125,6 +125,8 @@ set(HASHCAT_GUI_SOURCES
     src/widgetstateserializer.cpp
     src/pathmonitor.h
     src/pathmonitor.cpp
+    src/pathroles.h
+    src/pathroles.cpp
     src/potfile/potfilecheck.h
     src/potfile/potfilecheck.cpp
     src/potfile/potfileencoding.h

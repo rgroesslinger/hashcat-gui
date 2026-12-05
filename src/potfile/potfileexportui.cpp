@@ -5,6 +5,7 @@
 
 #include "potfileexportui.h"
 
+#include "pathroles.h"
 #include "textutils.h"
 
 #include <QAbstractButton>
@@ -19,13 +20,7 @@ bool PotfileExportUi::isSamePath(const QString &destination, const QString &sour
         return false;
     }
 
-    const QFileInfo destinationInfo(destination);
-    const QFileInfo sourceInfo(source);
-    if (destinationInfo.absoluteFilePath() == sourceInfo.absoluteFilePath()) {
-        return true;
-    }
-    return !destinationInfo.canonicalFilePath().isEmpty()
-           && destinationInfo.canonicalFilePath() == sourceInfo.canonicalFilePath();
+    return PathRoleRules::canonicalPath(destination) == PathRoleRules::canonicalPath(source);
 }
 
 bool PotfileExportUi::exportRows(QWidget *parent, const QString &suggestedPath,

@@ -67,6 +67,7 @@ private slots:
     void commandPreviewFollowsWidgetChanges();
     void launchValidationFollowsTheWidgets();
     void aLaunchErrorFocusesItsField();
+    void aMissingInputFocusesTheList();
     void pcfgCharsetNeedsAMask();
     void commandPreviewCarriesTheBinaryName();
     void previewUsesTheConfiguredTerminalsDialect();
@@ -264,10 +265,13 @@ void TestLaunch::aLaunchErrorFocusesItsField()
     ui->tabWidget_main->setCurrentWidget(ui->tab_general);
     QVERIFY(startWithBox());
     QCOMPARE(ui->tabWidget_main->currentWidget(), ui->tab_attack);
-    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->listWidget_wordlist));
+    QTRY_COMPARE_WITH_TIMEOUT(window.focusWidget(),
+                              qobject_cast<QWidget *>(ui->listWidget_wordlist), 1000);
 
     auto *wordlist = new QListWidgetItem(QStringLiteral("/tmp/a.txt"), ui->listWidget_wordlist);
     wordlist->setCheckState(Qt::Checked);
+
+    ui->tabWidget_main->setCurrentWidget(ui->tab_general);
     ui->lineEdit_session->setText(QStringLiteral("bad/name"));
     ui->tabWidget_main->setCurrentWidget(ui->tab_general);
     QVERIFY(startWithBox());
@@ -285,6 +289,60 @@ void TestLaunch::aLaunchErrorFocusesItsField()
     ui->lineEdit_limit->setText(QStringLiteral("0"));
     QVERIFY(startWithBox());
     QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_limit));
+}
+
+void TestLaunch::aMissingInputFocusesTheList()
+{
+    // The focus decision comes after the executable and terminal checks, so
+    // both must resolve; the hash-type reply itself is irrelevant here.
+    const QString hashcat =
+        TestEnvironment::writeSearchableExecutable(QStringLiteral("hashcat-focus"));
+    QVERIFY2(!hashcat.isEmpty(), "the hashcat stub could not be written");
+    SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath, hashcat);
+#ifdef Q_OS_WIN
+    const QString terminal = QStringLiteral("powershell.exe");
+#else
+    const QString terminalStub = TestEnvironment::writeSearchableExecutable(
+        QStringLiteral("konsole"), TestEnvironment::scratchDir().path());
+    QVERIFY2(!terminalStub.isEmpty(), "the terminal stub could not be written");
+    TestEnvironment::PathGuard path(TestEnvironment::scratchDir().path().toLocal8Bit());
+    const QString terminal = QStringLiteral("konsole");
+#endif
+    SettingsManager::instance().setKey(AppConstants::SettingsKeys::Terminal, terminal);
+
+    // The stub cannot answer the hash-type query, so its warning must be
+    // dismissed along with the launch error that this test checks.
+    bool sawBox = false;
+    QString boxText;
+    QTimer timer;
+    timer.setInterval(10);
+    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
+        if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+            sawBox = true;
+            boxText = box->text();
+            box->close();
+        }
+    });
+    timer.start();
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    QTRY_VERIFY_WITH_TIMEOUT(!MainWindowTestAccess::hashTypeLoader(window).isLoading(), 5000);
+    QTRY_VERIFY_WITH_TIMEOUT(QApplication::activeModalWidget() == nullptr, 1000);
+
+    ui->lineEdit_hashfile->setText(QStringLiteral("5d41402abc4b2a76b9719d911017c592"));
+    auto *wordlist = new QListWidgetItem(
+        QDir::toNativeSeparators(QStringLiteral("/nonexistent/missing-wordlist.txt")),
+        ui->listWidget_wordlist);
+    wordlist->setCheckState(Qt::Checked);
+
+    ui->pushButton_start->click();
+    timer.stop();
+
+    QVERIFY(sawBox);
+    QVERIFY2(boxText.contains(QStringLiteral("wordlist")), qPrintable(boxText));
+    QCOMPARE(ui->tabWidget_main->currentWidget(), ui->tab_attack);
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->listWidget_wordlist));
 }
 
 // A custom charset is used only inside a mask. PCFG takes its mask from the

@@ -5,6 +5,7 @@
 
 #include "pathmonitor.h"
 
+#include "pathroles.h"
 #include "programdirectory.h"
 
 #include <QDir>
@@ -14,14 +15,6 @@
 
 namespace
 {
-// A name without a separator is what hashcat resolves in its own directory
-// ("default-passwords", "hints"), so the GUI cannot know whether it exists.
-bool isBundledName(const QString &path)
-{
-    return !path.contains(QLatin1Char('/')) && !path.contains(QLatin1Char('\\'))
-           && !QDir::isAbsolutePath(path);
-}
-
 // hashcat's scan_directory() reads only non-hidden regular files, no recursion;
 // a folder with none stops the feed. QDir::Hidden means different things on
 // Unix and Windows, so include hidden entries and apply the dotfile rule
@@ -76,7 +69,7 @@ bool PathMonitor::acceptsDroppedPath(const QString &path) const
 QString PathMonitor::resolvePath(const QString &path) const
 {
     // Bundled ruleset names are hashcat's own lookup, not a filesystem path.
-    if (m_kind == Kind::Pcfg && isBundledName(path)) {
+    if (m_kind == Kind::Pcfg && PathRoleRules::isBundledName(path)) {
         return path;
     }
     return ProgramPath::forHashcat(path, m_hashcatPath);
@@ -96,7 +89,7 @@ void PathMonitor::setHashcatPath(const QString &hashcatPath)
 bool PathMonitor::isUsable(const QString &path) const
 {
     // A bundled ruleset is a name hashcat resolves; do not stat the CWD.
-    if (m_kind == Kind::Pcfg && isBundledName(path)) {
+    if (m_kind == Kind::Pcfg && PathRoleRules::isBundledName(path)) {
         return true;
     }
     const QFileInfo info(resolvePath(path));
@@ -120,7 +113,7 @@ bool PathMonitor::isUsable(const QString &path) const
             return QFileInfo(QDir(info.filePath()).filePath(QStringLiteral("Grammar/grammar.txt")))
                 .isFile();
         }
-        return isBundledName(path);
+        return PathRoleRules::isBundledName(path);
     }
 
     return false;
@@ -141,7 +134,7 @@ void PathMonitor::recheck()
 
 QStringList PathMonitor::watchDirectories(const QString &path) const
 {
-    if (m_kind == Kind::Pcfg && isBundledName(path)) {
+    if (m_kind == Kind::Pcfg && PathRoleRules::isBundledName(path)) {
         // hashcat's own lookup; there is no path to watch.
         return {};
     }

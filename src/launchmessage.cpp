@@ -7,6 +7,7 @@
 
 #include "appconstants.h"
 #include "commandbuilder.h"
+#include "pathroles.h"
 #include "terminalcatalog.h"
 
 #include <QCoreApplication>
@@ -24,30 +25,6 @@ QString windowsSuffixNote()
 }
 #endif
 
-QString pathRoleName(LaunchValidator::PathRole role)
-{
-    switch (role) {
-    case LaunchValidator::PathRole::HashFile:
-        return QCoreApplication::translate("LaunchMessage", "hash file");
-    case LaunchValidator::PathRole::Outfile:
-        return QCoreApplication::translate("LaunchMessage", "outfile");
-    case LaunchValidator::PathRole::Potfile:
-        return QCoreApplication::translate("LaunchMessage", "potfile");
-    case LaunchValidator::PathRole::Wordlist:
-        return QCoreApplication::translate("LaunchMessage", "wordlist");
-    case LaunchValidator::PathRole::RulesFile:
-        return QCoreApplication::translate("LaunchMessage", "rules file");
-    case LaunchValidator::PathRole::PcfgRuleset:
-        return QCoreApplication::translate("LaunchMessage", "PCFG ruleset");
-    case LaunchValidator::PathRole::Table:
-        return QCoreApplication::translate("LaunchMessage", "table");
-    case LaunchValidator::PathRole::Cache:
-        return QCoreApplication::translate("LaunchMessage", "cache folder");
-    case LaunchValidator::PathRole::None:
-        break;
-    }
-    return {};
-}
 } // namespace
 
 // The texts are translated in the LaunchMessage context from the first
@@ -137,6 +114,13 @@ LaunchMessage messageFor(const LaunchValidator::LaunchProblem &problem,
         message.icon = QMessageBox::Information;
         message.text =
             QCoreApplication::translate("LaunchMessage", "This mode needs at least one wordlist.");
+        break;
+
+    case LaunchValidator::LaunchError::MissingInput:
+        message.icon = QMessageBox::Warning;
+        message.format = Qt::PlainText;
+        message.text = QCoreApplication::translate("LaunchMessage", "The %1 does not exist:\n%2")
+                           .arg(PathRoleRules::displayName(problem.firstRole), problem.detail);
         break;
 
     case LaunchValidator::LaunchError::WrongWordlistCount: {
@@ -433,8 +417,8 @@ LaunchMessage messageFor(const LaunchValidator::LaunchProblem &problem,
                                         "The %1 and the %2 use the same path:\n%3\n"
                                         "hashcat writes one or both of them, so a run could change "
                                         "the file. Choose different paths.")
-                .arg(pathRoleName(problem.firstRole), pathRoleName(problem.secondRole),
-                     problem.detail);
+                .arg(PathRoleRules::displayName(problem.firstRole),
+                     PathRoleRules::displayName(problem.secondRole), problem.detail);
         break;
 
     case LaunchValidator::LaunchError::IncrementWithSpeedOnly:

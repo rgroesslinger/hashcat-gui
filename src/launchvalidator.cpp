@@ -8,6 +8,7 @@
 #include "appconstants.h"
 #include "commandbuilder.h"
 #include "feedsettings.h"
+#include "pathroles.h"
 #include "potfilequery.h"
 #include "programdirectory.h"
 
@@ -25,7 +26,7 @@ namespace LaunchValidator
 {
 namespace
 {
-LaunchError validateLaunch(const LaunchContext &context, QString *detail)
+LaunchError validateLaunch(const LaunchContext &context, QString *detail, PathRole *firstRole)
 {
     const QString &hashFile = context.options.hashFile;
     const QString &hashcatPath = context.hashcatPath;
@@ -75,6 +76,69 @@ LaunchError validateLaunch(const LaunchContext &context, QString *detail)
         return LaunchError::UnknownTerminal;
     }
 
+    if (!context.checkInputExistence) {
+        return LaunchError::None;
+    }
+
+    // Required inputs must exist. Output and potfile paths stay legal when
+    // absent: hashcat creates them. List rows are already the checked ones.
+    const auto missingInput = [&](PathRole role, const QString &path) -> LaunchError {
+        if (path.isEmpty()
+            || (role == PathRole::PcfgRuleset && PathRoleRules::isBundledName(path))) {
+            return LaunchError::None;
+        }
+        if (QFileInfo::exists(ProgramPath::forHashcat(path, resolvedHashcatPath))) {
+            return LaunchError::None;
+        }
+        if (detail) {
+            *detail = path;
+        }
+        if (firstRole) {
+            *firstRole = role;
+        }
+        return LaunchError::MissingInput;
+    };
+
+    const HashcatOptions &options = context.options;
+    if (!options.hashInputIsLiteral) {
+        const LaunchError missing = missingInput(PathRole::HashFile, options.hashFile);
+        if (missing != LaunchError::None) {
+            return missing;
+        }
+    }
+    if (CommandBuilder::attackUsesWordlists(options.attackMode)) {
+        for (const QString &wordlist : options.wordlists) {
+            const LaunchError missing = missingInput(PathRole::Wordlist, wordlist);
+            if (missing != LaunchError::None) {
+                return missing;
+            }
+        }
+    }
+    if (CommandBuilder::attackUsesRules(options.attackMode)) {
+        for (const QString &rulesFile : options.rulesFiles) {
+            const LaunchError missing = missingInput(PathRole::RulesFile, rulesFile);
+            if (missing != LaunchError::None) {
+                return missing;
+            }
+        }
+    }
+    if (options.attackMode == AttackMode::Pcfg) {
+        for (const QString &ruleset : options.pcfgRulesets) {
+            const LaunchError missing = missingInput(PathRole::PcfgRuleset, ruleset);
+            if (missing != LaunchError::None) {
+                return missing;
+            }
+        }
+    }
+    if (options.attackMode == AttackMode::Table) {
+        for (const QString &tableFile : options.tableFiles) {
+            const LaunchError missing = missingInput(PathRole::Table, tableFile);
+            if (missing != LaunchError::None) {
+                return missing;
+            }
+        }
+    }
+
     return LaunchError::None;
 }
 
@@ -116,15 +180,6 @@ bool hasShape(const QString &text, QLatin1StringView shape)
     return QRegularExpression(QString(shape)).match(text).hasMatch();
 }
 
-// Canonical path for collision checks; a missing path falls back to the
-// cleaned absolute one. Hard links stay undetected, unlike hashcat's stat().
-QString canonicalLaunchPath(const QString &path, const QString &resolvedHashcatPath)
-{
-    const QString absolute = ProgramPath::forHashcat(path, resolvedHashcatPath);
-    const QString canonical = QFileInfo(absolute).canonicalFilePath();
-    return QDir::cleanPath(canonical.isEmpty() ? absolute : canonical);
-}
-
 bool sameLaunchPath(const QString &first, const QString &second)
 {
 #ifdef Q_OS_WIN
@@ -148,9 +203,10 @@ LaunchError findPathCollision(const HashcatOptions &options, const QString &reso
                               QString *detail, PathRole *firstRole, PathRole *secondRole)
 {
     QList<LaunchPath> paths;
-    const auto add = [&paths](PathRole role, const QString &path, bool writes) {
+    const auto add = [&paths](PathRole role, const QString &path,
+                              std::optional<bool> writes = std::nullopt) {
         if (!path.isEmpty()) {
-            paths.append({role, path, writes});
+            paths.append({role, path, writes.value_or(PathRoleRules::of(role).writes)});
         }
     };
 
@@ -162,53 +218,52 @@ LaunchError findPathCollision(const HashcatOptions &options, const QString &reso
         // hashcat will actually open.
         add(PathRole::Outfile,
             CommandBuilder::expandOutfileTemplate(options.outfile, options.hashFile,
-                                                  options.unixTime, options.hashInputIsLiteral),
-            true);
+                                                  options.unixTime, options.hashInputIsLiteral));
     }
     // --speed-only turns the potfile off upstream, so its path is no writer.
     if (options.attackMode != AttackMode::Association && !options.potfileDisable
         && !options.speedOnly) {
         if (!options.potfilePath.isEmpty()) {
-            add(PathRole::Potfile, options.potfilePath, true);
+            add(PathRole::Potfile, options.potfilePath);
         } else if (options.outfileEnabled) {
             // hashcat falls back to one of its default potfiles; the outfile
             // must not be one of them.
             const QStringList candidates =
                 PotfileQuery::defaultPotfileCandidates(resolvedHashcatPath);
             for (const QString &candidate : candidates) {
-                add(PathRole::Potfile, candidate, true);
+                add(PathRole::Potfile, candidate);
             }
         }
     }
     if (!options.cachePath.isEmpty()) {
-        add(PathRole::Cache, options.cachePath, true);
+        add(PathRole::Cache, options.cachePath);
     }
     if (CommandBuilder::attackUsesWordlists(options.attackMode)) {
         for (const QString &wordlist : options.wordlists) {
-            add(PathRole::Wordlist, wordlist, false);
+            add(PathRole::Wordlist, wordlist);
         }
     }
     if (CommandBuilder::attackUsesRules(options.attackMode)) {
         for (const QString &rulesFile : options.rulesFiles) {
-            add(PathRole::RulesFile, rulesFile, false);
+            add(PathRole::RulesFile, rulesFile);
         }
     }
     // Mode 4 reads its rulesets as positional inputs, not through -r.
     if (options.attackMode == AttackMode::Pcfg) {
         for (const QString &ruleset : options.pcfgRulesets) {
-            add(PathRole::PcfgRuleset, ruleset, false);
+            add(PathRole::PcfgRuleset, ruleset);
         }
     }
     if (options.attackMode == AttackMode::Table) {
         for (const QString &tableFile : options.tableFiles) {
-            add(PathRole::Table, tableFile, false);
+            add(PathRole::Table, tableFile);
         }
     }
 
     QStringList canonical;
     canonical.reserve(paths.size());
     for (const LaunchPath &path : std::as_const(paths)) {
-        canonical << canonicalLaunchPath(path.path, resolvedHashcatPath);
+        canonical << PathRoleRules::canonicalPath(path.path, resolvedHashcatPath);
     }
 
     for (qsizetype i = 0; i < paths.size(); ++i) {
@@ -271,21 +326,6 @@ QString effectiveSetting(const QString &typed, const QStringList &tokens, QLatin
 {
     const QString value = typed.trimmed();
     return value.isEmpty() ? settingValue(tokens, key).trimmed() : value;
-}
-
-// The feed's boolean spellings (feed_param_store, FEED_PARAM_TYPE_BOOL):
-// exactly these eight, case-sensitive. Anything else is no boolean at all.
-std::optional<bool> feedBoolean(const QString &value)
-{
-    if (value == QLatin1String("1") || value == QLatin1String("yes")
-        || value == QLatin1String("true") || value == QLatin1String("on")) {
-        return true;
-    }
-    if (value == QLatin1String("0") || value == QLatin1String("no")
-        || value == QLatin1String("false") || value == QLatin1String("off")) {
-        return false;
-    }
-    return std::nullopt;
 }
 
 // A key both a typed field and an extra token (or two tokens) hold: every
@@ -659,7 +699,7 @@ LaunchError checkTableSettings(const HashcatOptions &options, QString *detail)
                                             AppConstants::HashcatSettings::Single);
     const QString identity = effectiveSetting(options.tableIdentity, options.tableExtraSettings,
                                               AppConstants::HashcatSettings::Identity);
-    if (feedBoolean(single) == true && feedBoolean(identity) == false) {
+    if (FeedSettings::boolean(single) == true && FeedSettings::boolean(identity) == false) {
         return fail(namedSetting(AppConstants::HashcatSettings::Identity, identity));
     }
 
@@ -1072,7 +1112,7 @@ LaunchProblem validate(const LaunchContext &context)
     if (problem.code != LaunchError::None) {
         return problem;
     }
-    problem.code = validateLaunch(context, &problem.detail);
+    problem.code = validateLaunch(context, &problem.detail, &problem.firstRole);
     return problem;
 }
 } // namespace LaunchValidator

@@ -78,6 +78,7 @@ inline LaunchValidator::LaunchProblem validateOptions(const HashcatOptions &opti
     context.resolvedHashcatPath = QStringLiteral("/usr/bin/hashcat");
     context.configuredTerminal = QStringLiteral("konsole");
     context.availableTerminals = QStringList{QStringLiteral("konsole")};
+    context.checkInputExistence = false;
     return LaunchValidator::validate(context);
 }
 

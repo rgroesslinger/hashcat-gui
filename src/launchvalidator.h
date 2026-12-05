@@ -27,6 +27,7 @@ enum class LaunchError : std::uint8_t {
     NoTerminals,          // this system has no supported terminal at all
     UnknownTerminal,      // the configured terminal is not installed
     NoWordlist,           // the mode reads word lists, none is selected
+    MissingInput,         // a required input path does not exist
     WrongWordlistCount,   // the mode wants an exact number of word lists
     TooManyWordlists,     // more word lists than the mode accepts
     // The wordlist hashcat multiplies (?q) is read by one feed instance
@@ -104,6 +105,8 @@ struct LaunchContext {
     QString configuredTerminal;
     QStringList availableTerminals;
     HashcatOptions options;
+    // The launch checks input files; option-only callers can turn it off.
+    bool checkInputExistence = true;
 };
 
 struct LaunchProblem {

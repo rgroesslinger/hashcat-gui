@@ -1818,6 +1818,33 @@ void MainWindow::focusProblemField(const LaunchValidator::LaunchProblem &problem
     case Error::InvalidSessionName:
         field = ui->lineEdit_session;
         break;
+    case Error::MissingInput:
+        switch (problem.firstRole) {
+        case LaunchValidator::PathRole::HashFile:
+            field = ui->lineEdit_hashfile;
+            break;
+        case LaunchValidator::PathRole::Wordlist:
+            field = ui->listWidget_wordlist;
+            break;
+        case LaunchValidator::PathRole::RulesFile:
+            for (QLineEdit *rules :
+                 {ui->lineEdit_rulesfile_1, ui->lineEdit_rulesfile_2, ui->lineEdit_rulesfile_3}) {
+                if (rules->text() == problem.detail) {
+                    field = rules;
+                    break;
+                }
+            }
+            break;
+        case LaunchValidator::PathRole::PcfgRuleset:
+            field = ui->listWidget_pcfg_rulesets;
+            break;
+        case LaunchValidator::PathRole::Table:
+            field = ui->listWidget_tables;
+            break;
+        default:
+            break;
+        }
+        break;
     case Error::RulesFileMustBeFile:
         for (QLineEdit *rules :
              {ui->lineEdit_rulesfile_1, ui->lineEdit_rulesfile_2, ui->lineEdit_rulesfile_3}) {
