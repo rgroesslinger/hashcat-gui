@@ -57,6 +57,11 @@ struct MainWindowTestAccess {
         window.m_sessionController->save();
     }
 
+    static void saveSessionAtShutdown(MainWindow &window)
+    {
+        window.m_sessionController->saveAtShutdown();
+    }
+
     static QString sessionFile(MainWindow &window)
     {
         return window.m_sessionController->sessionFile();

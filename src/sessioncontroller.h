@@ -40,6 +40,7 @@ public:
 
     void restore();
     void save();
+    void saveAtShutdown();
     [[nodiscard]] QStringList applyDocument(const StateFile::Document &document);
     [[nodiscard]] QJsonObject values();
     bool resetToDefaults();
@@ -57,6 +58,7 @@ private:
     friend struct MainWindowTestAccess;
 
     void load();
+    void saveInternal(bool reportFailure);
     [[nodiscard]] static bool restoreEnabled();
     [[nodiscard]] static bool fileIsUnderstood(const QString &file);
 

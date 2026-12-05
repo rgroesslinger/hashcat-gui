@@ -13,6 +13,7 @@
 #include "ui_mainwindow.h"
 #include "widgetstateserializer.h"
 
+#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -121,6 +122,16 @@ bool SessionController::resetToDefaults()
 
 void SessionController::save()
 {
+    saveInternal(true);
+}
+
+void SessionController::saveAtShutdown()
+{
+    saveInternal(false);
+}
+
+void SessionController::saveInternal(bool reportFailure)
+{
     if (restoreEnabled() && !m_restored) {
         return;
     }
@@ -144,7 +155,11 @@ void SessionController::save()
     QString error;
     if (!StateFile::write(file, AppConstants::FileSections::Session,
                           AppConstants::Sessions::Version, values(), &error)) {
-        emit warningRequested(tr("Save failed"), error);
+        if (reportFailure) {
+            emit warningRequested(tr("Save failed"), error);
+        } else {
+            qWarning().noquote() << error;
+        }
     }
 }
 

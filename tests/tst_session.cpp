@@ -115,6 +115,7 @@ private slots:
     void restoringTheSessionTwiceIsHarmless();
     void savingBeforeRestoringDoesNotOverwriteTheSession();
     void anEarlyReturningRestoreStillSaves();
+    void shutdownSaveDoesNotOpenAModal();
     void restoringASessionDoesNotInventAnOutfile();
 
 private:
@@ -1670,6 +1671,40 @@ void TestSession::anEarlyReturningRestoreStillSaves()
         QVERIFY(QFile::exists(session));
     }
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::RestoreSession, true);
+}
+
+void TestSession::shutdownSaveDoesNotOpenAModal()
+{
+#ifdef Q_OS_WIN
+    QSKIP("directory permissions do not produce a write failure on this platform");
+#else
+    m_fixture.startWatchdog();
+    TestEnvironment::useMissingHashcatPath();
+
+    const QString session = StateFile::sessionFilePath();
+    QDir parent(QFileInfo(session).absolutePath());
+    QVERIFY(parent.mkpath(QStringLiteral(".")));
+    QFile::remove(session);
+
+    const QFile::Permissions original = QFile::permissions(parent.path());
+    QVERIFY(QFile::setPermissions(parent.path(), QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+
+    QFile probe(parent.filePath(QStringLiteral("write-probe")));
+    if (probe.open(QIODevice::WriteOnly)) {
+        probe.close();
+        probe.remove();
+        QVERIFY(QFile::setPermissions(parent.path(), original));
+        QSKIP("the test directory cannot be made read-only");
+    }
+
+    MainWindow window;
+    window.restoreSession();
+    MainWindowTestAccess::saveSessionAtShutdown(window);
+
+    QVERIFY(QFile::setPermissions(parent.path(), original));
+    QTest::qWait(100);
+    QCOMPARE(m_fixture.closedModals(), 0);
+#endif
 }
 
 // Applying a session is not user input: an empty saved outfile must stay

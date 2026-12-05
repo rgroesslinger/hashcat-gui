@@ -196,7 +196,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     /* ---------- save the session on quit ---------- */
     connect(qApp, &QCoreApplication::aboutToQuit, m_sessionController.get(),
-            &SessionController::save);
+            &SessionController::saveAtShutdown);
 
     connectCommandSignals();
     connectActionSignals();
