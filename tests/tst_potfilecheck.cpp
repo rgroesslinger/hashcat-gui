@@ -65,7 +65,7 @@ private slots:
     void identifyTableBecomesChooseAHashType();
     void leftFailureKeepsTheShowCount();
     void binaryLeftOutputIsNotCountedAsText();
-    void strayControlAndReplacementCharactersStayText();
+    void leftJsonObjectsNeedNoNewline();
     void showTimeoutIsAFailure();
     void truncatedOutputIsNotCounted();
     void leftTimeoutKeepsTheShowCount();
@@ -74,8 +74,8 @@ private slots:
     void emptyShowOutputIsAnEmptyAnswer();
     void diagnosticsOnlyShowOutputIsAnEmptyAnswer();
     void malformedShowLinesAreReported();
-    void leftCountIgnoresLeadingDiagnostics();
-    void leftCountOfDiagnosticsOnlyOutputIsZero();
+    void malformedLeftJsonIsUnknown();
+    void emptyLeftOutputCountsZero();
     void autoDetectIsRefusedBeforeAnyQuery();
     void fifoPotfileIsRejectedBeforeQuery();
     void cancelStopsTheQuery();
@@ -93,9 +93,8 @@ void TestPotfileCheck::okResultAddsShowAndLeft()
 {
     QList<QStringList> args;
     QList<int> timeouts;
-    PotfileCheck check(nullptr,
-                       queryFrom(normalResult(showLine()),
-                                 normalResult(QStringLiteral("hash-left\n")), &args, &timeouts));
+    PotfileCheck check(
+        nullptr, queryFrom(normalResult(showLine()), normalResult(leftLine()), &args, &timeouts));
     QSignalSpy spy(&check, &PotfileCheck::finished);
 
     check.start(QStringLiteral("hashcat"), input());
@@ -113,7 +112,7 @@ void TestPotfileCheck::okResultAddsShowAndLeft()
     QVERIFY(args.at(0).contains(QStringLiteral("--show")));
     QVERIFY(args.at(0).contains(QStringLiteral("--json")));
     QVERIFY(args.at(1).contains(QStringLiteral("--left")));
-    QVERIFY(!args.at(1).contains(QStringLiteral("--json")));
+    QVERIFY(args.at(1).contains(QStringLiteral("--json")));
     QCOMPARE(timeouts.at(0), AppConstants::Hashcat::ShowTimeoutMs);
     QCOMPARE(timeouts.at(1), AppConstants::Hashcat::LeftTimeoutMs);
 }
@@ -121,7 +120,7 @@ void TestPotfileCheck::okResultAddsShowAndLeft()
 void TestPotfileCheck::binaryHashFileShowIsAnOkResult()
 {
     PotfileCheck check(nullptr, queryFrom(normalResult(binaryHashFileShowLine()),
-                                          normalResult(QStringLiteral("hashes.hc22000\n"))));
+                                          normalResult(leftLine(QByteArrayLiteral("a")))));
     QSignalSpy spy(&check, &PotfileCheck::finished);
 
     check.start(QStringLiteral("hashcat"), input());
@@ -258,11 +257,10 @@ void TestPotfileCheck::binaryLeftOutputIsNotCountedAsText()
     QCOMPARE(result.left, -1);
 }
 
-void TestPotfileCheck::strayControlAndReplacementCharactersStayText()
+void TestPotfileCheck::leftJsonObjectsNeedNoNewline()
 {
-    // A literal U+FFFD and a stray control character can occur in a text hash
-    // line; they must not turn the whole output into a binary record.
-    const QString left = QStringLiteral("hash-with-\uFFFD-and-\u000B-control\n");
+    // Binary hash files make hashcat concatenate JSON objects without EOLs.
+    const QString left = leftLine(QByteArrayLiteral("a")) + leftLine(QByteArrayLiteral("b"));
 
     PotfileCheck check(nullptr, queryFrom(normalResult(showLine()), normalResult(left)));
     QSignalSpy spy(&check, &PotfileCheck::finished);
@@ -273,7 +271,7 @@ void TestPotfileCheck::strayControlAndReplacementCharactersStayText()
     const PotfileCheckResult result = spy.at(0).at(0).value<PotfileCheckResult>();
     QCOMPARE(result.status, PotfileCheckResult::Status::Ok);
     QCOMPARE(result.cracked, 1);
-    QCOMPARE(result.left, 1);
+    QCOMPARE(result.left, 2);
 }
 
 void TestPotfileCheck::showTimeoutIsAFailure()
@@ -341,7 +339,7 @@ void TestPotfileCheck::aSlowShowStillGivesLeftTheFullTimeout()
             if (!isLeft) {
                 QThread::msleep(200);
             }
-            return isLeft ? normalResult(QStringLiteral("hash-left\n")) : normalResult(showLine());
+            return isLeft ? normalResult(leftLine()) : normalResult(showLine());
         });
     };
     PotfileCheck check(nullptr, query);
@@ -371,7 +369,9 @@ void TestPotfileCheck::nonJsonShowOutputIsAFailure()
 
 void TestPotfileCheck::emptyShowOutputIsAnEmptyAnswer()
 {
-    PotfileCheck check(nullptr, queryFrom(normalResult(), normalResult(QStringLiteral("a\nb\n"))));
+    PotfileCheck check(nullptr,
+                       queryFrom(normalResult(), normalResult(leftLine(QByteArrayLiteral("a"))
+                                                              + leftLine(QByteArrayLiteral("b")))));
     QSignalSpy spy(&check, &PotfileCheck::finished);
 
     check.start(QStringLiteral("hashcat"), input());
@@ -391,8 +391,9 @@ void TestPotfileCheck::diagnosticsOnlyShowOutputIsAnEmptyAnswer()
     const QString show =
         QStringLiteral("Old potfile detected: /home/user/.local/share/hashcat/hashcat.pot\n"
                        "New potfile is: /home/user/.local/share/hashcat/hashcat.potfile \n\n");
-    PotfileCheck check(nullptr,
-                       queryFrom(normalResult(show), normalResult(QStringLiteral("a\nb\n"))));
+    PotfileCheck check(
+        nullptr, queryFrom(normalResult(show), normalResult(leftLine(QByteArrayLiteral("a"))
+                                                            + leftLine(QByteArrayLiteral("b")))));
     QSignalSpy spy(&check, &PotfileCheck::finished);
 
     check.start(QStringLiteral("hashcat"), input());
@@ -420,11 +421,9 @@ void TestPotfileCheck::malformedShowLinesAreReported()
     QCOMPARE(result.malformedCount, 1);
 }
 
-void TestPotfileCheck::leftCountIgnoresLeadingDiagnostics()
+void TestPotfileCheck::malformedLeftJsonIsUnknown()
 {
-    const QString left = QStringLiteral("Hashfile 'hashes.txt': Token length exception\n"
-                                        "Hashfile 'hashes.txt': Token length exception\n"
-                                        "hash-left\n");
+    const QString left = QStringLiteral("not a JSON object\n") + leftLine();
     PotfileCheck check(nullptr, queryFrom(normalResult(showLine()), normalResult(left)));
     QSignalSpy spy(&check, &PotfileCheck::finished);
 
@@ -432,16 +431,14 @@ void TestPotfileCheck::leftCountIgnoresLeadingDiagnostics()
     QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 5000);
 
     const PotfileCheckResult result = spy.at(0).at(0).value<PotfileCheckResult>();
-    QCOMPARE(result.status, PotfileCheckResult::Status::Ok);
+    QCOMPARE(result.status, PotfileCheckResult::Status::LeftUnknown);
     QCOMPARE(result.cracked, 1);
-    QCOMPARE(result.left, 1);
+    QCOMPARE(result.left, -1);
 }
 
-void TestPotfileCheck::leftCountOfDiagnosticsOnlyOutputIsZero()
+void TestPotfileCheck::emptyLeftOutputCountsZero()
 {
-    // No trailing newline: the offset scan must stay in range.
-    const QString left = QStringLiteral("Hashfile 'hashes.txt': Token length exception");
-    PotfileCheck check(nullptr, queryFrom(normalResult(showLine()), normalResult(left)));
+    PotfileCheck check(nullptr, queryFrom(normalResult(showLine()), normalResult()));
     QSignalSpy spy(&check, &PotfileCheck::finished);
 
     check.start(QStringLiteral("hashcat"), input());

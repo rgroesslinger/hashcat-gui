@@ -24,7 +24,7 @@ HashTypeLoader::HashTypeLoader(QObject *parent, Query query)
             HashTypeFailure failure;
             failure.kind = result.timedOut ? HashTypeFailure::Kind::Timeout
                                            : HashTypeFailure::Kind::ProcessFailed;
-            failure.detail = result.standardError;
+            failure.detail = result.errorText();
             setLoading(false);
             emit failed(failure);
             return;
@@ -32,7 +32,7 @@ HashTypeLoader::HashTypeLoader(QObject *parent, Query query)
 
         QMap<quint32, QString> parsed;
         QString error;
-        if (!HashcatInfoParser::parseExampleHashes(result.standardOutput, parsed, &error)) {
+        if (!HashcatInfoParser::parseExampleHashes(result.outputText(), parsed, &error)) {
             setLoading(false);
             emit failed({HashTypeFailure::Kind::Unparseable, error});
             return;

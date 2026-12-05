@@ -94,7 +94,7 @@ BackendInfoDialog::BackendInfoDialog(QWidget *parent, Query query)
             return;
         }
         if (result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
-            const QString detail = result.standardError.simplified();
+            const QString detail = result.errorText().simplified();
             showMessage(detail.isEmpty()
                             ? tr("hashcat could not read backend information.")
                             : tr("hashcat could not read backend information:\n%1").arg(detail));
@@ -102,7 +102,7 @@ BackendInfoDialog::BackendInfoDialog(QWidget *parent, Query query)
         }
 
         // Verbatim: a parsed device model would rot as backends change.
-        ui->plainTextEdit_output->setPlainText(result.standardOutput);
+        ui->plainTextEdit_output->setPlainText(result.outputText());
         showMessage(tr("Backend information reported by hashcat."));
     });
 

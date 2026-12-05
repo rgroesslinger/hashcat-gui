@@ -26,7 +26,7 @@ HashcatQueryTask::Query cannedQuery(const QString &text, int delayMs = 0)
             } else {
                 result.exitStatus = QProcess::NormalExit;
                 result.exitCode = 0;
-                result.standardOutput = text;
+                result.standardOutput = text.toUtf8();
             }
             return result;
         });
@@ -55,7 +55,7 @@ void TestHashcatQueryTask::deliversTheResult()
 
     task.start(QStringLiteral("hashcat"), {}, 5000);
     QTRY_COMPARE_WITH_TIMEOUT(results.size(), 1, 5000);
-    QCOMPARE(results.first().standardOutput, QStringLiteral("answer"));
+    QCOMPARE(results.first().outputText(), QStringLiteral("answer"));
     QVERIFY(!task.isRunning());
 }
 
@@ -75,7 +75,7 @@ void TestHashcatQueryTask::restartDropsTheOlderResult()
             }
             result.exitStatus = QProcess::NormalExit;
             result.exitCode = 0;
-            result.standardOutput = old ? QStringLiteral("old") : QStringLiteral("new");
+            result.standardOutput = old ? QByteArrayLiteral("old") : QByteArrayLiteral("new");
             return result;
         });
     });
@@ -88,7 +88,7 @@ void TestHashcatQueryTask::restartDropsTheOlderResult()
     task.start(QStringLiteral("hashcat"), {QStringLiteral("new")}, 5000);
 
     QTRY_COMPARE_WITH_TIMEOUT(results.size(), 1, 5000);
-    QCOMPARE(results.first().standardOutput, QStringLiteral("new"));
+    QCOMPARE(results.first().outputText(), QStringLiteral("new"));
     QTest::qWait(300);
     QCOMPARE(results.size(), 1);
 }
@@ -107,8 +107,8 @@ void TestHashcatQueryTask::startFromFinishedDeliversTheNextResult()
 
     task.start(QStringLiteral("hashcat"), {}, 5000);
     QTRY_COMPARE_WITH_TIMEOUT(results.size(), 2, 5000);
-    QCOMPARE(results.at(0).standardOutput, QStringLiteral("first"));
-    QCOMPARE(results.at(1).standardOutput, QStringLiteral("first"));
+    QCOMPARE(results.at(0).outputText(), QStringLiteral("first"));
+    QCOMPARE(results.at(1).outputText(), QStringLiteral("first"));
 }
 
 void TestHashcatQueryTask::cancelDeliversACancelledResult()

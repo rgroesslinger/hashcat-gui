@@ -255,7 +255,7 @@ void TestIdentifyDialog::noMatchOnStderrIsAnEmptyAnswer()
     result.exitStatus = QProcess::NormalExit;
     result.exitCode = 255;
     result.standardError =
-        QStringLiteral("No hash-mode matches the structure of the input hash.\n");
+        QStringLiteral("No hash-mode matches the structure of the input hash.\n").toUtf8();
     IdentifyDialog dialog(nullptr, cannedQuery(result));
     dialog.setInput(QStringLiteral("not-a-hash"));
     button(dialog, "pushButton_identify")->click();

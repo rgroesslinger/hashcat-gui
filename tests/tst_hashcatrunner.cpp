@@ -84,7 +84,7 @@ void TestHashcatRunner::executeWithoutAPath()
     // "no process ran" has to look like a failure to every consumer
     QCOMPARE(int(result.exitStatus), int(QProcess::CrashExit));
     QCOMPARE(result.exitCode, -1);
-    QVERIFY(result.standardError.contains(QStringLiteral("not configured")));
+    QVERIFY(result.errorText().contains(QStringLiteral("not configured")));
 }
 
 void TestHashcatRunner::executeCapturesOutput()
@@ -103,7 +103,7 @@ void TestHashcatRunner::executeCapturesOutput()
     QCOMPARE(int(result.exitStatus), int(QProcess::NormalExit));
     QCOMPARE(result.exitCode, 0);
     QVERIFY(!result.timedOut);
-    QVERIFY(result.standardOutput.contains(QStringLiteral("NTLM")));
+    QVERIFY(result.outputText().contains(QStringLiteral("NTLM")));
 }
 
 void TestHashcatRunner::executeGivesUpOnTimeout()
@@ -125,7 +125,7 @@ void TestHashcatRunner::executeGivesUpOnTimeout()
     QCOMPARE(int(result.exitStatus), int(QProcess::CrashExit));
     QCOMPARE(result.exitCode, -1);
     QVERIFY(result.timedOut);
-    QVERIFY(result.standardError.contains(QStringLiteral("timed out")));
+    QVERIFY(result.errorText().contains(QStringLiteral("timed out")));
 }
 
 // A large --show must not keep the whole reply in memory.
@@ -263,7 +263,7 @@ void TestHashcatRunner::executeAppendsQuietAndUsesBinaryDirectory()
     QCOMPARE(int(result.exitStatus), int(QProcess::NormalExit));
     QCOMPARE(result.exitCode, 0);
 
-    const QStringList output = result.standardOutput.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    const QStringList output = result.outputText().split(QLatin1Char('\n'), Qt::SkipEmptyParts);
     QCOMPARE(output.size(), 3);
 
     // working directory = the directory of the binary (canonical, so a
@@ -294,7 +294,7 @@ void TestHashcatRunner::executePutsQuietBeforeAnOptionTerminator()
             .result();
 
     QCOMPARE(int(result.exitStatus), int(QProcess::NormalExit));
-    const QStringList output = result.standardOutput.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    const QStringList output = result.outputText().split(QLatin1Char('\n'), Qt::SkipEmptyParts);
     const QStringList expectedArguments{
         QStringLiteral("--identify"), QString(AppConstants::Hashcat::Quiet),
         QString(AppConstants::Hashcat::OptionTerminator), QStringLiteral("-x")};
@@ -317,7 +317,7 @@ void TestHashcatRunner::executeFollowsASymlinkedBinaryToItsRealDirectory()
     const HashcatResult result =
         HashcatRunner::execute(link, {QStringLiteral("--version")}).result();
     QCOMPARE(int(result.exitStatus), int(QProcess::NormalExit));
-    const QStringList output = result.standardOutput.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    const QStringList output = result.outputText().split(QLatin1Char('\n'), Qt::SkipEmptyParts);
     QVERIFY(!output.isEmpty());
     QCOMPARE(QDir(output.value(0)).canonicalPath(),
              QDir(QFileInfo(m_echoScript).absolutePath()).canonicalPath());
@@ -349,7 +349,7 @@ void TestHashcatRunner::executeDecodesUtf8Output()
 
     QCOMPARE(int(result.exitStatus), int(QProcess::NormalExit));
     QCOMPARE(result.exitCode, 0);
-    QCOMPARE(result.standardOutput.trimmed(), text);
+    QCOMPARE(result.outputText().trimmed(), text);
 }
 
 // Each query family names its own sessions, and no two queries share one:

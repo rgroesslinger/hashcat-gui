@@ -85,7 +85,7 @@ void TestRealHashcat::examplesCrack()
         }
 
         const HashcatResult result = HashcatRunner::execute(m_hashcat, arguments, 300000).result();
-        const QString output = result.standardOutput + QLatin1Char('\n') + result.standardError;
+        const QString output = result.outputText() + QLatin1Char('\n') + result.errorText();
         QVERIFY2(!result.timedOut,
                  qPrintable(QStringLiteral("%1 timed out").arg(QString(entry.resource))));
         QVERIFY2(result.exitStatus == QProcess::NormalExit && result.exitCode == 0,
@@ -106,7 +106,7 @@ void TestRealHashcat::identifyMatchesTheParser()
                                20000)
             .result();
     QVERIFY(!result.timedOut);
-    const QString reply = result.standardOutput + QLatin1Char('\n') + result.standardError;
+    const QString reply = result.outputText() + QLatin1Char('\n') + result.errorText();
     const HashcatInfoParser::IdentifyResult parsed = HashcatInfoParser::parseIdentify(reply);
     QVERIFY2(parsed.status == HashcatInfoParser::IdentifyResult::Status::Matched,
              qPrintable(reply));
@@ -131,7 +131,7 @@ void TestRealHashcat::exampleHashesMatchTheParser()
 
     QMap<quint32, QString> hashModes;
     QString error;
-    QVERIFY2(HashcatInfoParser::parseExampleHashes(result.standardOutput, hashModes, &error),
+    QVERIFY2(HashcatInfoParser::parseExampleHashes(result.outputText(), hashModes, &error),
              qPrintable(error));
     QCOMPARE(hashModes.value(0), QStringLiteral("0 | MD5"));
     QVERIFY(hashModes.contains(1000));

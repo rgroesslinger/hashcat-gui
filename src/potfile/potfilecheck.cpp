@@ -14,35 +14,78 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <atomic>
+#include <cctype>
 #include <utility>
 
 namespace
 {
 
-bool isTextOutput(const QString &output)
+// --left --json emits one object per remaining hash, without an EOL between
+// objects for binary hash files. Count top-level objects rather than lines.
+int countJsonObjects(const QByteArray &data, bool *malformed)
 {
-    int suspicious = 0;
-    for (const QChar character : output) {
-        const ushort code = character.unicode();
-        if (code == '\n' || code == '\r' || code == '\t') {
+    int count = 0;
+    int depth = 0;
+    bool inString = false;
+    bool escaped = false;
+
+    for (const char raw : data) {
+        const unsigned char c = static_cast<unsigned char>(raw);
+        if (inString) {
+            if (escaped) {
+                escaped = false;
+            } else if (c == '\\') {
+                escaped = true;
+            } else if (c == '"') {
+                inString = false;
+            }
             continue;
         }
-        // A NUL is a strong binary signal: the binary hash records are
-        // zero-padded structures.
-        if (code == 0) {
-            return false;
+        if (c == '"') {
+            inString = true;
+            continue;
         }
-        // A single control or replacement character can still belong to a
-        // text hash line. Only a substantial share of the output marks a
-        // binary record.
-        if (code < 0x20 || code == 0x7f || code == 0xfffd) {
-            ++suspicious;
+        if (c == '{') {
+            ++depth;
+            continue;
+        }
+        if (c == '}') {
+            if (depth == 0) {
+                *malformed = true;
+                return count;
+            }
+            --depth;
+            if (depth == 0) {
+                ++count;
+            }
+            continue;
+        }
+        if (c == '[') {
+            if (depth == 0) {
+                *malformed = true;
+                return count;
+            }
+            ++depth;
+            continue;
+        }
+        if (c == ']') {
+            if (depth == 0) {
+                *malformed = true;
+                return count;
+            }
+            --depth;
+            continue;
+        }
+        if (depth == 0 && std::isspace(c) == 0) {
+            *malformed = true;
+            return count;
         }
     }
-    if (suspicious < 4) {
-        return true;
+
+    if (depth != 0 || inString) {
+        *malformed = true;
     }
-    return suspicious <= output.size() / 8;
+    return count;
 }
 
 } // namespace
@@ -91,17 +134,17 @@ PotfileCheck::PotfileCheck(QObject *parent, Query query)
             return;
         }
 
-        if (!isTextOutput(result.standardOutput)) {
-            // Some modes write their remaining hashes as binary records (no
-            // EOL); a line count would not be a hash count.
+        bool malformed = false;
+        const int remaining = countJsonObjects(result.standardOutput, &malformed);
+        if (malformed) {
             m_result.status = PotfileCheckResult::Status::LeftUnknown;
             m_result.left = -1;
-            m_result.diagnostic = tr("The remaining hashes are binary data; the count is unknown.");
+            m_result.diagnostic = tr("The remaining hashes could not be parsed.");
             finish();
             return;
         }
 
-        m_result.left = countLines(result.standardOutput);
+        m_result.left = remaining;
         m_result.status = PotfileCheckResult::Status::Ok;
         finish();
     });
@@ -221,7 +264,7 @@ void PotfileCheck::startParse(HashcatResult showResult)
             });
 
     m_parseWatcher->setFuture(QtConcurrent::run([sharedResult, cancel = m_cancel] {
-        return PotfileShowParser::parse(sharedResult->standardOutput,
+        return PotfileShowParser::parse(sharedResult->outputText(),
                                         AppConstants::Hashcat::PotfileMaxEntries, cancel);
     }));
 }
@@ -267,18 +310,20 @@ void PotfileCheck::failShow(const HashcatResult &result)
 
 QString PotfileCheck::combinedOutput(const HashcatResult &result) const
 {
-    const QString text = result.standardOutput + QStringLiteral("\n") + result.standardError;
+    const QString text = result.outputText() + QStringLiteral("\n") + result.errorText();
     return text.trimmed().isEmpty() ? tr("hashcat could not query the potfile.") : text;
 }
 
 QString PotfileCheck::diagnosticText(const HashcatResult &result)
 {
+    const QString error = result.errorText().trimmed();
+    const QString output = result.outputText().trimmed();
     QStringList parts;
-    if (!result.standardError.trimmed().isEmpty()) {
-        parts << result.standardError.trimmed();
+    if (!error.isEmpty()) {
+        parts << error;
     }
-    if (!result.standardOutput.trimmed().isEmpty()) {
-        parts << result.standardOutput.trimmed();
+    if (!output.isEmpty()) {
+        parts << output;
     }
     if (parts.isEmpty()) {
         return tr("hashcat could not query the potfile.");
@@ -295,25 +340,4 @@ QString PotfileCheck::diagnosticText(const HashcatResult &result)
         text = text.left(AppConstants::Hashcat::PotfileDiagnosticLimitChars) + QStringLiteral("…");
     }
     return text;
-}
-
-int PotfileCheck::countLines(const QString &output)
-{
-    int count = 0;
-    bool hasContent = false;
-    for (int i = PotfileShowParser::payloadOffset(output); i < output.size(); ++i) {
-        const QChar character = output.at(i);
-        if (character == QLatin1Char('\n')) {
-            if (hasContent) {
-                ++count;
-            }
-            hasContent = false;
-        } else if (!character.isSpace()) {
-            hasContent = true;
-        }
-    }
-    if (hasContent) {
-        ++count;
-    }
-    return count;
 }

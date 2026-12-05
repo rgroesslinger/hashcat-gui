@@ -142,7 +142,7 @@ IdentifyDialog::IdentifyDialog(QWidget *parent, Query query)
         }
 
         // "No match" goes to stderr with exit 255; parse both streams.
-        const QString reply = result.standardOutput + QStringLiteral("\n") + result.standardError;
+        const QString reply = result.outputText() + QStringLiteral("\n") + result.errorText();
         const HashcatInfoParser::IdentifyResult parsed = HashcatInfoParser::parseIdentify(reply);
         if (parsed.status == HashcatInfoParser::IdentifyResult::Status::Matched) {
             showResults(parsed.matches);
@@ -152,7 +152,7 @@ IdentifyDialog::IdentifyDialog(QWidget *parent, Query query)
             showMessage(tr("No hash modes match this structure."));
             return;
         }
-        showMessage(queryErrorMessage(result.standardError));
+        showMessage(queryErrorMessage(result.errorText()));
     });
 }
 

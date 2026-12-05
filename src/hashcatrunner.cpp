@@ -39,7 +39,7 @@ QFuture<HashcatResult> HashcatRunner::executeWithOutputLimit(const QString &hash
         QStringList cmdArgs = args;
 
         if (hashcatPath.isEmpty()) {
-            result.standardError = tr("The hashcat path is not configured.");
+            result.standardError = tr("The hashcat path is not configured.").toUtf8();
             return result;
         }
 
@@ -108,14 +108,15 @@ QFuture<HashcatResult> HashcatRunner::executeWithOutputLimit(const QString &hash
             if (remaining <= 0) {
                 stop();
                 result.timedOut = true;
-                result.standardError = tr("hashcat timed out\n%1").arg(proc.errorString());
+                result.standardError = tr("hashcat timed out\n%1").arg(proc.errorString()).toUtf8();
                 return result;
             }
             if (proc.waitForStarted(static_cast<int>(std::min<qint64>(remaining, pollMs)))) {
                 break;
             }
             if (proc.error() != QProcess::Timedout) {
-                result.standardError = tr("Failed to start hashcat\n%1").arg(proc.errorString());
+                result.standardError =
+                    tr("Failed to start hashcat\n%1").arg(proc.errorString()).toUtf8();
                 return result;
             }
         }
@@ -132,7 +133,7 @@ QFuture<HashcatResult> HashcatRunner::executeWithOutputLimit(const QString &hash
             if (remaining <= 0) {
                 stop();
                 result.timedOut = true;
-                result.standardError = tr("hashcat timed out\n%1").arg(proc.errorString());
+                result.standardError = tr("hashcat timed out\n%1").arg(proc.errorString()).toUtf8();
                 return result;
             }
             if (proc.waitForFinished(static_cast<int>(std::min<qint64>(remaining, pollMs)))) {
@@ -142,7 +143,8 @@ QFuture<HashcatResult> HashcatRunner::executeWithOutputLimit(const QString &hash
             // with another error is a process error, so name the actual cause.
             if (proc.error() != QProcess::Timedout) {
                 stop();
-                result.standardError = tr("hashcat failed to run\n%1").arg(proc.errorString());
+                result.standardError =
+                    tr("hashcat failed to run\n%1").arg(proc.errorString()).toUtf8();
                 return result;
             }
         }
@@ -152,8 +154,8 @@ QFuture<HashcatResult> HashcatRunner::executeWithOutputLimit(const QString &hash
         drain();
         // QProcess hands back raw bytes; hashcat speaks UTF-8, so decode them
         // as such rather than through the conversion this project compiles without.
-        result.standardOutput = QString::fromUtf8(standardOutput);
-        result.standardError = QString::fromUtf8(standardError);
+        result.standardOutput = standardOutput;
+        result.standardError = standardError;
         result.truncated = truncated;
 
         return result;

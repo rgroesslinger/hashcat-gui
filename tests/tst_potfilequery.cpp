@@ -20,7 +20,7 @@ class TestPotfileQuery : public QObject
 
 private slots:
     void showArgsHaveAStableOrder();
-    void leftArgsOmitJsonAndTheFormat();
+    void leftArgsRequestJsonWithoutAFormat();
     void emptyPotfilePathIsOmitted();
     void autoDetectOmitsTheHashType();
     void recipeAndHexSaltAreForwarded();
@@ -56,7 +56,7 @@ void TestPotfileQuery::showArgsHaveAStableOrder()
     QCOMPARE(i, args.size());
 }
 
-void TestPotfileQuery::leftArgsOmitJsonAndTheFormat()
+void TestPotfileQuery::leftArgsRequestJsonWithoutAFormat()
 {
     PotfileQueryInput input;
     input.hashInput = QStringLiteral("hash");
@@ -66,7 +66,7 @@ void TestPotfileQuery::leftArgsOmitJsonAndTheFormat()
     QCOMPARE(args.first(), QStringLiteral("--left"));
     QVERIFY(args.contains(QStringLiteral("--logfile-disable")));
     QVERIFY(args.contains(QStringLiteral("--deprecated-check-disable")));
-    QVERIFY(!args.contains(QStringLiteral("--json")));
+    QVERIFY(args.contains(QStringLiteral("--json")));
     QVERIFY(!args.contains(QStringLiteral("--outfile-format")));
     QCOMPARE(args.last(), QStringLiteral("hash"));
 }

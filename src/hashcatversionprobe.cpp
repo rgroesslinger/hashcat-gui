@@ -44,14 +44,14 @@ HashcatVersionProbe::HashcatVersionProbe(QObject *parent, Query query)
         }
         if (result.cancelled || result.timedOut || result.exitStatus != QProcess::NormalExit
             || result.exitCode != 0) {
-            answer.text = result.standardError.simplified();
+            answer.text = result.errorText().simplified();
             emit resultReady(answer);
             return;
         }
 
         answer.ok = true;
-        answer.text = result.standardOutput.simplified();
-        answer.version = parseVersion(result.standardOutput);
+        answer.text = result.outputText().simplified();
+        answer.version = parseVersion(result.outputText());
         if (answer.version.isEmpty()) {
             emit resultReady(answer);
             return;

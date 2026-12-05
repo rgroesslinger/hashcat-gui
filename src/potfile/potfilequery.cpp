@@ -65,7 +65,7 @@ QStringList PotfileQuery::showArgs(const PotfileQueryInput &input)
 
 QStringList PotfileQuery::leftArgs(const PotfileQueryInput &input)
 {
-    return queryArgs(AppConstants::Hashcat::Left, input, false);
+    return queryArgs(AppConstants::Hashcat::Left, input, true);
 }
 
 QString PotfileQuery::resolvePath(const QString &entered, const QString &hashcatPath)

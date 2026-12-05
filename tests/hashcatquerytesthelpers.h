@@ -41,14 +41,14 @@ inline HashcatResult normalResult(const QString &output = QString(), int exitCod
     HashcatResult result;
     result.exitStatus = QProcess::NormalExit;
     result.exitCode = exitCode;
-    result.standardOutput = output;
+    result.standardOutput = output.toUtf8();
     return result;
 }
 
 inline HashcatResult failedResult(int exitCode, const QString &output, const QString &error)
 {
     HashcatResult result = normalResult(output, exitCode);
-    result.standardError = error;
+    result.standardError = error.toUtf8();
     return result;
 }
 
@@ -56,7 +56,7 @@ inline HashcatResult timedOutResult(const QString &error = QString())
 {
     HashcatResult result;
     result.timedOut = true;
-    result.standardError = error;
+    result.standardError = error.toUtf8();
     return result;
 }
 

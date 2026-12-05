@@ -40,6 +40,15 @@ inline QString showLine(const QByteArray &hash = QByteArrayLiteral("hash"),
     return QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Compact));
 }
 
+// One object of `hashcat --left --json`: the remaining hash, no password.
+inline QString leftLine(const QByteArray &hash = QByteArrayLiteral("hash"))
+{
+    QJsonObject object;
+    object.insert(QStringLiteral("hash_hex"), hexBytes(hash));
+    object.insert(QStringLiteral("password_hex"), QString());
+    return QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Compact));
+}
+
 // One line of `hashcat --show --json` for a binary hash file.
 inline QString
 binaryHashFileShowLine(const QByteArray &filename = QByteArrayLiteral("hashes.hc22000"),

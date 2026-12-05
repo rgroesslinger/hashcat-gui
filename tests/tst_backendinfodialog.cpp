@@ -129,7 +129,7 @@ void TestBackendInfoDialog::aProcessFailureIsReported()
     HashcatResult result;
     result.exitStatus = QProcess::NormalExit;
     result.exitCode = 1;
-    result.standardError = QStringLiteral("backend exploded");
+    result.standardError = QStringLiteral("backend exploded").toUtf8();
     BackendInfoDialog dialog(nullptr, cannedQuery(result));
 
     QTRY_VERIFY(status(dialog)->text().contains(QStringLiteral("backend exploded")));

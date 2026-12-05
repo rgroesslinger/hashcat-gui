@@ -8,6 +8,7 @@
 
 #include "appconstants.h"
 
+#include <QByteArray>
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QFuture>
@@ -34,8 +35,18 @@ struct HashcatResult {
     bool cancelled = false;
     // Output exceeded the runner's cap and was discarded beyond it.
     bool truncated = false;
-    QString standardOutput;
-    QString standardError;
+    QByteArray standardOutput;
+    QByteArray standardError;
+
+    // Text only where a consumer knows the stream is UTF-8.
+    [[nodiscard]] QString outputText() const
+    {
+        return QString::fromUtf8(standardOutput);
+    }
+    [[nodiscard]] QString errorText() const
+    {
+        return QString::fromUtf8(standardError);
+    }
 };
 
 // Runs hashcat asynchronously. The caller attaches a QFutureWatcher:

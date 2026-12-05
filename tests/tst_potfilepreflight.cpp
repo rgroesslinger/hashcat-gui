@@ -284,8 +284,7 @@ void TestPotfilePreflight::whitespaceAroundAnInlineHashIsTrimmed()
     selectExplicitHashType(window);
 
     QList<QStringList> args;
-    installCheck(window, normalResult(showLine()), normalResult(QStringLiteral("hash-left\n")), 0,
-                 &args);
+    installCheck(window, normalResult(showLine()), normalResult(leftLine()), 0, &args);
 
     const CapturedUi captured = triggerAndCapture(window, false);
     QVERIFY(captured.sawResultsDialog);
@@ -311,8 +310,7 @@ void TestPotfilePreflight::whitespaceAroundAFilePathIsTrimmed()
     selectExplicitHashType(window);
 
     QList<QStringList> args;
-    installCheck(window, normalResult(showLine()), normalResult(QStringLiteral("hash-left\n")), 0,
-                 &args);
+    installCheck(window, normalResult(showLine()), normalResult(leftLine()), 0, &args);
 
     triggerAndCapture(window, false);
     QCOMPARE(args.size(), 2);
@@ -349,7 +347,7 @@ void TestPotfilePreflight::successOpensTheResultsDialog()
     MainWindowTestAccess::ui(window)->lineEdit_hashfile->setText(
         QStringLiteral("5d41402abc4b2a76b9719d911017c592"));
     selectExplicitHashType(window);
-    installCheck(window, normalResult(showLine()), normalResult(QStringLiteral("hash-left\n")));
+    installCheck(window, normalResult(showLine()), normalResult(leftLine()));
 
     const CapturedUi captured = triggerAndCapture(window, false);
     QVERIFY(captured.message.isEmpty());
@@ -373,7 +371,7 @@ void TestPotfilePreflight::theResultsNameTheSelectedHashType()
     ui->comboBox_hash_type->lineEdit()->setText(QStringLiteral("9999 | Bogus"));
     QCOMPARE(ui->comboBox_hash_type->currentText(), QStringLiteral("9999 | Bogus"));
 
-    installCheck(window, normalResult(showLine()), normalResult(QStringLiteral("hash-left\n")));
+    installCheck(window, normalResult(showLine()), normalResult(leftLine()));
     const CapturedUi captured = triggerAndCapture(window, false);
     QVERIFY(captured.sawResultsDialog);
     QVERIFY2(captured.resultTitle.contains(QStringLiteral("0 | MD5")),
@@ -397,8 +395,7 @@ void TestPotfilePreflight::aTypedHashTypeIsCommittedBeforeTheQuery()
     QCOMPARE(ui->comboBox_hash_type->currentData().toInt(), 0);
 
     QList<QStringList> args;
-    installCheck(window, normalResult(showLine()), normalResult(QStringLiteral("hash-left\n")), 0,
-                 &args);
+    installCheck(window, normalResult(showLine()), normalResult(leftLine()), 0, &args);
     const CapturedUi captured = triggerAndCapture(window, false);
     QVERIFY(captured.sawResultsDialog);
     QVERIFY2(captured.resultTitle.contains(QStringLiteral("1000 | NTLM")),
@@ -473,8 +470,7 @@ void TestPotfilePreflight::cancelReenablesTheAction()
     MainWindowTestAccess::ui(window)->lineEdit_hashfile->setText(
         QStringLiteral("5d41402abc4b2a76b9719d911017c592"));
     selectExplicitHashType(window);
-    installCheck(window, normalResult(showLine()), normalResult(QStringLiteral("hash-left\n")),
-                 1000);
+    installCheck(window, normalResult(showLine()), normalResult(leftLine()), 1000);
 
     bool sawDisabled = false;
     const CapturedUi captured = triggerAndCapture(window, true, &sawDisabled);
