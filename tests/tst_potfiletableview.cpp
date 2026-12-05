@@ -68,6 +68,7 @@ private slots:
     void filterEmptyStateAndVisibleRowsSignal();
     void largeRowSetsDebounceTheFilter();
     void revealTogglesTextAndMasks();
+    void revealUnderPlaintextSortRevealsEveryRow();
     void maskedCopyIsDisabledUnlessNothingIsRevealable();
     void ctrlCCopiesSelectedVisibleRows();
     void ctrlCWhileMaskedDoesNotCopy();
@@ -229,6 +230,26 @@ void TestPotfileTableView::revealTogglesTextAndMasks()
     QCOMPARE(tree(view)->topLevelItem(0)->text(1), QStringLiteral("secret"));
     reveal->click();
     QVERIFY(tree(view)->topLevelItem(0)->text(1).contains(QStringLiteral("•")));
+}
+
+void TestPotfileTableView::revealUnderPlaintextSortRevealsEveryRow()
+{
+    PotfileTableView view;
+    QList<PotfileTableView::Row> rows;
+    for (int i = 0; i < 8; ++i) {
+        rows.append(row(QStringLiteral("hash-%1").arg(i), QStringLiteral("plain-%1").arg(7 - i)));
+    }
+    view.setRows(rows);
+    tree(view)->sortByColumn(1, Qt::AscendingOrder);
+
+    button(view, "pushButton_reveal")->click();
+
+    QCOMPARE(tree(view)->topLevelItemCount(), 8);
+    for (int i = 0; i < tree(view)->topLevelItemCount(); ++i) {
+        QVERIFY(!tree(view)->topLevelItem(i)->text(1).contains(QStringLiteral("•")));
+    }
+    QCOMPARE(tree(view)->sortColumn(), 1);
+    QCOMPARE(tree(view)->header()->sortIndicatorOrder(), Qt::AscendingOrder);
 }
 
 void TestPotfileTableView::maskedCopyIsDisabledUnlessNothingIsRevealable()

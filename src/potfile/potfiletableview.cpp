@@ -256,12 +256,16 @@ void PotfileTableView::searchChanged()
 void PotfileTableView::revealToggled(bool revealed)
 {
     m_revealed = revealed;
+    // setText() would re-sort the item under the loop and revisit rows.
+    const bool sorting = ui->treeWidget_results->isSortingEnabled();
+    ui->treeWidget_results->setSortingEnabled(false);
     for (int i = 0; i < ui->treeWidget_results->topLevelItemCount(); ++i) {
         QTreeWidgetItem *item = ui->treeWidget_results->topLevelItem(i);
         if (const Row *row = rowForItem(item)) {
             item->setText(1, plainTextFor(*row));
         }
     }
+    ui->treeWidget_results->setSortingEnabled(sorting);
     updateRevealButton();
     applyFilter();
 }
