@@ -54,6 +54,11 @@ HashcatVersionProbe::HashcatVersionProbe(QObject *parent, Query query)
 
                     const HashcatResult result = m_watcher->result();
                     HashcatVersion answer;
+                    if (result.truncated) {
+                        answer.text = tr("hashcat returned more output than expected.");
+                        emit resultReady(answer);
+                        return;
+                    }
                     if (result.cancelled || result.timedOut
                         || result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
                         answer.text = result.standardError.simplified();

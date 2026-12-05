@@ -426,6 +426,10 @@ inline constexpr int QueryTimeoutMs = 20000;
 // Bounded wait for a cancelled query at teardown; cancellation should return in
 // milliseconds, this only keeps a wedged process from blocking the GUI forever.
 inline constexpr int QueryTeardownMs = 2000;
+// The runner retains at most this much output per stream; the rest is drained
+// and discarded, and HashcatResult::truncated reports it. Large --show checks
+// need room for several hundred thousand entries.
+inline constexpr qsizetype QueryOutputLimitBytes = qsizetype{256} * 1024 * 1024;
 } // namespace Hashcat
 
 } // namespace AppConstants

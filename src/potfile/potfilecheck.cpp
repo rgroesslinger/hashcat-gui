@@ -120,6 +120,12 @@ void PotfileCheck::startShow()
             finish();
             return;
         }
+        if (result.truncated) {
+            m_result.status = PotfileCheckResult::Status::ShowFailed;
+            m_result.diagnostic = tr("hashcat returned more output than expected.");
+            finish();
+            return;
+        }
         if (result.timedOut || result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
             failShow(result);
             return;
@@ -134,8 +140,8 @@ void PotfileCheck::startShow()
 
 void PotfileCheck::startParse(HashcatResult showResult)
 {
-    // Parsing a large show output runs off the GUI thread; the cap only limits
-    // the retained entries, not the bytes that have to be scanned. Both the
+    // Parsing runs off the GUI thread. The runner caps the bytes it retains
+    // before this point; the entry cap here limits the parsed rows. Both the
     // failure path and the parser share one copy of the output.
     const auto sharedResult = std::make_shared<const HashcatResult>(std::move(showResult));
 
@@ -183,6 +189,13 @@ void PotfileCheck::startLeft()
 
         if (result.cancelled) {
             m_result.status = PotfileCheckResult::Status::Cancelled;
+            finish();
+            return;
+        }
+        if (result.truncated) {
+            m_result.status = PotfileCheckResult::Status::LeftUnknown;
+            m_result.left = -1;
+            m_result.diagnostic = tr("hashcat returned more output than expected.");
             finish();
             return;
         }

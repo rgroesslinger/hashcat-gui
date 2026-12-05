@@ -33,6 +33,7 @@ private slots:
     void executeWithoutAPath();
     void executeCapturesOutput();
     void executeGivesUpOnTimeout();
+    void executeCapsOutput();
     void executeKillsTheProcessOnCancellation();
     void teardownWaitsForTheCancelledQuery();
     void aCancelledQueryNeverStartsTheProcess();
@@ -125,6 +126,27 @@ void TestHashcatRunner::executeGivesUpOnTimeout()
     QCOMPARE(result.exitCode, -1);
     QVERIFY(result.timedOut);
     QVERIFY(result.standardError.contains(QStringLiteral("timed out")));
+}
+
+// A large --show must not keep the whole reply in memory.
+void TestHashcatRunner::executeCapsOutput()
+{
+#ifdef Q_OS_WIN
+    QSKIP("no shell stubs on this platform");
+#else
+    constexpr qsizetype limit = 1024;
+    const QString stub = TestEnvironment::writeShellStub(
+        QStringLiteral("stub-hashcat-large"),
+        QStringLiteral("#!/bin/sh\nhead -c %1 /dev/zero | tr '\\0' x\n").arg(limit * 2).toUtf8());
+    QVERIFY2(!stub.isEmpty(), "the shell stub could not be written");
+
+    const HashcatResult result =
+        HashcatRunner::executeWithOutputLimit(stub, {QStringLiteral("--show")}, 30000, {}, limit)
+            .result();
+
+    QVERIFY(result.truncated);
+    QCOMPARE(result.standardOutput.size(), limit);
+#endif
 }
 
 // A cancelled query kills its process instead of running on to the timeout:

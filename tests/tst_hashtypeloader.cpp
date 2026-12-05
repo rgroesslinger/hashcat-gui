@@ -34,6 +34,7 @@ private slots:
     void aProcessFailureIsReported();
     void aTimeoutIsReported();
     void unparseableOutputIsReported();
+    void truncatedOutputIsReported();
     void anEmptyPathStartsNoQuery();
     void theLoadingStateIsAnnounced();
     void loadedIsEmittedBeforeLoadingEnds();
@@ -147,6 +148,20 @@ void TestHashTypeLoader::unparseableOutputIsReported()
     QCOMPARE(loaded.count(), 0);
     const auto failure = failed.at(0).at(0).value<HashTypeFailure>();
     QCOMPARE(failure.kind, HashTypeFailure::Kind::Unparseable);
+    QVERIFY(!failure.detail.isEmpty());
+}
+
+void TestHashTypeLoader::truncatedOutputIsReported()
+{
+    HashTypeLoader loader(nullptr, cannedQuery(truncatedResult()));
+    QSignalSpy failed(&loader, &HashTypeLoader::failed);
+    QSignalSpy loaded(&loader, &HashTypeLoader::loaded);
+
+    loader.reload(QStringLiteral("hashcat"));
+    QTRY_COMPARE_WITH_TIMEOUT(failed.count(), 1, 5000);
+    QCOMPARE(loaded.count(), 0);
+    const auto failure = failed.at(0).at(0).value<HashTypeFailure>();
+    QCOMPARE(failure.kind, HashTypeFailure::Kind::ProcessFailed);
     QVERIFY(!failure.detail.isEmpty());
 }
 

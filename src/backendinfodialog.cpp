@@ -125,6 +125,10 @@ void BackendInfoDialog::refreshClicked()
             showMessage(tr("hashcat timed out while reading backend information."));
             return;
         }
+        if (result.truncated) {
+            showMessage(tr("hashcat returned more output than expected."));
+            return;
+        }
         if (result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
             const QString detail = result.standardError.simplified();
             showMessage(detail.isEmpty()

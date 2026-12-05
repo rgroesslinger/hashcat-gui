@@ -60,6 +60,7 @@ private slots:
     void binaryLeftOutputIsNotCountedAsText();
     void strayControlAndReplacementCharactersStayText();
     void showTimeoutIsAFailure();
+    void truncatedOutputIsNotCounted();
     void leftTimeoutKeepsTheShowCount();
     void aSlowShowStillGivesLeftTheFullTimeout();
     void nonJsonShowOutputIsAFailure();
@@ -255,6 +256,31 @@ void TestPotfileCheck::showTimeoutIsAFailure()
     const PotfileCheckResult result = spy.at(0).at(0).value<PotfileCheckResult>();
     QCOMPARE(result.status, PotfileCheckResult::Status::ShowFailed);
     QVERIFY(result.diagnostic.contains(QStringLiteral("timed out")));
+}
+
+void TestPotfileCheck::truncatedOutputIsNotCounted()
+{
+    {
+        PotfileCheck check(nullptr, queryFrom(truncatedResult(), normalResult()));
+        QSignalSpy spy(&check, &PotfileCheck::finished);
+        check.start(QStringLiteral("hashcat"), input());
+        QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 5000);
+
+        const PotfileCheckResult result = spy.at(0).at(0).value<PotfileCheckResult>();
+        QCOMPARE(result.status, PotfileCheckResult::Status::ShowFailed);
+        QVERIFY(result.diagnostic.contains(QStringLiteral("more output")));
+    }
+    {
+        PotfileCheck check(nullptr, queryFrom(normalResult(showLine()), truncatedResult()));
+        QSignalSpy spy(&check, &PotfileCheck::finished);
+        check.start(QStringLiteral("hashcat"), input());
+        QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 5000);
+
+        const PotfileCheckResult result = spy.at(0).at(0).value<PotfileCheckResult>();
+        QCOMPARE(result.status, PotfileCheckResult::Status::LeftUnknown);
+        QCOMPARE(result.left, -1);
+        QVERIFY(result.diagnostic.contains(QStringLiteral("more output")));
+    }
 }
 
 void TestPotfileCheck::leftTimeoutKeepsTheShowCount()

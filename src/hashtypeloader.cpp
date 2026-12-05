@@ -43,6 +43,14 @@ void HashTypeLoader::reload(const QString &hashcatPath)
             return;
         }
         const HashcatResult result = m_watcher->result();
+        if (result.truncated) {
+            HashTypeFailure failure;
+            failure.kind = HashTypeFailure::Kind::ProcessFailed;
+            failure.detail = tr("hashcat returned more output than expected.");
+            emit failed(failure);
+            setLoading(false);
+            return;
+        }
         if (result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
             HashTypeFailure failure;
             failure.kind = result.timedOut ? HashTypeFailure::Kind::Timeout

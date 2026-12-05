@@ -251,6 +251,10 @@ void IdentifyDialog::identifyClicked()
             showMessage(tr("hashcat timed out while identifying the hash."));
             return;
         }
+        if (result.truncated) {
+            showMessage(tr("hashcat returned more output than expected."));
+            return;
+        }
 
         // "No match" goes to stderr with exit 255; parse both streams.
         const QString reply = result.standardOutput + QStringLiteral("\n") + result.standardError;

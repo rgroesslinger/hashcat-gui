@@ -60,6 +60,13 @@ inline HashcatResult timedOutResult(const QString &error = QString())
     return result;
 }
 
+inline HashcatResult truncatedResult()
+{
+    HashcatResult result;
+    result.truncated = true;
+    return result;
+}
+
 // Answers with the given result after delayMs, recording the argv and token
 // when asked. A cancelled query returns cancelled=true like the real runner,
 // so the dialog's finished handler takes the cancellation path.

@@ -10,6 +10,7 @@
 #include <QElapsedTimer>
 #include <QtConcurrent/QtConcurrentRun>
 #include <algorithm>
+#include <utility>
 
 QString HashcatRunner::uniqueSession(QLatin1StringView prefix)
 {
@@ -22,7 +23,17 @@ QString HashcatRunner::uniqueSession(QLatin1StringView prefix)
 QFuture<HashcatResult> HashcatRunner::execute(const QString &hashcatPath, const QStringList &args,
                                               int timeoutMs, CancelToken cancel)
 {
-    return QtConcurrent::run([hashcatPath, args, timeoutMs, cancel]() -> HashcatResult {
+    return executeWithOutputLimit(hashcatPath, args, timeoutMs, std::move(cancel),
+                                  AppConstants::Hashcat::QueryOutputLimitBytes);
+}
+
+QFuture<HashcatResult> HashcatRunner::executeWithOutputLimit(const QString &hashcatPath,
+                                                             const QStringList &args, int timeoutMs,
+                                                             CancelToken cancel,
+                                                             qsizetype outputLimit)
+{
+    return QtConcurrent::run([hashcatPath, args, timeoutMs, cancel,
+                              outputLimit]() -> HashcatResult {
         HashcatResult result;
         QProcess proc;
         QStringList cmdArgs = args;
@@ -64,6 +75,21 @@ QFuture<HashcatResult> HashcatRunner::execute(const QString &hashcatPath, const 
         proc.setArguments(cmdArgs);
         proc.setWorkingDirectory(ProgramDirectory::forProgram(hashcatPath));
 
+        QByteArray standardOutput;
+        QByteArray standardError;
+        bool truncated = false;
+        const auto appendCapped = [&](QByteArray &target, const QByteArray &chunk) {
+            const qsizetype room = std::max<qsizetype>(0, outputLimit - target.size());
+            if (chunk.size() > room) {
+                truncated = true;
+            }
+            target.append(chunk.constData(), std::min(chunk.size(), room));
+        };
+        const auto drain = [&] {
+            appendCapped(standardOutput, proc.readAllStandardOutput());
+            appendCapped(standardError, proc.readAllStandardError());
+        };
+
         // The deadline covers startup too: a slow start must not pin a pool
         // thread for QProcess's default 30 s.
         constexpr int pollMs = 100;
@@ -72,6 +98,7 @@ QFuture<HashcatResult> HashcatRunner::execute(const QString &hashcatPath, const 
         proc.start();
 
         for (;;) {
+            drain();
             if (cancelled()) {
                 stop();
                 result.cancelled = true;
@@ -95,6 +122,7 @@ QFuture<HashcatResult> HashcatRunner::execute(const QString &hashcatPath, const 
 
         // The same loop then waits for the process to finish.
         for (;;) {
+            drain();
             if (cancelled()) {
                 stop();
                 result.cancelled = true;
@@ -121,10 +149,12 @@ QFuture<HashcatResult> HashcatRunner::execute(const QString &hashcatPath, const 
 
         result.exitStatus = proc.exitStatus();
         result.exitCode = proc.exitCode();
+        drain();
         // QProcess hands back raw bytes; hashcat speaks UTF-8, so decode them
         // as such rather than through the conversion this project compiles without.
-        result.standardOutput = QString::fromUtf8(proc.readAllStandardOutput());
-        result.standardError = QString::fromUtf8(proc.readAllStandardError());
+        result.standardOutput = QString::fromUtf8(standardOutput);
+        result.standardError = QString::fromUtf8(standardError);
+        result.truncated = truncated;
 
         return result;
     });

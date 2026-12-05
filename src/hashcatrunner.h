@@ -32,6 +32,8 @@ struct HashcatResult {
     bool timedOut = false;
     // A superseded query: the process was killed before it answered.
     bool cancelled = false;
+    // Output exceeded the runner's cap and was discarded beyond it.
+    bool truncated = false;
     QString standardOutput;
     QString standardError;
 };
@@ -61,6 +63,11 @@ public:
     static QFuture<HashcatResult> execute(const QString &hashcatPath, const QStringList &args,
                                           int timeoutMs = AppConstants::Hashcat::QueryTimeoutMs,
                                           CancelToken cancel = {});
+
+    // The same runner with an explicit per-stream cap.
+    static QFuture<HashcatResult> executeWithOutputLimit(const QString &hashcatPath,
+                                                         const QStringList &args, int timeoutMs,
+                                                         CancelToken cancel, qsizetype outputLimit);
 };
 
 // Cancels and clears the token, then releases the watchers it guarded.
