@@ -196,6 +196,19 @@ QList<PotfileExporter::Row> PotfileInspectorDialog::resultRows() const
     return rows;
 }
 
+QStringList PotfileInspectorDialog::protectedExportPaths() const
+{
+    QStringList paths = PotfileQuery::defaultPotfileCandidates(resolvedHashcatPath());
+    if (!m_loadedPath.isEmpty()) {
+        paths << m_loadedPath;
+    }
+    const QString editable = ui->lineEdit_potfile->text().trimmed();
+    if (!editable.isEmpty()) {
+        paths << editable;
+    }
+    return paths;
+}
+
 void PotfileInspectorDialog::exportClicked()
 {
     // The button is disabled while masked; do not bypass it programmatically.
@@ -205,23 +218,22 @@ void PotfileInspectorDialog::exportClicked()
     const QList<PotfileExporter::Row> rows = resultRows();
     // Never suggest the potfile's own directory: an export next to the live
     // potfile is one careless click away from overwriting it.
-    const QFileInfo source(ui->lineEdit_potfile->text());
+    const QString editablePath = ui->lineEdit_potfile->text().trimmed();
+    const QString sourcePath = m_loadedPath.isEmpty() ? editablePath : m_loadedPath;
+    const QFileInfo source(sourcePath);
     const QString base = source.completeBaseName();
     const QString suggested =
         QDir::homePath() + QStringLiteral("/")
         + (base.isEmpty() ? QStringLiteral("potfile-entries") : base + QStringLiteral("-entries"));
-    QStringList protectedPaths = PotfileQuery::defaultPotfileCandidates(resolvedHashcatPath());
-    if (!ui->lineEdit_potfile->text().isEmpty()) {
-        protectedPaths << ui->lineEdit_potfile->text();
-    }
     PotfileExportUi::exportRows(this, suggested, rows, false, true, m_result.totalCount,
-                                protectedPaths);
+                                protectedExportPaths());
 }
 
 void PotfileInspectorDialog::statisticsClicked()
 {
     const QList<PotfileExporter::Row> rows = resultRows();
-    const QString path = ui->lineEdit_potfile->text();
+    const QString path =
+        m_loadedPath.isEmpty() ? ui->lineEdit_potfile->text().trimmed() : m_loadedPath;
     const QString context = path.isEmpty() ? tr("Potfile inspector") : tr("Potfile: %1").arg(path);
     // Statistics cover the visible retained rows; claim exact duplicates
     // only for the whole file.
@@ -234,11 +246,14 @@ void PotfileInspectorDialog::statisticsClicked()
 void PotfileInspectorDialog::loadPath(bool preserveViewState)
 {
     resetHashcatQuery(m_cancel, m_watcher);
-    m_preserveViewState = preserveViewState;
-    clearView();
 
     const QString path = ui->lineEdit_potfile->text().trimmed();
+    const QString absolute = path.isEmpty() ? QString() : absolutePath(path);
+    m_preserveViewState = preserveViewState && !absolute.isEmpty() && m_loadedPath == absolute;
+    clearView();
+
     if (path.isEmpty()) {
+        m_loadedPath.clear();
         m_loading = false;
         ui->table_view->clearRows(m_preserveViewState);
         ui->label_status->setText(tr("Choose a potfile."));
@@ -246,9 +261,9 @@ void PotfileInspectorDialog::loadPath(bool preserveViewState)
         return;
     }
 
-    const QString absolute = absolutePath(path);
     ui->lineEdit_potfile->setText(absolute);
     if (!QFileInfo::exists(absolute)) {
+        m_loadedPath.clear();
         m_loading = false;
         ui->table_view->clearRows(m_preserveViewState);
         ui->label_status->setText(tr("Potfile not found: %1").arg(absolute));
@@ -256,6 +271,7 @@ void PotfileInspectorDialog::loadPath(bool preserveViewState)
         return;
     }
 
+    m_loadedPath = absolute;
     m_loading = true;
     m_cancel = std::make_shared<std::atomic_bool>(false);
     m_watcher = std::make_unique<QFutureWatcher<PotfileParser::Result>>();
@@ -278,12 +294,14 @@ void PotfileInspectorDialog::showResult(const PotfileParser::Result &result)
 
     // A failed read must not leave rows whose sourceIndex names no entry.
     if (result.cancelled) {
+        m_loadedPath.clear();
         ui->table_view->clearRows(m_preserveViewState);
         ui->label_status->setText(tr("Reading cancelled."));
         updateButtons();
         return;
     }
     if (!result.error.isEmpty()) {
+        m_loadedPath.clear();
         ui->table_view->clearRows(m_preserveViewState);
         ui->label_status->setText(result.error);
         updateButtons();

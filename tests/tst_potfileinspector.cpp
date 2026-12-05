@@ -40,6 +40,13 @@ using TestEnvironment::appendFile;
 using TestEnvironment::writeFile;
 using namespace PotfileDialogTestAccess;
 
+struct PotfileInspectorTestAccess {
+    static QStringList protectedExportPaths(const PotfileInspectorDialog &dialog)
+    {
+        return dialog.protectedExportPaths();
+    }
+};
+
 namespace
 {
 // Opens the statistics dialog, records the summary and closes it. The dialog
@@ -131,6 +138,8 @@ private slots:
     void relativePathUsesTheHashcatDirectory();
     void reloadPicksUpAChangedFile();
     void reloadPreservesFilterAndReveal();
+    void reloadOfADifferentFileResetsReveal();
+    void editedPathKeepsTheLoadedFileProtected();
     void exportSuggestionIsUnderHome();
     void exportOmitsAnEmptyUsernameColumn();
     void bothDefaultPotfilesAreNamed();
@@ -535,6 +544,54 @@ void TestPotfileInspector::reloadPreservesFilterAndReveal()
     QVERIFY(label(dialog, QStringLiteral("label_status"))
                 ->text()
                 .contains(QStringLiteral("1 hidden by filter")));
+}
+
+void TestPotfileInspector::reloadOfADifferentFileResetsReveal()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString first = dir.filePath(QStringLiteral("first.potfile"));
+    const QString second = dir.filePath(QStringLiteral("second.potfile"));
+    QVERIFY(writeFile(first, QByteArrayLiteral("hash-a:secret-a\n")));
+    QVERIFY(writeFile(second, QByteArrayLiteral("hash-b:secret-b\n"
+                                                "hash-c:secret-c\n")));
+
+    PotfileInspectorDialog dialog;
+    dialog.setPotfilePath(first);
+    QTRY_COMPARE_WITH_TIMEOUT(tree(dialog)->topLevelItemCount(), 1, 5000);
+    button(dialog, QStringLiteral("pushButton_reveal"))->click();
+    QCOMPARE(button(dialog, QStringLiteral("pushButton_reveal"))->text(),
+             QStringLiteral("Hide plaintexts"));
+
+    auto *lineEdit = dialog.findChild<QLineEdit *>(QStringLiteral("lineEdit_potfile"));
+    lineEdit->setText(second);
+    button(dialog, QStringLiteral("pushButton_reload"))->click();
+    QTRY_COMPARE_WITH_TIMEOUT(tree(dialog)->topLevelItemCount(), 2, 5000);
+
+    QCOMPARE(button(dialog, QStringLiteral("pushButton_reveal"))->text(),
+             QStringLiteral("Reveal plaintexts"));
+    QVERIFY(tree(dialog)->topLevelItem(0)->text(1).contains(QStringLiteral("•")));
+}
+
+void TestPotfileInspector::editedPathKeepsTheLoadedFileProtected()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString first = dir.filePath(QStringLiteral("first.potfile"));
+    const QString second = dir.filePath(QStringLiteral("second.potfile"));
+    QVERIFY(writeFile(first, QByteArrayLiteral("hash-a:secret-a\n")));
+    QVERIFY(writeFile(second, QByteArrayLiteral("hash-b:secret-b\n")));
+
+    PotfileInspectorDialog dialog;
+    dialog.setPotfilePath(first);
+    QTRY_COMPARE_WITH_TIMEOUT(tree(dialog)->topLevelItemCount(), 1, 5000);
+
+    auto *lineEdit = dialog.findChild<QLineEdit *>(QStringLiteral("lineEdit_potfile"));
+    lineEdit->setText(second);
+
+    const QStringList protectedPaths = PotfileInspectorTestAccess::protectedExportPaths(dialog);
+    QVERIFY(protectedPaths.contains(first));
+    QVERIFY(protectedPaths.contains(second));
 }
 
 void TestPotfileInspector::exportSuggestionIsUnderHome()

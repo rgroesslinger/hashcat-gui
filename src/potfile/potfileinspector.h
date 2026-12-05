@@ -12,6 +12,7 @@
 #include <QDialog>
 #include <QFutureWatcher>
 #include <QString>
+#include <QStringList>
 
 #include <memory>
 
@@ -45,6 +46,9 @@ public:
 protected:
     void closeEvent(QCloseEvent *event) override;
 
+private:
+    friend struct PotfileInspectorTestAccess;
+
 private slots:
     void browseClicked();
     void reloadClicked();
@@ -61,6 +65,7 @@ private:
     void updateStatus();
     void updateButtons();
     [[nodiscard]] QList<PotfileExporter::Row> resultRows() const;
+    [[nodiscard]] QStringList protectedExportPaths() const;
     [[nodiscard]] QString suggestedPotfilePath() const;
     [[nodiscard]] QString resolvedHashcatPath() const;
     [[nodiscard]] QString absolutePath(const QString &path) const;
@@ -72,6 +77,7 @@ private:
     HashcatRunner::CancelToken m_cancel;
     PotfileParser::Result m_result;
     QString m_exportToolTip;
+    QString m_loadedPath;
     bool m_heuristic = false;
     bool m_loading = false;
     bool m_preserveViewState = false;
