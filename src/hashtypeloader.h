@@ -61,7 +61,7 @@ public:
 
 signals:
     void loadingChanged(bool loading);
-    void loaded(const QMap<quint32, QString> &hashTypes);
+    void loaded(const QMap<int, QString> &hashTypes);
     void failed(const HashTypeFailure &failure);
 
 private:

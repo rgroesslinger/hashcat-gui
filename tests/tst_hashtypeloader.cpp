@@ -56,7 +56,7 @@ void TestHashTypeLoader::loadedEmitsTheParsedList()
     QCOMPARE(loader.queriedPath(), QStringLiteral("hashcat"));
     QVERIFY(!loader.isLoading());
 
-    const auto types = loaded.at(0).at(0).value<QMap<quint32, QString>>();
+    const auto types = loaded.at(0).at(0).value<QMap<int, QString>>();
     QCOMPARE(types.size(), 2);
     QCOMPARE(types.value(0), QStringLiteral("0 | MD5"));
     QCOMPARE(types.value(1000), QStringLiteral("1000 | NTLM"));
@@ -247,7 +247,7 @@ void TestHashTypeLoader::aSupersededQueryDoesNotEmit()
     loader.reload(QStringLiteral("slow"));
     loader.reload(QStringLiteral("fast"));
     QTRY_COMPARE_WITH_TIMEOUT(loaded.count(), 1, 5000);
-    const auto types = loaded.at(0).at(0).value<QMap<quint32, QString>>();
+    const auto types = loaded.at(0).at(0).value<QMap<int, QString>>();
     QCOMPARE(types.value(1400), QStringLiteral("1400 | SHA2-256"));
 
     // The superseded query was asked to stop, not just ignored.
@@ -323,7 +323,7 @@ void TestHashTypeLoader::aSupersededQueryIsCancelled()
     // The superseded process is gone; only the fast reply is emitted.
     QTRY_VERIFY_WITH_TIMEOUT(::kill(static_cast<pid_t>(slowPid), 0) != 0, 5000);
     QCOMPARE(failed.count(), 0);
-    const auto types = loaded.at(0).at(0).value<QMap<quint32, QString>>();
+    const auto types = loaded.at(0).at(0).value<QMap<int, QString>>();
     QCOMPARE(types.value(0), QStringLiteral("0 | MD5"));
 
     // An empty path starts no query and kills the one still running.

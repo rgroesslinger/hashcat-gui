@@ -47,7 +47,7 @@ void TestHashcatInfoParser::prettyPrintedReplyParses()
     }
 })");
 
-    QMap<quint32, QString> hashModes;
+    QMap<int, QString> hashModes;
     QVERIFY(HashcatInfoParser::parseExampleHashes(raw, hashModes));
     QCOMPARE(hashModes.size(), 2);
     QCOMPARE(hashModes.value(0), QStringLiteral("0 | MD5"));
@@ -59,27 +59,26 @@ void TestHashcatInfoParser::prettyPrintedReplyParses()
 void TestHashcatInfoParser::errorIsClearedOnSuccess()
 {
     QString errorMessage = QStringLiteral("left over from an earlier failure");
-    QMap<quint32, QString> hashModes;
+    QMap<int, QString> hashModes;
 
     QVERIFY(HashcatInfoParser::parseExampleHashes(QStringLiteral(R"({"0":{"name":"MD5"}})"),
                                                   hashModes, &errorMessage));
     QVERIFY(errorMessage.isEmpty());
 }
 
-// Only keys hashcat could hand to -m are worth keeping: numeric, and inside
-// quint32. "4294967295" is the last id that fits, "4294967296" already
-// overflows - if it ever wrapped to 0 the value check below would catch it.
+// Only keys hashcat could hand to -m are worth keeping: numeric and inside
+// int. The GUI keeps -1/-2 as sentinels, so the parser must not admit an id
+// that collides with them.
 void TestHashcatInfoParser::nonNumericKeysAreSkipped()
 {
     const QString raw =
         QStringLiteral(R"({"md5":{"name":"MD5"},"0":{"name":"MD5"},)"
                        R"("4294967295":{"name":"Top"},"4294967296":{"name":"Overflow"}})");
 
-    QMap<quint32, QString> hashModes;
+    QMap<int, QString> hashModes;
     QVERIFY(HashcatInfoParser::parseExampleHashes(raw, hashModes));
-    QCOMPARE(hashModes.size(), 2);
+    QCOMPARE(hashModes.size(), 1);
     QCOMPARE(hashModes.value(0), QStringLiteral("0 | MD5"));
-    QCOMPARE(hashModes.value(4294967295U), QStringLiteral("4294967295 | Top"));
 }
 
 // An id without a usable name is dead weight: empty name, no name at all,
@@ -88,7 +87,7 @@ void TestHashcatInfoParser::entriesWithoutANameAreSkipped()
 {
     const QString raw = QStringLiteral(R"({"0":{"name":"MD5"},"1":{"name":""},"2":{},"3":"MD5"})");
 
-    QMap<quint32, QString> hashModes;
+    QMap<int, QString> hashModes;
     QVERIFY(HashcatInfoParser::parseExampleHashes(raw, hashModes));
     QCOMPARE(hashModes.size(), 1);
     QCOMPARE(hashModes.value(0), QStringLiteral("0 | MD5"));
@@ -96,7 +95,7 @@ void TestHashcatInfoParser::entriesWithoutANameAreSkipped()
 
 // The 8.0.0 numbering: the renumbered modes arrive in the 40000-44000 range
 // and the old numbers are gone from --example-hashes. The list is keyed by
-// quint32 and has to come out in numeric order, whatever order the JSON used.
+// int and has to come out in numeric order, whatever order the JSON used.
 void TestHashcatInfoParser::hashcat8ModesParseInOrder()
 {
     const QString raw = QStringLiteral(R"({
@@ -107,10 +106,10 @@ void TestHashcatInfoParser::hashcat8ModesParseInOrder()
     "40000": {"name": "SHA2-256"}
 })");
 
-    QMap<quint32, QString> hashModes;
+    QMap<int, QString> hashModes;
     QVERIFY(HashcatInfoParser::parseExampleHashes(raw, hashModes));
 
-    const QList<quint32> expectedKeys{40000, 40009, 40032, 73000, 99999};
+    const QList<int> expectedKeys{40000, 40009, 40032, 73000, 99999};
     QCOMPARE(hashModes.keys(), expectedKeys);
     QCOMPARE(hashModes.value(40000), QStringLiteral("40000 | SHA2-256"));
     QCOMPARE(hashModes.value(40009), QStringLiteral("40009 | sha224"));
@@ -128,7 +127,7 @@ void TestHashcatInfoParser::bannerPrefixedReplyIsRejected()
     const QString raw = QStringLiteral("hashcat (v8.0.0) starting in autodetect mode\n\n"
                                        R"({"40009":{"name":"sha224"}})");
 
-    QMap<quint32, QString> hashModes;
+    QMap<int, QString> hashModes;
     QString errorMessage;
     QVERIFY(!HashcatInfoParser::parseExampleHashes(raw, hashModes, &errorMessage));
     QVERIFY(!errorMessage.isEmpty());
@@ -142,7 +141,7 @@ void TestHashcatInfoParser::unusableReplyIsRejected()
 {
     const QString raw = QStringLiteral(R"({"abc":{"name":"MD5"},"1":{"name":""},"2":{}})");
 
-    QMap<quint32, QString> hashModes;
+    QMap<int, QString> hashModes;
     QString errorMessage;
     QVERIFY(!HashcatInfoParser::parseExampleHashes(raw, hashModes, &errorMessage));
     QVERIFY(!errorMessage.isEmpty());
@@ -155,7 +154,7 @@ void TestHashcatInfoParser::unusableReplyIsRejected()
 // just as valid on the failing path.
 void TestHashcatInfoParser::invalidReplyIsRejected()
 {
-    QMap<quint32, QString> hashModes;
+    QMap<int, QString> hashModes;
     QString errorMessage;
 
     QVERIFY(!HashcatInfoParser::parseExampleHashes(QStringLiteral("Segmentation fault"), hashModes,
@@ -173,7 +172,7 @@ void TestHashcatInfoParser::invalidReplyIsRejected()
 // reason to empty the combo box.
 void TestHashcatInfoParser::failedParseKeepsThePreviousList()
 {
-    QMap<quint32, QString> hashModes{{quint32(0), QStringLiteral("0 | MD5")}};
+    QMap<int, QString> hashModes{{0, QStringLiteral("0 | MD5")}};
     QString errorMessage;
 
     QVERIFY(!HashcatInfoParser::parseExampleHashes(QStringLiteral("garbage"), hashModes,
@@ -191,7 +190,7 @@ void TestHashcatInfoParser::utf8NamesArePreserved()
     const QString raw = QStringLiteral(
         "{\"0\":{\"name\":\"MD5 \u2013 \u00e4\u00f6\u00fc\u00df \u65e5\u672c\u8a9e\"}}");
 
-    QMap<quint32, QString> hashModes;
+    QMap<int, QString> hashModes;
     QVERIFY(HashcatInfoParser::parseExampleHashes(raw, hashModes));
     QCOMPARE(hashModes.value(0),
              QStringLiteral("0 | MD5 \u2013 \u00e4\u00f6\u00fc\u00df \u65e5\u672c\u8a9e"));

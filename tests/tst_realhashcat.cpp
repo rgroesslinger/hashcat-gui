@@ -129,7 +129,7 @@ void TestRealHashcat::exampleHashesMatchTheParser()
     QVERIFY(!result.timedOut);
     QVERIFY(!result.truncated);
 
-    QMap<quint32, QString> hashModes;
+    QMap<int, QString> hashModes;
     QString error;
     QVERIFY2(HashcatInfoParser::parseExampleHashes(result.outputText(), hashModes, &error),
              qPrintable(error));

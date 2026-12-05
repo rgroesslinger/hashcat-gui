@@ -22,8 +22,8 @@ void setError(QString *errorMessage, const QString &text)
 
 } // namespace
 
-bool HashcatInfoParser::parseExampleHashes(const QString &rawOutput,
-                                           QMap<quint32, QString> &hashModes, QString *errorMessage)
+bool HashcatInfoParser::parseExampleHashes(const QString &rawOutput, QMap<int, QString> &hashModes,
+                                           QString *errorMessage)
 {
     setError(errorMessage, QString());
 
@@ -34,14 +34,14 @@ bool HashcatInfoParser::parseExampleHashes(const QString &rawOutput,
         return false;
     }
 
-    QMap<quint32, QString> parsed;
+    QMap<int, QString> parsed;
     const QJsonObject root = doc.object();
 
     for (auto it = root.constBegin(); it != root.constEnd(); ++it) {
         bool isNumber = false;
-        const quint32 id = it.key().toUInt(&isNumber);
-        if (!isNumber) {
-            // Anything that is not a hash type id cannot be passed as -m
+        const int id = it.key().toInt(&isNumber);
+        if (!isNumber || id < 0) {
+            // Anything that is not an int id cannot be passed as -m.
             continue;
         }
         const QString name = it.value().toObject().value(QStringLiteral("name")).toString();
@@ -106,7 +106,7 @@ HashcatInfoParser::IdentifyResult HashcatInfoParser::parseIdentify(const QString
         }
 
         bool isNumber = false;
-        const quint32 id = match.captured(1).toUInt(&isNumber);
+        const int id = match.captured(1).toInt(&isNumber);
         if (!isNumber) {
             continue;
         }

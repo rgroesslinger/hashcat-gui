@@ -30,7 +30,7 @@ HashTypeLoader::HashTypeLoader(QObject *parent, Query query)
             return;
         }
 
-        QMap<quint32, QString> parsed;
+        QMap<int, QString> parsed;
         QString error;
         if (!HashcatInfoParser::parseExampleHashes(result.outputText(), parsed, &error)) {
             setLoading(false);

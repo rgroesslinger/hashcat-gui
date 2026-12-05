@@ -34,6 +34,8 @@ private slots:
     void commandControllerDebouncesTextEdits();
     void commandControllerSilenceSuppressesRebuilds();
     void hashTypeControllerQueuesASessionType();
+    void aUserSelectionClearsThePendingHashType();
+    void editingFinishedWithoutAnEditorIsSafe();
     void sessionControllerResetsToCapturedDefaults();
 
 private:
@@ -105,6 +107,29 @@ void TestControllers::hashTypeControllerQueuesASessionType()
              QString());
     QCOMPARE(form.ui.comboBox_hash_type->currentData().toInt(), 1000);
     QVERIFY(!form.hashTypes->hasPending());
+}
+
+void TestControllers::aUserSelectionClearsThePendingHashType()
+{
+    Form form;
+    form.ui.comboBox_hash_type->addItem(QStringLiteral("Auto-detect"),
+                                        AppConstants::Hashcat::AutoDetectHashType);
+    form.ui.comboBox_hash_type->addItem(QStringLiteral("NTLM"), 1000);
+
+    QJsonObject values;
+    values.insert(QStringLiteral("comboBox_hash_type"), 1000);
+    QCOMPARE(form.hashTypes->restoreFromSession(values), QString());
+    QVERIFY(form.hashTypes->hasPending());
+
+    emit form.ui.comboBox_hash_type->activated(1);
+    QVERIFY(!form.hashTypes->hasPending());
+}
+
+void TestControllers::editingFinishedWithoutAnEditorIsSafe()
+{
+    Form form;
+    form.ui.comboBox_hash_type->setEditable(false);
+    form.hashTypes->editingFinished();
 }
 
 void TestControllers::sessionControllerResetsToCapturedDefaults()

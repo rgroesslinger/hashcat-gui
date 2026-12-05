@@ -27,41 +27,40 @@ HashTypeController::HashTypeController(Ui::MainWindow &ui, CommandController &co
             m_ui.comboBox_hash_type->setToolTip(tr("Updating…"));
         }
     });
-    connect(
-        &m_loader, &HashTypeLoader::loaded, this, [this](const QMap<quint32, QString> &hashTypes) {
-            QString problem;
-            bool fromSession = false;
-            {
-                const CommandController::Silence silence(m_command);
-                const QVariant previous = m_ui.comboBox_hash_type->currentData();
-                const int previousId = previous.isValid() ? previous.toInt() : -1;
-                const bool hasPrevious =
-                    m_ui.comboBox_hash_type->currentIndex() >= 0
-                    && (previousId >= 0 || previousId == AppConstants::Hashcat::AutoDetectHashType);
+    connect(&m_loader, &HashTypeLoader::loaded, this, [this](const QMap<int, QString> &hashTypes) {
+        QString problem;
+        bool fromSession = false;
+        {
+            const CommandController::Silence silence(m_command);
+            const QVariant previous = m_ui.comboBox_hash_type->currentData();
+            const int previousId = previous.isValid() ? previous.toInt() : -1;
+            const bool hasPrevious =
+                m_ui.comboBox_hash_type->currentIndex() >= 0
+                && (previousId >= 0 || previousId == AppConstants::Hashcat::AutoDetectHashType);
 
-                m_ui.comboBox_hash_type->clear();
-                addAutoDetect();
-                for (auto it = hashTypes.constBegin(); it != hashTypes.constEnd(); ++it) {
-                    m_ui.comboBox_hash_type->addItem(it.value(), it.key());
-                }
-                m_ui.comboBox_hash_type->setToolTip(m_baseToolTip);
-                m_path = m_loader.queriedPath();
-                m_needsRetry = false;
+            m_ui.comboBox_hash_type->clear();
+            addAutoDetect();
+            for (auto it = hashTypes.constBegin(); it != hashTypes.constEnd(); ++it) {
+                m_ui.comboBox_hash_type->addItem(it.value(), it.key());
+            }
+            m_ui.comboBox_hash_type->setToolTip(m_baseToolTip);
+            m_path = m_loader.queriedPath();
+            m_needsRetry = false;
 
-                fromSession = hasPending();
-                problem = applyPending(hasPrevious ? previousId
-                                                   : AppConstants::Hashcat::AutoDetectHashType,
-                                       fromSession);
-            }
-            m_command.rebuild();
-            if (!problem.isEmpty()) {
-                emit warningRequested(fromSession ? tr("Session warning") : tr("Hash type changed"),
-                                      problem, false);
-            }
-        });
+            fromSession = hasPending();
+            problem = applyPending(
+                hasPrevious ? previousId : AppConstants::Hashcat::AutoDetectHashType, fromSession);
+        }
+        m_command.rebuild();
+        if (!problem.isEmpty()) {
+            emit warningRequested(fromSession ? tr("Session warning") : tr("Hash type changed"),
+                                  problem, false);
+        }
+    });
+    connect(m_ui.comboBox_hash_type, qOverload<int>(&QComboBox::activated), this,
+            [this](int) { m_pendingId = -1; });
     connect(&m_loader, &HashTypeLoader::failed, this, [this](const HashTypeFailure &failure) {
-        const bool keepList = failure.kind == HashTypeFailure::Kind::Unparseable
-                              && !m_path.isEmpty() && m_path == m_loader.queriedPath()
+        const bool keepList = !m_path.isEmpty() && m_path == m_loader.queriedPath()
                               && m_ui.comboBox_hash_type->count() > 0;
         if (keepList) {
             m_needsRetry = true;
@@ -122,6 +121,7 @@ void HashTypeController::addAutoDetect()
 
 void HashTypeController::reset()
 {
+    const CommandController::Silence silence(m_command);
     m_ui.comboBox_hash_type->clear();
     addAutoDetect();
     m_path.clear();
@@ -190,6 +190,9 @@ void HashTypeController::commitEditor()
 {
     QComboBox *combo = m_ui.comboBox_hash_type;
     QLineEdit *editor = combo->lineEdit();
+    if (!editor) {
+        return;
+    }
 
     const int typed = itemForTypedText(editor->text());
     if (typed >= 0) {

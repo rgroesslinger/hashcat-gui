@@ -9,6 +9,9 @@
 - `Help → Keyboard Shortcuts` lists the active shortcuts; menus and dialog buttons now have complete mnemonics
 - `--limit 0` is refused before launch, and `--remove` is disabled in Association mode instead of failing at launch
 - Corrected multiple misleading tooltips
+- `Tools → Check Against Potfile` now counts remaining hashes correctly for binary hash files
+- A session with out-of-range numbers or selections this version no longer offers now says which values were clamped or kept
+- If the hash-type list cannot be refreshed, the previously loaded list stays in the selector instead of being cleared
 
 ## 0.9.1 (2026-11-28)
 

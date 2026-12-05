@@ -25,11 +25,11 @@ public:
     // Fills hashModes with "<id> | <name>" entries. Returns false and writes a
     // translated reason when the reply cannot be used; hashModes is left
     // untouched on failure, so a refresh does not clear the list on screen.
-    static bool parseExampleHashes(const QString &rawOutput, QMap<quint32, QString> &hashModes,
+    static bool parseExampleHashes(const QString &rawOutput, QMap<int, QString> &hashModes,
                                    QString *errorMessage = nullptr);
 
     struct IdentifiedHashMode {
-        quint32 id = 0;
+        int id = 0;
         QString name;
         QString category;
     };
