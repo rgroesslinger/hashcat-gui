@@ -110,7 +110,7 @@ PotfileInspectorDialog::PotfileInspectorDialog(QWidget *parent)
 
 PotfileInspectorDialog::~PotfileInspectorDialog()
 {
-    resetHashcatQuery(m_cancel, m_watcher);
+    teardownHashcatQuery(m_cancel, m_watcher);
     delete ui;
 }
 

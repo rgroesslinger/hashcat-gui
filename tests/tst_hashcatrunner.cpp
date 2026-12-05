@@ -11,6 +11,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QFutureWatcher>
 #include <QProcess>
 #include <QSet>
 #include <QTemporaryDir>
@@ -33,6 +34,7 @@ private slots:
     void executeCapturesOutput();
     void executeGivesUpOnTimeout();
     void executeKillsTheProcessOnCancellation();
+    void teardownWaitsForTheCancelledQuery();
     void aCancelledQueryNeverStartsTheProcess();
     void executeAppendsQuietAndUsesBinaryDirectory();
     void executePutsQuietBeforeAnOptionTerminator();
@@ -169,6 +171,39 @@ void TestHashcatRunner::executeKillsTheProcessOnCancellation()
     QCOMPARE(result.exitCode, -1);
     // The process itself is gone, not merely ignored.
     QTRY_VERIFY_WITH_TIMEOUT(::kill(static_cast<pid_t>(pid), 0) != 0, 5000);
+#endif
+}
+
+// A destroyed owner must not leave a killed process's worker behind.
+void TestHashcatRunner::teardownWaitsForTheCancelledQuery()
+{
+#ifdef Q_OS_WIN
+    QSKIP("no shell stubs on this platform");
+#else
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString pidFile = directory.filePath(QStringLiteral("teardown.pid"));
+    const QString stub = TestEnvironment::writeShellStub(
+        QStringLiteral("stub-hashcat-teardown"),
+        QStringLiteral("#!/bin/sh\necho $$ > '%1'\nexec sleep 30\n").arg(pidFile).toUtf8(),
+        directory.path());
+    QVERIFY2(!stub.isEmpty(), "the shell stub could not be written");
+
+    auto cancel = std::make_shared<std::atomic_bool>(false);
+    auto watcher = std::make_unique<QFutureWatcher<HashcatResult>>();
+    watcher->setFuture(HashcatRunner::execute(stub, {QStringLiteral("--help")}, 30000, cancel));
+    const QFuture<HashcatResult> future = watcher->future();
+    QTRY_VERIFY_WITH_TIMEOUT(QFileInfo(pidFile).size() > 0, 5000);
+
+    QElapsedTimer elapsed;
+    elapsed.start();
+    teardownHashcatQuery(cancel, watcher);
+
+    QVERIFY(!watcher);
+    QVERIFY(!cancel);
+    QVERIFY2(future.isFinished(), "teardown returned before the worker finished");
+    QVERIFY2(elapsed.elapsed() < 5000, qPrintable(QStringLiteral("%1 ms").arg(elapsed.elapsed())));
+    QVERIFY(future.result().cancelled);
 #endif
 }
 

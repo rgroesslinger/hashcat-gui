@@ -86,7 +86,7 @@ BackendInfoDialog::BackendInfoDialog(QWidget *parent, Query query)
 
 BackendInfoDialog::~BackendInfoDialog()
 {
-    resetHashcatQuery(m_cancel, m_watcher);
+    teardownHashcatQuery(m_cancel, m_watcher);
     delete ui;
 }
 

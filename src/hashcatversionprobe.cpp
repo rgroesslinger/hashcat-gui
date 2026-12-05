@@ -84,7 +84,7 @@ HashcatVersionProbe::HashcatVersionProbe(QObject *parent, Query query)
 
 HashcatVersionProbe::~HashcatVersionProbe()
 {
-    clear();
+    shutdown();
 }
 
 void HashcatVersionProbe::request(const QString &resolvedPath)
@@ -102,4 +102,12 @@ void HashcatVersionProbe::clear()
     m_path.clear();
     m_debounce.stop();
     resetHashcatQuery(m_cancel, m_watcher);
+}
+
+void HashcatVersionProbe::shutdown()
+{
+    ++m_generation;
+    m_path.clear();
+    m_debounce.stop();
+    teardownHashcatQuery(m_cancel, m_watcher);
 }

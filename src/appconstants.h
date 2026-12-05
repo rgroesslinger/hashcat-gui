@@ -423,6 +423,9 @@ inline constexpr int MaxPcfgRulesets = 16;
 inline constexpr int AutoDetectHashType = -2;
 // How long hashcat is given to answer the startup hash-type probe
 inline constexpr int QueryTimeoutMs = 20000;
+// Bounded wait for a cancelled query at teardown; cancellation should return in
+// milliseconds, this only keeps a wedged process from blocking the GUI forever.
+inline constexpr int QueryTeardownMs = 2000;
 } // namespace Hashcat
 
 } // namespace AppConstants

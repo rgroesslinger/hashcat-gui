@@ -179,7 +179,7 @@ SettingsDialog::SettingsDialog(QWidget *parent, HashcatRunner::Query query)
 
 SettingsDialog::~SettingsDialog()
 {
-    m_versionProbe.clear();
+    m_versionProbe.shutdown();
     delete ui;
 }
 

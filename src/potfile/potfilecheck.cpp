@@ -52,7 +52,7 @@ PotfileCheck::PotfileCheck(QObject *parent, Query query)
 
 PotfileCheck::~PotfileCheck()
 {
-    resetHashcatQuery(m_cancel, m_showWatcher, m_parseWatcher, m_leftWatcher);
+    teardownHashcatQuery(m_cancel, m_showWatcher, m_parseWatcher, m_leftWatcher);
 }
 
 void PotfileCheck::start(const QString &hashcatPath, const PotfileQueryInput &input)

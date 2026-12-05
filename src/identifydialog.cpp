@@ -132,7 +132,7 @@ IdentifyDialog::IdentifyDialog(QWidget *parent, Query query)
 
 IdentifyDialog::~IdentifyDialog()
 {
-    resetHashcatQuery(m_cancel, m_watcher);
+    teardownHashcatQuery(m_cancel, m_watcher);
     delete ui;
 }
 

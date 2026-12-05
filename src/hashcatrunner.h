@@ -9,10 +9,12 @@
 #include "appconstants.h"
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QFuture>
 #include <QProcess>
 #include <QString>
 #include <QStringList>
+#include <QThread>
 #include <atomic>
 #include <functional>
 #include <memory>
@@ -68,6 +70,36 @@ void resetHashcatQuery(HashcatRunner::CancelToken &cancel, Watchers &...watchers
     if (cancel) {
         cancel->store(true);
     }
+    cancel.reset();
+    (watchers.reset(), ...);
+}
+
+// Destructor-time variant: cancel, wait briefly for the workers, then release.
+// The wait is only safe because HashcatRunner reacts to cancelling promptly.
+template <typename Watcher> void waitForHashcatQuery(Watcher &watcher)
+{
+    if (!watcher) {
+        return;
+    }
+    const auto future = watcher->future();
+    if (!future.isValid()) {
+        return;
+    }
+
+    QElapsedTimer deadline;
+    deadline.start();
+    while (!future.isFinished() && deadline.elapsed() < AppConstants::Hashcat::QueryTeardownMs) {
+        QThread::msleep(5);
+    }
+}
+
+template <typename... Watchers>
+void teardownHashcatQuery(HashcatRunner::CancelToken &cancel, Watchers &...watchers)
+{
+    if (cancel) {
+        cancel->store(true);
+    }
+    (waitForHashcatQuery(watchers), ...);
     cancel.reset();
     (watchers.reset(), ...);
 }

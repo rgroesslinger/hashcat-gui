@@ -64,18 +64,36 @@ QFuture<HashcatResult> HashcatRunner::execute(const QString &hashcatPath, const 
         proc.setArguments(cmdArgs);
         proc.setWorkingDirectory(ProgramDirectory::forProgram(hashcatPath));
 
-        proc.start();
-
-        if (!proc.waitForStarted()) {
-            result.standardError = tr("Failed to start hashcat\n%1").arg(proc.errorString());
-            return result;
-        }
-
-        // The wait runs in short chunks so a cancelled query kills its
-        // process instead of running on to the timeout.
+        // The deadline covers startup too: a slow start must not pin a pool
+        // thread for QProcess's default 30 s.
         constexpr int pollMs = 100;
         QElapsedTimer deadline;
         deadline.start();
+        proc.start();
+
+        for (;;) {
+            if (cancelled()) {
+                stop();
+                result.cancelled = true;
+                return result;
+            }
+            const qint64 remaining = timeoutMs - deadline.elapsed();
+            if (remaining <= 0) {
+                stop();
+                result.timedOut = true;
+                result.standardError = tr("hashcat timed out\n%1").arg(proc.errorString());
+                return result;
+            }
+            if (proc.waitForStarted(static_cast<int>(std::min<qint64>(remaining, pollMs)))) {
+                break;
+            }
+            if (proc.error() != QProcess::Timedout) {
+                result.standardError = tr("Failed to start hashcat\n%1").arg(proc.errorString());
+                return result;
+            }
+        }
+
+        // The same loop then waits for the process to finish.
         for (;;) {
             if (cancelled()) {
                 stop();

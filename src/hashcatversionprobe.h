@@ -59,6 +59,9 @@ public:
     // Drops a pending query and any verdict it could still report.
     void clear();
 
+    // Destructor-time cancel: waits briefly for the query to finish.
+    void shutdown();
+
 signals:
     void resultReady(const HashcatVersion &result);
 

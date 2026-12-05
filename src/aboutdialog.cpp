@@ -148,7 +148,7 @@ AboutDialog::AboutDialog(UpdateChecker *checker, QWidget *parent, HashcatRunner:
 
 AboutDialog::~AboutDialog()
 {
-    m_versionProbe.clear();
+    m_versionProbe.shutdown();
     delete ui;
 }
 

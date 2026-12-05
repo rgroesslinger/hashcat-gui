@@ -15,9 +15,7 @@ HashTypeLoader::HashTypeLoader(QObject *parent, Query query)
 
 HashTypeLoader::~HashTypeLoader()
 {
-    // A query still on its way must not keep hashcat running after the GUI
-    // is gone; the thread pool would wait for it at exit.
-    resetHashcatQuery(m_cancel, m_watcher);
+    teardownHashcatQuery(m_cancel, m_watcher);
 }
 
 void HashTypeLoader::reload(const QString &hashcatPath)
