@@ -37,7 +37,7 @@ private slots:
     void truncatedOutputIsReported();
     void anEmptyPathStartsNoQuery();
     void theLoadingStateIsAnnounced();
-    void loadedIsEmittedBeforeLoadingEnds();
+    void loadedIsEmittedAfterLoadingEnds();
     void aSupersededQueryDoesNotEmit();
     void aSupersededQueryIsCancelled();
     void destructionCancelsTheQuery();
@@ -115,10 +115,14 @@ void TestHashTypeLoader::aProcessFailureIsReported()
         nullptr, cannedQuery(failedResult(-2, QString(), QStringLiteral("wrong attack command"))));
     QSignalSpy failed(&loader, &HashTypeLoader::failed);
     QSignalSpy loaded(&loader, &HashTypeLoader::loaded);
+    bool stillLoading = true;
+    connect(&loader, &HashTypeLoader::failed, this,
+            [&stillLoading, &loader] { stillLoading = loader.isLoading(); });
 
     loader.reload(QStringLiteral("hashcat"));
     QTRY_COMPARE_WITH_TIMEOUT(failed.count(), 1, 5000);
     QCOMPARE(loaded.count(), 0);
+    QVERIFY(!stillLoading);
     const auto failure = failed.at(0).at(0).value<HashTypeFailure>();
     QCOMPARE(failure.kind, HashTypeFailure::Kind::ProcessFailed);
     QCOMPARE(failure.detail, QStringLiteral("wrong attack command"));
@@ -202,19 +206,19 @@ void TestHashTypeLoader::theLoadingStateIsAnnounced()
     QCOMPARE(loading.at(1).at(0).toBool(), false);
 }
 
-void TestHashTypeLoader::loadedIsEmittedBeforeLoadingEnds()
+void TestHashTypeLoader::loadedIsEmittedAfterLoadingEnds()
 {
     HashTypeLoader loader(
         nullptr,
         cannedQuery(normalResult(QStringLiteral(R"({"0":{"name":"MD5"}})")), nullptr, nullptr, 50));
     QSignalSpy loaded(&loader, &HashTypeLoader::loaded);
-    bool stillLoading = false;
+    bool stillLoading = true;
     connect(&loader, &HashTypeLoader::loaded, this,
             [&stillLoading, &loader] { stillLoading = loader.isLoading(); });
 
     loader.reload(QStringLiteral("hashcat"));
     QTRY_COMPARE_WITH_TIMEOUT(loaded.count(), 1, 5000);
-    QVERIFY(stillLoading);
+    QVERIFY(!stillLoading);
     QVERIFY(!loader.isLoading());
 }
 

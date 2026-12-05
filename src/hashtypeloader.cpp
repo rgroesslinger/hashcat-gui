@@ -47,8 +47,8 @@ void HashTypeLoader::reload(const QString &hashcatPath)
             HashTypeFailure failure;
             failure.kind = HashTypeFailure::Kind::ProcessFailed;
             failure.detail = tr("hashcat returned more output than expected.");
-            emit failed(failure);
             setLoading(false);
+            emit failed(failure);
             return;
         }
         if (result.exitStatus != QProcess::NormalExit || result.exitCode != 0) {
@@ -56,22 +56,21 @@ void HashTypeLoader::reload(const QString &hashcatPath)
             failure.kind = result.timedOut ? HashTypeFailure::Kind::Timeout
                                            : HashTypeFailure::Kind::ProcessFailed;
             failure.detail = result.standardError;
-            emit failed(failure);
             setLoading(false);
+            emit failed(failure);
             return;
         }
 
         QMap<quint32, QString> parsed;
         QString error;
         if (!HashcatInfoParser::parseExampleHashes(result.standardOutput, parsed, &error)) {
-            emit failed({HashTypeFailure::Kind::Unparseable, error});
             setLoading(false);
+            emit failed({HashTypeFailure::Kind::Unparseable, error});
             return;
         }
-        // Parsing is part of handling the reply: the loader stays busy until
-        // the parsed list has been handed to the consumer.
-        emit loaded(parsed);
+        // Stay busy through the parse; consumers run with the list ready.
         setLoading(false);
+        emit loaded(parsed);
     });
     // Own session: probes would otherwise collide on hashcat's pidfile.
     QStringList args;
