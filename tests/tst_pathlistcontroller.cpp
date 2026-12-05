@@ -69,6 +69,7 @@ private slots:
     void removeAndMoveFollowTheSelection();
     void keyboardSelectionAndDeleteUseTheRowButtons();
     void decorationMarksUnusablePaths();
+    void bulkApplyDefersTheMonitorRefresh();
     void theDecorationIsNotACommandChange();
     void aModelResetRefreshesTheMonitor();
     void anUnmonitoredListStillAnnouncesChanges();
@@ -216,6 +217,25 @@ void TestPathListController::decorationMarksUnusablePaths()
     arriving.close();
     QTRY_VERIFY_WITH_TIMEOUT(list.item(1)->icon().cacheKey() == icons.file.cacheKey(), 5000);
     QVERIFY(list.item(1)->toolTip().isEmpty());
+}
+
+void TestPathListController::bulkApplyDefersTheMonitorRefresh()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString present = directory.filePath(QStringLiteral("words.txt"));
+    QVERIFY(TestEnvironment::writeFile(present));
+
+    QListWidget list;
+    const Icons icons;
+    PathListController controller(&list, PathMonitor::Kind::Wordlist, icons.file, icons.folder,
+                                  icons.warning, nullptr);
+    controller.setBulkApply(true);
+    controller.addPaths({present});
+    QVERIFY(list.item(0)->icon().isNull());
+
+    controller.setBulkApply(false);
+    QTRY_VERIFY_WITH_TIMEOUT(list.item(0)->icon().cacheKey() == icons.file.cacheKey(), 5000);
 }
 
 void TestPathListController::theDecorationIsNotACommandChange()

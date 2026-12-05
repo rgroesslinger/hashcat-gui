@@ -92,7 +92,15 @@ void PathListController::connectChanges()
 
 void PathListController::addPaths(const QStringList &paths)
 {
+    // One drop can add many rows; recheck the watched paths once at the end.
+    const bool alreadyBatching = m_bulkApply;
+    if (!alreadyBatching) {
+        setBulkApply(true);
+    }
     CheckedItemList::addPaths(m_list, paths);
+    if (!alreadyBatching) {
+        setBulkApply(false);
+    }
 }
 
 bool PathListController::eventFilter(QObject *watched, QEvent *event)
@@ -165,8 +173,21 @@ void PathListController::moveSelected(int delta)
     CheckedItemList::moveSelected(m_list, delta);
 }
 
+void PathListController::setBulkApply(bool applying)
+{
+    m_bulkApply = applying;
+    if (!applying && m_refreshPending) {
+        m_refreshPending = false;
+        refreshMonitor();
+    }
+}
+
 void PathListController::refreshMonitor()
 {
+    if (m_bulkApply) {
+        m_refreshPending = true;
+        return;
+    }
     QStringList paths;
     paths.reserve(m_list->count());
     for (int i = 0; i < m_list->count(); ++i) {

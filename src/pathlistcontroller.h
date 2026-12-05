@@ -33,6 +33,8 @@ public:
                        QIcon warningIcon, QObject *parent);
 
     void addPaths(const QStringList &paths);
+    // Defers monitor refreshes until a bulk apply has finished.
+    void setBulkApply(bool applying);
     // The program whose working directory relative rows are read from.
     void setHashcatPath(const QString &hashcatPath);
     [[nodiscard]] QStringList checkedItems() const;
@@ -57,6 +59,8 @@ private:
     QIcon m_fileIcon;
     QIcon m_folderIcon;
     QIcon m_warningIcon;
+    bool m_bulkApply = false;
+    bool m_refreshPending = false;
 };
 
 #endif // PATHLISTCONTROLLER_H

@@ -186,7 +186,15 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_sessionController.get(), &SessionController::recoveryRequested, this,
             &MainWindow::offerSessionFileRecovery);
     connect(m_sessionController.get(), &SessionController::bulkApplyChanged, this,
-            [this](bool applying) { m_suppressOutfileSuggestion = applying; });
+            [this](bool applying) {
+                m_suppressOutfileSuggestion = applying;
+                for (PathListController *list : {m_wordlistList.get(), m_pcfgRulesetList.get(),
+                                                 m_tableList.get(), m_feedArgumentList.get()}) {
+                    if (list) {
+                        list->setBulkApply(applying);
+                    }
+                }
+            });
     initExampleSessionMenu();
     updateViewAttackMode();
     // The hash type list arrives asynchronously, but the recipe row can only
