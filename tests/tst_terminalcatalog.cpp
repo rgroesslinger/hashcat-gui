@@ -67,12 +67,8 @@ QString findPowerShell()
 // A helper next to the test binary; empty when it was not built.
 QString findArgumentEcho(const QString &name)
 {
-#ifdef Q_OS_WIN
-    const QString helper =
-        QDir(QCoreApplication::applicationDirPath()).filePath(name + QStringLiteral(".exe"));
-#else
-    const QString helper = QDir(QCoreApplication::applicationDirPath()).filePath(name);
-#endif
+    const QString helper = QDir(QCoreApplication::applicationDirPath())
+                               .filePath(TestEnvironment::programFileName(name));
     return QFile::exists(helper) ? helper : QString();
 }
 

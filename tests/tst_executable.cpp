@@ -11,20 +11,6 @@
 #include <QFileInfo>
 #include <QTemporaryDir>
 
-namespace
-{
-// A file name Windows treats as executable (Qt checks the known program
-// suffixes there); on Unix the executable bit is what counts.
-QString programFileName(const QString &base)
-{
-#ifdef Q_OS_WIN
-    return base + QStringLiteral(".exe");
-#else
-    return base;
-#endif
-}
-} // namespace
-
 // The one place that turns a configured program into what a process is
 // started from: a bare name follows PATH, a path with a directory part is
 // made absolute, and anything that cannot run resolves to nothing.
@@ -50,7 +36,8 @@ void TestExecutable::emptyInputResolvesToNothing()
 
 void TestExecutable::bareNameOnPathResolves()
 {
-    const QString name = programFileName(QStringLiteral("hashcat-gui-resolve-test"));
+    const QString name =
+        TestEnvironment::programFileName(QStringLiteral("hashcat-gui-resolve-test"));
     const QString stub = TestEnvironment::writeSearchableExecutable(name);
     QVERIFY2(!stub.isEmpty(), "the executable stub could not be written");
 
@@ -75,7 +62,7 @@ void TestExecutable::bareNameOffPathResolvesToNothing()
 void TestExecutable::absolutePathResolves()
 {
     const QString stub = TestEnvironment::writeSearchableExecutable(
-        programFileName(QStringLiteral("hashcat-gui-absolute-test")));
+        TestEnvironment::programFileName(QStringLiteral("hashcat-gui-absolute-test")));
     QVERIFY2(!stub.isEmpty(), "the executable stub could not be written");
 
     const QString resolved = Executable::resolve(stub);
@@ -92,7 +79,8 @@ void TestExecutable::relativePathWithDirectoryResolvesToAbsolute()
     QTemporaryDir directory(QDir::current().filePath(QStringLiteral("resolve-test-XXXXXX")));
     QVERIFY(directory.isValid());
     const QString stub = TestEnvironment::writeSearchableExecutable(
-        programFileName(QStringLiteral("hashcat-gui-relative-test")), directory.path());
+        TestEnvironment::programFileName(QStringLiteral("hashcat-gui-relative-test")),
+        directory.path());
     QVERIFY2(!stub.isEmpty(), "the executable stub could not be written");
 
     const QString relative = QDir::current().relativeFilePath(stub);
@@ -130,7 +118,8 @@ void TestExecutable::pathWithSpacesAndASmartQuoteResolves()
     QTemporaryDir directory;
     QVERIFY(directory.isValid());
     const QString stub = TestEnvironment::writeSearchableExecutable(
-        programFileName(QStringLiteral("hashcat’s tool with spaces")), directory.path());
+        TestEnvironment::programFileName(QStringLiteral("hashcat’s tool with spaces")),
+        directory.path());
     QVERIFY2(!stub.isEmpty(), "the executable stub could not be written");
 
     const QString resolved = Executable::resolve(stub);

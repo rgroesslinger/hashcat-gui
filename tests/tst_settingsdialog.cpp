@@ -744,14 +744,7 @@ void TestSettingsDialog::aListedTerminalThatIsNotInstalledIsRefused()
     // case; every other offered entry stays missing.
     QTemporaryDir directory;
     QVERIFY(directory.isValid());
-#ifdef Q_OS_WIN
-    QString stubName = offered.first();
-    if (!stubName.endsWith(QStringLiteral(".exe"))) {
-        stubName += QStringLiteral(".exe");
-    }
-#else
-    const QString &stubName = offered.first();
-#endif
+    const QString stubName = TestEnvironment::programFileName(offered.first());
     QVERIFY2(!TestEnvironment::writeSearchableExecutable(stubName, directory.path()).isEmpty(),
              "the terminal stub could not be written");
     TestEnvironment::PathGuard guard(directory.path().toUtf8());

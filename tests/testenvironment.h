@@ -176,15 +176,30 @@ writeHashcatStub([[maybe_unused]] const QString &name,
     return writeShellStub(name, script);
 }
 
+// A file name the platform's executable search accepts: Windows needs a
+// program suffix, Unix the executable bit.
+inline QString programFileName(const QString &base)
+{
+#ifdef Q_OS_WIN
+    if (base.endsWith(QStringLiteral(".exe"), Qt::CaseInsensitive)) {
+        return base;
+    }
+    return base + QStringLiteral(".exe");
+#else
+    return base;
+#endif
+}
+
 // A file named `name` that the platform's executable search accepts, for the
-// tests of the PATH lookup. Nothing runs it: on Windows a shell script is not
-// an image, so the running test binary is copied instead. An empty directory
-// puts it in a scratch directory shared by every caller; a caller that needs
-// a clean PATH passes its own.
+// tests of the PATH lookup. Windows gains .exe when missing. Nothing runs it:
+// on Windows a shell script is not an image, so the running test binary is
+// copied instead. An empty directory uses the shared scratch; a caller that
+// needs a clean PATH passes its own.
 inline QString writeSearchableExecutable(const QString &name, const QString &directory = QString())
 {
 #ifdef Q_OS_WIN
-    QString path = QDir(directory.isEmpty() ? scratchDir().path() : directory).filePath(name);
+    QString path =
+        QDir(directory.isEmpty() ? scratchDir().path() : directory).filePath(programFileName(name));
     // Several tests ask for the same name; the first copy is good enough.
     if (QFile::exists(path)) {
         return path;

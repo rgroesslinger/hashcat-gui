@@ -7,6 +7,7 @@
 #define HASHCATQUERYTESTHELPERS_H
 
 #include "hashcatrunner.h"
+#include "testenvironment.h"
 
 #include <QFile>
 #include <QProcess>
@@ -22,11 +23,7 @@ using HashcatQuery = HashcatRunner::Query;
 // A file Executable::resolve() accepts on both platforms. Nothing runs it.
 inline QString fakeProgram(QTemporaryDir &dir)
 {
-    QString name = QStringLiteral("hashcat");
-#ifdef Q_OS_WIN
-    name += QStringLiteral(".exe");
-#endif
-    const QString path = dir.filePath(name);
+    const QString path = dir.filePath(TestEnvironment::programFileName(QStringLiteral("hashcat")));
     QFile file(path);
     if (file.open(QIODevice::WriteOnly)) {
         file.write("stub");
