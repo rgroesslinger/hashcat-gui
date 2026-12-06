@@ -133,18 +133,18 @@ void SessionController::saveAtShutdown()
 
 void SessionController::saveInternal(bool reportFailure)
 {
-    if (restoreEnabled() && !m_restored) {
+    if (!restoreEnabled()) {
+        // A preference must not delete data: the stored session stays for the
+        // moment the user turns restoring back on.
+        return;
+    }
+
+    if (!m_restored) {
         return;
     }
 
     const QString file = sessionFile();
     if (QFile::exists(file) && !fileIsUnderstood(file)) {
-        return;
-    }
-
-    if (!restoreEnabled()) {
-        // A preference must not delete data: the stored session stays for the
-        // moment the user turns restoring back on.
         return;
     }
 

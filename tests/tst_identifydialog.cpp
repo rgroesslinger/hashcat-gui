@@ -818,16 +818,16 @@ void TestIdentifyDialog::buttonMnemonicsAreUnique()
 
     const QList<QPushButton *> buttons = dialog.findChildren<QPushButton *>();
     for (const QPushButton *button : buttons) {
-        const QString text = button->text();
-        const qsizetype amp = text.indexOf(QLatin1Char('&'));
-        if (amp < 0 || amp + 1 >= text.size()) {
+        const QChar mnemonic = TestEnvironment::mnemonicOf(button->text());
+        if (mnemonic.isNull()) {
             continue;
         }
-        const QChar mnemonic = text.at(amp + 1).toLower();
         QVERIFY2(!seen.contains(mnemonic),
                  qPrintable(QStringLiteral("duplicate button mnemonic: %1").arg(mnemonic)));
         seen.insert(mnemonic);
     }
+    // Every button of the dialog carries one, so a check that finds none is a bug.
+    QCOMPARE(seen.size(), buttons.size());
 }
 
 int main(int argc, char *argv[])

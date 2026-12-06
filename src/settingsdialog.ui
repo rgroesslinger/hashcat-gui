@@ -53,7 +53,7 @@
            <string>Browse for the hashcat executable.</string>
           </property>
           <property name="text">
-           <string>Select…</string>
+           <string>Sel&amp;ect…</string>
           </property>
          </widget>
         </item>
@@ -253,7 +253,7 @@
           <item>
            <widget class="QPushButton" name="pushButton_open_session_folder">
             <property name="text">
-             <string>Open folder</string>
+             <string>Open &amp;data folder</string>
             </property>
             <property name="toolTip">
              <string>Open the folder the session is stored in.</string>
@@ -290,7 +290,7 @@
           <item>
            <widget class="QPushButton" name="pushButton_open_folder">
             <property name="text">
-             <string>Open folder</string>
+             <string>&amp;Open folder</string>
             </property>
             <property name="toolTip">
              <string>Open the folder the settings are stored in.</string>

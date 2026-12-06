@@ -57,7 +57,7 @@ PathListController::PathListController(QListWidget *list, QObject *parent)
 
 PathListController::PathListController(QListWidget *list, PathMonitor::Kind kind, QIcon fileIcon,
                                        QIcon folderIcon, QIcon warningIcon, QObject *parent)
-    : QObject(parent), m_list(list), m_monitor(std::make_unique<PathMonitor>(kind)),
+    : QObject(parent), m_list(list), m_monitor(std::make_unique<PathMonitor>(kind, this)),
       m_fileIcon(std::move(fileIcon)), m_folderIcon(std::move(folderIcon)),
       m_warningIcon(std::move(warningIcon))
 {

@@ -12,6 +12,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QTest>
+#include <QThreadPool>
 #include <QTimer>
 #include <QTreeWidget>
 
@@ -137,21 +138,10 @@ void TestPotfileStatisticsDialog::asyncCalculationMatchesTheDirectResult()
     const QString expected = label(reference, QStringLiteral("label_summary"))->text();
 
     QWidget parent;
-    QString summary;
-    QTimer timer;
-    timer.setInterval(20);
-    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
-        if (auto *stats =
-                qobject_cast<PotfileStatisticsDialog *>(QApplication::activeModalWidget())) {
-            summary = label(*stats, QStringLiteral("label_summary"))->text();
-            stats->close();
-        }
+    const QString summary = driveStatisticsDialog([&] {
+        PotfileStatisticsDialog::openAsync(&parent, rows, QStringLiteral("ctx"), 10,
+                                           /*duplicateKnown=*/true);
     });
-    timer.start();
-    PotfileStatisticsDialog::openAsync(&parent, rows, QStringLiteral("ctx"), 10,
-                                       /*duplicateKnown=*/true);
-    QTRY_VERIFY_WITH_TIMEOUT(!summary.isEmpty(), 5000);
-    timer.stop();
     QCOMPARE(summary, expected);
 }
 
@@ -161,7 +151,10 @@ void TestPotfileStatisticsDialog::closingTheParentDiscardsTheAsyncResult()
     PotfileStatisticsDialog::openAsync(parent, mixedRows(), QString(), 6, /*duplicateKnown=*/true);
     delete parent;
 
-    QTest::qWait(300);
+    // Wait for the calculation itself, then let the event loop deliver what it
+    // queued: the receiver is gone, so no dialog may open.
+    QThreadPool::globalInstance()->waitForDone();
+    QCoreApplication::processEvents();
     QVERIFY(QApplication::activeModalWidget() == nullptr);
 }
 

@@ -8,8 +8,13 @@
 
 #include "potfilecheck.h"
 #include "potfileexporter.h"
+#include "potfilestatisticsdialog.h"
 
+#include <QApplication>
 #include <QByteArray>
+#include <QCoreApplication>
+#include <QElapsedTimer>
+#include <QEventLoop>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
@@ -17,8 +22,10 @@
 #include <QPushButton>
 #include <QStackedLayout>
 #include <QString>
+#include <QTimer>
 #include <QTreeWidget>
 
+#include <functional>
 #include <utility>
 
 inline QString hexBytes(const QByteArray &bytes)
@@ -119,5 +126,37 @@ inline QStackedLayout *stack(QWidget &dialog)
     return dialog.findChild<QStackedLayout *>(QStringLiteral("table_stack"));
 }
 } // namespace PotfileDialogTestAccess
+
+// Drives the asynchronously opened statistics dialog: trigger opens it (a
+// button click or openAsync), its summary is read and the dialog closed.
+// Returns the summary, empty when none appeared in time.
+inline QString driveStatisticsDialog(const std::function<void()> &trigger, int timeoutMs = 5000)
+{
+    QString summary;
+    QTimer timer;
+    timer.setInterval(20);
+    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
+        auto *dialog = qobject_cast<PotfileStatisticsDialog *>(QApplication::activeModalWidget());
+        if (!dialog) {
+            return;
+        }
+        if (auto *label = dialog->findChild<QLabel *>(QStringLiteral("label_summary"))) {
+            summary = label->text();
+        }
+        dialog->close();
+    });
+    timer.start();
+    trigger();
+
+    // The dialog is opened by an async calculation: wait for it instead of
+    // sleeping a fixed time.
+    QElapsedTimer deadline;
+    deadline.start();
+    while (summary.isEmpty() && deadline.elapsed() < timeoutMs) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    }
+    timer.stop();
+    return summary;
+}
 
 #endif // POTFILETESTHELPERS_H

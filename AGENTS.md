@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Qt 6.8+ (Core, Gui, Widgets, Concurrent, Network), C++20, GCC/Clang only.
+Qt 6.8+, C++20, GCC/Clang only.
 Flow: `main.cpp` -> `MainWindow` (`src/mainwindow.ui`) -> `CommandController` ->
 `OptionCollector::collect()` -> `HashcatOptions` -> `CommandBuilder::build()` -> argv. Argv order
 is frozen; preview, clipboard and tests depend on it.
@@ -15,7 +15,7 @@ is frozen; preview, clipboard and tests depend on it.
 - Suite: `ctest --test-dir build -R '^tst_commandbuilder$' --output-on-failure`.
 - Case: `QT_QPA_PLATFORM=offscreen ./build/tst_mainwindow freshWindowMatchesTheDefaultOptions`.
 - Real `MainWindow` blocks offscreen: use `MainWindowFixture`/`hashcatStub`
-  (`tests/mainwindowtesthelpers.h`) or `Ui::MainWindow` for layout only; harnesses stay in `/tmp`.
+  (`tests/mainwindowtesthelpers.h`) or `Ui::MainWindow` for layout only.
 
 ## Structure
 
@@ -27,6 +27,9 @@ is frozen; preview, clipboard and tests depend on it.
   `Ui::MainWindow`; `PathListController` takes a single `QListWidget*`.
 - New form widgets join `MainWindow::initStateWidgets()`; `collectStateWidgets()` is only the
   debug/test walk.
+- Per-mode capabilities (mask, increment, wordlists, rules, min/max wordlists) are one table,
+  `AttackModes::Table` in `src/attackmodeinfo.h`, `static_assert`-aligned with `AllAttackModes`;
+  `CommandBuilder` and the views read from it — never re-derive mode behavior.
 - Examples: `src/examples.h` (one `Entry` per mode), session JSONs in `src/sessions/`; new data
   files join `src/resources.qrc` + `Examples::DataFiles`. `src/sessions/data/**` is pinned
   `eol=lf`: bytes embed verbatim and hashcat reads them — CRLF breaks examples.

@@ -76,6 +76,7 @@ private slots:
     void copyingFlushesAPendingTextEdit();
     void copyingThePowerShellScriptPutsItOnTheClipboard();
     void startCommitsTheTypedHashType();
+    void startLaunchesTheTerminal();
 
 private:
     MainWindowFixture m_fixture;
@@ -544,6 +545,57 @@ void TestLaunch::startCommitsTheTypedHashType()
 
     QCOMPARE(ui->comboBox_hash_type->lineEdit()->text(), QStringLiteral("2500 | WPA-EAPOL-PBKDF2"));
     QCOMPARE(MainWindowTestAccess::collectHashcatOptions(window).hashType, 2500);
+}
+
+// The successful launch: a complete setup starts the configured terminal with
+// the wrapper and hashcat's argv, and no message box appears.
+void TestLaunch::startLaunchesTheTerminal()
+{
+#ifdef Q_OS_WIN
+    QSKIP("the terminal stub is a shell script, which Windows cannot start");
+#endif
+    const QString hashcat =
+        TestEnvironment::writeHashcatStub(QStringLiteral("stub-hashcat-launch"));
+    QVERIFY2(!hashcat.isEmpty(), "the hashcat stub could not be written");
+
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString marker = directory.filePath(QStringLiteral("argv.txt"));
+    // Stands in for konsole: records what the GUI hands the terminal.
+    const QString terminal = TestEnvironment::writeShellStub(
+        QStringLiteral("konsole"),
+        QStringLiteral("#!/bin/sh\nprintf '%s\\n' \"$@\" > '%1'\n").arg(marker).toUtf8(),
+        TestEnvironment::scratchDir().path());
+    QVERIFY2(!terminal.isEmpty(), "the terminal stub could not be written");
+    TestEnvironment::PathGuard pathGuard(TestEnvironment::scratchDir().path().toLocal8Bit());
+
+    const QString wordlist = directory.filePath(QStringLiteral("words.txt"));
+    QVERIFY(TestEnvironment::writeFile(wordlist));
+
+    SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath, hashcat);
+    SettingsManager::instance().setKey(AppConstants::SettingsKeys::Terminal,
+                                       QStringLiteral("konsole"));
+
+    m_fixture.startWatchdog();
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    QTRY_VERIFY_WITH_TIMEOUT(!MainWindowTestAccess::hashTypeLoader(window).isLoading(), 5000);
+
+    ui->lineEdit_hashfile->setText(QStringLiteral("a-hash"));
+    auto *row = new QListWidgetItem(wordlist, ui->listWidget_wordlist);
+    row->setCheckState(Qt::Checked);
+    ui->pushButton_start->click();
+
+    QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(marker), 5000);
+    QCOMPARE(m_fixture.closedModals(), 0);
+
+    QFile file(marker);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QStringList launched =
+        QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    QVERIFY2(launched.contains(hashcat), qPrintable(launched.join(QLatin1Char(' '))));
+    QVERIFY2(launched.contains(wordlist), qPrintable(launched.join(QLatin1Char(' '))));
+    QVERIFY(launched.contains(QStringLiteral("--attack-mode")));
 }
 
 int main(int argc, char *argv[])

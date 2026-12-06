@@ -1484,7 +1484,6 @@ void MainWindow::refreshHashcatEnvironment()
 
 void MainWindow::refreshAfterSettingsChange()
 {
-    // The refresh after the settings were saved or imported: ...
     refreshHashcatEnvironment();
     if (m_hashTypeController->shouldReload()) {
         m_hashTypeController->reload(fileMenuLabel(), settingsMenuLabel());

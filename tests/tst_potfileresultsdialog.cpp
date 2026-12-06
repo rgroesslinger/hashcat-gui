@@ -5,7 +5,6 @@
 
 #include "potfilecheck.h"
 #include "potfileresultsdialog.h"
-#include "potfilestatisticsdialog.h"
 #include "potfiletesthelpers.h"
 #include "testenvironment.h"
 
@@ -24,45 +23,22 @@
 #include <QTreeWidget>
 
 using namespace PotfileDialogTestAccess;
+using TestEnvironment::driveExportUi;
+using TestEnvironment::ExportDrive;
 
 namespace
 {
 // Picks the file, clicks Export on the confirmation and closes the info box.
 void driveExport(PotfileResultsDialog &dialog, const QString &path)
 {
-    QTimer timer;
-    timer.setInterval(20);
-    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
-        QWidget *modal = QApplication::activeModalWidget();
-        if (!modal) {
-            return;
-        }
-        if (auto *fileDialog = qobject_cast<QFileDialog *>(modal)) {
-            if (QWidget *focused = fileDialog->focusWidget()) {
-                focused->clearFocus();
-            }
-            if (!fileDialog->selectedFiles().contains(path)) {
-                fileDialog->selectFile(path);
-                return;
-            }
-            static_cast<QDialog *>(fileDialog)->accept();
-            return;
-        }
-        if (auto *box = qobject_cast<QMessageBox *>(modal)) {
-            const auto buttons = box->buttons();
-            for (QAbstractButton *b : buttons) {
-                if (box->buttonRole(b) == QMessageBox::AcceptRole) {
-                    b->click();
-                    return;
-                }
-            }
-            box->close();
-        }
+    ExportDrive drive;
+    drive.pickPath = path;
+    driveExportUi(drive, [&dialog] {
+        button(dialog, QStringLiteral("pushButton_export"))->click();
+        return true;
     });
-    timer.start();
-    button(dialog, QStringLiteral("pushButton_export"))->click();
-    timer.stop();
 }
+
 } // namespace
 
 class TestPotfileResultsDialog : public QObject
@@ -440,20 +416,8 @@ void TestPotfileResultsDialog::filterHidesRowsFromExportAndStatistics()
     QVERIFY(!content.contains(QStringLiteral("hash-one")));
 
     // Statistics sees the same visible subset (calculated asynchronously).
-    QString summary;
-    QTimer timer;
-    timer.setInterval(20);
-    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
-        if (auto *stats =
-                qobject_cast<PotfileStatisticsDialog *>(QApplication::activeModalWidget())) {
-            summary = stats->findChild<QLabel *>(QStringLiteral("label_summary"))->text();
-            stats->close();
-        }
-    });
-    timer.start();
-    button(dialog, QStringLiteral("pushButton_statistics"))->click();
-    QTRY_VERIFY_WITH_TIMEOUT(!summary.isEmpty(), 5000);
-    timer.stop();
+    const QString summary = driveStatisticsDialog(
+        [&dialog] { button(dialog, QStringLiteral("pushButton_statistics"))->click(); });
     QVERIFY(summary.contains(QStringLiteral("1 entry")));
     QVERIFY(summary.contains(QStringLiteral("duplicate lines: unknown")));
 

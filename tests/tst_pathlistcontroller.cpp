@@ -267,19 +267,24 @@ void TestPathListController::aModelResetRefreshesTheMonitor()
 {
     QTemporaryDir directory;
     QVERIFY(directory.isValid());
-    const QString missing = directory.filePath(QStringLiteral("gone.txt"));
+    const QString file = directory.filePath(QStringLiteral("words.txt"));
+    QVERIFY(TestEnvironment::writeFile(file));
 
     QListWidget list;
     const Icons icons;
     PathListController controller(&list, PathMonitor::Kind::Wordlist, icons.file, icons.folder,
                                   icons.warning, nullptr);
+    auto *monitor = controller.findChild<PathMonitor *>();
+    QVERIFY(monitor);
 
-    // A session restore clears the model and inserts the rows again.
-    controller.addPaths({missing});
+    controller.addPaths({file});
+    QVERIFY(monitor->isAvailable(file));
+
+    // A session restore clears the model; the monitor has to forget the old
+    // rows with it instead of keeping their watches until the next insert.
     list.clear();
     QCOMPARE(list.count(), 0);
-    controller.addPaths({missing});
-    QCOMPARE(list.item(0)->icon().cacheKey(), icons.warning.cacheKey());
+    QVERIFY(!monitor->isAvailable(file));
 }
 
 void TestPathListController::anUnmonitoredListStillAnnouncesChanges()

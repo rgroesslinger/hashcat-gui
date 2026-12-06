@@ -145,8 +145,13 @@ void TestControllers::aUserSelectionClearsThePendingHashType()
 void TestControllers::editingFinishedWithoutAnEditorIsSafe()
 {
     Form form;
+    form.ui.comboBox_hash_type->addItem(QStringLiteral("0 | MD5"), 0);
     form.ui.comboBox_hash_type->setEditable(false);
+    const int before = form.ui.comboBox_hash_type->currentIndex();
+    // No editor means nothing to commit: the selection stays what it was.
     form.hashTypes->editingFinished();
+    QCOMPARE(form.ui.comboBox_hash_type->currentIndex(), before);
+    QVERIFY(!form.hashTypes->hasPending());
 }
 
 void TestControllers::sessionControllerResetsToCapturedDefaults()

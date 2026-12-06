@@ -18,6 +18,9 @@
 #include <QTest>
 #include <QTimer>
 
+using TestEnvironment::driveExportUi;
+using TestEnvironment::ExportDrive;
+
 namespace
 {
 
@@ -32,90 +35,13 @@ PotfileExporter::Row sampleRow()
             true};
 }
 
-// Drives the export modal flow: picks the file and filter, answers the
-// Yes/No questions and the plaintext confirmation, records the boxes.
-struct ExportDrive {
-    QString pickPath;
-    QString pickFilter;
-    bool confirmQuestion = false;
-    QString warningText;
-    QString questionText;
-    QString confirmationText;
-    QString initialPath;
-    Qt::TextFormat questionFormat = Qt::AutoText;
-    Qt::TextFormat warningFormat = Qt::AutoText;
-};
-
-bool driveExportUi(const QString &suggested, const QStringList &protectedPaths, ExportDrive &drive)
+// Starts one export through the shared modal driver (testenvironment.h).
+bool driveExport(const QString &suggested, const QStringList &protectedPaths, ExportDrive &drive)
 {
-    QTimer timer;
-    timer.setInterval(20);
-    int pickAttempts = 0;
-    bool filterSet = false;
-    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
-        QWidget *modal = QApplication::activeModalWidget();
-        if (!modal) {
-            return;
-        }
-        if (auto *fileDialog = qobject_cast<QFileDialog *>(modal)) {
-            if (drive.initialPath.isEmpty()) {
-                drive.initialPath = fileDialog->selectedFiles().value(0);
-            }
-            if (QWidget *focused = fileDialog->focusWidget()) {
-                focused->clearFocus();
-            }
-            // Re-applying the filter restores the dialog's remembered file
-            // and undoes selectFile(); set it once.
-            if (!drive.pickFilter.isEmpty() && !filterSet) {
-                fileDialog->selectNameFilter(drive.pickFilter);
-                filterSet = true;
-            }
-            // selectFile loses to the dialog's own focus restoration for a
-            // tick or two, and the dialog may append the filter's suffix.
-            const QStringList selection = fileDialog->selectedFiles();
-            bool matches = selection.contains(drive.pickPath);
-            if (!matches) {
-                for (const QString &selected : selection) {
-                    if (selected.startsWith(drive.pickPath + QLatin1Char('.'))) {
-                        matches = true;
-                        break;
-                    }
-                }
-            }
-            if (!matches && ++pickAttempts < 100) {
-                fileDialog->selectFile(drive.pickPath);
-                return;
-            }
-            static_cast<QDialog *>(fileDialog)->accept();
-            return;
-        }
-        if (auto *box = qobject_cast<QMessageBox *>(modal)) {
-            if (box->button(QMessageBox::Yes) != nullptr) {
-                drive.questionText = box->text();
-                drive.questionFormat = box->textFormat();
-                box->button(drive.confirmQuestion ? QMessageBox::Yes : QMessageBox::No)->click();
-                return;
-            }
-            if (box->button(QMessageBox::Cancel) != nullptr) {
-                drive.confirmationText = box->text();
-                const auto buttons = box->buttons();
-                for (QAbstractButton *b : buttons) {
-                    if (box->buttonRole(b) == QMessageBox::AcceptRole) {
-                        b->click();
-                        return;
-                    }
-                }
-            }
-            drive.warningText = box->text();
-            drive.warningFormat = box->textFormat();
-            box->close();
-        }
+    return driveExportUi(drive, [&] {
+        return PotfileExportUi::exportRows(nullptr, suggested, {sampleRow()}, true, true, 1,
+                                           protectedPaths);
     });
-    timer.start();
-    const bool ok = PotfileExportUi::exportRows(nullptr, suggested, {sampleRow()}, true, true, 1,
-                                                protectedPaths);
-    timer.stop();
-    return ok;
 }
 
 } // namespace
@@ -308,7 +234,7 @@ void TestPotfileExporter::exportToAProtectedCandidateIsRefused()
 
     ExportDrive drive;
     drive.pickPath = path;
-    QVERIFY(!driveExportUi(path, {path}, drive));
+    QVERIFY(!driveExport(path, {path}, drive));
     QVERIFY(drive.warningText.contains(QStringLiteral("other than the potfile")));
     QVERIFY(!QFile::exists(path));
 }
@@ -323,12 +249,12 @@ void TestPotfileExporter::unrelatedHashcatPotfileAsksAndDefaultsToNo()
     // closing it (the default No) refuses the export.
     ExportDrive drive;
     drive.pickPath = path;
-    QVERIFY(!driveExportUi(path, {}, drive));
+    QVERIFY(!driveExport(path, {}, drive));
     QVERIFY(drive.questionText.contains(QStringLiteral("hashcat.potfile")));
     QVERIFY(!QFile::exists(path));
 
     drive.confirmQuestion = true;
-    QVERIFY(driveExportUi(path, {}, drive));
+    QVERIFY(driveExport(path, {}, drive));
     // The unknown suffix gains the filter's suffix; the potfile itself stays.
     QVERIFY(QFile::exists(path + QStringLiteral(".csv")));
     QVERIFY(!QFile::exists(path));
@@ -351,7 +277,7 @@ void TestPotfileExporter::filterAndSuffixCombinations()
     ExportDrive drive;
     drive.pickPath = dir.filePath(QStringLiteral("results"));
     drive.pickFilter = QStringLiteral("CSV (*.csv)");
-    QVERIFY(driveExportUi(dir.filePath(QStringLiteral("results")), {}, drive));
+    QVERIFY(driveExport(dir.filePath(QStringLiteral("results")), {}, drive));
     QVERIFY(QFile::exists(dir.filePath(QStringLiteral("results.csv"))));
     QVERIFY(content(dir.filePath(QStringLiteral("results.csv"))).startsWith("hash,plaintext"));
     QVERIFY(drive.confirmationText.contains(QStringLiteral("as CSV")));
@@ -361,14 +287,14 @@ void TestPotfileExporter::filterAndSuffixCombinations()
     ExportDrive cross;
     cross.pickPath = dir.filePath(QStringLiteral("results.txt"));
     cross.pickFilter = QStringLiteral("CSV (*.csv)");
-    QVERIFY(driveExportUi(dir.filePath(QStringLiteral("results.txt")), {}, cross));
+    QVERIFY(driveExport(dir.filePath(QStringLiteral("results.txt")), {}, cross));
     QVERIFY(QFile::exists(dir.filePath(QStringLiteral("results.txt.csv"))));
 
     // .txt aliases TSV: the name stays.
     ExportDrive tsv;
     tsv.pickPath = dir.filePath(QStringLiteral("results.txt"));
     tsv.pickFilter = QStringLiteral("TSV (*.tsv *.txt)");
-    QVERIFY(driveExportUi(dir.filePath(QStringLiteral("results.txt")), {}, tsv));
+    QVERIFY(driveExport(dir.filePath(QStringLiteral("results.txt")), {}, tsv));
     QVERIFY(content(dir.filePath(QStringLiteral("results.txt"))).startsWith("hash\tplaintext"));
     QVERIFY(tsv.confirmationText.contains(QStringLiteral("as TSV")));
 
@@ -376,7 +302,7 @@ void TestPotfileExporter::filterAndSuffixCombinations()
     ExportDrive json;
     json.pickPath = dir.filePath(QStringLiteral("data.csv"));
     json.pickFilter = QStringLiteral("JSON (*.json)");
-    QVERIFY(driveExportUi(dir.filePath(QStringLiteral("data.csv")), {}, json));
+    QVERIFY(driveExport(dir.filePath(QStringLiteral("data.csv")), {}, json));
     QVERIFY(QFile::exists(dir.filePath(QStringLiteral("data.csv.json"))));
     QVERIFY(content(dir.filePath(QStringLiteral("data.csv.json"))).startsWith("["));
 }
@@ -396,7 +322,7 @@ void TestPotfileExporter::markupLikeFileNamesStayLiteral()
 
     ExportDrive drive;
     drive.pickPath = path;
-    QVERIFY(driveExportUi(path, {}, drive));
+    QVERIFY(driveExport(path, {}, drive));
     QVERIFY(QFile::exists(path));
     QCOMPARE(drive.warningFormat, Qt::PlainText);
     QVERIFY(drive.warningText.contains(name + QStringLiteral(".csv")));
@@ -405,12 +331,12 @@ void TestPotfileExporter::markupLikeFileNamesStayLiteral()
     // refuses, a Yes exports and the completion names the file literally too.
     ExportDrive again;
     again.pickPath = dir.filePath(name);
-    QVERIFY(!driveExportUi(dir.filePath(name), {}, again));
+    QVERIFY(!driveExport(dir.filePath(name), {}, again));
     QCOMPARE(again.questionFormat, Qt::PlainText);
     QVERIFY(again.questionText.contains(name + QStringLiteral(".csv")));
 
     again.confirmQuestion = true;
-    QVERIFY(driveExportUi(dir.filePath(name), {}, again));
+    QVERIFY(driveExport(dir.filePath(name), {}, again));
     QCOMPARE(again.warningFormat, Qt::PlainText);
     QVERIFY(again.warningText.contains(name + QStringLiteral(".csv")));
 }

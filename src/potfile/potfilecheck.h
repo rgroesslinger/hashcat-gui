@@ -62,12 +62,18 @@ signals:
     void finished(const PotfileCheckResult &result);
 
 private:
+    // What the --left output holds: one JSON object per remaining hash.
+    struct LeftCount {
+        int remaining = 0;
+        bool malformed = false;
+    };
+
     void startShow();
     void startParse(HashcatResult showResult);
     void startLeft();
+    void startLeftCount(const QByteArray &output);
     void finish();
     void failShow(const HashcatResult &result);
-    [[nodiscard]] QString combinedOutput(const HashcatResult &result) const;
     [[nodiscard]] static QString diagnosticText(const HashcatResult &result);
 
     PotfileQueryInput m_input;
@@ -75,6 +81,7 @@ private:
     HashcatQueryTask m_showTask;
     HashcatQueryTask m_leftTask;
     std::unique_ptr<QFutureWatcher<PotfileShowParser::Result>> m_parseWatcher;
+    std::unique_ptr<QFutureWatcher<LeftCount>> m_leftCountWatcher;
     HashcatRunner::CancelToken m_cancel;
     PotfileCheckResult m_result;
     bool m_running = false;

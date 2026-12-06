@@ -454,40 +454,13 @@ void TestMainWindow::attackModeIdsTravelAsItemData()
 
 // Which widgets each mode shows. The predicates are the builder's own, so the
 // form and the command line cannot drift apart; tst_commandbuilder::predicates
-// pins the same table. Groups are hidden, not disabled, because a disabled
-// group still takes its share of the tab. A hidden widget reports isHidden();
-// the window is never shown here, so isVisible() would answer for the window.
+// checks the same table (testenvironment.h). Groups are hidden, not disabled,
+// because a disabled group still takes its share of the tab. A hidden widget
+// reports isHidden(); the window is never shown here, so isVisible() would
+// answer for the window.
 void TestMainWindow::widgetsFollowTheBuilderPredicates()
 {
     MainWindow window;
-
-    struct Expectation {
-        AttackMode mode;
-        bool mask;
-        bool increment;
-        bool wordlists;
-        bool rules;
-        bool ruleLeft;
-        bool ruleRight;
-        bool customCharset;
-        bool hexWordlist;
-        bool wordlistEncoding;
-    };
-    const QList<Expectation> expectations{
-        // mode                mask   incr   words  rules  left   right  charset hexwl  enc
-        {AttackMode::Straight, false, false, true, true, true, false, false, true, true},
-        {AttackMode::Combination, false, false, true, true, true, true, false, true, true},
-        {AttackMode::BruteForce, true, true, false, true, false, false, true, false, false},
-        {AttackMode::Pcfg, false, false, false, true, false, false, true, false, false},
-        {AttackMode::Table, false, false, true, true, false, false, false, true, true},
-        {AttackMode::HybridWordMask, true, true, true, true, true, false, true, true, true},
-        {AttackMode::HybridMaskWord, true, true, true, true, false, true, true, true, true},
-        {AttackMode::Generic, false, false, false, true, true, false, false, true, true},
-        {AttackMode::Association, false, false, true, true, true, false, false, true, true},
-        {AttackMode::Prince, false, false, true, true, false, false, false, false, false},
-        {AttackMode::Hybrid, true, false, true, true, true, true, true, true, true},
-        {AttackMode::TokenMask, true, true, false, true, false, false, true, false, false},
-    };
 
     const auto shown = [](QWidget *widget) { return !widget->isHidden(); };
 
@@ -500,8 +473,9 @@ void TestMainWindow::widgetsFollowTheBuilderPredicates()
         const AttackMode mode = static_cast<AttackMode>(
             MainWindowTestAccess::ui(window)->comboBox_attack->currentData().toInt());
 
-        const Expectation *expected = nullptr;
-        for (const Expectation &candidate : expectations) {
+        const TestEnvironment::AttackModeCapabilities *expected = nullptr;
+        for (const TestEnvironment::AttackModeCapabilities &candidate :
+             TestEnvironment::attackModeCapabilities()) {
             if (candidate.mode == mode) {
                 expected = &candidate;
             }
@@ -2336,8 +2310,13 @@ void TestMainWindow::destroyingTheWindowWithListRowsIsSafe()
     CheckedItemList::addPaths(ui->listWidget_tables, {QStringLiteral("/tmp/t.table")});
     CheckedItemList::addPaths(ui->listWidget_feed_arguments, {QStringLiteral("arg")});
 
+    // The rows have to exist for the destruction to exercise the teardown.
+    QCOMPARE(ui->listWidget_wordlist->count(), 1);
+    QCOMPARE(ui->listWidget_pcfg_rulesets->count(), 1);
+    QCOMPARE(ui->listWidget_tables->count(), 1);
+    QCOMPARE(ui->listWidget_feed_arguments->count(), 1);
+
     window.reset();
-    QVERIFY(true);
 }
 
 // A settings change that reloads the hash types must not touch the attack
@@ -2710,58 +2689,84 @@ void TestMainWindow::menuMnemonicsAreUnique()
     MainWindow window;
     Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
 
+    int withMnemonic = 0;
     for (QMenu *menu : {ui->menuFile, ui->menuTools, ui->menuHelp}) {
+        // One set per menu: a mnemonic only conflicts within the menu it is in.
         QSet<QChar> seen;
-        const QList<QAction *> actions = menu->actions();
-        for (QAction *action : actions) {
+        const QList<QAction *> menuActions = menu->actions();
+        for (QAction *action : menuActions) {
             if (action->isSeparator() || !action->isEnabled()) {
                 continue;
             }
-            const QString text = action->text();
-            const qsizetype amp = text.indexOf(QLatin1Char('&'));
-            if (amp < 0 || amp + 1 >= text.size()) {
+            const QChar mnemonic = TestEnvironment::mnemonicOf(action->text());
+            if (mnemonic.isNull()) {
                 continue;
             }
-            const QChar mnemonic = text.at(amp + 1).toLower();
             QVERIFY2(!seen.contains(mnemonic),
                      qPrintable(QStringLiteral("duplicate %1 mnemonic: %2")
                                     .arg(menu->title(), QString(mnemonic))));
             seen.insert(mnemonic);
+            ++withMnemonic;
         }
     }
+    // Menus without any mnemonic would make the duplicate check vacuous.
+    QVERIFY(withMnemonic >= 3);
 }
 
-// Duplicate label mnemonics make Alt+letter cycle; the menu bar has its own test.
+// A mnemonic only conflicts while both widgets are on screen: check each
+// visible set (per tab, per attack mode) on its own and against the menu bar.
 void TestMainWindow::labelMnemonicsAreUnique()
 {
     MainWindow window;
-    QSet<QChar> seen;
-    int mnemonics = 0;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+
+    QSet<QChar> menuMnemonics;
+    const QList<QAction *> barActions = ui->menuBar->actions();
+    for (const QAction *action : barActions) {
+        const QChar mnemonic = TestEnvironment::mnemonicOf(action->text());
+        if (!mnemonic.isNull()) {
+            menuMnemonics.insert(mnemonic);
+        }
+    }
+    QVERIFY2(menuMnemonics.size() >= 3, "the menu bar lost its mnemonics");
 
     const QList<QLabel *> labels = window.findChildren<QLabel *>();
-    for (const QLabel *label : labels) {
-        const QString text = label->text();
-        for (qsizetype i = 0; i < text.size(); ++i) {
-            if (text.at(i) != QLatin1Char('&')) {
+    int seenMnemonics = 0;
+    const auto checkVisibleSet = [&](const QString &where) {
+        QSet<QChar> seen;
+        for (const QLabel *label : labels) {
+            if (!label->isVisibleTo(&window)) {
                 continue;
             }
-            if (i + 1 >= text.size()) {
-                break;
-            }
-            if (text.at(i + 1) == QLatin1Char('&')) {
-                ++i;
+            const QChar mnemonic = TestEnvironment::mnemonicOf(label->text());
+            if (mnemonic.isNull()) {
                 continue;
             }
-            const QChar mnemonic = text.at(i + 1).toLower();
             QVERIFY2(!seen.contains(mnemonic),
-                     qPrintable(QStringLiteral("duplicate label mnemonic: %1").arg(mnemonic)));
+                     qPrintable(QStringLiteral("%1: duplicate label mnemonic %2 (%3)")
+                                    .arg(where, QString(mnemonic), label->objectName())));
+            QVERIFY2(!menuMnemonics.contains(mnemonic),
+                     qPrintable(QStringLiteral("%1: label mnemonic %2 of %3 shadows the menu bar")
+                                    .arg(where, QString(mnemonic), label->objectName())));
             seen.insert(mnemonic);
-            ++mnemonics;
-            break;
+            ++seenMnemonics;
+        }
+    };
+
+    for (int tab = 0; tab < ui->tabWidget_main->count(); ++tab) {
+        ui->tabWidget_main->setCurrentIndex(tab);
+        if (ui->tabWidget_main->widget(tab) != ui->tab_attack) {
+            checkVisibleSet(ui->tabWidget_main->tabText(tab));
+            continue;
+        }
+        for (int mode = 0; mode < ui->comboBox_attack->count(); ++mode) {
+            ui->comboBox_attack->setCurrentIndex(mode);
+            checkVisibleSet(ui->comboBox_attack->itemText(mode));
         }
     }
 
-    QVERIFY(mnemonics >= 10);
+    // A run that finds no mnemonic at all proves nothing.
+    QVERIFY(seenMnemonics >= 30);
 }
 
 void TestMainWindow::applyingAKnownModeKeepsAnUnchangedInput()

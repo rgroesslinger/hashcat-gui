@@ -13,12 +13,28 @@
 #include <QStringList>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include <algorithm>
 #include <atomic>
 #include <cctype>
 #include <utility>
 
 namespace
 {
+
+// Whitespace only, without copying a possibly huge buffer.
+bool isBlank(const QByteArray &bytes)
+{
+    return std::ranges::all_of(
+        bytes, [](char c) { return std::isspace(static_cast<unsigned char>(c)) != 0; });
+}
+
+// The head of a stream as text: the diagnostic is capped anyway, so a failed
+// query with a huge output is not converted whole on the GUI thread.
+QString cappedText(const QByteArray &bytes)
+{
+    constexpr qsizetype limit = AppConstants::Hashcat::PotfileDiagnosticLimitChars;
+    return QString::fromUtf8(bytes.constData(), std::min<qsizetype>(bytes.size(), limit)).trimmed();
+}
 
 // --left --json emits one object per remaining hash, without an EOL between
 // objects for binary hash files. Count top-level objects rather than lines.
@@ -134,25 +150,13 @@ PotfileCheck::PotfileCheck(QObject *parent, Query query)
             return;
         }
 
-        bool malformed = false;
-        const int remaining = countJsonObjects(result.standardOutput, &malformed);
-        if (malformed) {
-            m_result.status = PotfileCheckResult::Status::LeftUnknown;
-            m_result.left = -1;
-            m_result.diagnostic = tr("The remaining hashes could not be parsed.");
-            finish();
-            return;
-        }
-
-        m_result.left = remaining;
-        m_result.status = PotfileCheckResult::Status::Ok;
-        finish();
+        startLeftCount(result.standardOutput);
     });
 }
 
 PotfileCheck::~PotfileCheck()
 {
-    teardownHashcatQuery(m_cancel, m_parseWatcher);
+    teardownHashcatQuery(m_cancel, m_parseWatcher, m_leftCountWatcher);
 }
 
 void PotfileCheck::start(const QString &hashcatPath, const PotfileQueryInput &input)
@@ -161,7 +165,7 @@ void PotfileCheck::start(const QString &hashcatPath, const PotfileQueryInput &in
     // hash-type list. MainWindow also disables the action while busy.
     m_showTask.invalidate();
     m_leftTask.invalidate();
-    resetHashcatQuery(m_cancel, m_parseWatcher);
+    resetHashcatQuery(m_cancel, m_parseWatcher, m_leftCountWatcher);
 
     m_hashcatPath = hashcatPath;
     m_input = input;
@@ -282,6 +286,38 @@ void PotfileCheck::startLeft()
                      AppConstants::Hashcat::LeftTimeoutMs);
 }
 
+// The object count is one pass over up to the output cap, so it runs in the
+// thread pool like the show parse instead of on the GUI thread.
+void PotfileCheck::startLeftCount(const QByteArray &output)
+{
+    m_leftCountWatcher = std::make_unique<QFutureWatcher<LeftCount>>();
+    connect(m_leftCountWatcher.get(), &QFutureWatcher<LeftCount>::finished, this, [this] {
+        const LeftCount count = m_leftCountWatcher->result();
+
+        if (m_cancel && m_cancel->load()) {
+            m_result.status = PotfileCheckResult::Status::Cancelled;
+            finish();
+            return;
+        }
+        if (count.malformed) {
+            m_result.status = PotfileCheckResult::Status::LeftUnknown;
+            m_result.left = -1;
+            m_result.diagnostic = tr("The remaining hashes could not be parsed.");
+            finish();
+            return;
+        }
+
+        m_result.left = count.remaining;
+        m_result.status = PotfileCheckResult::Status::Ok;
+        finish();
+    });
+    m_leftCountWatcher->setFuture(QtConcurrent::run([output] {
+        LeftCount count;
+        count.remaining = countJsonObjects(output, &count.malformed);
+        return count;
+    }));
+}
+
 void PotfileCheck::finish()
 {
     m_running = false;
@@ -292,14 +328,19 @@ void PotfileCheck::failShow(const HashcatResult &result)
 {
     m_result.status = PotfileCheckResult::Status::ShowFailed;
 
-    const QString text = combinedOutput(result);
-    if (text.contains(QStringLiteral("Please specify the hash-mode"))
-        || text.contains(QStringLiteral("hash-modes match the structure of your input hash"))) {
+    // The phrases hashcat prints are ASCII; scan the raw streams instead of
+    // building a string for the whole output.
+    const auto mentions = [&result](const QByteArray &phrase) {
+        return result.standardOutput.contains(phrase) || result.standardError.contains(phrase);
+    };
+
+    if (mentions(QByteArrayLiteral("Please specify the hash-mode"))
+        || mentions(QByteArrayLiteral("hash-modes match the structure of your input hash"))) {
         m_result.diagnostic = tr("Choose a hash type.");
-    } else if (text.contains(QStringLiteral("No hashes loaded"))) {
+    } else if (mentions(QByteArrayLiteral("No hashes loaded"))) {
         m_result.diagnostic = tr("hashcat could not load any hashes from the input.");
-    } else if (result.exitCode == 255 && result.standardOutput.trimmed().isEmpty()
-               && result.standardError.trimmed().isEmpty()) {
+    } else if (result.exitCode == 255 && isBlank(result.standardOutput)
+               && isBlank(result.standardError)) {
         m_result.diagnostic = tr("hashcat could not parse the input for the selected hash type. "
                                  "Check the hash and the hash type.");
     } else {
@@ -308,16 +349,27 @@ void PotfileCheck::failShow(const HashcatResult &result)
     finish();
 }
 
-QString PotfileCheck::combinedOutput(const HashcatResult &result) const
+// Redacts both secrets of a --show --json record. A value the byte cap cut in
+// half has no closing quote, so it is redacted to the cut as well.
+QString redactedHead(QString text)
 {
-    const QString text = result.outputText() + QStringLiteral("\n") + result.errorText();
-    return text.trimmed().isEmpty() ? tr("hashcat could not query the potfile.") : text;
+    static const QRegularExpression passwordHex(QStringLiteral(R"("password_hex"\s*:\s*"[^"]*")"));
+    static const QRegularExpression usernameHex(QStringLiteral(R"("username_hex"\s*:\s*"[^"]*")"));
+    text.replace(passwordHex, QStringLiteral("\"password_hex\": \"<redacted>\""));
+    text.replace(usernameHex, QStringLiteral("\"username_hex\": \"<redacted>\""));
+
+    // The unterminated remainder, if the cap landed inside a value.
+    static const QRegularExpression passwordCut(QStringLiteral(R"("password_hex"\s*:\s*"[^"]*\z)"));
+    static const QRegularExpression usernameCut(QStringLiteral(R"("username_hex"\s*:\s*"[^"]*\z)"));
+    text.replace(passwordCut, QStringLiteral("\"password_hex\": \"<redacted>\""));
+    text.replace(usernameCut, QStringLiteral("\"username_hex\": \"<redacted>\""));
+    return text;
 }
 
 QString PotfileCheck::diagnosticText(const HashcatResult &result)
 {
-    const QString error = result.errorText().trimmed();
-    const QString output = result.outputText().trimmed();
+    const QString error = redactedHead(cappedText(result.standardError));
+    const QString output = redactedHead(cappedText(result.standardOutput));
     QStringList parts;
     if (!error.isEmpty()) {
         parts << error;
@@ -329,12 +381,6 @@ QString PotfileCheck::diagnosticText(const HashcatResult &result)
         return tr("hashcat could not query the potfile.");
     }
     QString text = parts.join(QLatin1Char('\n'));
-
-    // The diagnostic can be copied, so redact both secrets in a --show --json record.
-    static const QRegularExpression passwordHex(QStringLiteral(R"("password_hex"\s*:\s*"[^"]*")"));
-    text.replace(passwordHex, QStringLiteral("\"password_hex\": \"<redacted>\""));
-    static const QRegularExpression usernameHex(QStringLiteral(R"("username_hex"\s*:\s*"[^"]*")"));
-    text.replace(usernameHex, QStringLiteral("\"username_hex\": \"<redacted>\""));
 
     if (text.size() > AppConstants::Hashcat::PotfileDiagnosticLimitChars) {
         text = text.left(AppConstants::Hashcat::PotfileDiagnosticLimitChars) + QStringLiteral("…");

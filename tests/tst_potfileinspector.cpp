@@ -6,7 +6,6 @@
 #include "appconstants.h"
 #include "hashcatquerytesthelpers.h"
 #include "potfileinspector.h"
-#include "potfilestatisticsdialog.h"
 #include "potfiletesthelpers.h"
 #include "programdirectory.h"
 #include "settingsmanager.h"
@@ -40,6 +39,8 @@
 #endif
 
 using TestEnvironment::appendFile;
+using TestEnvironment::driveExportUi;
+using TestEnvironment::ExportDrive;
 using TestEnvironment::writeFile;
 using namespace PotfileDialogTestAccess;
 
@@ -52,71 +53,24 @@ struct PotfileInspectorTestAccess {
 
 namespace
 {
-// Opens the statistics dialog, records the summary and closes it. The dialog
-// runs asynchronously, so the caller gets the text only after the event loop
-// has run.
+// Opens the statistics dialog, records the summary and closes it.
 QString statisticsSummary(PotfileInspectorDialog &dialog)
 {
-    QString text;
-    QTimer timer;
-    timer.setInterval(20);
-    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
-        auto *stats = qobject_cast<PotfileStatisticsDialog *>(QApplication::activeModalWidget());
-        if (!stats) {
-            return;
-        }
-        if (auto *label = stats->findChild<QLabel *>(QStringLiteral("label_summary"))) {
-            text = label->text();
-        }
-        stats->close();
-    });
-    timer.start();
-    button(dialog, QStringLiteral("pushButton_statistics"))->click();
-    QElapsedTimer elapsed;
-    elapsed.start();
-    while (text.isEmpty() && elapsed.elapsed() < 5000) {
-        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
-    }
-    timer.stop();
-    return text;
+    return driveStatisticsDialog(
+        [&dialog] { button(dialog, QStringLiteral("pushButton_statistics"))->click(); });
 }
 
 // Picks the file and confirms the plaintext warning, so the export writes.
 void driveExport(PotfileInspectorDialog &dialog, const QString &path)
 {
-    QTimer timer;
-    timer.setInterval(20);
-    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
-        QWidget *modal = QApplication::activeModalWidget();
-        if (!modal) {
-            return;
-        }
-        if (auto *fileDialog = qobject_cast<QFileDialog *>(modal)) {
-            if (QWidget *focused = fileDialog->focusWidget()) {
-                focused->clearFocus();
-            }
-            if (!fileDialog->selectedFiles().contains(path)) {
-                fileDialog->selectFile(path);
-                return;
-            }
-            static_cast<QDialog *>(fileDialog)->accept();
-            return;
-        }
-        if (auto *box = qobject_cast<QMessageBox *>(modal)) {
-            const auto buttons = box->buttons();
-            for (QAbstractButton *button : buttons) {
-                if (box->buttonRole(button) == QMessageBox::AcceptRole) {
-                    button->click();
-                    return;
-                }
-            }
-            box->close();
-        }
+    ExportDrive drive;
+    drive.pickPath = path;
+    driveExportUi(drive, [&dialog] {
+        button(dialog, QStringLiteral("pushButton_export"))->click();
+        return true;
     });
-    timer.start();
-    button(dialog, QStringLiteral("pushButton_export"))->click();
-    timer.stop();
 }
+
 } // namespace
 
 class TestPotfileInspector : public QObject

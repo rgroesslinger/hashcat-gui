@@ -86,7 +86,7 @@
         <bool>false</bool>
        </property>
        <property name="text">
-        <string>Copy selected</string>
+        <string>&amp;Copy selected</string>
        </property>
        <property name="autoDefault">
         <bool>false</bool>
@@ -102,7 +102,7 @@
         <bool>false</bool>
        </property>
        <property name="text">
-        <string>Copy all</string>
+        <string>Copy &amp;all</string>
        </property>
        <property name="autoDefault">
         <bool>false</bool>
@@ -124,7 +124,7 @@
         <bool>false</bool>
        </property>
        <property name="text">
-        <string>Reveal plaintexts</string>
+        <string>&amp;Reveal plaintexts</string>
        </property>
        <property name="toolTip">
         <string>Show or mask plaintext values.</string>

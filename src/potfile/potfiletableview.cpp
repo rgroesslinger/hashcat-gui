@@ -26,6 +26,8 @@
 #include <QToolTip>
 #include <QTreeWidgetItem>
 
+#include <algorithm>
+
 namespace
 {
 // Role of a cell's numeric sort value. Only the column marked numeric by
@@ -62,8 +64,6 @@ const ShortcutSpec kCopyShortcut{
 [[maybe_unused]] const bool kCopyShortcutRegistered =
     ShortcutRegistry::instance().add(kCopyShortcut);
 } // namespace
-
-#include <algorithm>
 
 PotfileTableView::PotfileTableView(QWidget *parent) : QWidget(parent), ui(new Ui::PotfileTableView)
 {

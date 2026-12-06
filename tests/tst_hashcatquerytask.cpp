@@ -95,7 +95,20 @@ void TestHashcatQueryTask::restartDropsTheOlderResult()
 
 void TestHashcatQueryTask::startFromFinishedDeliversTheNextResult()
 {
-    HashcatQueryTask task(nullptr, cannedQuery(QStringLiteral("first")));
+    // A distinct answer per invocation: a start() that replayed the previous
+    // result instead of running the query would show the same text twice.
+    int calls = 0;
+    HashcatQueryTask task(nullptr, [&calls](const QString &, const QStringList &, int,
+                                            const HashcatRunner::CancelToken &) {
+        const QString answer = QString::number(++calls);
+        return QtConcurrent::run([answer] {
+            HashcatResult result;
+            result.exitStatus = QProcess::NormalExit;
+            result.exitCode = 0;
+            result.standardOutput = answer.toUtf8();
+            return result;
+        });
+    });
     QList<HashcatResult> results;
     connect(&task, &HashcatQueryTask::finished, this,
             [&task, &results](const HashcatResult &result) {
@@ -107,8 +120,8 @@ void TestHashcatQueryTask::startFromFinishedDeliversTheNextResult()
 
     task.start(QStringLiteral("hashcat"), {}, 5000);
     QTRY_COMPARE_WITH_TIMEOUT(results.size(), 2, 5000);
-    QCOMPARE(results.at(0).outputText(), QStringLiteral("first"));
-    QCOMPARE(results.at(1).outputText(), QStringLiteral("first"));
+    QCOMPARE(results.at(0).outputText(), QStringLiteral("1"));
+    QCOMPARE(results.at(1).outputText(), QStringLiteral("2"));
 }
 
 void TestHashcatQueryTask::cancelDeliversACancelledResult()

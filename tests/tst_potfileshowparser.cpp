@@ -8,9 +8,11 @@
 #include "testenvironment.h"
 
 #include <QTest>
+#include <QThread>
 
 #include <atomic>
 #include <memory>
+#include <thread>
 
 class TestPotfileShowParser : public QObject
 {
@@ -35,6 +37,7 @@ private slots:
     void diagnosticsWithoutTrailingNewlineStayInRange();
     void noiseAfterThePayloadIsStillMalformed();
     void aCancelledTokenStopsTheScan();
+    void aCancelledTokenStopsMidScan();
 };
 
 void TestPotfileShowParser::parsesEntriesAndFlags()
@@ -278,6 +281,33 @@ void TestPotfileShowParser::aCancelledTokenStopsTheScan()
     QVERIFY(result.cancelled);
     QCOMPARE(result.totalCount, 0);
     QCOMPARE(result.entries.size(), 0);
+}
+
+// The token is re-read per line: a cancel that arrives while the output is
+// being parsed has to stop it, not only one that was set before it started.
+void TestPotfileShowParser::aCancelledTokenStopsMidScan()
+{
+    const int lines = 200000;
+    QString output;
+    output.reserve(qsizetype{lines} * 50);
+    for (int i = 0; i < lines; ++i) {
+        output += showLine("hash", "plain") + QLatin1Char('\n');
+    }
+
+    auto cancel = std::make_shared<std::atomic_bool>(false);
+    // The parse runs here and the cancel arrives from another thread while it
+    // is in the loop; a token set before the call is the other test.
+    std::thread canceller([cancel] {
+        QThread::msleep(1);
+        cancel->store(true);
+    });
+    const PotfileShowParser::Result result =
+        PotfileShowParser::parse(output, AppConstants::Hashcat::PotfileMaxEntries, cancel);
+    canceller.join();
+
+    QVERIFY(result.cancelled);
+    QVERIFY(result.totalCount > 0);
+    QVERIFY(result.totalCount < lines);
 }
 
 int main(int argc, char *argv[])

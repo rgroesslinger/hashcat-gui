@@ -1579,7 +1579,7 @@
                  <item row="0" column="0">
               <widget class="QLabel" name="label_prince_pw_min">
                <property name="text">
-                <string>S&amp;hortest candidate:</string>
+                <string>&amp;Shortest candidate:</string>
                </property>
               </widget>
                  </item>
@@ -1625,7 +1625,7 @@
                  <item row="0" column="2">
               <widget class="QLabel" name="label_prince_elem_cnt_min">
                <property name="text">
-                <string>&amp;Fewest elements:</string>
+                <string>Few&amp;est elements:</string>
                </property>
               </widget>
                  </item>
@@ -1785,7 +1785,7 @@
                  <item row="0" column="0">
               <widget class="QLabel" name="label_tokenmask_pw_min">
                <property name="text">
-                <string>&amp;Token minimum:</string>
+                <string>&amp;Shortest candidate:</string>
                </property>
               </widget>
                  </item>

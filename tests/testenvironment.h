@@ -33,6 +33,8 @@
 #include <QTimer>
 #include <QtTest/QTest>
 
+#include <functional>
+
 // Scratch state for a test process. QStandardPaths test mode puts every
 // writable location below the test root; QSettings is pinned there too
 // (IniFormat bypasses QStandardPaths on Windows), and the suite name separates
@@ -80,6 +82,42 @@ inline LaunchValidator::LaunchProblem validateOptions(const HashcatOptions &opti
     context.availableTerminals = QStringList{QStringLiteral("konsole")};
     context.checkInputExistence = false;
     return LaunchValidator::validate(context);
+}
+
+// What one attack mode consumes from the form. The builder predicates and the
+// widget visibility both read this one table, so a mode is described once.
+struct AttackModeCapabilities {
+    AttackMode mode;
+    bool mask;
+    bool increment;
+    bool wordlists;
+    bool rules;
+    bool ruleLeft;
+    bool ruleRight;
+    bool customCharset;
+    bool hexWordlist;
+    bool wordlistEncoding;
+};
+
+inline const QList<AttackModeCapabilities> &attackModeCapabilities()
+{
+    // Function-local static: no static initialization order to depend on.
+    static const QList<AttackModeCapabilities> table{
+        // mode                  mask   incr   words  rules  left   right  charset hexwl  enc
+        {AttackMode::Straight, false, false, true, true, true, false, false, true, true},
+        {AttackMode::Combination, false, false, true, true, true, true, false, true, true},
+        {AttackMode::BruteForce, true, true, false, true, false, false, true, false, false},
+        {AttackMode::Pcfg, false, false, false, true, false, false, true, false, false},
+        {AttackMode::Table, false, false, true, true, false, false, false, true, true},
+        {AttackMode::HybridWordMask, true, true, true, true, true, false, true, true, true},
+        {AttackMode::HybridMaskWord, true, true, true, true, false, true, true, true, true},
+        {AttackMode::Generic, false, false, false, true, true, false, false, true, true},
+        {AttackMode::Association, false, false, true, true, true, false, false, true, true},
+        {AttackMode::Prince, false, false, true, true, false, false, false, false, false},
+        {AttackMode::Hybrid, true, false, true, true, true, true, true, true, true},
+        {AttackMode::TokenMask, true, true, false, true, false, false, true, false, false},
+    };
+    return table;
 }
 
 // A run-scoped scratch directory for files tests need at a stable path:
@@ -327,6 +365,93 @@ private:
     int waitingForPick = 0;
 };
 
+// The state of one export's modal flow, as the driver below sees it.
+struct ExportDrive {
+    QString pickPath;
+    QString pickFilter;
+    bool confirmQuestion = false;
+    QString warningText;
+    QString questionText;
+    QString confirmationText;
+    QString initialPath;
+    Qt::TextFormat questionFormat = Qt::AutoText;
+    Qt::TextFormat warningFormat = Qt::AutoText;
+};
+
+// Runs one export while answering its dialogs (file picker, Yes/No question,
+// plaintext confirmation, final box) and records what each one said. trigger
+// starts the export and reports whether it succeeded.
+inline bool driveExportUi(ExportDrive &drive, const std::function<bool()> &trigger)
+{
+    QTimer timer;
+    timer.setInterval(20);
+    int pickAttempts = 0;
+    bool filterSet = false;
+    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
+        QWidget *modal = QApplication::activeModalWidget();
+        if (!modal) {
+            return;
+        }
+        if (auto *fileDialog = qobject_cast<QFileDialog *>(modal)) {
+            if (drive.initialPath.isEmpty()) {
+                drive.initialPath = fileDialog->selectedFiles().value(0);
+            }
+            if (QWidget *focused = fileDialog->focusWidget()) {
+                focused->clearFocus();
+            }
+            // Re-applying the filter restores the dialog's remembered file
+            // and undoes selectFile(); set it once.
+            if (!drive.pickFilter.isEmpty() && !filterSet) {
+                fileDialog->selectNameFilter(drive.pickFilter);
+                filterSet = true;
+            }
+            // selectFile loses to the dialog's own focus restoration for a
+            // tick or two, and the dialog may append the filter's suffix.
+            const QStringList selection = fileDialog->selectedFiles();
+            bool matches = selection.contains(drive.pickPath);
+            if (!matches) {
+                for (const QString &selected : selection) {
+                    if (selected.startsWith(drive.pickPath + QLatin1Char('.'))) {
+                        matches = true;
+                        break;
+                    }
+                }
+            }
+            if (!matches && ++pickAttempts < 100) {
+                fileDialog->selectFile(drive.pickPath);
+                return;
+            }
+            static_cast<QDialog *>(fileDialog)->accept();
+            return;
+        }
+        if (auto *box = qobject_cast<QMessageBox *>(modal)) {
+            if (box->button(QMessageBox::Yes) != nullptr) {
+                drive.questionText = box->text();
+                drive.questionFormat = box->textFormat();
+                box->button(drive.confirmQuestion ? QMessageBox::Yes : QMessageBox::No)->click();
+                return;
+            }
+            if (box->button(QMessageBox::Cancel) != nullptr) {
+                drive.confirmationText = box->text();
+                const auto buttons = box->buttons();
+                for (QAbstractButton *button : buttons) {
+                    if (box->buttonRole(button) == QMessageBox::AcceptRole) {
+                        button->click();
+                        return;
+                    }
+                }
+            }
+            drive.warningText = box->text();
+            drive.warningFormat = box->textFormat();
+            box->close();
+        }
+    });
+    timer.start();
+    const bool ok = trigger();
+    timer.stop();
+    return ok;
+}
+
 // The title alignment every group box has to use.
 //
 // Qt 6 dropped QGroupBox::titlePosition, so the vertical alignment bit is the
@@ -335,6 +460,26 @@ private:
 inline Qt::Alignment groupBoxTitleAlignment()
 {
     return Qt::AlignLeft | Qt::AlignVCenter;
+}
+
+// The mnemonic of a widget text: the character after the first single '&',
+// lowercased, or a null QChar when there is none. "&&" is a literal ampersand.
+inline QChar mnemonicOf(const QString &text)
+{
+    for (qsizetype i = 0; i < text.size(); ++i) {
+        if (text.at(i) != QLatin1Char('&')) {
+            continue;
+        }
+        if (i + 1 >= text.size()) {
+            return {};
+        }
+        if (text.at(i + 1) == QLatin1Char('&')) {
+            ++i;
+            continue;
+        }
+        return text.at(i + 1).toLower();
+    }
+    return {};
 }
 
 // Checks that every group box below root places its title that way. The

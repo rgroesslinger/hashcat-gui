@@ -210,43 +210,42 @@ inline constexpr int GenerateRules = 1;
 // validator.
 namespace Validation
 {
-inline constexpr QLatin1StringView Digits{"^[0-9]*$"};
+inline constexpr QLatin1StringView Digits{R"(\A[0-9]*\z)"};
 // -D takes a number list of the device types 1 (CPU) and 2 (GPU); 3, the
 // accelerators, is gone with hashcat 8.0.0. Spaces around the numbers are
 // fine, as in hashcat's own number list.
-inline constexpr QLatin1StringView DeviceTypes{R"(^\s*([12]\s*(,\s*[12]\s*)*)?$)"};
+inline constexpr QLatin1StringView DeviceTypes{R"(\A\s*([12]\s*(,\s*[12]\s*)*)?\z)"};
 // The largest value hc_strtou128() accepts.
 inline constexpr QLatin1StringView MaxUnsigned128{"340282366920938463463374607431768211455"};
-// The largest value hc_strtoull() accepts, the bound of a feed's u64 setting.
-inline constexpr QLatin1StringView MaxUnsigned64{"18446744073709551615"};
 // The shapes the feeds of the attack modes 4 and 5 parse themselves and a
 // plain integer validator cannot hold: the colon separated weights list,
 // maxword's multiple of 16, the dot separated decimal and the boolean flags.
 // weights: the feed parses each share with strtod(), so a fraction or an
 // exponent is a number too; inf/nan and hex floats stay out deliberately.
 inline constexpr QLatin1StringView WeightsList{
-    "^[0-9]+([.][0-9]+)?([eE][+-]?[0-9]+)?(:[0-9]+([.][0-9]+)?([eE][+-]?[0-9]+)?)*$"};
-inline constexpr QLatin1StringView MaxwordValue{"^(0|16|32)?$"};
-inline constexpr QLatin1StringView DecimalNumber{"^[0-9]+([.][0-9]+)?$"};
+    R"(\A[0-9]+([.][0-9]+)?([eE][+-]?[0-9]+)?(:[0-9]+([.][0-9]+)?([eE][+-]?[0-9]+)?)*\z)"};
+inline constexpr QLatin1StringView MaxwordValue{R"(\A(0|16|32)?\z)"};
+inline constexpr QLatin1StringView DecimalNumber{R"(\A[0-9]+([.][0-9]+)?\z)"};
 // The table flags: the feed reads them as booleans and takes exactly these
 // spellings, case-sensitive (feed_param_store); empty is its default.
-inline constexpr QLatin1StringView BinaryFlag{"^([01]|yes|no|true|false|on|off)?$"};
+inline constexpr QLatin1StringView BinaryFlag{R"(\A([01]|yes|no|true|false|on|off)?\z)"};
 // --outfile-format: one or more comma-separated format numbers from 1 to 6.
 // Empty is not valid: hashcat answers --outfile-format '' with an error.
-inline constexpr QLatin1StringView OutfileFormatList{"^[1-6](,[1-6])*$"};
+inline constexpr QLatin1StringView OutfileFormatList{R"(\A[1-6](,[1-6])*\z)"};
 // --cpu-affinity: hashcat reads a comma-separated list of CPU ids; 0 clears
 // the affinity mask (its own convention for "no pinning").
-inline constexpr QLatin1StringView CpuAffinityList{R"(^\s*[0-9]+\s*(,\s*[0-9]+\s*)*$)"};
+inline constexpr QLatin1StringView CpuAffinityList{R"(\A\s*[0-9]+\s*(,\s*[0-9]+\s*)*\z)"};
 // --backend-devices: device ids start at 1; hashcat refuses 0.
-inline constexpr QLatin1StringView BackendDeviceList{R"(^\s*[1-9][0-9]*\s*(,\s*[1-9][0-9]*\s*)*$)"};
+inline constexpr QLatin1StringView BackendDeviceList{
+    R"(\A\s*[1-9][0-9]*\s*(,\s*[1-9][0-9]*\s*)*\z)"};
 // --session: hashcat writes <session>.pid/.log/.restore beside its working
 // directory, so a separator would take those files somewhere else.
-inline constexpr QLatin1StringView SessionName{"^[^/\\\\]*$"};
+inline constexpr QLatin1StringView SessionName{R"(\A[^/\\]*\z)"};
 // The shape upstream calls a setting (feed_param_is_setting(), deliberately
 // shape based: a misspelled key has to be reported as an unknown setting, not
 // as a filename). A mode 9 token that fails this shape would be read as a
 // wordlist instead, silently or with a path error naming the setting.
-inline constexpr QLatin1StringView AssociationSetting{"^[A-Za-z][A-Za-z0-9._-]*="};
+inline constexpr QLatin1StringView AssociationSetting{R"(\A[A-Za-z][A-Za-z0-9._-]*=)"};
 } // namespace Validation
 
 // The positional settings of the feed modes (-a 4, -a 5) and of the
@@ -346,6 +345,9 @@ namespace UpdateCheck
 {
 // A request that hangs must not keep the dialog busy forever.
 inline constexpr int RequestTimeoutMs = 10000;
+// A release answer is one small JSON object; a larger body is not one and is
+// refused unparsed rather than read into memory.
+inline constexpr qint64 MaxResponseBytes = qint64{1024} * 1024;
 } // namespace UpdateCheck
 
 // Command line tokens that belong to hashcat itself.

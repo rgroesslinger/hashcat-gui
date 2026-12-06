@@ -10,9 +10,11 @@
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThread>
 
 #include <atomic>
 #include <memory>
+#include <thread>
 
 using TestEnvironment::writeFile;
 
@@ -59,6 +61,7 @@ private slots:
     void aMissingFileIsAnError();
     void anEmptyFileIsAnEmptyResult();
     void aCancelledParseStopsBeforeReading();
+    void aCancelledParseStopsMidFile();
     void aMatchingFirstFingerprintAloneIsNotADuplicate();
     void duplicateTrackingIsBounded();
 };
@@ -248,6 +251,38 @@ void TestPotfileParser::aCancelledParseStopsBeforeReading()
         path, AppConstants::Hashcat::PotfileMaxEntries, QLatin1Char(':'), cancel);
     QVERIFY(result.cancelled);
     QVERIFY(result.entries.isEmpty());
+}
+
+// The token is re-read per line: a cancel that arrives while the file is being
+// read has to stop it, not only one that was set before it started.
+void TestPotfileParser::aCancelledParseStopsMidFile()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("hashcat.potfile"));
+
+    const int lines = 200000;
+    QByteArray content;
+    for (int i = 0; i < lines; ++i) {
+        content +=
+            QByteArrayLiteral("hash-") + QByteArray::number(i) + QByteArrayLiteral(":plain\n");
+    }
+    QVERIFY(writeFile(path, content));
+
+    auto cancel = std::make_shared<std::atomic_bool>(false);
+    // The parse runs here and the cancel arrives from another thread while it
+    // is in the loop; a token set before the call is the other test.
+    std::thread canceller([cancel] {
+        QThread::msleep(1);
+        cancel->store(true);
+    });
+    const PotfileParser::Result result = PotfileParser::parseFile(
+        path, AppConstants::Hashcat::PotfileMaxEntries, QLatin1Char(':'), cancel);
+    canceller.join();
+
+    QVERIFY(result.cancelled);
+    QVERIFY(result.totalCount > 0);
+    QVERIFY(result.totalCount < lines);
 }
 
 int main(int argc, char *argv[])

@@ -1258,42 +1258,15 @@ void TestCommandBuilder::unknownParameterIsEmpty()
 
 // Which attack mode consumes which part of the UI. The table is the whole
 // contract: a mode added to the builder has to be written down here, and the
-// main window's group boxes work from the same predicates.
+// main window's group boxes work from the same table (testenvironment.h).
 void TestCommandBuilder::predicates()
 {
-    using Mode = AttackMode;
-
-    struct Expectation {
-        Mode mode;
-        bool mask;
-        bool increment;
-        bool wordlists;
-        bool rules;
-        bool ruleLeft;
-        bool ruleRight;
-        bool customCharset;
-        bool hexWordlist;
-        bool wordlistEncoding;
-    };
-    const QList<Expectation> expectations{
-        // mode               mask   incr   words  rules  left   right  charset hexwl  enc
-        {Mode::Straight, false, false, true, true, true, false, false, true, true},
-        {Mode::Combination, false, false, true, true, true, true, false, true, true},
-        {Mode::BruteForce, true, true, false, true, false, false, true, false, false},
-        {Mode::Pcfg, false, false, false, true, false, false, true, false, false},
-        {Mode::Table, false, false, true, true, false, false, false, true, true},
-        {Mode::HybridWordMask, true, true, true, true, true, false, true, true, true},
-        {Mode::HybridMaskWord, true, true, true, true, false, true, true, true, true},
-        {Mode::Generic, false, false, false, true, true, false, false, true, true},
-        {Mode::Association, false, false, true, true, true, false, false, true, true},
-        {Mode::Prince, false, false, true, true, false, false, false, false, false},
-        {Mode::Hybrid, true, false, true, true, true, true, true, true, true},
-        {Mode::TokenMask, true, true, false, true, false, false, true, false, false},
+    const auto name = [](AttackMode mode) {
+        return QStringLiteral("attack mode %1").arg(int(mode));
     };
 
-    const auto name = [](Mode mode) { return QStringLiteral("attack mode %1").arg(int(mode)); };
-
-    for (const Expectation &expected : expectations) {
+    for (const TestEnvironment::AttackModeCapabilities &expected :
+         TestEnvironment::attackModeCapabilities()) {
         QVERIFY2(CommandBuilder::attackUsesMask(expected.mode) == expected.mask,
                  qPrintable(name(expected.mode)));
         QVERIFY2(CommandBuilder::attackUsesIncrement(expected.mode) == expected.increment,

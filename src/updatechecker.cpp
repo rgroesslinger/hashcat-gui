@@ -92,7 +92,14 @@ void UpdateChecker::check()
         } else if (statusCode.isValid() && statusCode.toInt() != 200) {
             result.detail = tr("GitHub answered with HTTP status %1.").arg(statusCode.toInt());
         } else {
-            result = evaluateResponse(reply->readAll(), QCoreApplication::applicationVersion());
+            // One byte past the cap tells an oversized body from one of
+            // exactly the maximum size.
+            const QByteArray body = reply->read(AppConstants::UpdateCheck::MaxResponseBytes + 1);
+            if (body.size() > AppConstants::UpdateCheck::MaxResponseBytes) {
+                result.detail = tr("The release information is too large.");
+            } else {
+                result = evaluateResponse(body, QCoreApplication::applicationVersion());
+            }
         }
 
         reply->deleteLater();

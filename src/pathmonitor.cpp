@@ -8,6 +8,7 @@
 #include "pathroles.h"
 #include "programdirectory.h"
 
+#include <QDebug>
 #include <QDir>
 #include <QFileInfo>
 #include <algorithm>
@@ -203,7 +204,13 @@ void PathMonitor::updateWatches()
     }
     for (const QString &directory : std::as_const(directories)) {
         if (!watched.contains(directory)) {
-            m_watcher.addPath(directory);
+            // A watch limit or a permission problem is not ours to fix, but a
+            // silent failure would leave the list stale with no trace.
+            if (!m_watcher.addPath(directory)) {
+                qWarning().noquote()
+                    << tr("Cannot watch the directory “%1”; its entries may stay stale.")
+                           .arg(directory);
+            }
         }
     }
 }

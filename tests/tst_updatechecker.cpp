@@ -91,6 +91,7 @@ private slots:
     void readsTheLatestRelease();
     void reportsHttpError();
     void reportsNetworkError();
+    void refusesAnOversizedResponse();
 };
 
 void TestUpdateChecker::initTestCase()
@@ -250,6 +251,33 @@ void TestUpdateChecker::reportsNetworkError()
 
     QCOMPARE(spy.count(), 1);
     const UpdateCheckResult result = spy.at(0).at(0).value<UpdateCheckResult>();
+    QCOMPARE(result.status, UpdateCheckResult::Status::Failed);
+    QVERIFY(!result.detail.isEmpty());
+}
+
+// A body past the cap is refused before it is parsed: a huge but valid
+// release object must not be read into memory.
+void TestUpdateChecker::refusesAnOversizedResponse()
+{
+    QByteArray body = QByteArrayLiteral("{\"tag_name\":\"v9.9.9\",\"padding\":\"");
+    body += QByteArray(AppConstants::UpdateCheck::MaxResponseBytes, 'x');
+    body += QByteArrayLiteral("\"}");
+    QVERIFY(body.size() > AppConstants::UpdateCheck::MaxResponseBytes);
+
+    HttpServer server(httpResponse(body));
+    QVERIFY(server.listen(QHostAddress::LocalHost));
+
+    QNetworkAccessManager manager;
+    manager.setProxy(QNetworkProxy::NoProxy);
+    UpdateChecker checker(&manager, server.url());
+    QSignalSpy spy(&checker, &UpdateChecker::finished);
+
+    checker.check();
+    QVERIFY(spy.wait(5000));
+
+    QCOMPARE(spy.count(), 1);
+    const UpdateCheckResult result = spy.at(0).at(0).value<UpdateCheckResult>();
+    // The body is valid JSON naming a newer release: only the cap refuses it.
     QCOMPARE(result.status, UpdateCheckResult::Status::Failed);
     QVERIFY(!result.detail.isEmpty());
 }

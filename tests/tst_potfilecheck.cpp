@@ -61,6 +61,7 @@ private slots:
     void noHashesLoadedIsMapped();
     void unknownFailureReportsTheCombinedStreams();
     void diagnosticIsCappedAndRedacted();
+    void aCutSecretIsStillRedacted();
     void emptyOutputWithExit255IsMapped();
     void identifyTableBecomesChooseAHashType();
     void leftFailureKeepsTheShowCount();
@@ -191,6 +192,31 @@ void TestPotfileCheck::diagnosticIsCappedAndRedacted()
     QVERIFY(!result.diagnostic.contains(passwordSecret));
     QVERIFY(!result.diagnostic.contains(usernameSecret));
     QVERIFY(result.diagnostic.size() <= AppConstants::Hashcat::PotfileDiagnosticLimitChars + 1);
+}
+
+// A value the byte cap cuts in half has no closing quote; it must be
+// redacted to the cut anyway.
+void TestPotfileCheck::aCutSecretIsStillRedacted()
+{
+    const QString secret = QStringLiteral("0123456789abcdef0123456789abcdef");
+    const int limit = AppConstants::Hashcat::PotfileDiagnosticLimitChars;
+    // The record starts 20 characters before the cap, so the cap lands in the
+    // middle of password_hex (the field prefix is 18 characters).
+    const QString output = QString(limit - 20 - 18, QLatin1Char('x'))
+                           + QStringLiteral("{\"password_hex\": \"") + secret
+                           + QStringLiteral("\"}");
+    const HashcatResult failed = failedResult(1, output, QString());
+
+    PotfileCheck check(nullptr, queryFrom(failed, normalResult()));
+    QSignalSpy spy(&check, &PotfileCheck::finished);
+    check.start(QStringLiteral("hashcat"), input());
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 5000);
+
+    const PotfileCheckResult result = spy.at(0).at(0).value<PotfileCheckResult>();
+    QCOMPARE(result.status, PotfileCheckResult::Status::ShowFailed);
+    QVERIFY(result.diagnostic.contains(QStringLiteral("<redacted>")));
+    QVERIFY(!result.diagnostic.contains(secret));
+    QVERIFY(!result.diagnostic.contains(secret.left(10)));
 }
 
 void TestPotfileCheck::emptyOutputWithExit255IsMapped()

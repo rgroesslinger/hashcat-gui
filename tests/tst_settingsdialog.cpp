@@ -26,6 +26,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSet>
+#include <QSignalSpy>
 #include <QStandardItemModel>
 #include <QStandardPaths>
 #include <QStringList>
@@ -526,10 +527,12 @@ void TestSettingsDialog::anUnparsableVersionKeepsTheStatusHidden()
     QVERIFY2(!stub.isEmpty(), "the stand-in executable could not be written");
 
     SettingsDialog dialog(nullptr, cannedQuery(normalResult(QStringLiteral("no version here"))));
+    // The probe's own signal, not a clock: the verdict is what the row reacts to.
+    QSignalSpy answered(&dialog.m_versionProbe, &HashcatVersionProbe::resultReady);
     dialog.ui->lineEdit_hc_path->setText(stub);
     dialog.show();
 
-    QTest::qWait(AppConstants::Hashcat::VersionProbeDebounceMs + 400);
+    QTRY_COMPARE_WITH_TIMEOUT(answered.count(), 1, 5000);
     QVERIFY(dialog.ui->label_hashcat_status->isHidden());
     QVERIFY(dialog.ui->label_hashcat_status_icon->isHidden());
 }
@@ -839,24 +842,14 @@ void TestSettingsDialog::mnemonicsAreUnique()
     QSet<QChar> seen;
     QStringList duplicates;
     const auto collect = [&seen, &duplicates](const QString &text) {
-        for (qsizetype i = 0; i < text.size(); ++i) {
-            if (text.at(i) != QLatin1Char('&')) {
-                continue;
-            }
-            if (i + 1 >= text.size()) {
-                break;
-            }
-            if (text.at(i + 1) == QLatin1Char('&')) {
-                ++i;
-                continue;
-            }
-            const QChar mnemonic = text.at(i + 1).toLower();
-            if (seen.contains(mnemonic)) {
-                duplicates << QString(mnemonic);
-            } else {
-                seen.insert(mnemonic);
-            }
-            break;
+        const QChar mnemonic = TestEnvironment::mnemonicOf(text);
+        if (mnemonic.isNull()) {
+            return;
+        }
+        if (seen.contains(mnemonic)) {
+            duplicates << QString(mnemonic);
+        } else {
+            seen.insert(mnemonic);
         }
     };
 
@@ -873,6 +866,8 @@ void TestSettingsDialog::mnemonicsAreUnique()
         duplicates.isEmpty(),
         qPrintable(
             QStringLiteral("duplicate mnemonics: %1").arg(duplicates.join(QStringLiteral(", ")))));
+    // A dialog without any mnemonic would make the duplicate check vacuous.
+    QVERIFY(seen.size() >= 10);
 }
 
 // The export holds the settings the application runs with, so that they can
