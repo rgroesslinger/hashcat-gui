@@ -7,6 +7,7 @@
 
 #include "appconstants.h"
 #include "commandcontroller.h"
+#include "textutils.h"
 #include "ui_mainwindow.h"
 
 #include <QComboBox>
@@ -102,7 +103,7 @@ void HashTypeController::reload(const QString &fileMenuLabel, const QString &set
                 ? tr("Set the hashcat path under %1 → %2 to load the available hash types.")
                       .arg(fileMenuLabel, settingsMenuLabel)
                 : tr("The configured hashcat executable is not found: %1")
-                      .arg(m_environment.configuredPath()));
+                      .arg(escapeRichText(m_environment.configuredPath())));
     }
     m_loader.reload(resolved);
 }

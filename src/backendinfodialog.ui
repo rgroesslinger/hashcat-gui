@@ -26,6 +26,9 @@
    </item>
    <item>
     <widget class="QPlainTextEdit" name="plainTextEdit_output">
+     <property name="toolTip">
+      <string>The backend information hashcat reported.</string>
+     </property>
      <property name="readOnly">
       <bool>true</bool>
      </property>

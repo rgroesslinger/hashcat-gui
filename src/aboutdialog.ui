@@ -192,6 +192,9 @@
          </item>
          <item>
           <widget class="QProgressBar" name="progressBar_update">
+           <property name="accessibleName">
+            <string>Update check progress</string>
+           </property>
            <property name="minimumSize">
             <size>
              <width>0</width>

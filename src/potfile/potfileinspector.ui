@@ -38,6 +38,9 @@
      </item>
      <item>
       <widget class="QLineEdit" name="lineEdit_potfile">
+       <property name="toolTip">
+        <string>Path of the potfile to read.</string>
+       </property>
        <property name="clearButtonEnabled">
         <bool>true</bool>
        </property>
@@ -45,6 +48,9 @@
      </item>
      <item>
       <widget class="QPushButton" name="pushButton_browse">
+       <property name="toolTip">
+        <string>Choose a potfile.</string>
+       </property>
        <property name="text">
         <string>&amp;Browse…</string>
        </property>

@@ -146,7 +146,7 @@
                    <string>Rewrite the hash file without cracked hashes, including potfile-known ones; the potfile is untouched. Refused in attack mode 9.</string>
                  </property>
                 <property name="text">
-                 <string>Remove hash from hash list once it is cracked</string>
+                 <string>Remove cracked hashes</string>
                 </property>
                </widget>
               </item>
@@ -156,7 +156,7 @@
                    <string>Ignore the username before the mode’s separator (usually “:”), so accounts sharing a hash are cracked once.</string>
                  </property>
                 <property name="text">
-                 <string>Ignore username in hash file</string>
+                 <string>Ignore username</string>
                 </property>
                </widget>
               </item>
@@ -798,7 +798,7 @@
              <widget class="QLineEdit" name="lineEdit_pcfg_scale">
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -821,7 +821,7 @@
              <widget class="QLineEdit" name="lineEdit_pcfg_costmax">
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -844,7 +844,7 @@
              <widget class="QLineEdit" name="lineEdit_pcfg_weights">
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -867,7 +867,7 @@
              <widget class="QLineEdit" name="lineEdit_pcfg_threads">
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -890,7 +890,7 @@
              <widget class="QLineEdit" name="lineEdit_pcfg_kbits">
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -913,7 +913,7 @@
              <widget class="QLineEdit" name="lineEdit_pcfg_maxword">
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -936,7 +936,7 @@
              <widget class="QLineEdit" name="lineEdit_pcfg_maxgain">
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -959,7 +959,7 @@
              <widget class="QLineEdit" name="lineEdit_pcfg_walk">
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -982,7 +982,7 @@
              <widget class="QLineEdit" name="lineEdit_pcfg_mask">
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -1005,7 +1005,7 @@
              <widget class="QLineEdit" name="lineEdit_pcfg_contains">
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -1224,7 +1224,7 @@
                </property>
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -1247,7 +1247,7 @@
                </property>
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -1270,7 +1270,7 @@
                </property>
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -1293,7 +1293,7 @@
                </property>
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>70</width>
                 <height>0</height>
                </size>
               </property>
@@ -1316,7 +1316,7 @@
                </property>
               <property name="minimumSize">
                <size>
-                <width>90</width>
+                <width>100</width>
                 <height>0</height>
                </size>
               </property>

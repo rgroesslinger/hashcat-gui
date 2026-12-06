@@ -7,6 +7,7 @@
 #include "commandcontroller.h"
 #include "hashtypecontroller.h"
 #include "sessioncontroller.h"
+#include "settingsmanager.h"
 #include "statewidgets.h"
 #include "testenvironment.h"
 #include "ui_mainwindow.h"
@@ -34,6 +35,7 @@ private slots:
     void commandControllerDebouncesTextEdits();
     void commandControllerSilenceSuppressesRebuilds();
     void hashTypeControllerQueuesASessionType();
+    void hashTypeToolTipEscapesRichTextPath();
     void aUserSelectionClearsThePendingHashType();
     void editingFinishedWithoutAnEditorIsSafe();
     void sessionControllerResetsToCapturedDefaults();
@@ -107,6 +109,21 @@ void TestControllers::hashTypeControllerQueuesASessionType()
              QString());
     QCOMPARE(form.ui.comboBox_hash_type->currentData().toInt(), 1000);
     QVERIFY(!form.hashTypes->hasPending());
+}
+
+void TestControllers::hashTypeToolTipEscapesRichTextPath()
+{
+    Form form;
+
+    // Markup-looking paths must be escaped: QToolTip renders rich text when Qt detects it.
+    SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath,
+                                       QStringLiteral("<b>/hashcat"));
+    form.hashTypes->reload(QStringLiteral("File"), QStringLiteral("Settings"));
+
+    const QString tooltip = form.ui.comboBox_hash_type->toolTip();
+    QVERIFY(tooltip.contains(QStringLiteral("&lt;b&gt;")));
+    QVERIFY(tooltip.contains(QStringLiteral("/hashcat")));
+    QVERIFY(!tooltip.contains(QStringLiteral("<b>")));
 }
 
 void TestControllers::aUserSelectionClearsThePendingHashType()

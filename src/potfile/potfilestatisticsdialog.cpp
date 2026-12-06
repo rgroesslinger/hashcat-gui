@@ -100,6 +100,10 @@ PotfileStatisticsDialog::PotfileStatisticsDialog(QWidget *parent,
     ui->treeWidget_lengths->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     ui->treeWidget_lengths->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     ui->treeWidget_lengths->header()->setStretchLastSection(false);
+    ui->treeWidget_lengths->headerItem()->setToolTip(0,
+                                                     tr("Password length in Unicode code points."));
+    ui->treeWidget_lengths->headerItem()->setToolTip(1,
+                                                     tr("Number of passwords with this length."));
     ui->treeWidget_lengths->setVisible(!statistics.lengthHistogram.isEmpty());
     ui->label_histogram->setVisible(!statistics.lengthHistogram.isEmpty());
 

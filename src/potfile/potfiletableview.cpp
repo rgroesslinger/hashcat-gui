@@ -115,6 +115,13 @@ void PotfileTableView::setExtraColumns(const QStringList &headers)
     // setHeaderLabels() resets the resize modes, so configure them afterwards.
     ui->treeWidget_results->setHeaderLabels(labels);
 
+    // Item tooltips mask a widget-level tooltip, so column help lives on the header items.
+    QTreeWidgetItem *headerItem = ui->treeWidget_results->headerItem();
+    headerItem->setToolTip(0, tr("Hash or hash file name."));
+    headerItem->setToolTip(
+        1, tr("Recovered plaintext; masked until Reveal plaintexts is enabled, except for empty "
+              "and encrypted entries."));
+
     QHeaderView *header = ui->treeWidget_results->header();
     header->setStretchLastSection(false);
     for (int column = 0; column < labels.size(); ++column) {
