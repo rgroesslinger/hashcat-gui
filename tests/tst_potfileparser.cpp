@@ -10,7 +10,6 @@
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
-#include <QThread>
 
 #include <atomic>
 #include <memory>
@@ -31,6 +30,25 @@ QByteArray goldenPotfile()
                              "hash-one:plain-one\n"
                              "not-a-record\n"
                              "hash-six:plain-six");
+}
+
+// Parks the parse at its midpoint until the canceller has set the token, so
+// the next per-line check must see it regardless of thread scheduling.
+struct MidFileCancel {
+    std::atomic_int lines{0};
+    std::atomic_bool delivered{false};
+};
+
+MidFileCancel midFileCancel;
+
+PotfileParser::LineFingerprint pauseAtMidFile(const QByteArray &line)
+{
+    if (midFileCancel.lines.fetch_add(1, std::memory_order_relaxed) == 1000) {
+        while (!midFileCancel.delivered.load(std::memory_order_acquire)) {
+            std::this_thread::yield();
+        }
+    }
+    return PotfileParser::LineFingerprint::of(line);
 }
 
 // Two different lines with the same first fingerprint and different second
@@ -270,14 +288,20 @@ void TestPotfileParser::aCancelledParseStopsMidFile()
     QVERIFY(writeFile(path, content));
 
     auto cancel = std::make_shared<std::atomic_bool>(false);
+    midFileCancel.lines.store(0);
+    midFileCancel.delivered.store(false);
     // The parse runs here and the cancel arrives from another thread while it
     // is in the loop; a token set before the call is the other test.
     std::thread canceller([cancel] {
-        QThread::msleep(1);
+        while (midFileCancel.lines.load(std::memory_order_relaxed) <= 1000) {
+            std::this_thread::yield();
+        }
         cancel->store(true);
+        midFileCancel.delivered.store(true, std::memory_order_release);
     });
     const PotfileParser::Result result = PotfileParser::parseFile(
-        path, AppConstants::Hashcat::PotfileMaxEntries, QLatin1Char(':'), cancel);
+        path, AppConstants::Hashcat::PotfileMaxEntries,
+        AppConstants::Hashcat::PotfileMaxFingerprints, QLatin1Char(':'), cancel, pauseAtMidFile);
     canceller.join();
 
     QVERIFY(result.cancelled);

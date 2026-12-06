@@ -278,13 +278,15 @@ void TestPathListController::aModelResetRefreshesTheMonitor()
     QVERIFY(monitor);
 
     controller.addPaths({file});
-    QVERIFY(monitor->isAvailable(file));
+    // Rows hold the platform separator form; the monitor is keyed by row text.
+    const QString rowPath = list.item(0)->text();
+    QVERIFY(monitor->isAvailable(rowPath));
 
     // A session restore clears the model; the monitor has to forget the old
     // rows with it instead of keeping their watches until the next insert.
     list.clear();
     QCOMPARE(list.count(), 0);
-    QVERIFY(!monitor->isAvailable(file));
+    QVERIFY(!monitor->isAvailable(rowPath));
 }
 
 void TestPathListController::anUnmonitoredListStillAnnouncesChanges()
