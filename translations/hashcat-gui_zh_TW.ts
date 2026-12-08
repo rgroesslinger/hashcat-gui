@@ -28,16 +28,24 @@
         <translation>正在檢查更新…</translation>
     </message>
     <message>
+        <source>Update check progress</source>
+        <translation>更新檢查進度</translation>
+    </message>
+    <message>
         <source>Ask GitHub whether a newer release is available.</source>
         <translation>詢問 GitHub 是否有較新版本。</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates</source>
+        <translation>檢查更新(&amp;U)</translation>
     </message>
     <message>
         <source>Copy the application, toolkit, system and hashcat versions to the clipboard.</source>
         <translation>將應用程式、工具組、系統和 hashcat 的版本複製到剪貼簿。</translation>
     </message>
     <message>
-        <source>Check for updates</source>
-        <translation>檢查更新</translation>
+        <source>Copy &amp;details</source>
+        <translation>複製詳細資料(&amp;D)</translation>
     </message>
     <message>
         <source>System information</source>
@@ -54,14 +62,6 @@
     <message>
         <source>License</source>
         <translation>授權</translation>
-    </message>
-    <message>
-        <source>Copy details</source>
-        <translation>複製詳細資料</translation>
-    </message>
-    <message>
-        <source>OK</source>
-        <translation>確定</translation>
     </message>
     <message>
         <source>Copied to the clipboard</source>
@@ -163,16 +163,36 @@
         <translation>關聯</translation>
     </message>
     <message>
+        <source>PRINCE</source>
+        <translation>PRINCE</translation>
+    </message>
+    <message>
         <source>Hybrid (mask + ?w/?q)</source>
         <translation>混合（遮罩 + ?w/?q）</translation>
+    </message>
+    <message>
+        <source>Token Mask</source>
+        <translation>Token 遮罩</translation>
     </message>
     <message>
         <source>This mode needs at least one wordlist.</source>
         <translation>此模式需要至少一個字典。</translation>
     </message>
     <message>
-        <source>This mode needs exactly 2 wordlists (left, right).</source>
-        <translation>此模式需要恰好 2 個字典（左、右）。</translation>
+        <source>This mode needs exactly 2 wordlists (left, right); the right one must be a file.</source>
+        <translation>此模式需要恰好 2 個字典（左、右）；右側的字典必須是檔案。</translation>
+    </message>
+    <message>
+        <source>This mode needs exactly one wordlist file; it builds chains of its words.</source>
+        <translation>此模式需要恰好一個字典檔案；它會將字典中的單字串成鏈。</translation>
+    </message>
+    <message>
+        <source>This mode needs a mask with exactly one ?w; a ?q after ?w names a second wordlist, which must be a file.</source>
+        <translation>此模式需要恰好包含一個 ?w 的遮罩；?w 之後的 ?q 會指定第二個字典，該字典必須是檔案。</translation>
+    </message>
+    <message>
+        <source>This mode needs a mask whose ?1–?4 charsets hold whole tokens (a file of tokens or an inline set).</source>
+        <translation>此模式需要一個遮罩，其 ?1–?4 字元集以完整 token 為單位（token 檔案或內嵌字元集）。</translation>
     </message>
     <message>
         <source>This mode needs a mask.</source>
@@ -191,6 +211,10 @@
         <translation>此模式需要一個字典和一個遮罩。</translation>
     </message>
     <message>
+        <source>This mode needs a wordlist and a mask; the wordlist must be a file unless -O or rules are used.</source>
+        <translation>此模式需要一個字典和一個遮罩；除非使用 -O 或規則，否則字典必須是檔案。</translation>
+    </message>
+    <message>
         <source>This mode needs a feed. Arguments depend on the feed: random and stdin need none, wordlist needs a path.</source>
         <translation>此模式需要一個 feed。參數取決於 feed：random 和 stdin 不需要參數，wordlist 需要一個路徑。</translation>
     </message>
@@ -198,16 +222,16 @@
         <source>This mode needs at most one wordlist. Without one the words come from the hash file and the settings line can bound the run; with one the two files are paired by line.</source>
         <translation>此模式最多需要一個字典。沒有字典時，單字來自雜湊檔案，設定列可以限定執行範圍；有字典時，兩個檔案將逐行配對。</translation>
     </message>
-    <message>
-        <source>This mode needs a mask with exactly one ?w; a ?q after ?w names a second wordlist.</source>
-        <translation>此模式需要恰好包含一個 ?w 的遮罩；?w 之後的 ?q 表示第二個字典。</translation>
-    </message>
 </context>
 <context>
     <name>BackendInfoDialog</name>
     <message>
         <source>Backend information</source>
         <translation>後端資訊</translation>
+    </message>
+    <message>
+        <source>The backend information hashcat reported.</source>
+        <translation>hashcat 回報的後端資訊。</translation>
     </message>
     <message>
         <source>Query hashcat again for backend information.</source>
@@ -220,10 +244,6 @@
     <message>
         <source>Stop the running query.</source>
         <translation>停止正在執行的查詢。</translation>
-    </message>
-    <message>
-        <source>C&amp;ancel</source>
-        <translation>取消(&amp;A)</translation>
     </message>
     <message>
         <source>Copy the backend information to the clipboard.</source>
@@ -256,12 +276,24 @@
         <translation>正在讀取後端資訊…</translation>
     </message>
     <message>
-        <source>Backend query cancelled.</source>
+        <source>Backend query canceled.</source>
         <translation>後端查詢已取消。</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>動作</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>停止(&amp;S)</translation>
     </message>
     <message>
         <source>hashcat timed out while reading backend information.</source>
         <translation>hashcat 讀取後端資訊時逾時。</translation>
+    </message>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat 傳回的輸出超出預期。</translation>
     </message>
     <message>
         <source>hashcat could not read backend information.</source>
@@ -291,6 +323,78 @@
     <message>
         <source>Could not write “%1”: %2</source>
         <translation>無法寫入「%1」：%2</translation>
+    </message>
+</context>
+<context>
+    <name>HashTypeController</name>
+    <message>
+        <source>Updating…</source>
+        <translation>正在更新…</translation>
+    </message>
+    <message>
+        <source>Session warning</source>
+        <translation>工作階段警告</translation>
+    </message>
+    <message>
+        <source>Hash type changed</source>
+        <translation>雜湊類型已變更</translation>
+    </message>
+    <message>
+        <source>The hash types could not be refreshed; showing the previous list.</source>
+        <translation>無法重新整理雜湊類型；顯示的是先前的清單。</translation>
+    </message>
+    <message>
+        <source>The hash types could not be loaded. Check the hashcat path in Settings.</source>
+        <translation>無法載入雜湊類型。請在設定中檢查 hashcat 路徑。</translation>
+    </message>
+    <message>
+        <source>Failed to obtain supported hash types.
+Error: %1</source>
+        <translation>無法取得支援的雜湊類型。
+錯誤：%1</translation>
+    </message>
+    <message>
+        <source>
+
+This can be caused by Windows Defender or other antivirus software. See the &lt;a href=&quot;%1&quot;&gt;FAQ entry&lt;/a&gt; for a remedy.</source>
+        <translation>
+
+這可能是由 Windows Defender 或其他防毒軟體所造成的。解決方法請參閱 &lt;a href=&quot;%1&quot;&gt;常見問題項目&lt;/a&gt;。</translation>
+    </message>
+    <message>
+        <source>Failed to load hash types</source>
+        <translation>無法載入雜湊類型</translation>
+    </message>
+    <message>
+        <source>Set the hashcat path under %1 → %2 to load the available hash types.</source>
+        <translation>請在 %1 → %2 中設定 hashcat 路徑，以載入可用的雜湊類型。</translation>
+    </message>
+    <message>
+        <source>The configured hashcat executable is not found: %1</source>
+        <translation>找不到已設定的 hashcat 可執行檔：%1</translation>
+    </message>
+    <message>
+        <source>Auto-detect</source>
+        <translation>自動偵測</translation>
+    </message>
+    <message>
+        <source>The session names the hash type %1, which this hashcat version does not support.</source>
+        <translation>工作階段指定了雜湊類型 %1，但此版本的 hashcat 不支援該類型。</translation>
+    </message>
+    <message>
+        <source>The session names the hash type %1, which this hashcat version does not support. Auto-detect was selected.</source>
+        <translation>工作階段指定了雜湊類型 %1，但此版本的 hashcat 不支援該類型。已選擇「自動偵測」。</translation>
+    </message>
+    <message>
+        <source>The selected hash type %1 is not offered by this hashcat version. Auto-detect was selected.</source>
+        <translation>此版本的 hashcat 未提供所選的雜湊類型 %1。已選擇「自動偵測」。</translation>
+    </message>
+</context>
+<context>
+    <name>HashTypeLoader</name>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat 傳回的輸出超出預期。</translation>
     </message>
 </context>
 <context>
@@ -327,6 +431,13 @@
 %1</source>
         <translation>hashcat 執行失敗
 %1</translation>
+    </message>
+</context>
+<context>
+    <name>HashcatVersionProbe</name>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat 傳回的輸出超出預期。</translation>
     </message>
 </context>
 <context>
@@ -396,16 +507,8 @@
         <translation>在攻擊中使用所選的雜湊類型。</translation>
     </message>
     <message>
-        <source>Apply mode to attack</source>
-        <translation>將模式套用到攻擊</translation>
-    </message>
-    <message>
         <source>Stop the running identification.</source>
         <translation>停止正在執行的識別。</translation>
-    </message>
-    <message>
-        <source>&amp;Cancel</source>
-        <translation>取消(&amp;C)</translation>
     </message>
     <message>
         <source>Close the dialog.</source>
@@ -426,6 +529,18 @@
     <message>
         <source>Input changed. Identify it again.</source>
         <translation>輸入已變更。請重新識別。</translation>
+    </message>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat 傳回的輸出超出預期。</translation>
+    </message>
+    <message>
+        <source>&amp;Apply mode to attack</source>
+        <translation>套用模式至攻擊(&amp;A)</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>停止(&amp;S)</translation>
     </message>
     <message>
         <source>Select a hash file</source>
@@ -450,7 +565,11 @@
         <translation>正在識別雜湊…</translation>
     </message>
     <message>
-        <source>Identification cancelled.</source>
+        <source>&amp;Apply mode and hash to attack</source>
+        <translation>套用模式和雜湊至攻擊(&amp;A)</translation>
+    </message>
+    <message>
+        <source>Identification canceled.</source>
         <translation>識別已取消。</translation>
     </message>
     <message>
@@ -478,12 +597,8 @@
         <translation>有 %1 種雜湊模式與此結構相符。請選取一種，並將模式套用到攻擊。</translation>
     </message>
     <message>
-        <source>Cancelling…</source>
+        <source>Canceling…</source>
         <translation>正在取消…</translation>
-    </message>
-    <message>
-        <source>Apply mode and hash to attack</source>
-        <translation>將模式和雜湊套用到攻擊</translation>
     </message>
     <message>
         <source>Another hashcat instance is using this session. Close it and try again.</source>
@@ -535,6 +650,10 @@
         <translation>規則檔案</translation>
     </message>
     <message>
+        <source>PCFG ruleset</source>
+        <translation>PCFG 規則集</translation>
+    </message>
+    <message>
         <source>table</source>
         <translation>表格</translation>
     </message>
@@ -581,6 +700,12 @@ Navigate to %3 → %4 to change it.</source>
         <translation>此模式需要至少一個字典。</translation>
     </message>
     <message>
+        <source>The %1 does not exist:
+%2</source>
+        <translation>%1不存在：
+%2</translation>
+    </message>
+    <message>
         <source>This mode needs exactly %1 wordlists (left, right).
 Currently selected: %2.</source>
         <translation>此模式需要恰好 %1 個字典（左、右）。
@@ -597,9 +722,37 @@ Currently selected: %2.</source>
         <translation>在此處 hashcat 會逐行配對兩個檔案；此介面只為該角色提供一個字典。</translation>
     </message>
     <message>
-        <source>This wordlist has to be a file: hashcat reads it as the multiplied wordlist (the ?q side), and a folder cannot be used there:
+        <source>This wordlist has to be a file: hashcat reads it as a single list (the ?q side, a feed’s wordlist, or the mode 7 wordlist of a run without -O or rules), and a folder cannot be used there:
 %1</source>
-        <translation>此字典必須是檔案：hashcat 將其作為被乘的字典（?q 一側）讀取，此處不能使用資料夾：
+        <translation>此字典必須是檔案：hashcat 會將其視為單一清單讀取（?q 端、feed 的字典，或未使用 -O 或規則的模式 7 執行所用的字典），且該處不能使用資料夾：
+%1</translation>
+    </message>
+    <message>
+        <source>A custom charset is used only inside a mask, and this run named no mask. Add a mask= setting that references ?1–?4, for example mask=?1?1?1?1, or a contains= setting such as contains=?1?d?d?d, or clear the custom charset.</source>
+        <translation>自訂字元集只能在遮罩內使用，但這次執行未指定遮罩。請新增引用 ?1–?4 的 mask= 設定（例如 mask=?1?1?1?1），或 contains= 設定（例如 contains=?1?d?d?d），或清除自訂字元集。</translation>
+    </message>
+    <message>
+        <source>The skip value must be a whole number from 0 to %1:
+%2</source>
+        <translation>跳過值必須是 0 到 %1 的整數：
+%2</translation>
+    </message>
+    <message>
+        <source>The limit value must be a whole number from 1 to %1:
+%2</source>
+        <translation>限制值必須是 1 到 %1 的整數：
+%2</translation>
+    </message>
+    <message>
+        <source>A rules file has to be a file; hashcat does not read a folder with -r:
+%1</source>
+        <translation>規則檔案必須是檔案；hashcat 不會以 -r 讀取資料夾：
+%1</translation>
+    </message>
+    <message>
+        <source>A PCFG ruleset folder needs Grammar/grammar.txt; choose a ruleset file instead:
+%1</source>
+        <translation>PCFG 規則集資料夾需要 Grammar/grammar.txt；請改選規則集檔案：
 %1</translation>
     </message>
     <message>
@@ -647,10 +800,6 @@ Currently selected: %2.</source>
         <translation>?w 和 ?q 標記僅在混合模式（遮罩 + 字典）中提供。</translation>
     </message>
     <message>
-        <source>A custom charset is used only inside a mask, and this run named no mask. Add a mask= setting that references ?1–?4, for example mask=?1?1?1?1, or clear the custom charset.</source>
-        <translation>自訂字元集只能在遮罩中使用，而本次執行未指定遮罩。請新增引用 ?1–?4 的 mask= 設定（例如 mask=?1?1?1?1），或清除自訂字元集。</translation>
-    </message>
-    <message>
         <source>The PCFG feed reads at most %1 rulesets.
 Currently selected: %2.</source>
         <translation>PCFG feed 最多讀取 %1 個規則集。
@@ -689,6 +838,12 @@ md5(md5(salt) . pass)。請在雜湊配方欄位中輸入。</translation>
 %1</translation>
     </message>
     <message>
+        <source>The outfile must be a writable file, or a new file in an existing writable folder:
+%1</source>
+        <translation>輸出檔案必須是可寫入的檔案，或現有可寫入資料夾中的新檔案：
+%1</translation>
+    </message>
+    <message>
         <source>The cache path must be an existing directory:
 %1</source>
         <translation>快取路徑必須是已存在的目錄：
@@ -699,12 +854,6 @@ md5(md5(salt) . pass)。請在雜湊配方欄位中輸入。</translation>
 %1</source>
         <translation>potfile 路徑必須是可寫入的檔案，或已存在可寫入資料夾中的新檔案：
 %1</translation>
-    </message>
-    <message>
-        <source>The skip or limit value must be a whole number from 0 to %1:
-%2</source>
-        <translation>跳過或限制值必須是 0 到 %1 的整數：
-%2</translation>
     </message>
     <message>
         <source>The device types must be 1 (CPU) or 2 (GPU), separated by commas:
@@ -728,12 +877,6 @@ md5(md5(salt) . pass)。請在雜湊配方欄位中輸入。</translation>
         <source>The session name must not contain a path separator:
 %1</source>
         <translation>工作階段名稱不能包含路徑分隔符號：
-%1</translation>
-    </message>
-    <message>
-        <source>A ruleset folder needs Grammar/grammar.txt; choose a rules file instead:
-%1</source>
-        <translation>規則集資料夾需要 Grammar/grammar.txt；請改為選擇規則檔案：
 %1</translation>
     </message>
     <message>
@@ -790,20 +933,32 @@ Remove the character and try again.</source>
         <translation>鹽值為十六進位</translation>
     </message>
     <message>
-        <source>Remove hash from hash list once it is cracked</source>
-        <translation>破解後從雜湊清單中移除該雜湊</translation>
-    </message>
-    <message>
-        <source>Ignore username in hash file</source>
-        <translation>忽略雜湊檔案中的使用者名稱</translation>
-    </message>
-    <message>
         <source>Attack mode. Each choice reveals its own options below.</source>
         <translation>攻擊模式。每個選項會在下方顯示各自的選項。</translation>
     </message>
     <message>
+        <source>Hash recipe for mode 4000, e.g. md5(md5(salt) . pass). The GUI quotes it for the shell automatically.</source>
+        <translation>模式 4000 的雜湊配方，例如 md5(md5(salt) . pass)。圖形介面會自動為 shell 加上引號。</translation>
+    </message>
+    <message>
         <source>Wordlists</source>
         <translation>字典</translation>
+    </message>
+    <message>
+        <source>Move the current wordlist up.</source>
+        <translation>將目前的字典上移。</translation>
+    </message>
+    <message>
+        <source>Move current wordlist up</source>
+        <translation>上移目前的字典</translation>
+    </message>
+    <message>
+        <source>Move the current wordlist down.</source>
+        <translation>將目前的字典下移。</translation>
+    </message>
+    <message>
+        <source>Move current wordlist down</source>
+        <translation>下移目前的字典</translation>
     </message>
     <message>
         <source>Add folder…</source>
@@ -854,8 +1009,28 @@ Remove the character and try again.</source>
         <translation>新增規則集名稱</translation>
     </message>
     <message>
+        <source>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; leaving the list empty runs default-passwords. At most 16 rulesets.</source>
+        <translation>規則集檔案、包含 Grammar/grammar.txt 的資料夾，或內建名稱。未勾選的列會略過；清單留空時會執行 default-passwords。最多 16 個規則集。</translation>
+    </message>
+    <message>
         <source>A ruleset folder needs a Grammar/grammar.txt.</source>
         <translation>規則集資料夾需要包含 Grammar/grammar.txt。</translation>
+    </message>
+    <message>
+        <source>Move the current ruleset up.</source>
+        <translation>將目前的規則集上移。</translation>
+    </message>
+    <message>
+        <source>Move current ruleset up</source>
+        <translation>上移目前的規則集</translation>
+    </message>
+    <message>
+        <source>Move the current ruleset down.</source>
+        <translation>將目前的規則集下移。</translation>
+    </message>
+    <message>
+        <source>Move current ruleset down</source>
+        <translation>下移目前的規則集</translation>
     </message>
     <message>
         <source>One positive number per ruleset, colon-separated, e.g. 2:1; the count must match the number of rulesets.</source>
@@ -894,6 +1069,14 @@ Remove the character and try again.</source>
         <translation>遮罩用於選擇語法可以產生的候選。?1–?4 插入自訂字元集。不能與 omen=1 組合使用，也不能在沒有 hintwords/hintfile 的情況下與 hintaccount 組合使用。</translation>
     </message>
     <message>
+        <source>Contains:</source>
+        <translation>包含：</translation>
+    </message>
+    <message>
+        <source>Fragments every candidate must hold, in mask syntax, comma-separated, e.g. 19?d?d,tom. At most 8, non-empty and distinct; placements may not overlap. Cannot combine with mask, omen=1, or hintaccount without hintwords/hintfile.</source>
+        <translation>每個候選都必須包含的片段，使用遮罩語法並以逗號分隔，例如 19?d?d,tom。最多 8 個，不得為空且須互不相同；位置不得重疊。不能與 mask 或 omen=1 組合，也不能在沒有 hintwords/hintfile 的情況下與 hintaccount 組合。</translation>
+    </message>
+    <message>
         <source>Extra settings (key=value):</source>
         <translation>額外設定（key=value）：</translation>
     </message>
@@ -908,14 +1091,6 @@ Remove the character and try again.</source>
     <message>
         <source>Add tables…</source>
         <translation>新增表格…</translation>
-    </message>
-    <message>
-        <source>Move selected table up</source>
-        <translation>上移所選表格</translation>
-    </message>
-    <message>
-        <source>Move selected table down</source>
-        <translation>下移所選表格</translation>
     </message>
     <message>
         <source>Identity:</source>
@@ -939,15 +1114,11 @@ Remove the character and try again.</source>
     </message>
     <message>
         <source>Generic feed</source>
-        <translation>通用 Feed</translation>
+        <translation>通用 feed</translation>
     </message>
     <message>
         <source>Feed:</source>
-        <translation>Feed：</translation>
-    </message>
-    <message>
-        <source>wordlist, stdin, random, association, pcfg, table, hybrid, mask, or a feed path</source>
-        <translation>wordlist、stdin、random、association、pcfg、table、hybrid、mask，或 feed 路徑</translation>
+        <translation>feed：</translation>
     </message>
     <message>
         <source>Browse…</source>
@@ -986,11 +1157,7 @@ Remove the character and try again.</source>
         <translation>選擇 potfile</translation>
     </message>
     <message>
-        <source>Copy command to clipboard.</source>
-        <translation>將命令複製到剪貼簿。</translation>
-    </message>
-    <message>
-        <source>Copy as PowerShell Script</source>
+        <source>Copy as PowerShell script</source>
         <translation>複製為 PowerShell 指令碼</translation>
     </message>
     <message>
@@ -998,8 +1165,140 @@ Remove the character and try again.</source>
         <translation>新增</translation>
     </message>
     <message>
+        <source>Move the current table up.</source>
+        <translation>將目前的表格上移。</translation>
+    </message>
+    <message>
+        <source>Move current table up</source>
+        <translation>上移目前的表格</translation>
+    </message>
+    <message>
+        <source>Move the current table down.</source>
+        <translation>將目前的表格下移。</translation>
+    </message>
+    <message>
+        <source>Move current table down</source>
+        <translation>下移目前的表格</translation>
+    </message>
+    <message>
+        <source>Keep only the first N replacements of each source token in the table; 0 means no limit (max 4294967295). Applies to single=1 too.</source>
+        <translation>在表格中，每個來源 token 只保留前 N 個替代；0 表示不限制（上限 4294967295）。也適用於 single=1。</translation>
+    </message>
+    <message>
+        <source>wordlist, stdin, random, association, pcfg, table, hybrid, mask, prince, tokenmask, or a feed path</source>
+        <translation>wordlist、stdin、random、association、pcfg、table、hybrid、mask、prince、tokenmask，或 feed 路徑</translation>
+    </message>
+    <message>
         <source>Arguments the feed reads, in order; only checked rows are used.</source>
         <translation>feed 依序讀取的參數；僅使用已勾選的列。</translation>
+    </message>
+    <message>
+        <source>Move the current feed argument up.</source>
+        <translation>將目前的 feed 參數上移。</translation>
+    </message>
+    <message>
+        <source>Move current feed argument up</source>
+        <translation>上移目前的 feed 參數</translation>
+    </message>
+    <message>
+        <source>Move the current feed argument down.</source>
+        <translation>將目前的 feed 參數下移。</translation>
+    </message>
+    <message>
+        <source>Move current feed argument down</source>
+        <translation>下移目前的 feed 參數</translation>
+    </message>
+    <message>
+        <source>PRINCE</source>
+        <translation>PRINCE</translation>
+    </message>
+    <message>
+        <source>&amp;Shortest candidate:</source>
+        <translation>最短候選(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>Shortest candidate in bytes (1–32). Empty uses hashcat’s default of 1.</source>
+        <translation>最短候選長度（位元組，1–32）。留空則使用 hashcat 的預設值 1。</translation>
+    </message>
+    <message>
+        <source>Longest &amp;password:</source>
+        <translation>最長密碼(&amp;P)：</translation>
+    </message>
+    <message>
+        <source>Longest candidate in bytes (1–32). Empty uses hashcat’s default of 16.</source>
+        <translation>最長候選長度（位元組，1–32）。留空則使用 hashcat 的預設值 16。</translation>
+    </message>
+    <message>
+        <source>Fewest e&amp;lements:</source>
+        <translation>最少元素(&amp;L)：</translation>
+    </message>
+    <message>
+        <source>Fewest words per chain (1–32). Empty uses 1.</source>
+        <translation>每條鏈的最少單字數（1–32）。留空則使用 1。</translation>
+    </message>
+    <message>
+        <source>Most eleme&amp;nts:</source>
+        <translation>最多元素(&amp;N)：</translation>
+    </message>
+    <message>
+        <source>Most words per chain (0–32). 0 or empty uses min(pw-max, 8); chains beyond 8 elements are skipped.</source>
+        <translation>每條鏈的最多單字數（0–32）。0 或留空則使用 min(pw-max, 8)；超過 8 個元素的鏈會略過。</translation>
+    </message>
+    <message>
+        <source>Wordlist &amp;quota:</source>
+        <translation>字典配額(&amp;Q)：</translation>
+    </message>
+    <message>
+        <source>Most words to read from the wordlist (0–18446744073709551615). Empty uses hashcat’s default of 10000000; 0 reads all.</source>
+        <translation>從字典讀取的最多單字數（0–18446744073709551615）。留空則使用 hashcat 的預設值 10000000；0 表示全部讀取。</translation>
+    </message>
+    <message>
+        <source>&amp;Inner loop:</source>
+        <translation>內層迴圈(&amp;I)：</translation>
+    </message>
+    <message>
+        <source>Inner loop width as a power of two (4–31). Empty uses 20.</source>
+        <translation>內層迴圈寬度（以 2 的次方表示，4–31）。留空則使用 20。</translation>
+    </message>
+    <message>
+        <source>Take the per-length round quotas from the wordlist (wl-dist-len=1), as princeprocessor’s --wl-dist-len does.</source>
+        <translation>從字典取得各長度的回合配額（wl-dist-len=1），如同 princeprocessor 的 --wl-dist-len。</translation>
+    </message>
+    <message>
+        <source>Per-length quotas from the wordlist</source>
+        <translation>從字典取得各長度配額</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings. The fields above cover the documented keys.</source>
+        <translation>以空格分隔的 key=value 設定。上方欄位涵蓋了文件記載的鍵。</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings, passed through as typed. A key already set above must not appear again.</source>
+        <translation>以空格分隔的 key=value 設定，會依輸入原樣傳遞。上方已設定的鍵不得重複出現。</translation>
+    </message>
+    <message>
+        <source>Token mask</source>
+        <translation>Token 遮罩</translation>
+    </message>
+    <message>
+        <source>Shortest candidate in bytes (0–256). 0 or empty uses the hash mode’s own minimum.</source>
+        <translation>最短候選長度（位元組，0–256）。0 或留空則使用雜湊模式本身的最小值。</translation>
+    </message>
+    <message>
+        <source>Upper &amp;bound:</source>
+        <translation>上限(&amp;B)：</translation>
+    </message>
+    <message>
+        <source>Longest candidate in bytes (0–256). 0 or empty uses the hash mode’s own maximum.</source>
+        <translation>最長候選長度（位元組，0–256）。0 或留空則使用雜湊模式本身的最大值。</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings. Use c5=…c8= to define ?5–?8 when the four charset rows are not enough.</source>
+        <translation>以空格分隔的 key=value 設定。當四個字元集列不夠時，可使用 c5=…c8= 定義 ?5–?8。</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings, passed through as typed, e.g. c5=tokens.txt to define ?5.</source>
+        <translation>以空格分隔的 key=value 設定，會依輸入原樣傳遞，例如 c5=tokens.txt 可定義 ?5。</translation>
     </message>
     <message>
         <source>Rules</source>
@@ -1008,6 +1307,14 @@ Remove the character and try again.</source>
     <message>
         <source>Use rules files:</source>
         <translation>使用規則檔案：</translation>
+    </message>
+    <message>
+        <source>Treat every rules file as one list: rule counts add instead of multiplying.</source>
+        <translation>將所有規則檔案視為單一清單：規則數量相加而非相乘。</translation>
+    </message>
+    <message>
+        <source>Join rules files into one list</source>
+        <translation>合併規則檔案為單一清單</translation>
     </message>
     <message>
         <source>Enable rules file slot 1 for this run.</source>
@@ -1040,10 +1347,6 @@ Remove the character and try again.</source>
     <message>
         <source>Generate rules:</source>
         <translation>產生規則：</translation>
-    </message>
-    <message>
-        <source>Join -r files into one list</source>
-        <translation>將 -r 檔案合併為一個清單</translation>
     </message>
     <message>
         <source>Wordlist rules</source>
@@ -1082,8 +1385,16 @@ Remove the character and try again.</source>
         <translation>重寫雜湊檔案，移除已破解的雜湊（包括 potfile 中已有的）；potfile 不會被修改。在攻擊模式 9 下會被拒絕。</translation>
     </message>
     <message>
+        <source>Remove cracked hashes</source>
+        <translation>移除已破解的雜湊</translation>
+    </message>
+    <message>
         <source>Ignore the username before the mode’s separator (usually “:”), so accounts sharing a hash are cracked once.</source>
         <translation>忽略模式分隔符號（通常為「:」）之前的使用者名稱，使共用同一雜湊的帳號只被破解一次。</translation>
+    </message>
+    <message>
+        <source>Ignore username</source>
+        <translation>忽略使用者名稱</translation>
     </message>
     <message>
         <source>Keep attacking a hash after it is cracked, to find further plaintexts such as collisions. Cannot be combined with removing cracked hashes.</source>
@@ -1104,26 +1415,6 @@ Remove the character and try again.</source>
     <message>
         <source>Hash &amp;recipe:</source>
         <translation>雜湊配方(&amp;R)：</translation>
-    </message>
-    <message>
-        <source>Hash recipe, e.g. “md5(md5(salt) . pass)”. Wrap it in the shell’s outer quotes and put any inner strings in the other kind of quotes; PowerShell needs a backtick before $.</source>
-        <translation>雜湊配方，例如「md5(md5(salt) . pass)」。請用 Shell 的外層引號包住整個配方，內部字串則使用另一種引號；PowerShell 需要在 $ 前加反引號。</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist up.</source>
-        <translation>上移所選字典。</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist up</source>
-        <translation>上移所選字典</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist down.</source>
-        <translation>下移所選字典。</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist down</source>
-        <translation>下移所選字典</translation>
     </message>
     <message>
         <source>Add one or more wordlist files. Each checked row is passed to hashcat.</source>
@@ -1154,10 +1445,6 @@ Remove the character and try again.</source>
         <translation>PCFG 規則集</translation>
     </message>
     <message>
-        <source>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; none runs default-passwords.</source>
-        <translation>規則集檔案、包含 Grammar/grammar.txt 的資料夾，或內建名稱。未勾選的列會被略過；若一列都未勾選，則執行 default-passwords。</translation>
-    </message>
-    <message>
         <source>Add one or more PCFG ruleset files.</source>
         <translation>新增一個或多個 PCFG 規則集檔案。</translation>
     </message>
@@ -1174,22 +1461,6 @@ Remove the character and try again.</source>
         <translation>移除規則集</translation>
     </message>
     <message>
-        <source>Move selected ruleset up.</source>
-        <translation>上移所選規則集。</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset up</source>
-        <translation>上移所選規則集</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset down.</source>
-        <translation>下移所選規則集。</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset down</source>
-        <translation>下移所選規則集</translation>
-    </message>
-    <message>
         <source>Sca&amp;le:</source>
         <translation>縮放(&amp;L)：</translation>
     </message>
@@ -1203,7 +1474,7 @@ Remove the character and try again.</source>
     </message>
     <message>
         <source>Highest cost level to enumerate (1–64).</source>
-        <translation>要列舉的最高層級成本（1–64）。</translation>
+        <translation>要列舉的最高成本層級（1–64）。</translation>
     </message>
     <message>
         <source>&amp;Weights:</source>
@@ -1215,7 +1486,7 @@ Remove the character and try again.</source>
     </message>
     <message>
         <source>Bits one inner loop may span (0–27).</source>
-        <translation>一次迴圈可能跨越的位元數（0–27）。</translation>
+        <translation>一次內層迴圈可能跨越的位元數（0–27）。</translation>
     </message>
     <message>
         <source>Ma&amp;xword:</source>
@@ -1242,24 +1513,12 @@ Remove the character and try again.</source>
         <translation>新增一個或多個表格檔案。</translation>
     </message>
     <message>
-        <source>Add table</source>
-        <translation>新增表格</translation>
-    </message>
-    <message>
         <source>Remove the selected tables.</source>
         <translation>移除所選表格。</translation>
     </message>
     <message>
         <source>Remove tables</source>
         <translation>移除表格</translation>
-    </message>
-    <message>
-        <source>Move selected table up.</source>
-        <translation>上移所選表格。</translation>
-    </message>
-    <message>
-        <source>Move selected table down.</source>
-        <translation>下移所選表格。</translation>
     </message>
     <message>
         <source>1 (default) keeps a token unchanged as a choice, 0 drops it so the table only yields variations. identity=0 excludes single=1.</source>
@@ -1274,12 +1533,8 @@ Remove the character and try again.</source>
         <translation>single=1：每個候選只做一次替換，而不是取笛卡兒積；候選較少，但在快速雜湊上主機的工作量較大。</translation>
     </message>
     <message>
-        <source>Keep only the first N replacements of each source word; 0 means no limit. Applies to single=1 too.</source>
-        <translation>每個來源單字只保留前 N 個替換；0 表示不限制。也適用於 single=1。</translation>
-    </message>
-    <message>
         <source>How much of a word’s cross product the host enumerates before giving up; 0 means no limit.</source>
-        <translation>主機在放棄之前列舉一個單字的笛卡兒積的多少；0 表示不限制。</translation>
+        <translation>主機在放棄前會列舉一個單字笛卡兒積中的多少組合；0 表示不限制。</translation>
     </message>
     <message>
         <source>Key=value settings separated by spaces; everything after the first one is a setting, so tables come first.</source>
@@ -1320,22 +1575,6 @@ Remove the character and try again.</source>
     <message>
         <source>Remove feed arguments</source>
         <translation>移除 feed 參數</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument up.</source>
-        <translation>上移所選 feed 參數。</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument up</source>
-        <translation>上移所選 feed 參數</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument down.</source>
-        <translation>下移所選 feed 參數。</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument down</source>
-        <translation>下移所選 feed 參數</translation>
     </message>
     <message>
         <source>Read rules from the files below instead of generating them.</source>
@@ -1380,10 +1619,6 @@ Remove the character and try again.</source>
     <message>
         <source>Number of random rules hashcat generates (-g). Only used with Generate rules; no rules file is read.</source>
         <translation>hashcat 產生的隨機規則數量（-g）。僅在使用「產生規則」時有效；不會讀取規則檔案。</translation>
-    </message>
-    <message>
-        <source>Treat every -r file as one list: rule counts add instead of multiplying.</source>
-        <translation>將每個 -r 檔案視為一個清單：規則數量相加而不是相乘。</translation>
     </message>
     <message>
         <source>Increment mask length</source>
@@ -1462,6 +1697,112 @@ Remove the character and try again.</source>
         <translation>工作階段與限制</translation>
     </message>
     <message>
+        <source>Name hashcat uses for its restore file and status output. No path separators.</source>
+        <translation>hashcat 用於其還原檔和狀態輸出的名稱。不得包含路徑分隔符號。</translation>
+    </message>
+    <message>
+        <source>Abort the session after this many seconds; 0 runs until hashcat finishes. Maximum: one year (31536000).</source>
+        <translation>在此秒數後中止工作階段；0 表示執行到 hashcat 結束。上限：一年（31536000）。</translation>
+    </message>
+    <message>
+        <source>Periodically update the run status (speed, progress, ETA).</source>
+        <translation>定期更新執行狀態（速度、進度、預估剩餘時間）。</translation>
+    </message>
+    <message>
+        <source>Seconds between status updates; only used with automatic status. Default: 10.</source>
+        <translation>狀態更新間隔秒數；僅在自動更新狀態時使用。預設：10。</translation>
+    </message>
+    <message>
+        <source>Pin hashcat to these host CPU cores (1-based), comma-separated. 0 clears the pinning; leave empty to let hashcat decide.</source>
+        <translation>將 hashcat 固定於這些主機 CPU 核心（從 1 起算，以逗號分隔）。0 會清除綁定；留空則由 hashcat 決定。</translation>
+    </message>
+    <message>
+        <source>Devices to use, separated by commas; IDs are 1–255. Leave empty for all devices.</source>
+        <translation>要使用的裝置，以逗號分隔；編號為 1–255。留空表示所有裝置。</translation>
+    </message>
+    <message>
+        <source>The file the recovered hashes are written to. Format variables:
+
+&lt;hash&gt; = the hash file’s name, or the whole literal hash with path-unsafe characters replaced by _ (up to 100 characters)
+&lt;unixtime&gt; = current Unix timestamp.</source>
+        <translation>已復原的雜湊會寫入此檔案。格式變數：
+
+&lt;hash&gt; = 雜湊檔案的名稱，或將完整雜湊常值中的路徑不安全字元替換為 _（最多 100 個字元）
+&lt;unixtime&gt; = 目前的 Unix 時間戳記。</translation>
+    </message>
+    <message>
+        <source>Write the outfile as JSON. Cannot be combined with an explicit outfile format.</source>
+        <translation>以 JSON 寫入輸出檔案。不能與明確的輸出檔案格式同時使用。</translation>
+    </message>
+    <message>
+        <source>Disable the potfile entirely: already-cracked hashes are re-cracked and new cracks are not saved.</source>
+        <translation>完全停用 potfile：已破解的雜湊會重新破解，新的破解結果不會儲存。</translation>
+    </message>
+    <message>
+        <source>Disable the potfile</source>
+        <translation>停用 potfile</translation>
+    </message>
+    <message>
+        <source>Run hashcat in a terminal with these options. (Ctrl+Return)</source>
+        <translation>在終端機中以這些選項執行 hashcat。（Ctrl+Return）</translation>
+    </message>
+    <message>
+        <source>Copy command to clipboard. (Ctrl+Shift+C)</source>
+        <translation>將命令複製到剪貼簿。（Ctrl+Shift+C）</translation>
+    </message>
+    <message>
+        <source>&amp;Load Example Session</source>
+        <translation>載入範例工作階段(&amp;L)</translation>
+    </message>
+    <message>
+        <source>&amp;Keyboard Shortcuts…</source>
+        <translation>鍵盤快速鍵(&amp;K)…</translation>
+    </message>
+    <message>
+        <source>Show the active keyboard shortcuts.</source>
+        <translation>顯示作用中的鍵盤快速鍵。</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation>關於(&amp;A)</translation>
+    </message>
+    <message>
+        <source>&amp;Reset Session</source>
+        <translation>重設工作階段(&amp;R)</translation>
+    </message>
+    <message>
+        <source>&amp;Quit</source>
+        <translation>結束(&amp;Q)</translation>
+    </message>
+    <message>
+        <source>About &amp;Qt</source>
+        <translation>關於 Qt(&amp;Q)</translation>
+    </message>
+    <message>
+        <source>&amp;Settings…</source>
+        <translation>設定(&amp;S)…</translation>
+    </message>
+    <message>
+        <source>Import Setti&amp;ngs…</source>
+        <translation>匯入設定(&amp;N)…</translation>
+    </message>
+    <message>
+        <source>Export Settin&amp;gs…</source>
+        <translation>匯出設定(&amp;G)…</translation>
+    </message>
+    <message>
+        <source>&amp;Export Session…</source>
+        <translation>匯出工作階段(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>&amp;Import Session…</source>
+        <translation>匯入工作階段(&amp;I)…</translation>
+    </message>
+    <message>
+        <source>&amp;Copy as PowerShell Script</source>
+        <translation>複製為 PowerShell 指令碼(&amp;C)</translation>
+    </message>
+    <message>
         <source>Copy the unencoded PowerShell script that starts hashcat.</source>
         <translation>複製用於啟動 hashcat 的未編碼 PowerShell 指令碼。</translation>
     </message>
@@ -1496,10 +1837,6 @@ Remove the character and try again.</source>
     <message>
         <source>Browse an explicit potfile without hash-type verification.</source>
         <translation>瀏覽指定的 potfile，無須驗證雜湊類型。</translation>
-    </message>
-    <message>
-        <source>Name hashcat uses for its restore file and status output.</source>
-        <translation>hashcat 用於其還原檔案與狀態輸出的名稱。</translation>
     </message>
     <message>
         <source>unlimited</source>
@@ -1554,10 +1891,6 @@ Remove the character and try again.</source>
         <translation>將遮罩長度從最小值遞增到最大值。</translation>
     </message>
     <message>
-        <source>Abort the session after this many seconds; 0 runs until hashcat finishes.</source>
-        <translation>在此秒數後中止工作階段；0 表示一直執行到 hashcat 結束。</translation>
-    </message>
-    <message>
         <source>&#xa0;s</source>
         <translation>&#xa0;秒</translation>
     </message>
@@ -1568,10 +1901,6 @@ Remove the character and try again.</source>
     <message>
         <source>Only test this many candidates after the skipped ones.</source>
         <translation>在跳過的候選之後，僅測試這麼多個候選。</translation>
-    </message>
-    <message>
-        <source>Keep updating the run status (speed, progress, ETA) instead of printing one final line.</source>
-        <translation>持續更新執行狀態（速度、進度、預計剩餘時間），而不是只列印最後一行。</translation>
     </message>
     <message>
         <source>Ignore warnings and start hashcat anyway. Use with care.</source>
@@ -1614,14 +1943,6 @@ Remove the character and try again.</source>
         <translation>後端裝置：</translation>
     </message>
     <message>
-        <source>Pin hashcat to these CPU devices, separated by commas. Leave empty to let hashcat decide.</source>
-        <translation>將 hashcat 綁定到這些 CPU 裝置，以逗號分隔。留空則由 hashcat 決定。</translation>
-    </message>
-    <message>
-        <source>Devices to use, separated by commas. Leave empty for all devices.</source>
-        <translation>要使用的裝置，以逗號分隔。留空則使用所有裝置。</translation>
-    </message>
-    <message>
         <source>Abort when any backend device exceeds this temperature in °C; 0 disables it.</source>
         <translation>當任一後端裝置超過此溫度（°C）時中止；0 表示停用。</translation>
     </message>
@@ -1632,10 +1953,6 @@ Remove the character and try again.</source>
     <message>
         <source>Save…</source>
         <translation>儲存…</translation>
-    </message>
-    <message>
-        <source>Do not write recovered hashes to the potfile.</source>
-        <translation>不將已復原的雜湊寫入 potfile。</translation>
     </message>
     <message>
         <source>Copy command</source>
@@ -1658,40 +1975,20 @@ Remove the character and try again.</source>
         <translation>Ctrl+Q</translation>
     </message>
     <message>
-        <source>Settings…</source>
-        <translation>設定…</translation>
-    </message>
-    <message>
         <source>Ctrl+,</source>
         <translation>Ctrl+,</translation>
-    </message>
-    <message>
-        <source>Import Settings…</source>
-        <translation>匯入設定…</translation>
     </message>
     <message>
         <source>Ctrl+Shift+O</source>
         <translation>Ctrl+Shift+O</translation>
     </message>
     <message>
-        <source>Export Settings…</source>
-        <translation>匯出設定…</translation>
-    </message>
-    <message>
         <source>Ctrl+Shift+S</source>
         <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
-        <source>Export Session…</source>
-        <translation>匯出工作階段…</translation>
-    </message>
-    <message>
         <source>Ctrl+Shift+E</source>
         <translation>Ctrl+Shift+E</translation>
-    </message>
-    <message>
-        <source>Import Session…</source>
-        <translation>匯入工作階段…</translation>
     </message>
     <message>
         <source>Abort above</source>
@@ -1718,16 +2015,6 @@ Remove the character and try again.</source>
         <translation>將已復原的雜湊寫入檔案：</translation>
     </message>
     <message>
-        <source>The file the recovered hashes are written to. Format variables:
-
-&lt;hash&gt; = current hash filename or hash
-&lt;unixtime&gt; = current Unix timestamp</source>
-        <translation>寫入已復原雜湊的檔案。格式變數：
-
-&lt;hash&gt; = 目前的雜湊檔案名稱或雜湊
-&lt;unixtime&gt; = 目前的 Unix 時間戳記</translation>
-    </message>
-    <message>
         <source>Choose the outfile path.</source>
         <translation>選擇輸出檔案路徑。</translation>
     </message>
@@ -1740,36 +2027,12 @@ Remove the character and try again.</source>
         <translation>格式：</translation>
     </message>
     <message>
-        <source>Write the outfile as JSON. The outfile format is ignored.</source>
-        <translation>將輸出檔案寫為 JSON。輸出檔案格式將被忽略。</translation>
-    </message>
-    <message>
         <source>Write JSON</source>
         <translation>寫入 JSON</translation>
     </message>
     <message>
-        <source>Do not write the potfile</source>
-        <translation>不寫入 potfile</translation>
-    </message>
-    <message>
-        <source>Run hashcat in a terminal with these options.</source>
-        <translation>在終端機中使用這些選項執行 hashcat。</translation>
-    </message>
-    <message>
         <source>Start</source>
         <translation>開始</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>關於</translation>
-    </message>
-    <message>
-        <source>Load Example Session</source>
-        <translation>載入範例工作階段</translation>
-    </message>
-    <message>
-        <source>Seconds between status updates; only used when automatic status is enabled.</source>
-        <translation>狀態更新之間的間隔秒數；僅在啟用自動狀態時使用。</translation>
     </message>
     <message>
         <source>Use hashcat’s optimized kernels (-O); they cap the maximum password length.</source>
@@ -1780,26 +2043,8 @@ Remove the character and try again.</source>
         <translation>僅輸出攻擊速度，然後結束；不進行破解。</translation>
     </message>
     <message>
-        <source>Reset Session</source>
-        <translation>重設工作階段</translation>
-    </message>
-    <message>
-        <source>Quit</source>
-        <translation>結束</translation>
-    </message>
-    <message>
-        <source>About Qt</source>
-        <translation>關於 Qt</translation>
-    </message>
-    <message>
         <source>Built-in charsets:</source>
         <translation>內建字元集：</translation>
-    </message>
-    <message>
-        <source>Outfile format to use, separated by commas.
-Default: 1,2</source>
-        <translation>要使用的輸出檔案格式，以逗號分隔。
-預設值：1,2</translation>
     </message>
     <message>
         <source>Common encodings:</source>
@@ -1807,11 +2052,11 @@ Default: 1,2</source>
     </message>
     <message>
         <source>Force the internal wordlist encoding from this code. Leave empty to let hashcat decide.</source>
-        <translation>強制內部字典編碼的來源編碼為此代碼。留空則由 hashcat 決定。</translation>
+        <translation>強制內部字典的來源編碼為此代碼。留空則由 hashcat 決定。</translation>
     </message>
     <message>
         <source>Force the internal wordlist encoding to this code. Leave empty to let hashcat decide.</source>
-        <translation>強制內部字典編碼的目標編碼為此代碼。留空則由 hashcat 決定。</translation>
+        <translation>強制內部字典的目標編碼為此代碼。留空則由 hashcat 決定。</translation>
     </message>
     <message>
         <source>JSON Files (*.json)</source>
@@ -1840,22 +2085,6 @@ Default: 1,2</source>
     <message>
         <source>OpenCL device types to use, separated by commas.</source>
         <translation>要使用的 OpenCL 裝置類型，以逗號分隔。</translation>
-    </message>
-    <message>
-        <source>Hash type changed</source>
-        <translation>雜湊類型已變更</translation>
-    </message>
-    <message>
-        <source>The hash types could not be refreshed; showing the previous list.</source>
-        <translation>無法重新整理雜湊類型；顯示的是先前的清單。</translation>
-    </message>
-    <message>
-        <source>The hash algorithm (-m). Auto-detect omits -m and lets hashcat identify the type. Type to search the list.</source>
-        <translation>雜湊演算法（-m）。「自動偵測」會省略 -m，由 hashcat 識別類型。輸入文字可搜尋清單。</translation>
-    </message>
-    <message>
-        <source>Use ?1–?4 in a mask to insert a custom charset. A mask is used by Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom charset needs mask=; a charset the mask does not reference is ignored.</source>
-        <translation>在遮罩中使用 ?1–?4 可插入自訂字元集。暴力破解、混合模式以及 PCFG 的 mask= 設定會使用遮罩。在 PCFG 中，自訂字元集需要 mask=；遮罩未引用的字元集會被忽略。</translation>
     </message>
     <message>
         <source>Export session</source>
@@ -1914,30 +2143,6 @@ Default: 1,2</source>
         <translation>工作階段警告</translation>
     </message>
     <message>
-        <source>The session names the hash type %1, which this hashcat version does not support.</source>
-        <translation>工作階段指定了雜湊類型 %1，此版本的 hashcat 不支援該類型。</translation>
-    </message>
-    <message>
-        <source>The session names the hash type %1, which this hashcat version does not support. Auto-detect was selected.</source>
-        <translation>工作階段指定了雜湊類型 %1，此版本的 hashcat 不支援該類型。已選擇「自動偵測」。</translation>
-    </message>
-    <message>
-        <source>The selected hash type %1 is not offered by this hashcat version. Auto-detect was selected.</source>
-        <translation>此版本的 hashcat 未提供所選的雜湊類型 %1。已選擇「自動偵測」。</translation>
-    </message>
-    <message>
-        <source>Save failed</source>
-        <translation>儲存失敗</translation>
-    </message>
-    <message>
-        <source>Updating…</source>
-        <translation>正在更新…</translation>
-    </message>
-    <message>
-        <source>Failed to load hash types</source>
-        <translation>無法載入雜湊類型</translation>
-    </message>
-    <message>
         <source>Open hash file</source>
         <translation>開啟雜湊檔案</translation>
     </message>
@@ -1982,38 +2187,12 @@ Default: 1,2</source>
         <translation>無法啟動「%1」：%2</translation>
     </message>
     <message>
-        <source>Failed to obtain supported hash types.
-Error: %1</source>
-        <translation>無法取得支援的雜湊類型。
-錯誤：%1</translation>
-    </message>
-    <message>
-        <source>The hash types could not be loaded. Check the hashcat path in Settings.</source>
-        <translation>無法載入雜湊類型。請在設定中檢查 hashcat 路徑。</translation>
-    </message>
-    <message>
-        <source>Set the hashcat path under %1 → %2 to load the available hash types.</source>
-        <translation>請在 %1 → %2 中設定 hashcat 路徑，以載入可用的雜湊類型。</translation>
-    </message>
-    <message>
-        <source>Password candidate mask. ?1–?4 insert a custom charset, ?w inserts the wordlist word and ?q a second wordlist word in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?.</source>
-        <translation>密碼候選遮罩。?1–?4 插入自訂字元集，?w 插入字典中的單字，?q 在「混合（遮罩 + ?w/?q）」模式下插入第二個字典中的單字，?? 表示字面的 ?。</translation>
-    </message>
-    <message>
         <source>Load the %1 example? The current session is lost.
 
 The example cracks a test hash; hashcat should recover the password %2.</source>
         <translation>要載入 %1 範例嗎？目前的工作階段將會遺失。
 
 該範例會破解一個測試雜湊；hashcat 應能復原出密碼 %2。</translation>
-    </message>
-    <message>
-        <source>
-
-This can be caused by Windows Defender or other antivirus software. See the &lt;a href=&quot;%1&quot;&gt;FAQ entry&lt;/a&gt; for a remedy.</source>
-        <translation>
-
-這可能是由 Windows Defender 或其他防毒軟體引起的。解決方法請參閱&lt;a href=&quot;%1&quot;&gt;常見問題項目&lt;/a&gt;。</translation>
     </message>
     <message>
         <source>Enter a hash or select a hash file first.</source>
@@ -2024,7 +2203,7 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
         <translation>尚未設定 hashcat 可執行檔。請在設定中指定。</translation>
     </message>
     <message>
-        <source>Check Against Potfile</source>
+        <source>Check against potfile</source>
         <translation>對照 potfile 檢查</translation>
     </message>
     <message>
@@ -2036,7 +2215,7 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
         <translation>取消</translation>
     </message>
     <message>
-        <source>Check cancelled.</source>
+        <source>Check canceled.</source>
         <translation>檢查已取消。</translation>
     </message>
     <message>
@@ -2056,23 +2235,15 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
         <translation>雜湊模式 %1 不在此 hashcat 的雜湊類型清單中。未做任何變更。</translation>
     </message>
     <message>
-        <source>The session file could not be read, so the session was not restored.
-
-%1</source>
-        <translation>無法讀取工作階段檔案，因此未還原工作階段。
-
-%1</translation>
-    </message>
-    <message>
         <source>Move the file aside to start with a fresh session? It is renamed, never deleted.</source>
         <translation>要將該檔案移開以啟動全新的工作階段嗎？檔案只會被重新命名，不會被刪除。</translation>
     </message>
     <message>
-        <source>Move File Aside</source>
+        <source>Move file aside</source>
         <translation>移開檔案</translation>
     </message>
     <message>
-        <source>Keep File</source>
+        <source>Keep file</source>
         <translation>保留檔案</translation>
     </message>
     <message>
@@ -2086,14 +2257,6 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
 %1</source>
         <translation>工作階段檔案已移動到：
 %1</translation>
-    </message>
-    <message>
-        <source>The configured hashcat executable is not found: %1</source>
-        <translation>找不到已設定的 hashcat 可執行檔：%1</translation>
-    </message>
-    <message>
-        <source>Auto-detect</source>
-        <translation>自動偵測</translation>
     </message>
     <message>
         <source>Copied to the clipboard</source>
@@ -2118,12 +2281,81 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
 %1</translation>
     </message>
     <message>
+        <source>The hash algorithm (-m). Auto-detect omits -m and needs exactly one matching mode. Type to search the list.</source>
+        <translation>雜湊演算法（-m）。「自動偵測」會省略 -m，且需要恰好一個相符的模式。輸入以搜尋清單。</translation>
+    </message>
+    <message>
+        <source>Remove selected wordlists</source>
+        <translation>移除所選字典</translation>
+    </message>
+    <message>
+        <source>Remove selected PCFG rulesets</source>
+        <translation>移除所選 PCFG 規則集</translation>
+    </message>
+    <message>
+        <source>Remove selected tables</source>
+        <translation>移除所選表格</translation>
+    </message>
+    <message>
+        <source>Remove selected feed arguments</source>
+        <translation>移除所選 feed 參數</translation>
+    </message>
+    <message>
+        <source>Use ?1–?4 in a mask to insert a custom charset. A mask is used by Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom charset needs mask=; a charset the mask does not reference is ignored. In the Token Mask mode each custom charset holds whole tokens: a value naming a file is one token per line, anything else is an inline set.</source>
+        <translation>在遮罩中使用 ?1–?4 以插入自訂字元集。暴力破解、混合模式和 PCFG 的 mask= 設定都會使用遮罩。在 PCFG 中，自訂字元集需要 mask=；遮罩未引用的字元集會被忽略。在 Token 遮罩模式中，每個自訂字元集都以完整 token 為單位：值若為檔案名稱，表示每行一個 token，其他則視為內嵌字元集。</translation>
+    </message>
+    <message>
+        <source>Password candidate mask. ?1–?4 insert a custom charset, ?w inserts the wordlist word and ?q a second wordlist word in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?. In Token Mask a mask position holds one token from its charset instead of one byte.</source>
+        <translation>密碼候選遮罩。?1–?4 會插入自訂字元集；在混合（遮罩 + ?w/?q）模式中，?w 插入字典單字，?q 插入第二個字典單字；?? 則表示字面上的 ?。在 Token 遮罩中，遮罩位置是從其字元集取出一個 token，而不是一個位元組。</translation>
+    </message>
+    <message>
+        <source>Outfile format to use, comma-separated with no spaces.
+Default: 1,2</source>
+        <translation>要使用的輸出檔案格式，以逗號分隔且不含空格。
+預設：1,2</translation>
+    </message>
+    <message>
+        <source>Next tab</source>
+        <translation>下一個分頁</translation>
+    </message>
+    <message>
+        <source>Navigation</source>
+        <translation>導覽</translation>
+    </message>
+    <message>
+        <source>Previous tab</source>
+        <translation>上一個分頁</translation>
+    </message>
+    <message>
+        <source>Not available in Association mode. Uncheck to launch.</source>
+        <translation>在「關聯」模式下無法使用。取消勾選即可啟動。</translation>
+    </message>
+    <message>
+        <source>Not available in Association mode.</source>
+        <translation>在「關聯」模式下無法使用。</translation>
+    </message>
+    <message>
         <source>PowerShell script copied to the clipboard</source>
         <translation>PowerShell 指令碼已複製到剪貼簿</translation>
     </message>
     <message>
         <source>Launch failed</source>
         <translation>啟動失敗</translation>
+    </message>
+</context>
+<context>
+    <name>PathListActions</name>
+    <message>
+        <source>Remove selected rows</source>
+        <translation>移除所選列</translation>
+    </message>
+    <message>
+        <source>Remove selected %1</source>
+        <translation>移除所選 %1</translation>
+    </message>
+    <message>
+        <source>Lists</source>
+        <translation>清單</translation>
     </message>
 </context>
 <context>
@@ -2164,6 +2396,13 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
     </message>
 </context>
 <context>
+    <name>PathMonitor</name>
+    <message>
+        <source>Cannot watch the directory “%1”; its entries may stay stale.</source>
+        <translation>無法監看目錄「%1」；其中的項目可能不會更新。</translation>
+    </message>
+</context>
+<context>
     <name>PotfileCheck</name>
     <message>
         <source>The hashcat path is not configured.</source>
@@ -2178,8 +2417,18 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
         <translation>請選擇雜湊類型。potfile 檢查需要明確的雜湊類型；「自動偵測」只是盡力而為，可能計數不準。如果不知道類型，請使用「工具 → 識別雜湊」。</translation>
     </message>
     <message>
-        <source>The remaining hashes are binary data; the count is unknown.</source>
-        <translation>剩下的雜湊為二進位資料；數量未知。</translation>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat 傳回的輸出超出預期。</translation>
+    </message>
+    <message>
+        <source>The potfile path is not a regular file:
+%1</source>
+        <translation>potfile 路徑不是一般檔案：
+%1</translation>
+    </message>
+    <message>
+        <source>The remaining hashes could not be parsed.</source>
+        <translation>無法解析剩餘的雜湊。</translation>
     </message>
     <message>
         <source>Choose a hash type.</source>
@@ -2309,12 +2558,16 @@ Only %1 of %2 entries are included.</source>
         <translation>potfile 檢查器</translation>
     </message>
     <message>
-        <source>Parsed directly; duplicates are exact repeated lines. Separator: ‘:’.</source>
+        <source>Parsed directly; duplicates are exact repeated lines. Separator: “:”.</source>
         <translation>直接解析；重複項目是完全相同的列。分隔符號：「:」。</translation>
     </message>
     <message>
         <source>&amp;Potfile:</source>
         <translation>potfile(&amp;P)：</translation>
+    </message>
+    <message>
+        <source>Path of the potfile to read.</source>
+        <translation>要讀取的 potfile 路徑。</translation>
     </message>
     <message>
         <source>&amp;Browse…</source>
@@ -2333,8 +2586,8 @@ Only %1 of %2 entries are included.</source>
         <translation>停止讀取 potfile。</translation>
     </message>
     <message>
-        <source>C&amp;ancel</source>
-        <translation>取消(&amp;A)</translation>
+        <source>S&amp;top</source>
+        <translation>停止(&amp;T)</translation>
     </message>
     <message>
         <source>The prefilled path is a heuristic; hashcat may use another path.</source>
@@ -2365,10 +2618,6 @@ Only %1 of %2 entries are included.</source>
         <translation>關閉對話框。</translation>
     </message>
     <message>
-        <source>&amp;Close</source>
-        <translation>關閉(&amp;C)</translation>
-    </message>
-    <message>
         <source>Dup</source>
         <translation>重複</translation>
     </message>
@@ -2385,11 +2634,19 @@ Only %1 of %2 entries are included.</source>
         <translation>請選擇一個 potfile。</translation>
     </message>
     <message>
+        <source>Actions</source>
+        <translation>動作</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>關閉(&amp;O)</translation>
+    </message>
+    <message>
         <source>Select a potfile</source>
         <translation>選擇 potfile</translation>
     </message>
     <message>
-        <source>Cancelling…</source>
+        <source>Canceling…</source>
         <translation>正在取消…</translation>
     </message>
     <message>
@@ -2401,16 +2658,24 @@ Only %1 of %2 entries are included.</source>
         <translation>找不到 potfile：%1</translation>
     </message>
     <message>
+        <source>Not a regular file: %1</source>
+        <translation>不是一般檔案：%1</translation>
+    </message>
+    <message>
         <source>Reading potfile…</source>
         <translation>正在讀取 potfile…</translation>
     </message>
     <message>
-        <source>Reading cancelled.</source>
+        <source>Reading canceled.</source>
         <translation>讀取已取消。</translation>
     </message>
     <message>
         <source>dup</source>
         <translation>重複</translation>
+    </message>
+    <message>
+        <source>Both default potfile locations exist. The inspector shows the first one; use Browse to choose the other.</source>
+        <translation>兩個預設 potfile 位置都存在。檢查器會顯示第一個；請使用「瀏覽」選擇另一個。</translation>
     </message>
     <message>
         <source>1 entry</source>
@@ -2472,18 +2737,6 @@ Only %1 of %2 entries are included.</source>
         <source>%1 incomplete lines skipped</source>
         <translation>已略過 %1 列不完整的內容</translation>
     </message>
-    <message>
-        <source> · showing first %1 of %2</source>
-        <translation> · 僅顯示前 %1 筆（共 %2 筆）</translation>
-    </message>
-    <message>
-        <source> · %1 hidden by filter</source>
-        <translation> · %1 筆被篩選隱藏</translation>
-    </message>
-    <message>
-        <source>Reveal plaintexts to export the real values.</source>
-        <translation>顯示明文以匯出真實值。</translation>
-    </message>
 </context>
 <context>
     <name>PotfileParser</name>
@@ -2494,6 +2747,21 @@ Only %1 of %2 entries are included.</source>
     <message>
         <source>Could not read the potfile: %1</source>
         <translation>無法讀取 potfile：%1</translation>
+    </message>
+</context>
+<context>
+    <name>PotfileResultUi</name>
+    <message>
+        <source>Reveal plaintexts to export the real values.</source>
+        <translation>顯示明文以匯出真實值。</translation>
+    </message>
+    <message>
+        <source> · showing first %1 of %2</source>
+        <translation> · 僅顯示前 %1 筆（共 %2 筆）</translation>
+    </message>
+    <message>
+        <source> · %1 hidden by filter</source>
+        <translation> · %1 筆被篩選隱藏</translation>
     </message>
 </context>
 <context>
@@ -2523,10 +2791,6 @@ Only %1 of %2 entries are included.</source>
         <translation>關閉對話框。</translation>
     </message>
     <message>
-        <source>&amp;Close</source>
-        <translation>關閉(&amp;C)</translation>
-    </message>
-    <message>
         <source>Username</source>
         <translation>使用者名稱</translation>
     </message>
@@ -2537,6 +2801,10 @@ Only %1 of %2 entries are included.</source>
     <message>
         <source>No cracked hashes for this input.</source>
         <translation>此輸入沒有已破解的雜湊。</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>關閉(&amp;O)</translation>
     </message>
     <message>
         <source>Cracked hashes — mode %1</source>
@@ -2559,16 +2827,12 @@ Only %1 of %2 entries are included.</source>
         <translation>已破解 %1 筆（剩餘數量未知）</translation>
     </message>
     <message>
-        <source>Check cancelled.</source>
+        <source>Check canceled.</source>
         <translation>檢查已取消。</translation>
     </message>
     <message>
         <source>hashcat could not query the potfile.</source>
         <translation>hashcat 無法查詢 potfile。</translation>
-    </message>
-    <message>
-        <source> · showing first %1 of %2</source>
-        <translation> · 僅顯示前 %1 筆（共 %2 筆）</translation>
     </message>
     <message>
         <source>1 unreadable result line skipped.</source>
@@ -2580,19 +2844,11 @@ Only %1 of %2 entries are included.</source>
     </message>
     <message>
         <source> · %1 encrypted</source>
-        <translation> · %1 個加密</translation>
+        <translation> · %1 筆加密</translation>
     </message>
     <message>
         <source> · includes a binary hash file</source>
         <translation> · 包含一個二進位雜湊檔案</translation>
-    </message>
-    <message>
-        <source> · %1 hidden by filter</source>
-        <translation> · %1 筆被篩選隱藏</translation>
-    </message>
-    <message>
-        <source>Reveal plaintexts to export the real values.</source>
-        <translation>顯示明文以匯出真實值。</translation>
     </message>
 </context>
 <context>
@@ -2616,10 +2872,6 @@ Only %1 of %2 entries are included.</source>
     <message>
         <source>Close the dialog.</source>
         <translation>關閉對話框。</translation>
-    </message>
-    <message>
-        <source>&amp;Close</source>
-        <translation>關閉(&amp;C)</translation>
     </message>
     <message>
         <source>1 entry</source>
@@ -2655,7 +2907,7 @@ Only %1 of %2 entries are included.</source>
     </message>
     <message>
         <source>%1 empty · %2 encrypted · %3 · %4 unique plaintexts</source>
-        <translation>%1 個空密碼 · %2 個加密 · %3 · %4 個唯一明文</translation>
+        <translation>%1 筆空 · %2 筆加密 · %3 · %4 個唯一明文</translation>
     </message>
     <message>
         <source>Length: —</source>
@@ -2690,6 +2942,18 @@ non-ASCII: %11 (%12%)</source>
 非 ASCII：%11 (%12%)</translation>
     </message>
     <message>
+        <source>Password length in Unicode code points.</source>
+        <translation>以 Unicode 碼點計算的密碼長度。</translation>
+    </message>
+    <message>
+        <source>Number of passwords with this length.</source>
+        <translation>此長度的密碼數量。</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>關閉(&amp;O)</translation>
+    </message>
+    <message>
         <source>Calculating statistics…</source>
         <translation>正在計算統計資料…</translation>
     </message>
@@ -2705,16 +2969,16 @@ non-ASCII: %11 (%12%)</source>
         <translation>只有在啟用「顯示明文」後才會搜尋明文。</translation>
     </message>
     <message>
-        <source>Copy selected</source>
-        <translation>複製所選內容</translation>
+        <source>&amp;Copy selected</source>
+        <translation>複製所選(&amp;C)</translation>
+    </message>
+    <message>
+        <source>Copy &amp;all</source>
+        <translation>全部複製(&amp;A)</translation>
     </message>
     <message>
         <source>Reveal plaintexts to copy the real values.</source>
         <translation>顯示明文以複製真實值。</translation>
-    </message>
-    <message>
-        <source>Copy all</source>
-        <translation>複製全部</translation>
     </message>
     <message>
         <source>Reveal plaintexts</source>
@@ -2745,6 +3009,22 @@ non-ASCII: %11 (%12%)</source>
         <translation>複製所選列</translation>
     </message>
     <message>
+        <source>Potfile table</source>
+        <translation>potfile 表格</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>動作</translation>
+    </message>
+    <message>
+        <source>Hash or hash file name.</source>
+        <translation>雜湊或雜湊檔案名稱。</translation>
+    </message>
+    <message>
+        <source>Recovered plaintext; masked until Reveal plaintexts is enabled, except for empty and encrypted entries.</source>
+        <translation>已復原的明文；在啟用「顯示明文」前會加以遮蓋，但空密碼與加密記錄除外。</translation>
+    </message>
+    <message>
         <source>Copies tab-separated rows. Encrypted rows copy the stored $HCENC$ token.</source>
         <translation>複製以 Tab 分隔的列。加密列複製儲存的 $HCENC$ 標記。</translation>
     </message>
@@ -2771,6 +3051,41 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>(file) %1</source>
         <translation>（檔案）%1</translation>
+    </message>
+</context>
+<context>
+    <name>SessionController</name>
+    <message>
+        <source>The session file could not be read, so the session was not restored.
+
+%1</source>
+        <translation>無法讀取工作階段檔案，因此未還原工作階段。
+
+%1</translation>
+    </message>
+    <message>
+        <source>Session warning</source>
+        <translation>工作階段警告</translation>
+    </message>
+    <message>
+        <source>Save failed</source>
+        <translation>儲存失敗</translation>
+    </message>
+    <message>
+        <source>The stored session file cannot be used, so this session was saved to:
+%1
+
+Move the old file aside to save to
+%2 again.</source>
+        <translation>無法使用已儲存的工作階段檔案，因此本次工作階段已儲存到：
+%1
+
+若要重新儲存到
+%2，請移走舊檔案。</translation>
+    </message>
+    <message>
+        <source>Session saved elsewhere</source>
+        <translation>工作階段已儲存到其他位置</translation>
     </message>
 </context>
 <context>
@@ -2811,16 +3126,16 @@ non-ASCII: %11 (%12%)</source>
         <translation>hashcat</translation>
     </message>
     <message>
+        <source>hashcat &amp;path</source>
+        <translation>hashcat 路徑(&amp;P)</translation>
+    </message>
+    <message>
         <source>Path to the hashcat executable, or a bare name such as hashcat to look up on PATH.</source>
         <translation>hashcat 可執行檔的路徑，或在 PATH 中尋找的簡單名稱（如 hashcat）。</translation>
     </message>
     <message>
         <source>Browse for the hashcat executable.</source>
         <translation>瀏覽選取 hashcat 可執行檔。</translation>
-    </message>
-    <message>
-        <source>Select…</source>
-        <translation>選取…</translation>
     </message>
     <message>
         <source>&amp;Terminal</source>
@@ -2839,12 +3154,12 @@ non-ASCII: %11 (%12%)</source>
         <translation>介面語言。重新啟動後生效。</translation>
     </message>
     <message>
-        <source>&amp;Color scheme</source>
-        <translation>色彩配置(&amp;C)</translation>
-    </message>
-    <message>
         <source>The file the last session is stored in.</source>
         <translation>上次工作階段儲存到的檔案。</translation>
+    </message>
+    <message>
+        <source>Open &amp;data folder</source>
+        <translation>開啟資料目錄(&amp;D)</translation>
     </message>
     <message>
         <source>Open the folder the session is stored in.</source>
@@ -2855,12 +3170,24 @@ non-ASCII: %11 (%12%)</source>
         <translation>設定儲存到的檔案。</translation>
     </message>
     <message>
+        <source>&amp;Open folder</source>
+        <translation>開啟資料夾(&amp;O)</translation>
+    </message>
+    <message>
         <source>Open the folder the settings are stored in.</source>
         <translation>開啟儲存設定的資料夾。</translation>
     </message>
     <message>
         <source>Not all color schemes are available on all platforms.</source>
         <translation>並非所有色彩配置在所有平台上都可用。</translation>
+    </message>
+    <message>
+        <source>Sel&amp;ect…</source>
+        <translation>選擇(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>Color sc&amp;heme</source>
+        <translation>色彩配置(&amp;H)</translation>
     </message>
     <message>
         <source>&amp;Use short parameters</source>
@@ -2887,12 +3214,8 @@ non-ASCII: %11 (%12%)</source>
         <translation>啟動時還原上次的工作階段(&amp;R)</translation>
     </message>
     <message>
-        <source>&amp;Session file</source>
-        <translation>工作階段檔案(&amp;S)</translation>
-    </message>
-    <message>
-        <source>Open folder</source>
-        <translation>開啟資料夾</translation>
+        <source>Session f&amp;ile</source>
+        <translation>工作階段檔案(&amp;I)</translation>
     </message>
     <message>
         <source>Settings &amp;file</source>
@@ -2903,20 +3226,28 @@ non-ASCII: %11 (%12%)</source>
         <translation>從 %1 下載</translation>
     </message>
     <message>
+        <source>hashcat status</source>
+        <translation>hashcat 狀態</translation>
+    </message>
+    <message>
+        <source>Reports whether the hashcat executable above can be used.</source>
+        <translation>說明上方的 hashcat 可執行檔是否可用。</translation>
+    </message>
+    <message>
+        <source>Terminal status</source>
+        <translation>終端機狀態</translation>
+    </message>
+    <message>
+        <source>Reports whether the selected terminal can be started.</source>
+        <translation>說明選取的終端機是否可以啟動。</translation>
+    </message>
+    <message>
         <source>The terminal hashcat is started in.</source>
         <translation>啟動 hashcat 所用的終端機。</translation>
     </message>
     <message>
         <source>Use the short option names (-m) instead of the long ones (--hash-type) in the command.</source>
         <translation>在命令中使用短選項名稱（-m）代替長選項名稱（--hash-type）。</translation>
-    </message>
-    <message>
-        <source>Save</source>
-        <translation>儲存</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>取消</translation>
     </message>
     <message>
         <source>Select a terminal</source>
@@ -2937,10 +3268,6 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>The hashcat path “%1” was not found on this computer.</source>
         <translation>在此電腦上找不到 hashcat 路徑「%1」。</translation>
-    </message>
-    <message>
-        <source>The terminal “%1” is not installed and was not applied.</source>
-        <translation>終端機「%1」未安裝，未被套用。</translation>
     </message>
     <message>
         <source>The color scheme “%1” is not offered and was not applied.</source>
@@ -2973,8 +3300,20 @@ non-ASCII: %11 (%12%)</source>
         <translation>尚未設定 hashcat 可執行檔，無法啟動 hashcat。</translation>
     </message>
     <message>
+        <source>The terminal “%1” is not installed. It stays configured for when it becomes available.</source>
+        <translation>終端機「%1」未安裝。此設定會保留，待其可用時再使用。</translation>
+    </message>
+    <message>
         <source>The configured hashcat executable was not found on this computer.</source>
         <translation>在此電腦上找不到已設定的 hashcat 可執行檔。</translation>
+    </message>
+    <message>
+        <source>hashcat %1</source>
+        <translation>hashcat %1</translation>
+    </message>
+    <message>
+        <source>hashcat %1 is older than the verified minimum %2.</source>
+        <translation>hashcat %1 比經驗證的最低版本 %2 舊。</translation>
     </message>
     <message>
         <source>Select the terminal hashcat is started in.</source>
@@ -3001,11 +3340,11 @@ non-ASCII: %11 (%12%)</source>
         <translation>要將該檔案移開並儲存這些值嗎？檔案只會被重新命名，不會被刪除。</translation>
     </message>
     <message>
-        <source>Move File Aside and Save</source>
+        <source>Move file aside and save</source>
         <translation>移開檔案並儲存</translation>
     </message>
     <message>
-        <source>Keep File</source>
+        <source>Keep file</source>
         <translation>保留檔案</translation>
     </message>
     <message>
@@ -3030,6 +3369,33 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>The settings file could not be moved to “%1”.</source>
         <translation>無法將設定檔案移動到「%1」。</translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutsDialog</name>
+    <message>
+        <source>Main window</source>
+        <translation>主視窗</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>鍵盤快速鍵</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>動作</translation>
+    </message>
+    <message>
+        <source>Shortcut</source>
+        <translation>快速鍵</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>其他</translation>
+    </message>
+    <message>
+        <source>Command bar</source>
+        <translation>命令列</translation>
     </message>
 </context>
 <context>
@@ -3063,6 +3429,10 @@ non-ASCII: %11 (%12%)</source>
         <translation>無法開啟「%1」進行讀取：%2</translation>
     </message>
     <message>
+        <source>The file “%1” is too large to read.</source>
+        <translation>檔案「%1」過大，無法讀取。</translation>
+    </message>
+    <message>
         <source>The file does not contain a “%1” section.</source>
         <translation>檔案中不包含「%1」區段。</translation>
     </message>
@@ -3079,12 +3449,12 @@ non-ASCII: %11 (%12%)</source>
         <translation>「%1」區段指定的版本不是數字。</translation>
     </message>
     <message>
-        <source> and </source>
-        <translation> 和 </translation>
+        <source>%1 and %2</source>
+        <translation>%1 和 %2</translation>
     </message>
     <message>
-        <source> and %1 more</source>
-        <translation> 以及另外 %1 項</translation>
+        <source>%1 and %2 more</source>
+        <translation>%1 以及另外 %2 個</translation>
     </message>
     <message>
         <source>The file names values this version does not know, so they were not applied: %1.</source>
@@ -3093,6 +3463,14 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>The file holds values of the wrong type, so they were not applied: %1.</source>
         <translation>該檔案包含類型錯誤的值，因此未套用：%1。</translation>
+    </message>
+    <message>
+        <source>The file holds numbers outside their allowed range, so they were clamped: %1.</source>
+        <translation>該檔案包含超出允許範圍的數字，因此已限制在範圍內：%1。</translation>
+    </message>
+    <message>
+        <source>The file names selections this version does not offer, so the current selection was kept: %1.</source>
+        <translation>該檔案指定了此版本未提供的選項，因此保留目前的選擇：%1。</translation>
     </message>
 </context>
 <context>
@@ -3115,6 +3493,10 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>GitHub answered with HTTP status %1.</source>
         <translation>GitHub 傳回了 HTTP 狀態 %1。</translation>
+    </message>
+    <message>
+        <source>The release information is too large.</source>
+        <translation>發行資訊過大。</translation>
     </message>
     <message>
         <source>The release information is not valid JSON.</source>

@@ -28,16 +28,24 @@
         <translation>Güncellemeler denetleniyor…</translation>
     </message>
     <message>
+        <source>Update check progress</source>
+        <translation>Güncelleme denetimi ilerlemesi</translation>
+    </message>
+    <message>
         <source>Ask GitHub whether a newer release is available.</source>
-        <translation>GitHub’da daha yeni bir sürüm olup olmadığını sor.</translation>
+        <translation>GitHub’a daha yeni bir sürüm olup olmadığını sor.</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates</source>
+        <translation>&amp;Güncellemeleri denetle</translation>
     </message>
     <message>
         <source>Copy the application, toolkit, system and hashcat versions to the clipboard.</source>
         <translation>Uygulama, araç takımı, sistem ve hashcat sürümlerini panoya kopyala.</translation>
     </message>
     <message>
-        <source>Check for updates</source>
-        <translation>Güncellemeleri denetle</translation>
+        <source>Copy &amp;details</source>
+        <translation>Ayrıntıları &amp;kopyala</translation>
     </message>
     <message>
         <source>System information</source>
@@ -54,14 +62,6 @@
     <message>
         <source>License</source>
         <translation>Lisans</translation>
-    </message>
-    <message>
-        <source>Copy details</source>
-        <translation>Ayrıntıları kopyala</translation>
-    </message>
-    <message>
-        <source>OK</source>
-        <translation>Tamam</translation>
     </message>
     <message>
         <source>Copied to the clipboard</source>
@@ -163,16 +163,36 @@
         <translation>İlişkilendirme</translation>
     </message>
     <message>
+        <source>PRINCE</source>
+        <translation>PRINCE</translation>
+    </message>
+    <message>
         <source>Hybrid (mask + ?w/?q)</source>
         <translation>Hibrit (maske + ?w/?q)</translation>
+    </message>
+    <message>
+        <source>Token Mask</source>
+        <translation>Token Maskesi</translation>
     </message>
     <message>
         <source>This mode needs at least one wordlist.</source>
         <translation>Bu mod en az bir kelime listesi gerektirir.</translation>
     </message>
     <message>
-        <source>This mode needs exactly 2 wordlists (left, right).</source>
-        <translation>Bu mod tam olarak 2 kelime listesi (sol, sağ) gerektirir.</translation>
+        <source>This mode needs exactly 2 wordlists (left, right); the right one must be a file.</source>
+        <translation>Bu mod tam olarak 2 kelime listesi (sol, sağ) gerektirir; sağdaki bir dosya olmalıdır.</translation>
+    </message>
+    <message>
+        <source>This mode needs exactly one wordlist file; it builds chains of its words.</source>
+        <translation>Bu mod tam olarak bir kelime listesi dosyası gerektirir; sözcüklerinden zincirler oluşturur.</translation>
+    </message>
+    <message>
+        <source>This mode needs a mask with exactly one ?w; a ?q after ?w names a second wordlist, which must be a file.</source>
+        <translation>Bu mod tam olarak bir ?w içeren bir maske gerektirir; ?w’den sonra gelen ?q ikinci bir kelime listesi belirtir ve bu liste bir dosya olmalıdır.</translation>
+    </message>
+    <message>
+        <source>This mode needs a mask whose ?1–?4 charsets hold whole tokens (a file of tokens or an inline set).</source>
+        <translation>Bu mod, ?1–?4 karakter kümeleri bütün token’ları içeren bir maske gerektirir (token dosyası veya satır içi küme).</translation>
     </message>
     <message>
         <source>This mode needs a mask.</source>
@@ -191,6 +211,10 @@
         <translation>Bu mod bir kelime listesi ve bir maske gerektirir.</translation>
     </message>
     <message>
+        <source>This mode needs a wordlist and a mask; the wordlist must be a file unless -O or rules are used.</source>
+        <translation>Bu mod bir kelime listesi ve bir maske gerektirir; -O veya kurallar kullanılmadıkça kelime listesi bir dosya olmalıdır.</translation>
+    </message>
+    <message>
         <source>This mode needs a feed. Arguments depend on the feed: random and stdin need none, wordlist needs a path.</source>
         <translation>Bu mod bir feed gerektirir. Bağımsız değişkenler feed’e bağlıdır: random ve stdin hiç gerektirmez, wordlist bir yol gerektirir.</translation>
     </message>
@@ -198,16 +222,16 @@
         <source>This mode needs at most one wordlist. Without one the words come from the hash file and the settings line can bound the run; with one the two files are paired by line.</source>
         <translation>Bu mod en fazla bir kelime listesi gerektirir. Kelime listesi yoksa sözcükler hash dosyasından gelir ve ayar satırı çalıştırmayı sınırlayabilir; varsa iki dosya satır satır eşleştirilir.</translation>
     </message>
-    <message>
-        <source>This mode needs a mask with exactly one ?w; a ?q after ?w names a second wordlist.</source>
-        <translation>Bu mod tam olarak bir ?w içeren bir maske gerektirir; ?w’den sonraki bir ?q ikinci bir kelime listesini belirtir.</translation>
-    </message>
 </context>
 <context>
     <name>BackendInfoDialog</name>
     <message>
         <source>Backend information</source>
         <translation>Arka uç bilgileri</translation>
+    </message>
+    <message>
+        <source>The backend information hashcat reported.</source>
+        <translation>hashcat’in bildirdiği arka uç bilgileri.</translation>
     </message>
     <message>
         <source>Query hashcat again for backend information.</source>
@@ -220,10 +244,6 @@
     <message>
         <source>Stop the running query.</source>
         <translation>Çalışan sorguyu durdur.</translation>
-    </message>
-    <message>
-        <source>C&amp;ancel</source>
-        <translation>İpt&amp;al</translation>
     </message>
     <message>
         <source>Copy the backend information to the clipboard.</source>
@@ -256,12 +276,24 @@
         <translation>Arka uç bilgileri okunuyor…</translation>
     </message>
     <message>
-        <source>Backend query cancelled.</source>
+        <source>Backend query canceled.</source>
         <translation>Arka uç sorgusu iptal edildi.</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>Eylemler</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>&amp;Durdur</translation>
     </message>
     <message>
         <source>hashcat timed out while reading backend information.</source>
         <translation>hashcat, arka uç bilgilerini okurken zaman aşımına uğradı.</translation>
+    </message>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat beklenenden fazla çıktı döndürdü.</translation>
     </message>
     <message>
         <source>hashcat could not read backend information.</source>
@@ -291,6 +323,78 @@
     <message>
         <source>Could not write “%1”: %2</source>
         <translation>“%1” yazılamadı: %2</translation>
+    </message>
+</context>
+<context>
+    <name>HashTypeController</name>
+    <message>
+        <source>Updating…</source>
+        <translation>Güncelleniyor…</translation>
+    </message>
+    <message>
+        <source>Session warning</source>
+        <translation>Oturum uyarısı</translation>
+    </message>
+    <message>
+        <source>Hash type changed</source>
+        <translation>Hash türü değişti</translation>
+    </message>
+    <message>
+        <source>The hash types could not be refreshed; showing the previous list.</source>
+        <translation>Hash türleri yenilenemedi; önceki liste gösteriliyor.</translation>
+    </message>
+    <message>
+        <source>The hash types could not be loaded. Check the hashcat path in Settings.</source>
+        <translation>Hash türleri yüklenemedi. Ayarlar’daki hashcat yolunu denetle.</translation>
+    </message>
+    <message>
+        <source>Failed to obtain supported hash types.
+Error: %1</source>
+        <translation>Desteklenen hash türleri alınamadı.
+Hata: %1</translation>
+    </message>
+    <message>
+        <source>
+
+This can be caused by Windows Defender or other antivirus software. See the &lt;a href=&quot;%1&quot;&gt;FAQ entry&lt;/a&gt; for a remedy.</source>
+        <translation>
+
+Bu, Windows Defender veya başka bir virüsten koruma yazılımından kaynaklanabilir. Çözüm için &lt;a href=&quot;%1&quot;&gt;SSS girdisine&lt;/a&gt; bak.</translation>
+    </message>
+    <message>
+        <source>Failed to load hash types</source>
+        <translation>Hash türleri yüklenemedi</translation>
+    </message>
+    <message>
+        <source>Set the hashcat path under %1 → %2 to load the available hash types.</source>
+        <translation>Kullanılabilir hash türlerini yüklemek için hashcat yolunu %1 → %2 altında ayarla.</translation>
+    </message>
+    <message>
+        <source>The configured hashcat executable is not found: %1</source>
+        <translation>Yapılandırılmış hashcat çalıştırılabilir dosyası bulunamadı: %1</translation>
+    </message>
+    <message>
+        <source>Auto-detect</source>
+        <translation>Otomatik algıla</translation>
+    </message>
+    <message>
+        <source>The session names the hash type %1, which this hashcat version does not support.</source>
+        <translation>Oturum, bu hashcat sürümünün desteklemediği %1 hash türünü belirtiyor.</translation>
+    </message>
+    <message>
+        <source>The session names the hash type %1, which this hashcat version does not support. Auto-detect was selected.</source>
+        <translation>Oturum, bu hashcat sürümünün desteklemediği %1 hash türünü belirtiyor. “Otomatik algıla” seçildi.</translation>
+    </message>
+    <message>
+        <source>The selected hash type %1 is not offered by this hashcat version. Auto-detect was selected.</source>
+        <translation>Seçilen %1 hash türü bu hashcat sürümünde sunulmuyor. “Otomatik algıla” seçildi.</translation>
+    </message>
+</context>
+<context>
+    <name>HashTypeLoader</name>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat beklenenden fazla çıktı döndürdü.</translation>
     </message>
 </context>
 <context>
@@ -327,6 +431,13 @@
 %1</source>
         <translation>hashcat çalıştırılamadı
 %1</translation>
+    </message>
+</context>
+<context>
+    <name>HashcatVersionProbe</name>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat beklenenden fazla çıktı döndürdü.</translation>
     </message>
 </context>
 <context>
@@ -396,16 +507,8 @@
         <translation>Seçilen hash türünü saldırıda kullan.</translation>
     </message>
     <message>
-        <source>Apply mode to attack</source>
-        <translation>Modu saldırıya uygula</translation>
-    </message>
-    <message>
         <source>Stop the running identification.</source>
         <translation>Çalışan tanımlamayı durdur.</translation>
-    </message>
-    <message>
-        <source>&amp;Cancel</source>
-        <translation>&amp;İptal</translation>
     </message>
     <message>
         <source>Close the dialog.</source>
@@ -413,7 +516,7 @@
     </message>
     <message>
         <source>Cl&amp;ose</source>
-        <translation>Kap&amp;at</translation>
+        <translation>&amp;Kapat</translation>
     </message>
     <message>
         <source>Elapsed: %1 s</source>
@@ -426,6 +529,18 @@
     <message>
         <source>Input changed. Identify it again.</source>
         <translation>Giriş değişti. Yeniden tanımla.</translation>
+    </message>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat beklenenden fazla çıktı döndürdü.</translation>
+    </message>
+    <message>
+        <source>&amp;Apply mode to attack</source>
+        <translation>Modu saldırıya &amp;uygula</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>&amp;Durdur</translation>
     </message>
     <message>
         <source>Select a hash file</source>
@@ -450,7 +565,11 @@
         <translation>Hash tanımlanıyor…</translation>
     </message>
     <message>
-        <source>Identification cancelled.</source>
+        <source>&amp;Apply mode and hash to attack</source>
+        <translation>Modu ve hash’i saldırıya &amp;uygula</translation>
+    </message>
+    <message>
+        <source>Identification canceled.</source>
         <translation>Tanımlama iptal edildi.</translation>
     </message>
     <message>
@@ -478,12 +597,8 @@
         <translation>Bu yapıya %1 hash modu uyuyor. Birini seç ve modu saldırıya uygula.</translation>
     </message>
     <message>
-        <source>Cancelling…</source>
+        <source>Canceling…</source>
         <translation>İptal ediliyor…</translation>
-    </message>
-    <message>
-        <source>Apply mode and hash to attack</source>
-        <translation>Modu ve hash’i saldırıya uygula</translation>
     </message>
     <message>
         <source>Another hashcat instance is using this session. Close it and try again.</source>
@@ -535,6 +650,10 @@
         <translation>kural dosyası</translation>
     </message>
     <message>
+        <source>PCFG ruleset</source>
+        <translation>PCFG kural kümesi</translation>
+    </message>
+    <message>
         <source>table</source>
         <translation>tablo</translation>
     </message>
@@ -581,6 +700,12 @@ Değiştirmek için %3 → %4 bölümüne git.</translation>
         <translation>Bu mod en az bir kelime listesi gerektirir.</translation>
     </message>
     <message>
+        <source>The %1 does not exist:
+%2</source>
+        <translation>%1 mevcut değil:
+%2</translation>
+    </message>
+    <message>
         <source>This mode needs exactly %1 wordlists (left, right).
 Currently selected: %2.</source>
         <translation>Bu mod tam olarak %1 kelime listesi (sol, sağ) gerektirir.
@@ -597,9 +722,37 @@ Currently selected: %2.</source>
         <translation>hashcat burada iki dosyayı satır satır eşleştirir; bu arayüz o rol için yalnızca bir kelime listesi sunar.</translation>
     </message>
     <message>
-        <source>This wordlist has to be a file: hashcat reads it as the multiplied wordlist (the ?q side), and a folder cannot be used there:
+        <source>This wordlist has to be a file: hashcat reads it as a single list (the ?q side, a feed’s wordlist, or the mode 7 wordlist of a run without -O or rules), and a folder cannot be used there:
 %1</source>
-        <translation>Bu kelime listesi bir dosya olmalıdır: hashcat onu çarpılan kelime listesi (?q tarafı) olarak okur ve orada klasör kullanılamaz:
+        <translation>Bu kelime listesi bir dosya olmalıdır: hashcat onu tek bir liste olarak okur (?q tarafı, bir feed’in kelime listesi veya -O ya da kural kullanılmayan bir çalıştırmanın mod 7 kelime listesi) ve orada bir klasör kullanılamaz:
+%1</translation>
+    </message>
+    <message>
+        <source>A custom charset is used only inside a mask, and this run named no mask. Add a mask= setting that references ?1–?4, for example mask=?1?1?1?1, or a contains= setting such as contains=?1?d?d?d, or clear the custom charset.</source>
+        <translation>Özel bir karakter kümesi yalnızca bir maske içinde kullanılır ve bu çalıştırma hiçbir maske belirtmedi. ?1–?4’e başvuran bir mask= ayarı ekle, örneğin mask=?1?1?1?1, ya da contains=?1?d?d?d gibi bir contains= ayarı ekle veya özel karakter kümesini temizle.</translation>
+    </message>
+    <message>
+        <source>The skip value must be a whole number from 0 to %1:
+%2</source>
+        <translation>Atlanacak değer 0 ile %1 arasında bir tam sayı olmalıdır:
+%2</translation>
+    </message>
+    <message>
+        <source>The limit value must be a whole number from 1 to %1:
+%2</source>
+        <translation>Sınır değeri 1 ile %1 arasında bir tam sayı olmalıdır:
+%2</translation>
+    </message>
+    <message>
+        <source>A rules file has to be a file; hashcat does not read a folder with -r:
+%1</source>
+        <translation>Kural dosyası bir dosya olmalıdır; hashcat -r ile bir klasörü okumaz:
+%1</translation>
+    </message>
+    <message>
+        <source>A PCFG ruleset folder needs Grammar/grammar.txt; choose a ruleset file instead:
+%1</source>
+        <translation>Bir PCFG kural kümesi klasörü Grammar/grammar.txt gerektirir; bunun yerine bir kural kümesi dosyası seç:
 %1</translation>
     </message>
     <message>
@@ -647,10 +800,6 @@ Currently selected: %2.</source>
         <translation>?w ve ?q işaretleri yalnızca hibrit modda (maske + kelime listeleri) sunulur.</translation>
     </message>
     <message>
-        <source>A custom charset is used only inside a mask, and this run named no mask. Add a mask= setting that references ?1–?4, for example mask=?1?1?1?1, or clear the custom charset.</source>
-        <translation>Özel karakter kümesi yalnızca bir maskenin içinde kullanılır ve bu çalıştırmada hiçbir maske belirtilmedi. ?1–?4 değerlerine başvuran bir mask= ayarı ekle, örneğin mask=?1?1?1?1, ya da özel karakter kümesini temizle.</translation>
-    </message>
-    <message>
         <source>The PCFG feed reads at most %1 rulesets.
 Currently selected: %2.</source>
         <translation>PCFG feed’i en fazla %1 kural kümesi okur.
@@ -689,6 +838,12 @@ md5(md5(salt) . pass). Bunu hash tarifi alanına gir.</translation>
 %1</translation>
     </message>
     <message>
+        <source>The outfile must be a writable file, or a new file in an existing writable folder:
+%1</source>
+        <translation>Çıktı dosyası yazılabilir bir dosya veya mevcut yazılabilir bir klasördeki yeni bir dosya olmalıdır:
+%1</translation>
+    </message>
+    <message>
         <source>The cache path must be an existing directory:
 %1</source>
         <translation>Önbellek yolu mevcut bir dizin olmalıdır:
@@ -699,12 +854,6 @@ md5(md5(salt) . pass). Bunu hash tarifi alanına gir.</translation>
 %1</source>
         <translation>potfile yolu, yazılabilir bir dosya veya yazılabilir mevcut bir klasördeki yeni bir dosya olmalıdır:
 %1</translation>
-    </message>
-    <message>
-        <source>The skip or limit value must be a whole number from 0 to %1:
-%2</source>
-        <translation>Atla veya sınır değeri 0 ile %1 arasında bir tam sayı olmalıdır:
-%2</translation>
     </message>
     <message>
         <source>The device types must be 1 (CPU) or 2 (GPU), separated by commas:
@@ -731,12 +880,6 @@ md5(md5(salt) . pass). Bunu hash tarifi alanına gir.</translation>
 %1</translation>
     </message>
     <message>
-        <source>A ruleset folder needs Grammar/grammar.txt; choose a rules file instead:
-%1</source>
-        <translation>Bir kural kümesi klasörü Grammar/grammar.txt gerektirir; bunun yerine bir kural dosyası seç:
-%1</translation>
-    </message>
-    <message>
         <source>A table has to be a file; hashcat does not read a folder:
 %1</source>
         <translation>Bir tablo dosya olmalıdır; hashcat bir klasörü okumaz:
@@ -760,7 +903,7 @@ hashcat bunlardan birini veya ikisini de yazar, bu nedenle bir çalıştırma do
     </message>
     <message>
         <source>Keep guessing cannot be combined with removing cracked hashes from the hash file. Clear either option.</source>
-        <translation>Tahmine devam et, hash dosyasından kırılmış hash’leri kaldırmayla birleştirilemez. Seçeneklerden birini temizle.</translation>
+        <translation>“Tahmine devam et” seçeneği, hash dosyasından kırılmış hash’leri kaldırmayla birleştirilemez. Seçeneklerden birinin işaretini kaldır.</translation>
     </message>
     <message>
         <source>This value contains a control character that cannot be passed to hashcat:
@@ -790,20 +933,32 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Tuz onaltılık</translation>
     </message>
     <message>
-        <source>Remove hash from hash list once it is cracked</source>
-        <translation>Kırıldıktan sonra hash’i hash listesinden kaldır</translation>
-    </message>
-    <message>
-        <source>Ignore username in hash file</source>
-        <translation>Hash dosyasındaki kullanıcı adını yok say</translation>
-    </message>
-    <message>
         <source>Attack mode. Each choice reveals its own options below.</source>
         <translation>Saldırı modu. Her seçenek, aşağıda kendi seçeneklerini gösterir.</translation>
     </message>
     <message>
+        <source>Hash recipe for mode 4000, e.g. md5(md5(salt) . pass). The GUI quotes it for the shell automatically.</source>
+        <translation>Mod 4000 için hash tarifi, ör. md5(md5(salt) . pass). Arayüz bunu kabuk için otomatik olarak tırnak içine alır.</translation>
+    </message>
+    <message>
         <source>Wordlists</source>
         <translation>Kelime listeleri</translation>
+    </message>
+    <message>
+        <source>Move the current wordlist up.</source>
+        <translation>Geçerli kelime listesini yukarı taşı.</translation>
+    </message>
+    <message>
+        <source>Move current wordlist up</source>
+        <translation>Geçerli kelime listesini yukarı taşı</translation>
+    </message>
+    <message>
+        <source>Move the current wordlist down.</source>
+        <translation>Geçerli kelime listesini aşağı taşı.</translation>
+    </message>
+    <message>
+        <source>Move current wordlist down</source>
+        <translation>Geçerli kelime listesini aşağı taşı</translation>
     </message>
     <message>
         <source>Add folder…</source>
@@ -854,8 +1009,28 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Kural kümesi adı ekle</translation>
     </message>
     <message>
+        <source>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; leaving the list empty runs default-passwords. At most 16 rulesets.</source>
+        <translation>Bir kural kümesi dosyası, Grammar/grammar.txt içeren bir klasör veya yerleşik bir ad. İşaretsiz satırlar atlanır; liste boş bırakılırsa default-passwords çalışır. En fazla 16 kural kümesi.</translation>
+    </message>
+    <message>
         <source>A ruleset folder needs a Grammar/grammar.txt.</source>
         <translation>Bir kural kümesi klasörü için Grammar/grammar.txt gerekir.</translation>
+    </message>
+    <message>
+        <source>Move the current ruleset up.</source>
+        <translation>Geçerli kural kümesini yukarı taşı.</translation>
+    </message>
+    <message>
+        <source>Move current ruleset up</source>
+        <translation>Geçerli kural kümesini yukarı taşı</translation>
+    </message>
+    <message>
+        <source>Move the current ruleset down.</source>
+        <translation>Geçerli kural kümesini aşağı taşı.</translation>
+    </message>
+    <message>
+        <source>Move current ruleset down</source>
+        <translation>Geçerli kural kümesini aşağı taşı</translation>
     </message>
     <message>
         <source>One positive number per ruleset, colon-separated, e.g. 2:1; the count must match the number of rulesets.</source>
@@ -894,6 +1069,14 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Bir maske, gramerin üretebileceği adayları seçer. ?1–?4 özel bir karakter kümesi ekler. omen=1 ile veya hintwords/hintfile olmadan hintaccount ile birleştirilemez.</translation>
     </message>
     <message>
+        <source>Contains:</source>
+        <translation>İçerir:</translation>
+    </message>
+    <message>
+        <source>Fragments every candidate must hold, in mask syntax, comma-separated, e.g. 19?d?d,tom. At most 8, non-empty and distinct; placements may not overlap. Cannot combine with mask, omen=1, or hintaccount without hintwords/hintfile.</source>
+        <translation>Her adayın içermesi gereken parçalar, maske sözdiziminde, virgülle ayrılmış, ör. 19?d?d,tom. En fazla 8 tane; boş olmayan ve birbirinden farklı olmalı; konumlar çakışamaz. mask, omen=1 veya hintwords/hintfile olmadan hintaccount ile birleştirilemez.</translation>
+    </message>
+    <message>
         <source>Extra settings (key=value):</source>
         <translation>Ek ayarlar (key=value):</translation>
     </message>
@@ -908,14 +1091,6 @@ Karakteri kaldırıp yeniden dene.</translation>
     <message>
         <source>Add tables…</source>
         <translation>Tablo ekle…</translation>
-    </message>
-    <message>
-        <source>Move selected table up</source>
-        <translation>Seçili tabloyu yukarı taşı</translation>
-    </message>
-    <message>
-        <source>Move selected table down</source>
-        <translation>Seçili tabloyu aşağı taşı</translation>
     </message>
     <message>
         <source>Identity:</source>
@@ -944,10 +1119,6 @@ Karakteri kaldırıp yeniden dene.</translation>
     <message>
         <source>Feed:</source>
         <translation>Feed:</translation>
-    </message>
-    <message>
-        <source>wordlist, stdin, random, association, pcfg, table, hybrid, mask, or a feed path</source>
-        <translation>wordlist, stdin, random, association, pcfg, table, hybrid, mask veya bir feed yolu</translation>
     </message>
     <message>
         <source>Browse…</source>
@@ -986,11 +1157,7 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Potfile seç</translation>
     </message>
     <message>
-        <source>Copy command to clipboard.</source>
-        <translation>Komutu panoya kopyala.</translation>
-    </message>
-    <message>
-        <source>Copy as PowerShell Script</source>
+        <source>Copy as PowerShell script</source>
         <translation>PowerShell betiği olarak kopyala</translation>
     </message>
     <message>
@@ -998,8 +1165,140 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Ekle</translation>
     </message>
     <message>
+        <source>Move the current table up.</source>
+        <translation>Geçerli tabloyu yukarı taşı.</translation>
+    </message>
+    <message>
+        <source>Move current table up</source>
+        <translation>Geçerli tabloyu yukarı taşı</translation>
+    </message>
+    <message>
+        <source>Move the current table down.</source>
+        <translation>Geçerli tabloyu aşağı taşı.</translation>
+    </message>
+    <message>
+        <source>Move current table down</source>
+        <translation>Geçerli tabloyu aşağı taşı</translation>
+    </message>
+    <message>
+        <source>Keep only the first N replacements of each source token in the table; 0 means no limit (max 4294967295). Applies to single=1 too.</source>
+        <translation>Tablodaki her kaynak token’ın yalnızca ilk N değişimini tut; 0 sınır yok demektir (en fazla 4294967295). single=1 için de geçerlidir.</translation>
+    </message>
+    <message>
+        <source>wordlist, stdin, random, association, pcfg, table, hybrid, mask, prince, tokenmask, or a feed path</source>
+        <translation>wordlist, stdin, random, association, pcfg, table, hybrid, mask, prince, tokenmask veya bir feed yolu</translation>
+    </message>
+    <message>
         <source>Arguments the feed reads, in order; only checked rows are used.</source>
         <translation>Feed’in sırayla okuduğu bağımsız değişkenler; yalnızca işaretli satırlar kullanılır.</translation>
+    </message>
+    <message>
+        <source>Move the current feed argument up.</source>
+        <translation>Geçerli feed bağımsız değişkenini yukarı taşı.</translation>
+    </message>
+    <message>
+        <source>Move current feed argument up</source>
+        <translation>Geçerli feed bağımsız değişkenini yukarı taşı</translation>
+    </message>
+    <message>
+        <source>Move the current feed argument down.</source>
+        <translation>Geçerli feed bağımsız değişkenini aşağı taşı.</translation>
+    </message>
+    <message>
+        <source>Move current feed argument down</source>
+        <translation>Geçerli feed bağımsız değişkenini aşağı taşı</translation>
+    </message>
+    <message>
+        <source>PRINCE</source>
+        <translation>PRINCE</translation>
+    </message>
+    <message>
+        <source>&amp;Shortest candidate:</source>
+        <translation>En kı&amp;sa aday:</translation>
+    </message>
+    <message>
+        <source>Shortest candidate in bytes (1–32). Empty uses hashcat’s default of 1.</source>
+        <translation>Bayt cinsinden en kısa aday (1–32). Boş bırakılırsa hashcat’in varsayılanı olan 1 kullanılır.</translation>
+    </message>
+    <message>
+        <source>Longest &amp;password:</source>
+        <translation>En uzun &amp;parola:</translation>
+    </message>
+    <message>
+        <source>Longest candidate in bytes (1–32). Empty uses hashcat’s default of 16.</source>
+        <translation>Bayt cinsinden en uzun aday (1–32). Boş bırakılırsa hashcat’in varsayılanı olan 16 kullanılır.</translation>
+    </message>
+    <message>
+        <source>Fewest e&amp;lements:</source>
+        <translation>En az ö&amp;ğe:</translation>
+    </message>
+    <message>
+        <source>Fewest words per chain (1–32). Empty uses 1.</source>
+        <translation>Zincir başına en az sözcük (1–32). Boş bırakılırsa 1 kullanılır.</translation>
+    </message>
+    <message>
+        <source>Most eleme&amp;nts:</source>
+        <translation>En çok &amp;öğe:</translation>
+    </message>
+    <message>
+        <source>Most words per chain (0–32). 0 or empty uses min(pw-max, 8); chains beyond 8 elements are skipped.</source>
+        <translation>Zincir başına en çok sözcük (0–32). 0 veya boş, min(pw-max, 8) kullanır; 8 öğeden uzun zincirler atlanır.</translation>
+    </message>
+    <message>
+        <source>Wordlist &amp;quota:</source>
+        <translation>Kelime listesi &amp;kotası:</translation>
+    </message>
+    <message>
+        <source>Most words to read from the wordlist (0–18446744073709551615). Empty uses hashcat’s default of 10000000; 0 reads all.</source>
+        <translation>Kelime listesinden okunacak en fazla sözcük (0–18446744073709551615). Boş bırakılırsa hashcat’in varsayılanı olan 10000000 kullanılır; 0 hepsini okur.</translation>
+    </message>
+    <message>
+        <source>&amp;Inner loop:</source>
+        <translation>İç dön&amp;gü:</translation>
+    </message>
+    <message>
+        <source>Inner loop width as a power of two (4–31). Empty uses 20.</source>
+        <translation>İkinin kuvveti olarak iç döngü genişliği (4–31). Boş bırakılırsa 20 kullanılır.</translation>
+    </message>
+    <message>
+        <source>Take the per-length round quotas from the wordlist (wl-dist-len=1), as princeprocessor’s --wl-dist-len does.</source>
+        <translation>Uzunluk başına tur kotalarını kelime listesinden al (wl-dist-len=1); princeprocessor’ın --wl-dist-len seçeneği gibi.</translation>
+    </message>
+    <message>
+        <source>Per-length quotas from the wordlist</source>
+        <translation>Kelime listesinden uzunluk başına kotalar</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings. The fields above cover the documented keys.</source>
+        <translation>Boşlukla ayrılmış key=value ayarları. Yukarıdaki alanlar belgelenen anahtarları kapsar.</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings, passed through as typed. A key already set above must not appear again.</source>
+        <translation>Boşlukla ayrılmış key=value ayarları, yazıldığı gibi iletilir. Yukarıda ayarlanmış bir anahtar yeniden yer almamalıdır.</translation>
+    </message>
+    <message>
+        <source>Token mask</source>
+        <translation>Token maskesi</translation>
+    </message>
+    <message>
+        <source>Shortest candidate in bytes (0–256). 0 or empty uses the hash mode’s own minimum.</source>
+        <translation>Bayt cinsinden en kısa aday (0–256). 0 veya boş, hash modunun kendi en düşük değerini kullanır.</translation>
+    </message>
+    <message>
+        <source>Upper &amp;bound:</source>
+        <translation>Üst s&amp;ınır:</translation>
+    </message>
+    <message>
+        <source>Longest candidate in bytes (0–256). 0 or empty uses the hash mode’s own maximum.</source>
+        <translation>Bayt cinsinden en uzun aday (0–256). 0 veya boş, hash modunun kendi en yüksek değerini kullanır.</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings. Use c5=…c8= to define ?5–?8 when the four charset rows are not enough.</source>
+        <translation>Boşlukla ayrılmış key=value ayarları. Dört karakter kümesi satırı yetmediğinde ?5–?8 tanımlamak için c5=…c8= kullan.</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings, passed through as typed, e.g. c5=tokens.txt to define ?5.</source>
+        <translation>Boşlukla ayrılmış key=value ayarları, yazıldığı gibi iletilir, ör. ?5 tanımlamak için c5=tokens.txt.</translation>
     </message>
     <message>
         <source>Rules</source>
@@ -1008,6 +1307,14 @@ Karakteri kaldırıp yeniden dene.</translation>
     <message>
         <source>Use rules files:</source>
         <translation>Kural dosyalarını kullan:</translation>
+    </message>
+    <message>
+        <source>Treat every rules file as one list: rule counts add instead of multiplying.</source>
+        <translation>Her kural dosyasını tek bir liste olarak ele al: kural sayıları çarpılmak yerine toplanır.</translation>
+    </message>
+    <message>
+        <source>Join rules files into one list</source>
+        <translation>Kural dosyalarını tek listede birleştir</translation>
     </message>
     <message>
         <source>Enable rules file slot 1 for this run.</source>
@@ -1040,10 +1347,6 @@ Karakteri kaldırıp yeniden dene.</translation>
     <message>
         <source>Generate rules:</source>
         <translation>Kural üret:</translation>
-    </message>
-    <message>
-        <source>Join -r files into one list</source>
-        <translation>-r dosyalarını tek bir listede birleştir</translation>
     </message>
     <message>
         <source>Wordlist rules</source>
@@ -1082,8 +1385,16 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Hash dosyasını, potfile’da zaten bilinenler dahil kırılmış hash’ler olmadan yeniden yaz; potfile değişmez. Saldırı modu 9’da reddedilir.</translation>
     </message>
     <message>
+        <source>Remove cracked hashes</source>
+        <translation>Kırılmış hash’leri kaldır</translation>
+    </message>
+    <message>
         <source>Ignore the username before the mode’s separator (usually “:”), so accounts sharing a hash are cracked once.</source>
         <translation>Modun ayırıcısından (genellikle “:”) önceki kullanıcı adını yok say; böylece aynı hash’i paylaşan hesaplar yalnızca bir kez kırılır.</translation>
+    </message>
+    <message>
+        <source>Ignore username</source>
+        <translation>Kullanıcı adını yok say</translation>
     </message>
     <message>
         <source>Keep attacking a hash after it is cracked, to find further plaintexts such as collisions. Cannot be combined with removing cracked hashes.</source>
@@ -1103,27 +1414,7 @@ Karakteri kaldırıp yeniden dene.</translation>
     </message>
     <message>
         <source>Hash &amp;recipe:</source>
-        <translation>Hash tar&amp;ifi:</translation>
-    </message>
-    <message>
-        <source>Hash recipe, e.g. “md5(md5(salt) . pass)”. Wrap it in the shell’s outer quotes and put any inner strings in the other kind of quotes; PowerShell needs a backtick before $.</source>
-        <translation>Hash tarifi, ör. “md5(md5(salt) . pass)”. Tarifi kabuğun dış tırnaklarına, içindeki dizeleri ise diğer tür tırnaklara al; PowerShell’de $ işaretinden önce bir ters tırnak gerekir.</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist up.</source>
-        <translation>Seçili kelime listesini yukarı taşı.</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist up</source>
-        <translation>Seçili kelime listesini yukarı taşı</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist down.</source>
-        <translation>Seçili kelime listesini aşağı taşı.</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist down</source>
-        <translation>Seçili kelime listesini aşağı taşı</translation>
+        <translation>Hash &amp;tarifi:</translation>
     </message>
     <message>
         <source>Add one or more wordlist files. Each checked row is passed to hashcat.</source>
@@ -1154,10 +1445,6 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>PCFG kural kümeleri</translation>
     </message>
     <message>
-        <source>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; none runs default-passwords.</source>
-        <translation>Bir kural kümesi dosyası, Grammar/grammar.txt içeren bir klasör veya yerleşik bir ad. İşaretsiz satırlar atlanır; hiçbiri işaretli değilse default-passwords çalışır.</translation>
-    </message>
-    <message>
         <source>Add one or more PCFG ruleset files.</source>
         <translation>Bir veya daha fazla PCFG kural kümesi dosyası ekle.</translation>
     </message>
@@ -1172,22 +1459,6 @@ Karakteri kaldırıp yeniden dene.</translation>
     <message>
         <source>Remove rulesets</source>
         <translation>Kural kümelerini kaldır</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset up.</source>
-        <translation>Seçili kural kümesini yukarı taşı.</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset up</source>
-        <translation>Seçili kural kümesini yukarı taşı</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset down.</source>
-        <translation>Seçili kural kümesini aşağı taşı.</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset down</source>
-        <translation>Seçili kural kümesini aşağı taşı</translation>
     </message>
     <message>
         <source>Sca&amp;le:</source>
@@ -1242,24 +1513,12 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Bir veya daha fazla tablo dosyası ekle.</translation>
     </message>
     <message>
-        <source>Add table</source>
-        <translation>Tablo ekle</translation>
-    </message>
-    <message>
         <source>Remove the selected tables.</source>
         <translation>Seçili tabloları kaldır.</translation>
     </message>
     <message>
         <source>Remove tables</source>
         <translation>Tabloları kaldır</translation>
-    </message>
-    <message>
-        <source>Move selected table up.</source>
-        <translation>Seçili tabloyu yukarı taşı.</translation>
-    </message>
-    <message>
-        <source>Move selected table down.</source>
-        <translation>Seçili tabloyu aşağı taşı.</translation>
     </message>
     <message>
         <source>1 (default) keeps a token unchanged as a choice, 0 drops it so the table only yields variations. identity=0 excludes single=1.</source>
@@ -1274,12 +1533,8 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>single=1: Kartezyen çarpım yerine aday başına bir ikame; daha az aday, hızlı hash’lerde host için daha fazla iş.</translation>
     </message>
     <message>
-        <source>Keep only the first N replacements of each source word; 0 means no limit. Applies to single=1 too.</source>
-        <translation>Her kaynak sözcüğün yalnızca ilk N ikamesini koru; 0 sınır yok demektir. single=1 için de geçerlidir.</translation>
-    </message>
-    <message>
         <source>How much of a word’s cross product the host enumerates before giving up; 0 means no limit.</source>
-        <translation>Host’un pes etmeden önce bir sözcüğün Kartezyen çarpımının ne kadarını sıraladığı; 0 sınır yok demektir.</translation>
+        <translation>Host’un pes etmeden önce bir sözcüğün Kartezyen çarpımının ne kadarını numaralandırdığı; 0 sınır yok demektir.</translation>
     </message>
     <message>
         <source>Key=value settings separated by spaces; everything after the first one is a setting, so tables come first.</source>
@@ -1320,22 +1575,6 @@ Karakteri kaldırıp yeniden dene.</translation>
     <message>
         <source>Remove feed arguments</source>
         <translation>Feed bağımsız değişkenlerini kaldır</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument up.</source>
-        <translation>Seçili feed bağımsız değişkenini yukarı taşı.</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument up</source>
-        <translation>Seçili feed bağımsız değişkenini yukarı taşı</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument down.</source>
-        <translation>Seçili feed bağımsız değişkenini aşağı taşı.</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument down</source>
-        <translation>Seçili feed bağımsız değişkenini aşağı taşı</translation>
     </message>
     <message>
         <source>Read rules from the files below instead of generating them.</source>
@@ -1382,10 +1621,6 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>hashcat’in ürettiği rastgele kural sayısı (-g). Yalnızca “Kural üret” ile kullanılır; hiçbir kural dosyası okunmaz.</translation>
     </message>
     <message>
-        <source>Treat every -r file as one list: rule counts add instead of multiplying.</source>
-        <translation>Her -r dosyasını tek bir liste olarak değerlendir: kural sayıları çarpılmak yerine toplanır.</translation>
-    </message>
-    <message>
         <source>Increment mask length</source>
         <translation>Maske uzunluğunu artır</translation>
     </message>
@@ -1407,7 +1642,7 @@ Karakteri kaldırıp yeniden dene.</translation>
     </message>
     <message>
         <source>Grow the mask from the right end instead of the left (hashcat -ii).</source>
-        <translation>Maskenin sol uç yerine sağ uçtan büyüt (hashcat -ii).</translation>
+        <translation>Maskeyi sol uçtan değil sağ uçtan büyüt (hashcat -ii).</translation>
     </message>
     <message>
         <source>Right-to-left</source>
@@ -1462,16 +1697,122 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Oturum ve sınırlar</translation>
     </message>
     <message>
+        <source>Name hashcat uses for its restore file and status output. No path separators.</source>
+        <translation>hashcat’in geri yükleme dosyası ve durum çıktısı için kullandığı ad. Yol ayırıcısı içermemeli.</translation>
+    </message>
+    <message>
+        <source>Abort the session after this many seconds; 0 runs until hashcat finishes. Maximum: one year (31536000).</source>
+        <translation>Oturumu bu kadar saniye sonra durdur; 0, hashcat bitene kadar çalışır. En fazla: bir yıl (31536000).</translation>
+    </message>
+    <message>
+        <source>Periodically update the run status (speed, progress, ETA).</source>
+        <translation>Çalıştırma durumunu düzenli olarak güncelle (hız, ilerleme, tahmini süre).</translation>
+    </message>
+    <message>
+        <source>Seconds between status updates; only used with automatic status. Default: 10.</source>
+        <translation>Durum güncellemeleri arasındaki süre (saniye); yalnızca otomatik durumla kullanılır. Varsayılan: 10.</translation>
+    </message>
+    <message>
+        <source>Pin hashcat to these host CPU cores (1-based), comma-separated. 0 clears the pinning; leave empty to let hashcat decide.</source>
+        <translation>hashcat’i bu host CPU çekirdeklerine sabitle (1 tabanlı), virgülle ayrılmış. 0 sabitlemeyi kaldırır; hashcat’in karar vermesi için boş bırak.</translation>
+    </message>
+    <message>
+        <source>Devices to use, separated by commas; IDs are 1–255. Leave empty for all devices.</source>
+        <translation>Kullanılacak aygıtlar, virgülle ayrılmış; kimlikler 1–255. Tüm aygıtlar için boş bırak.</translation>
+    </message>
+    <message>
+        <source>The file the recovered hashes are written to. Format variables:
+
+&lt;hash&gt; = the hash file’s name, or the whole literal hash with path-unsafe characters replaced by _ (up to 100 characters)
+&lt;unixtime&gt; = current Unix timestamp.</source>
+        <translation>Kurtarılan hash’lerin yazıldığı dosya. Biçim değişkenleri:
+
+&lt;hash&gt; = hash dosyasının adı veya yol için güvenli olmayan karakterleri _ ile değiştirilmiş tam hash (en fazla 100 karakter)
+&lt;unixtime&gt; = geçerli Unix zaman damgası.</translation>
+    </message>
+    <message>
+        <source>Write the outfile as JSON. Cannot be combined with an explicit outfile format.</source>
+        <translation>Çıktı dosyasını JSON olarak yaz. Açık bir çıktı dosyası biçimiyle birleştirilemez.</translation>
+    </message>
+    <message>
+        <source>Disable the potfile entirely: already-cracked hashes are re-cracked and new cracks are not saved.</source>
+        <translation>Potfile’ı tamamen devre dışı bırak: zaten kırılmış hash’ler yeniden kırılır ve yeni kırılanlar kaydedilmez.</translation>
+    </message>
+    <message>
+        <source>Disable the potfile</source>
+        <translation>Potfile’ı devre dışı bırak</translation>
+    </message>
+    <message>
+        <source>Run hashcat in a terminal with these options. (Ctrl+Return)</source>
+        <translation>hashcat’i bu seçeneklerle bir terminalde çalıştır. (Ctrl+Return)</translation>
+    </message>
+    <message>
+        <source>Copy command to clipboard. (Ctrl+Shift+C)</source>
+        <translation>Komutu panoya kopyala. (Ctrl+Shift+C)</translation>
+    </message>
+    <message>
+        <source>&amp;Load Example Session</source>
+        <translation>&amp;Örnek Oturumu Yükle</translation>
+    </message>
+    <message>
+        <source>&amp;Keyboard Shortcuts…</source>
+        <translation>&amp;Klavye Kısayolları…</translation>
+    </message>
+    <message>
+        <source>Show the active keyboard shortcuts.</source>
+        <translation>Etkin klavye kısayollarını göster.</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation>&amp;Uygulama Hakkında</translation>
+    </message>
+    <message>
+        <source>&amp;Reset Session</source>
+        <translation>Oturumu &amp;Sıfırla</translation>
+    </message>
+    <message>
+        <source>&amp;Quit</source>
+        <translation>&amp;Çıkış</translation>
+    </message>
+    <message>
+        <source>About &amp;Qt</source>
+        <translation>&amp;Qt Hakkında</translation>
+    </message>
+    <message>
+        <source>&amp;Settings…</source>
+        <translation>A&amp;yarlar…</translation>
+    </message>
+    <message>
+        <source>Import Setti&amp;ngs…</source>
+        <translation>&amp;Ayarları İçe Aktar…</translation>
+    </message>
+    <message>
+        <source>Export Settin&amp;gs…</source>
+        <translation>Ayarları Dı&amp;şa Aktar…</translation>
+    </message>
+    <message>
+        <source>&amp;Export Session…</source>
+        <translation>&amp;Oturumu Dışa Aktar…</translation>
+    </message>
+    <message>
+        <source>&amp;Import Session…</source>
+        <translation>Oturumu &amp;İçe Aktar…</translation>
+    </message>
+    <message>
+        <source>&amp;Copy as PowerShell Script</source>
+        <translation>PowerShell Betiği Olarak &amp;Kopyala</translation>
+    </message>
+    <message>
         <source>Copy the unencoded PowerShell script that starts hashcat.</source>
         <translation>hashcat’i başlatan kodlanmamış PowerShell betiğini kopyala.</translation>
     </message>
     <message>
         <source>&amp;Identify Hash…</source>
-        <translation>&amp;Tanımla Hash…</translation>
+        <translation>Hash’i &amp;Tanımla…</translation>
     </message>
     <message>
         <source>Ask hashcat which hash modes match a hash.</source>
-        <translation>hashcat hangi hash modlarının bir hash’e uyduğunu sorar.</translation>
+        <translation>hashcat’e bir hash’e hangi hash modlarının uyduğunu sor.</translation>
     </message>
     <message>
         <source>&amp;Backend Information…</source>
@@ -1496,10 +1837,6 @@ Karakteri kaldırıp yeniden dene.</translation>
     <message>
         <source>Browse an explicit potfile without hash-type verification.</source>
         <translation>Açık bir potfile’ı hash türü doğrulaması olmadan gözden geçir.</translation>
-    </message>
-    <message>
-        <source>Name hashcat uses for its restore file and status output.</source>
-        <translation>hashcat’in geri yükleme dosyası ve durum çıktısı için kullandığı ad.</translation>
     </message>
     <message>
         <source>unlimited</source>
@@ -1554,10 +1891,6 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Maske uzunluğunu en azdan en çoğa doğru artır.</translation>
     </message>
     <message>
-        <source>Abort the session after this many seconds; 0 runs until hashcat finishes.</source>
-        <translation>Oturumu bu kadar saniye sonra durdur; 0, hashcat bitirene kadar çalışır.</translation>
-    </message>
-    <message>
         <source>&#xa0;s</source>
         <translation>&#xa0;sn</translation>
     </message>
@@ -1568,10 +1901,6 @@ Karakteri kaldırıp yeniden dene.</translation>
     <message>
         <source>Only test this many candidates after the skipped ones.</source>
         <translation>Atlananlardan sonra yalnızca bu kadar adayı dene.</translation>
-    </message>
-    <message>
-        <source>Keep updating the run status (speed, progress, ETA) instead of printing one final line.</source>
-        <translation>Tek bir son satır yazdırmak yerine çalıştırma durumunu (hız, ilerleme, tahmini süre) güncellemeyi sürdür.</translation>
     </message>
     <message>
         <source>Ignore warnings and start hashcat anyway. Use with care.</source>
@@ -1587,7 +1916,7 @@ Karakteri kaldırıp yeniden dene.</translation>
     </message>
     <message>
         <source>Enable optimized kernels (limits password length)</source>
-        <translation>Optimize çekirdekleri etkinleştir (parola uzunluğunu sınırlar)</translation>
+        <translation>Optimize edilmiş çekirdekleri etkinleştir (parola uzunluğunu sınırlar)</translation>
     </message>
     <message>
         <source>Return expected speed of the attack, then quit</source>
@@ -1614,14 +1943,6 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Arka uç aygıtları:</translation>
     </message>
     <message>
-        <source>Pin hashcat to these CPU devices, separated by commas. Leave empty to let hashcat decide.</source>
-        <translation>hashcat’i bu CPU aygıtlarına sabitle (virgülle ayır). hashcat’in karar vermesi için boş bırak.</translation>
-    </message>
-    <message>
-        <source>Devices to use, separated by commas. Leave empty for all devices.</source>
-        <translation>Kullanılacak aygıtlar (virgülle ayır). Tüm aygıtlar için boş bırak.</translation>
-    </message>
-    <message>
         <source>Abort when any backend device exceeds this temperature in °C; 0 disables it.</source>
         <translation>Herhangi bir arka uç aygıtı bu sıcaklığı (°C) aştığında durdur; 0 devre dışı bırakır.</translation>
     </message>
@@ -1632,10 +1953,6 @@ Karakteri kaldırıp yeniden dene.</translation>
     <message>
         <source>Save…</source>
         <translation>Kaydet…</translation>
-    </message>
-    <message>
-        <source>Do not write recovered hashes to the potfile.</source>
-        <translation>Kurtarılan hash’leri potfile’a yazma.</translation>
     </message>
     <message>
         <source>Copy command</source>
@@ -1658,40 +1975,20 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Ctrl+Q</translation>
     </message>
     <message>
-        <source>Settings…</source>
-        <translation>Ayarlar…</translation>
-    </message>
-    <message>
         <source>Ctrl+,</source>
         <translation>Ctrl+,</translation>
-    </message>
-    <message>
-        <source>Import Settings…</source>
-        <translation>Ayarları içe aktar…</translation>
     </message>
     <message>
         <source>Ctrl+Shift+O</source>
         <translation>Ctrl+Shift+O</translation>
     </message>
     <message>
-        <source>Export Settings…</source>
-        <translation>Ayarları dışa aktar…</translation>
-    </message>
-    <message>
         <source>Ctrl+Shift+S</source>
         <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
-        <source>Export Session…</source>
-        <translation>Oturumu dışa aktar…</translation>
-    </message>
-    <message>
         <source>Ctrl+Shift+E</source>
         <translation>Ctrl+Shift+E</translation>
-    </message>
-    <message>
-        <source>Import Session…</source>
-        <translation>Oturumu içe aktar…</translation>
     </message>
     <message>
         <source>Abort above</source>
@@ -1718,16 +2015,6 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Kurtarılan hash’leri dosyaya yaz:</translation>
     </message>
     <message>
-        <source>The file the recovered hashes are written to. Format variables:
-
-&lt;hash&gt; = current hash filename or hash
-&lt;unixtime&gt; = current Unix timestamp</source>
-        <translation>Kurtarılan hash’lerin yazıldığı dosya. Biçim değişkenleri:
-
-&lt;hash&gt; = geçerli hash dosyası adı veya hash
-&lt;unixtime&gt; = geçerli Unix zaman damgası</translation>
-    </message>
-    <message>
         <source>Choose the outfile path.</source>
         <translation>Çıktı dosyasının yolunu seç.</translation>
     </message>
@@ -1740,66 +2027,24 @@ Karakteri kaldırıp yeniden dene.</translation>
         <translation>Biçim:</translation>
     </message>
     <message>
-        <source>Write the outfile as JSON. The outfile format is ignored.</source>
-        <translation>Çıktı dosyasını JSON olarak yaz. Çıktı dosyası biçimi yok sayılır.</translation>
-    </message>
-    <message>
         <source>Write JSON</source>
         <translation>JSON yaz</translation>
-    </message>
-    <message>
-        <source>Do not write the potfile</source>
-        <translation>Potfile’ı yazma</translation>
-    </message>
-    <message>
-        <source>Run hashcat in a terminal with these options.</source>
-        <translation>hashcat’i bu seçeneklerle bir terminalde çalıştır.</translation>
     </message>
     <message>
         <source>Start</source>
         <translation>Başlat</translation>
     </message>
     <message>
-        <source>About</source>
-        <translation>Hakkında</translation>
-    </message>
-    <message>
-        <source>Load Example Session</source>
-        <translation>Örnek oturumu yükle</translation>
-    </message>
-    <message>
-        <source>Seconds between status updates; only used when automatic status is enabled.</source>
-        <translation>Durum güncellemeleri arasındaki saniye sayısı; yalnızca otomatik durum etkinken kullanılır.</translation>
-    </message>
-    <message>
         <source>Use hashcat’s optimized kernels (-O); they cap the maximum password length.</source>
-        <translation>hashcat’in optimize çekirdeklerini kullan (-O); bunlar en çok parola uzunluğunu sınırlar.</translation>
+        <translation>hashcat’in optimize edilmiş çekirdeklerini kullan (-O); bunlar en çok parola uzunluğunu sınırlar.</translation>
     </message>
     <message>
         <source>Print only the attack’s speed, then quit; no cracking.</source>
         <translation>Yalnızca saldırının hızını yazdır, sonra çık; kırma yapılmaz.</translation>
     </message>
     <message>
-        <source>Reset Session</source>
-        <translation>Oturumu sıfırla</translation>
-    </message>
-    <message>
-        <source>Quit</source>
-        <translation>Çık</translation>
-    </message>
-    <message>
-        <source>About Qt</source>
-        <translation>Qt Hakkında</translation>
-    </message>
-    <message>
         <source>Built-in charsets:</source>
         <translation>Yerleşik karakter kümeleri:</translation>
-    </message>
-    <message>
-        <source>Outfile format to use, separated by commas.
-Default: 1,2</source>
-        <translation>Kullanılacak çıktı dosyası biçimi (virgülle ayır).
-Varsayılan: 1,2</translation>
     </message>
     <message>
         <source>Common encodings:</source>
@@ -1840,22 +2085,6 @@ Varsayılan: 1,2</translation>
     <message>
         <source>OpenCL device types to use, separated by commas.</source>
         <translation>Kullanılacak OpenCL aygıt türleri, virgülle ayrılmış.</translation>
-    </message>
-    <message>
-        <source>Hash type changed</source>
-        <translation>Hash türü değişti</translation>
-    </message>
-    <message>
-        <source>The hash types could not be refreshed; showing the previous list.</source>
-        <translation>Hash türleri yenilenemedi; önceki liste gösteriliyor.</translation>
-    </message>
-    <message>
-        <source>The hash algorithm (-m). Auto-detect omits -m and lets hashcat identify the type. Type to search the list.</source>
-        <translation>Hash algoritması (-m). “Otomatik algıla” -m’yi atlar ve türü hashcat’in belirlemesine bırakır. Listede aramak için yaz.</translation>
-    </message>
-    <message>
-        <source>Use ?1–?4 in a mask to insert a custom charset. A mask is used by Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom charset needs mask=; a charset the mask does not reference is ignored.</source>
-        <translation>Maskede özel bir karakter kümesi eklemek için ?1–?4 kullan. Maske; Kaba kuvvet, hibrit modlar ve PCFG’nin mask= ayarı tarafından kullanılır. PCFG’de özel bir karakter kümesi için mask= gerekir; maskenin başvurmadığı bir karakter kümesi yok sayılır.</translation>
     </message>
     <message>
         <source>Export session</source>
@@ -1914,30 +2143,6 @@ Varsayılan: 1,2</translation>
         <translation>Oturum uyarısı</translation>
     </message>
     <message>
-        <source>The session names the hash type %1, which this hashcat version does not support.</source>
-        <translation>Oturum, bu hashcat sürümünün desteklemediği %1 hash türünü belirtiyor.</translation>
-    </message>
-    <message>
-        <source>The session names the hash type %1, which this hashcat version does not support. Auto-detect was selected.</source>
-        <translation>Oturum, bu hashcat sürümünün desteklemediği %1 hash türünü belirtiyor. “Otomatik algıla” seçildi.</translation>
-    </message>
-    <message>
-        <source>The selected hash type %1 is not offered by this hashcat version. Auto-detect was selected.</source>
-        <translation>Seçilen %1 hash türü bu hashcat sürümü tarafından sunulmuyor. “Otomatik algıla” seçildi.</translation>
-    </message>
-    <message>
-        <source>Save failed</source>
-        <translation>Kaydetme başarısız</translation>
-    </message>
-    <message>
-        <source>Updating…</source>
-        <translation>Güncelleniyor…</translation>
-    </message>
-    <message>
-        <source>Failed to load hash types</source>
-        <translation>Hash türleri yüklenemedi</translation>
-    </message>
-    <message>
         <source>Open hash file</source>
         <translation>Hash dosyasını aç</translation>
     </message>
@@ -1982,38 +2187,12 @@ Varsayılan: 1,2</translation>
         <translation>“%1” başlatılamadı: %2</translation>
     </message>
     <message>
-        <source>Failed to obtain supported hash types.
-Error: %1</source>
-        <translation>Desteklenen hash türleri alınamadı.
-Hata: %1</translation>
-    </message>
-    <message>
-        <source>The hash types could not be loaded. Check the hashcat path in Settings.</source>
-        <translation>Hash türleri yüklenemedi. Ayarlar’daki hashcat yolunu denetle.</translation>
-    </message>
-    <message>
-        <source>Set the hashcat path under %1 → %2 to load the available hash types.</source>
-        <translation>Kullanılabilir hash türlerini yüklemek için hashcat yolunu %1 → %2 altında ayarla.</translation>
-    </message>
-    <message>
-        <source>Password candidate mask. ?1–?4 insert a custom charset, ?w inserts the wordlist word and ?q a second wordlist word in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?.</source>
-        <translation>Parola adayı maskesi. ?1–?4 özel bir karakter kümesi ekler, ?w kelime listesindeki sözcüğü, ?q ise Hibrit (maske + ?w/?q) modunda kelime listesindeki ikinci bir sözcüğü ekler; ?? ise düz bir ? karakteridir.</translation>
-    </message>
-    <message>
         <source>Load the %1 example? The current session is lost.
 
 The example cracks a test hash; hashcat should recover the password %2.</source>
         <translation>%1 örneği yüklensin mi? Geçerli oturum kaybolur.
 
 Örnek bir test hash’ini kırar; hashcat %2 parolasını kurtarmalıdır.</translation>
-    </message>
-    <message>
-        <source>
-
-This can be caused by Windows Defender or other antivirus software. See the &lt;a href=&quot;%1&quot;&gt;FAQ entry&lt;/a&gt; for a remedy.</source>
-        <translation>
-
-Bu, Windows Defender veya başka bir virüsten koruma yazılımından kaynaklanabilir. Çözüm için &lt;a href=&quot;%1&quot;&gt;SSS girdisine&lt;/a&gt; bak.</translation>
     </message>
     <message>
         <source>Enter a hash or select a hash file first.</source>
@@ -2024,8 +2203,8 @@ Bu, Windows Defender veya başka bir virüsten koruma yazılımından kaynaklana
         <translation>hashcat çalıştırılabilir dosyası yapılandırılmamış. Ayarlar’da bir tane ayarla.</translation>
     </message>
     <message>
-        <source>Check Against Potfile</source>
-        <translation>Potfile’a Karşı Kontrol</translation>
+        <source>Check against potfile</source>
+        <translation>Potfile’a karşı kontrol</translation>
     </message>
     <message>
         <source>Checking potfile…</source>
@@ -2036,7 +2215,7 @@ Bu, Windows Defender veya başka bir virüsten koruma yazılımından kaynaklana
         <translation>İptal</translation>
     </message>
     <message>
-        <source>Check cancelled.</source>
+        <source>Check canceled.</source>
         <translation>Kontrol iptal edildi.</translation>
     </message>
     <message>
@@ -2056,24 +2235,16 @@ Bu, Windows Defender veya başka bir virüsten koruma yazılımından kaynaklana
         <translation>Hash modu %1, bu hashcat’in hash türleri listesinde yok. Hiçbir şey değiştirilmedi.</translation>
     </message>
     <message>
-        <source>The session file could not be read, so the session was not restored.
-
-%1</source>
-        <translation>Oturum dosyası okunamadı, bu nedenle oturum geri yüklenmedi.
-
-%1</translation>
-    </message>
-    <message>
         <source>Move the file aside to start with a fresh session? It is renamed, never deleted.</source>
         <translation>Yeni bir oturumla başlamak için dosya kenara taşınsın mı? Dosya yalnızca yeniden adlandırılır, asla silinmez.</translation>
     </message>
     <message>
-        <source>Move File Aside</source>
-        <translation>Dosyayı Kenara Taşı</translation>
+        <source>Move file aside</source>
+        <translation>Dosyayı kenara taşı</translation>
     </message>
     <message>
-        <source>Keep File</source>
-        <translation>Dosyayı Koru</translation>
+        <source>Keep file</source>
+        <translation>Dosyayı koru</translation>
     </message>
     <message>
         <source>The session file could not be moved to:
@@ -2086,14 +2257,6 @@ Bu, Windows Defender veya başka bir virüsten koruma yazılımından kaynaklana
 %1</source>
         <translation>Oturum dosyası şuraya taşındı:
 %1</translation>
-    </message>
-    <message>
-        <source>The configured hashcat executable is not found: %1</source>
-        <translation>Yapılandırılmış hashcat çalıştırılabilir dosyası bulunamadı: %1</translation>
-    </message>
-    <message>
-        <source>Auto-detect</source>
-        <translation>Otomatik algıla</translation>
     </message>
     <message>
         <source>Copied to the clipboard</source>
@@ -2118,12 +2281,81 @@ Bu, Windows Defender veya başka bir virüsten koruma yazılımından kaynaklana
 %1</translation>
     </message>
     <message>
+        <source>The hash algorithm (-m). Auto-detect omits -m and needs exactly one matching mode. Type to search the list.</source>
+        <translation>Hash algoritması (-m). Otomatik algılama -m’yi atlar ve tam olarak bir eşleşen mod gerektirir. Listede aramak için yaz.</translation>
+    </message>
+    <message>
+        <source>Remove selected wordlists</source>
+        <translation>Seçili kelime listelerini kaldır</translation>
+    </message>
+    <message>
+        <source>Remove selected PCFG rulesets</source>
+        <translation>Seçili PCFG kural kümelerini kaldır</translation>
+    </message>
+    <message>
+        <source>Remove selected tables</source>
+        <translation>Seçili tabloları kaldır</translation>
+    </message>
+    <message>
+        <source>Remove selected feed arguments</source>
+        <translation>Seçili feed bağımsız değişkenlerini kaldır</translation>
+    </message>
+    <message>
+        <source>Use ?1–?4 in a mask to insert a custom charset. A mask is used by Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom charset needs mask=; a charset the mask does not reference is ignored. In the Token Mask mode each custom charset holds whole tokens: a value naming a file is one token per line, anything else is an inline set.</source>
+        <translation>Özel bir karakter kümesi eklemek için maskede ?1–?4 kullan. Maske, kaba kuvvet, hibrit modlar ve PCFG’nin mask= ayarı tarafından kullanılır. PCFG’de özel bir karakter kümesi mask= gerektirir; maskenin başvurmadığı bir karakter kümesi yok sayılır. Token Maskesi modunda her özel karakter kümesi bütün token’ları içerir: bir dosya adı belirten değer satır başına bir token’dır, diğer her şey satır içi kümedir.</translation>
+    </message>
+    <message>
+        <source>Password candidate mask. ?1–?4 insert a custom charset, ?w inserts the wordlist word and ?q a second wordlist word in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?. In Token Mask a mask position holds one token from its charset instead of one byte.</source>
+        <translation>Parola adayı maskesi. ?1–?4 özel bir karakter kümesi ekler, ?w kelime listesindeki sözcüğü ve Hibrit (maske + ?w/?q) modunda ?q ikinci kelime listesindeki sözcüğü ekler, ?? ise gerçek bir ? karakteridir. Token Maskesi’nde bir maske konumu, bir bayt yerine karakter kümesinden bir token tutar.</translation>
+    </message>
+    <message>
+        <source>Outfile format to use, comma-separated with no spaces.
+Default: 1,2</source>
+        <translation>Kullanılacak çıktı dosyası biçimi, boşluksuz virgülle ayrılmış.
+Varsayılan: 1,2</translation>
+    </message>
+    <message>
+        <source>Next tab</source>
+        <translation>Sonraki sekme</translation>
+    </message>
+    <message>
+        <source>Navigation</source>
+        <translation>Gezinme</translation>
+    </message>
+    <message>
+        <source>Previous tab</source>
+        <translation>Önceki sekme</translation>
+    </message>
+    <message>
+        <source>Not available in Association mode. Uncheck to launch.</source>
+        <translation>İlişkilendirme modunda kullanılamaz. Başlatmak için işareti kaldır.</translation>
+    </message>
+    <message>
+        <source>Not available in Association mode.</source>
+        <translation>İlişkilendirme modunda kullanılamaz.</translation>
+    </message>
+    <message>
         <source>PowerShell script copied to the clipboard</source>
         <translation>PowerShell betiği panoya kopyalandı</translation>
     </message>
     <message>
         <source>Launch failed</source>
         <translation>Başlatma başarısız</translation>
+    </message>
+</context>
+<context>
+    <name>PathListActions</name>
+    <message>
+        <source>Remove selected rows</source>
+        <translation>Seçili satırları kaldır</translation>
+    </message>
+    <message>
+        <source>Remove selected %1</source>
+        <translation>%1 içinden seçili satırları kaldır</translation>
+    </message>
+    <message>
+        <source>Lists</source>
+        <translation>Listeler</translation>
     </message>
 </context>
 <context>
@@ -2164,6 +2396,13 @@ Bu, Windows Defender veya başka bir virüsten koruma yazılımından kaynaklana
     </message>
 </context>
 <context>
+    <name>PathMonitor</name>
+    <message>
+        <source>Cannot watch the directory “%1”; its entries may stay stale.</source>
+        <translation>“%1” dizini izlenemiyor; girdileri eski kalabilir.</translation>
+    </message>
+</context>
+<context>
     <name>PotfileCheck</name>
     <message>
         <source>The hashcat path is not configured.</source>
@@ -2178,8 +2417,18 @@ Bu, Windows Defender veya başka bir virüsten koruma yazılımından kaynaklana
         <translation>Bir hash türü seç. Potfile denetimleri açık bir hash türü gerektirir; otomatik algılama elinden geleni yapar ve yanlış sayabilir. Türü bilmiyorsan Araçlar → Hash’i Tanımla’yı kullan.</translation>
     </message>
     <message>
-        <source>The remaining hashes are binary data; the count is unknown.</source>
-        <translation>Kalan hash’ler ikili veridir; sayı bilinmiyor.</translation>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat beklenenden fazla çıktı döndürdü.</translation>
+    </message>
+    <message>
+        <source>The potfile path is not a regular file:
+%1</source>
+        <translation>Potfile yolu normal bir dosya değil:
+%1</translation>
+    </message>
+    <message>
+        <source>The remaining hashes could not be parsed.</source>
+        <translation>Kalan hash’ler ayrıştırılamadı.</translation>
     </message>
     <message>
         <source>Choose a hash type.</source>
@@ -2309,12 +2558,16 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
         <translation>Potfile denetçisi</translation>
     </message>
     <message>
-        <source>Parsed directly; duplicates are exact repeated lines. Separator: ‘:’.</source>
-        <translation>Doğrudan ayrıştırılır; yineliler tam olarak tekrarlanan satırlardır. Ayırıcı: ‘:’.</translation>
+        <source>Parsed directly; duplicates are exact repeated lines. Separator: “:”.</source>
+        <translation>Doğrudan ayrıştırılır; yineliler tam olarak tekrarlanan satırlardır. Ayırıcı: “:”.</translation>
     </message>
     <message>
         <source>&amp;Potfile:</source>
         <translation>&amp;Potfile:</translation>
+    </message>
+    <message>
+        <source>Path of the potfile to read.</source>
+        <translation>Okunacak potfile’ın yolu.</translation>
     </message>
     <message>
         <source>&amp;Browse…</source>
@@ -2333,8 +2586,8 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
         <translation>Potfile’ın okunmasını durdur.</translation>
     </message>
     <message>
-        <source>C&amp;ancel</source>
-        <translation>İpt&amp;al</translation>
+        <source>S&amp;top</source>
+        <translation>D&amp;urdur</translation>
     </message>
     <message>
         <source>The prefilled path is a heuristic; hashcat may use another path.</source>
@@ -2365,12 +2618,8 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
         <translation>İletişim kutusunu kapat.</translation>
     </message>
     <message>
-        <source>&amp;Close</source>
-        <translation>&amp;Kapat</translation>
-    </message>
-    <message>
         <source>Dup</source>
-        <translation>Tekrar</translation>
+        <translation>Yinelenen</translation>
     </message>
     <message>
         <source>Line</source>
@@ -2385,11 +2634,19 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
         <translation>Bir potfile seç.</translation>
     </message>
     <message>
+        <source>Actions</source>
+        <translation>Eylemler</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>&amp;Kapat</translation>
+    </message>
+    <message>
         <source>Select a potfile</source>
         <translation>Bir potfile seç</translation>
     </message>
     <message>
-        <source>Cancelling…</source>
+        <source>Canceling…</source>
         <translation>İptal ediliyor…</translation>
     </message>
     <message>
@@ -2401,16 +2658,24 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
         <translation>Potfile bulunamadı: %1</translation>
     </message>
     <message>
+        <source>Not a regular file: %1</source>
+        <translation>Normal bir dosya değil: %1</translation>
+    </message>
+    <message>
         <source>Reading potfile…</source>
         <translation>Potfile okunuyor…</translation>
     </message>
     <message>
-        <source>Reading cancelled.</source>
+        <source>Reading canceled.</source>
         <translation>Okuma iptal edildi.</translation>
     </message>
     <message>
         <source>dup</source>
-        <translation>tekrar</translation>
+        <translation>yinelenen</translation>
+    </message>
+    <message>
+        <source>Both default potfile locations exist. The inspector shows the first one; use Browse to choose the other.</source>
+        <translation>Her iki varsayılan potfile konumu da mevcut. Denetçi ilkini gösteriyor; diğerini seçmek için Gözat’ı kullan.</translation>
     </message>
     <message>
         <source>1 entry</source>
@@ -2472,18 +2737,6 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
         <source>%1 incomplete lines skipped</source>
         <translation>%1 eksik satır atlandı</translation>
     </message>
-    <message>
-        <source> · showing first %1 of %2</source>
-        <translation> · ilk %1/%2 gösteriliyor</translation>
-    </message>
-    <message>
-        <source> · %1 hidden by filter</source>
-        <translation> · %1 filtreyle gizlendi</translation>
-    </message>
-    <message>
-        <source>Reveal plaintexts to export the real values.</source>
-        <translation>Gerçek değerleri dışa aktarmak için düz metinleri göster.</translation>
-    </message>
 </context>
 <context>
     <name>PotfileParser</name>
@@ -2494,6 +2747,21 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
     <message>
         <source>Could not read the potfile: %1</source>
         <translation>Potfile okunamadı: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PotfileResultUi</name>
+    <message>
+        <source>Reveal plaintexts to export the real values.</source>
+        <translation>Gerçek değerleri dışa aktarmak için düz metinleri göster.</translation>
+    </message>
+    <message>
+        <source> · showing first %1 of %2</source>
+        <translation> · ilk %1/%2 gösteriliyor</translation>
+    </message>
+    <message>
+        <source> · %1 hidden by filter</source>
+        <translation> · %1 filtreyle gizlendi</translation>
     </message>
 </context>
 <context>
@@ -2523,10 +2791,6 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
         <translation>İletişim kutusunu kapat.</translation>
     </message>
     <message>
-        <source>&amp;Close</source>
-        <translation>&amp;Kapat</translation>
-    </message>
-    <message>
         <source>Username</source>
         <translation>Kullanıcı adı</translation>
     </message>
@@ -2537,6 +2801,10 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
     <message>
         <source>No cracked hashes for this input.</source>
         <translation>Bu giriş için kırılmış hash yok.</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>&amp;Kapat</translation>
     </message>
     <message>
         <source>Cracked hashes — mode %1</source>
@@ -2559,16 +2827,12 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
         <translation>%1 kırıldı (kalan bilinmiyor)</translation>
     </message>
     <message>
-        <source>Check cancelled.</source>
+        <source>Check canceled.</source>
         <translation>Kontrol iptal edildi.</translation>
     </message>
     <message>
         <source>hashcat could not query the potfile.</source>
         <translation>hashcat potfile’ı sorgulayamadı.</translation>
-    </message>
-    <message>
-        <source> · showing first %1 of %2</source>
-        <translation> · ilk %1/%2 gösteriliyor</translation>
     </message>
     <message>
         <source>1 unreadable result line skipped.</source>
@@ -2585,14 +2849,6 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
     <message>
         <source> · includes a binary hash file</source>
         <translation> · ikili hash dosyası içeriyor</translation>
-    </message>
-    <message>
-        <source> · %1 hidden by filter</source>
-        <translation> · %1 filtreyle gizlendi</translation>
-    </message>
-    <message>
-        <source>Reveal plaintexts to export the real values.</source>
-        <translation>Gerçek değerleri dışa aktarmak için düz metinleri göster.</translation>
     </message>
 </context>
 <context>
@@ -2616,10 +2872,6 @@ Yalnızca %1/%2 giriş dahil edildi.</translation>
     <message>
         <source>Close the dialog.</source>
         <translation>İletişim kutusunu kapat.</translation>
-    </message>
-    <message>
-        <source>&amp;Close</source>
-        <translation>&amp;Kapat</translation>
     </message>
     <message>
         <source>1 entry</source>
@@ -2690,6 +2942,18 @@ boşluk: %9 (%10%)
 ASCII olmayan: %11 (%12%)</translation>
     </message>
     <message>
+        <source>Password length in Unicode code points.</source>
+        <translation>Unicode kod noktaları cinsinden parola uzunluğu.</translation>
+    </message>
+    <message>
+        <source>Number of passwords with this length.</source>
+        <translation>Bu uzunluktaki parola sayısı.</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>&amp;Kapat</translation>
+    </message>
+    <message>
         <source>Calculating statistics…</source>
         <translation>İstatistikler hesaplanıyor…</translation>
     </message>
@@ -2705,16 +2969,16 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>Düz metin yalnızca Düz metinleri göster etkinleştirildikten sonra aranır.</translation>
     </message>
     <message>
-        <source>Copy selected</source>
-        <translation>Seçilini kopyala</translation>
+        <source>&amp;Copy selected</source>
+        <translation>&amp;Seçilenleri kopyala</translation>
+    </message>
+    <message>
+        <source>Copy &amp;all</source>
+        <translation>&amp;Tümünü kopyala</translation>
     </message>
     <message>
         <source>Reveal plaintexts to copy the real values.</source>
         <translation>Gerçek değerleri kopyalamak için düz metinleri göster.</translation>
-    </message>
-    <message>
-        <source>Copy all</source>
-        <translation>Tümünü kopyala</translation>
     </message>
     <message>
         <source>Reveal plaintexts</source>
@@ -2745,6 +3009,22 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>Seçili satırları kopyala</translation>
     </message>
     <message>
+        <source>Potfile table</source>
+        <translation>Potfile tablosu</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>Eylemler</translation>
+    </message>
+    <message>
+        <source>Hash or hash file name.</source>
+        <translation>Hash veya hash dosyası adı.</translation>
+    </message>
+    <message>
+        <source>Recovered plaintext; masked until Reveal plaintexts is enabled, except for empty and encrypted entries.</source>
+        <translation>Kurtarılan düz metin; boş ve şifreli girişler dışında, “Düz metinleri göster” etkinleştirilene kadar maskelenir.</translation>
+    </message>
+    <message>
         <source>Copies tab-separated rows. Encrypted rows copy the stored $HCENC$ token.</source>
         <translation>Sekmeyle ayrılmış satırları kopyalar. Şifreli satırlar saklanan $HCENC$ belirtecini kopyalar.</translation>
     </message>
@@ -2771,6 +3051,41 @@ ASCII olmayan: %11 (%12%)</translation>
     <message>
         <source>(file) %1</source>
         <translation>(dosya) %1</translation>
+    </message>
+</context>
+<context>
+    <name>SessionController</name>
+    <message>
+        <source>The session file could not be read, so the session was not restored.
+
+%1</source>
+        <translation>Oturum dosyası okunamadı, bu nedenle oturum geri yüklenmedi.
+
+%1</translation>
+    </message>
+    <message>
+        <source>Session warning</source>
+        <translation>Oturum uyarısı</translation>
+    </message>
+    <message>
+        <source>Save failed</source>
+        <translation>Kaydetme başarısız</translation>
+    </message>
+    <message>
+        <source>The stored session file cannot be used, so this session was saved to:
+%1
+
+Move the old file aside to save to
+%2 again.</source>
+        <translation>Kaydedilen oturum dosyası kullanılamıyor, bu nedenle bu oturum şuraya kaydedildi:
+%1
+
+Tekrar
+%2 konumuna kaydetmek için eski dosyayı taşı.</translation>
+    </message>
+    <message>
+        <source>Session saved elsewhere</source>
+        <translation>Oturum başka bir yere kaydedildi</translation>
     </message>
 </context>
 <context>
@@ -2811,16 +3126,16 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>hashcat</translation>
     </message>
     <message>
+        <source>hashcat &amp;path</source>
+        <translation>hashcat &amp;yolu</translation>
+    </message>
+    <message>
         <source>Path to the hashcat executable, or a bare name such as hashcat to look up on PATH.</source>
         <translation>hashcat çalıştırılabilir dosyasının yolu veya PATH içinde aranacak hashcat gibi yalın bir ad.</translation>
     </message>
     <message>
         <source>Browse for the hashcat executable.</source>
         <translation>hashcat çalıştırılabilir dosyasına gözat.</translation>
-    </message>
-    <message>
-        <source>Select…</source>
-        <translation>Seç…</translation>
     </message>
     <message>
         <source>&amp;Terminal</source>
@@ -2836,15 +3151,15 @@ ASCII olmayan: %11 (%12%)</translation>
     </message>
     <message>
         <source>Interface language. Takes effect after a restart.</source>
-        <translation>Arayüz dili. Yeniden başlatmadan sonra etkili olur.</translation>
-    </message>
-    <message>
-        <source>&amp;Color scheme</source>
-        <translation>&amp;Renk şeması</translation>
+        <translation>Arayüz dili. Yeniden başlattıktan sonra etkili olur.</translation>
     </message>
     <message>
         <source>The file the last session is stored in.</source>
         <translation>Son oturumun saklandığı dosya.</translation>
+    </message>
+    <message>
+        <source>Open &amp;data folder</source>
+        <translation>&amp;Veri klasörünü aç</translation>
     </message>
     <message>
         <source>Open the folder the session is stored in.</source>
@@ -2855,6 +3170,10 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>Ayarların saklandığı dosya.</translation>
     </message>
     <message>
+        <source>&amp;Open folder</source>
+        <translation>Klasö&amp;rü aç</translation>
+    </message>
+    <message>
         <source>Open the folder the settings are stored in.</source>
         <translation>Ayarların saklandığı klasörü aç.</translation>
     </message>
@@ -2863,12 +3182,20 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>Tüm renk şemaları her platformda kullanılamaz.</translation>
     </message>
     <message>
+        <source>Sel&amp;ect…</source>
+        <translation>&amp;Seç…</translation>
+    </message>
+    <message>
+        <source>Color sc&amp;heme</source>
+        <translation>Renk &amp;şeması</translation>
+    </message>
+    <message>
         <source>&amp;Use short parameters</source>
-        <translation>&amp;Kısa parametreleri kullan</translation>
+        <translation>Kısa parametreleri &amp;kullan</translation>
     </message>
     <message>
         <source>Sho&amp;w the exact command in the terminal</source>
-        <translation>Terminalde tam komutu &amp;göster</translation>
+        <translation>Terminalde tam komutu g&amp;öster</translation>
     </message>
     <message>
         <source>Print the exact command hashcat receives in the launch terminal, so a mangled value is visible.</source>
@@ -2884,15 +3211,11 @@ ASCII olmayan: %11 (%12%)</translation>
     </message>
     <message>
         <source>&amp;Restore the last session at startup</source>
-        <translation>&amp;Son oturumu başlangıçta geri yükle</translation>
+        <translation>Son oturumu başlangıçta &amp;geri yükle</translation>
     </message>
     <message>
-        <source>&amp;Session file</source>
-        <translation>Oturum d&amp;osyası</translation>
-    </message>
-    <message>
-        <source>Open folder</source>
-        <translation>Klasörü aç</translation>
+        <source>Session f&amp;ile</source>
+        <translation>&amp;Oturum dosyası</translation>
     </message>
     <message>
         <source>Settings &amp;file</source>
@@ -2903,20 +3226,28 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>%1 adresinden indir</translation>
     </message>
     <message>
+        <source>hashcat status</source>
+        <translation>hashcat durumu</translation>
+    </message>
+    <message>
+        <source>Reports whether the hashcat executable above can be used.</source>
+        <translation>Yukarıdaki hashcat çalıştırılabilir dosyasının kullanılıp kullanılamayacağını bildirir.</translation>
+    </message>
+    <message>
+        <source>Terminal status</source>
+        <translation>Terminal durumu</translation>
+    </message>
+    <message>
+        <source>Reports whether the selected terminal can be started.</source>
+        <translation>Seçili terminalin başlatılıp başlatılamayacağını bildirir.</translation>
+    </message>
+    <message>
         <source>The terminal hashcat is started in.</source>
         <translation>hashcat’in başlatıldığı terminal.</translation>
     </message>
     <message>
         <source>Use the short option names (-m) instead of the long ones (--hash-type) in the command.</source>
         <translation>Komutta uzun seçenek adları (--hash-type) yerine kısa seçenek adlarını (-m) kullan.</translation>
-    </message>
-    <message>
-        <source>Save</source>
-        <translation>Kaydet</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>İptal</translation>
     </message>
     <message>
         <source>Select a terminal</source>
@@ -2937,10 +3268,6 @@ ASCII olmayan: %11 (%12%)</translation>
     <message>
         <source>The hashcat path “%1” was not found on this computer.</source>
         <translation>“%1” hashcat yolu bu bilgisayarda bulunamadı.</translation>
-    </message>
-    <message>
-        <source>The terminal “%1” is not installed and was not applied.</source>
-        <translation>“%1” terminali yüklü değil ve uygulanmadı.</translation>
     </message>
     <message>
         <source>The color scheme “%1” is not offered and was not applied.</source>
@@ -2973,8 +3300,20 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>Yapılandırılmış bir hashcat çalıştırılabilir dosyası yok; hashcat başlatılamaz.</translation>
     </message>
     <message>
+        <source>The terminal “%1” is not installed. It stays configured for when it becomes available.</source>
+        <translation>“%1” terminali yüklü değil. Kullanılabilir olduğunda kullanılmak üzere yapılandırılmış kalır.</translation>
+    </message>
+    <message>
         <source>The configured hashcat executable was not found on this computer.</source>
         <translation>Yapılandırılmış hashcat çalıştırılabilir dosyası bu bilgisayarda bulunamadı.</translation>
+    </message>
+    <message>
+        <source>hashcat %1</source>
+        <translation>hashcat %1</translation>
+    </message>
+    <message>
+        <source>hashcat %1 is older than the verified minimum %2.</source>
+        <translation>hashcat %1, doğrulanmış en düşük sürüm %2’den eski.</translation>
     </message>
     <message>
         <source>Select the terminal hashcat is started in.</source>
@@ -3001,12 +3340,12 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>Dosyayı kenara taşıyıp bu değerleri kaydetmek ister misin? Dosya yalnızca yeniden adlandırılır, asla silinmez.</translation>
     </message>
     <message>
-        <source>Move File Aside and Save</source>
-        <translation>Dosyayı Kenara Taşı ve Kaydet</translation>
+        <source>Move file aside and save</source>
+        <translation>Dosyayı kenara taşı ve kaydet</translation>
     </message>
     <message>
-        <source>Keep File</source>
-        <translation>Dosyayı Koru</translation>
+        <source>Keep file</source>
+        <translation>Dosyayı koru</translation>
     </message>
     <message>
         <source>Restart required</source>
@@ -3030,6 +3369,33 @@ ASCII olmayan: %11 (%12%)</translation>
     <message>
         <source>The settings file could not be moved to “%1”.</source>
         <translation>Ayarlar dosyası “%1” konumuna taşınamadı.</translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutsDialog</name>
+    <message>
+        <source>Main window</source>
+        <translation>Ana pencere</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Klavye kısayolları</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Eylem</translation>
+    </message>
+    <message>
+        <source>Shortcut</source>
+        <translation>Kısayol</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Diğer</translation>
+    </message>
+    <message>
+        <source>Command bar</source>
+        <translation>Komut çubuğu</translation>
     </message>
 </context>
 <context>
@@ -3063,6 +3429,10 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>“%1” okumak için açılamadı: %2</translation>
     </message>
     <message>
+        <source>The file “%1” is too large to read.</source>
+        <translation>“%1” dosyası okunamayacak kadar büyük.</translation>
+    </message>
+    <message>
         <source>The file does not contain a “%1” section.</source>
         <translation>Dosyada “%1” bölümü yok.</translation>
     </message>
@@ -3079,12 +3449,12 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>“%1” bölümü, sayı olmayan bir sürüm belirtiyor.</translation>
     </message>
     <message>
-        <source> and </source>
-        <translation> ve </translation>
+        <source>%1 and %2</source>
+        <translation>%1 ve %2</translation>
     </message>
     <message>
-        <source> and %1 more</source>
-        <translation> ve %1 tane daha</translation>
+        <source>%1 and %2 more</source>
+        <translation>%1 ve %2 tane daha</translation>
     </message>
     <message>
         <source>The file names values this version does not know, so they were not applied: %1.</source>
@@ -3093,6 +3463,14 @@ ASCII olmayan: %11 (%12%)</translation>
     <message>
         <source>The file holds values of the wrong type, so they were not applied: %1.</source>
         <translation>Dosya yanlış türde değerler içeriyor, bu nedenle uygulanmadılar: %1.</translation>
+    </message>
+    <message>
+        <source>The file holds numbers outside their allowed range, so they were clamped: %1.</source>
+        <translation>Dosya izin verilen aralığın dışında sayılar içeriyor, bu nedenle sınırlandırıldı: %1.</translation>
+    </message>
+    <message>
+        <source>The file names selections this version does not offer, so the current selection was kept: %1.</source>
+        <translation>Dosya, bu sürümün sunmadığı seçimler içeriyor, bu nedenle geçerli seçim korundu: %1.</translation>
     </message>
 </context>
 <context>
@@ -3115,6 +3493,10 @@ ASCII olmayan: %11 (%12%)</translation>
     <message>
         <source>GitHub answered with HTTP status %1.</source>
         <translation>GitHub %1 HTTP durumuyla yanıt verdi.</translation>
+    </message>
+    <message>
+        <source>The release information is too large.</source>
+        <translation>Sürüm bilgisi çok büyük.</translation>
     </message>
     <message>
         <source>The release information is not valid JSON.</source>

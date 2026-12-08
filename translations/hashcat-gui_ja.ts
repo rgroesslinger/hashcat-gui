@@ -28,16 +28,24 @@
         <translation>アップデートを確認しています…</translation>
     </message>
     <message>
+        <source>Update check progress</source>
+        <translation>アップデート確認の進捗</translation>
+    </message>
+    <message>
         <source>Ask GitHub whether a newer release is available.</source>
         <translation>GitHub に新しいリリースが利用可能か確認します。</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates</source>
+        <translation>アップデートを確認(&amp;U)</translation>
     </message>
     <message>
         <source>Copy the application, toolkit, system and hashcat versions to the clipboard.</source>
         <translation>アプリケーション、ツールキット、システム、hashcat のバージョンをクリップボードにコピーします。</translation>
     </message>
     <message>
-        <source>Check for updates</source>
-        <translation>アップデートを確認</translation>
+        <source>Copy &amp;details</source>
+        <translation>詳細をコピー(&amp;D)</translation>
     </message>
     <message>
         <source>System information</source>
@@ -54,14 +62,6 @@
     <message>
         <source>License</source>
         <translation>ライセンス</translation>
-    </message>
-    <message>
-        <source>Copy details</source>
-        <translation>詳細をコピー</translation>
-    </message>
-    <message>
-        <source>OK</source>
-        <translation>OK</translation>
     </message>
     <message>
         <source>Copied to the clipboard</source>
@@ -163,16 +163,36 @@
         <translation>関連付け</translation>
     </message>
     <message>
+        <source>PRINCE</source>
+        <translation>PRINCE</translation>
+    </message>
+    <message>
         <source>Hybrid (mask + ?w/?q)</source>
         <translation>ハイブリッド (マスク + ?w/?q)</translation>
+    </message>
+    <message>
+        <source>Token Mask</source>
+        <translation>トークンマスク</translation>
     </message>
     <message>
         <source>This mode needs at least one wordlist.</source>
         <translation>このモードには少なくとも 1 つのワードリストが必要です。</translation>
     </message>
     <message>
-        <source>This mode needs exactly 2 wordlists (left, right).</source>
-        <translation>このモードにはちょうど 2 個のワードリスト (左、右) が必要です。</translation>
+        <source>This mode needs exactly 2 wordlists (left, right); the right one must be a file.</source>
+        <translation>このモードにはちょうど 2 つのワードリスト (左、右) が必要です。右側はファイルである必要があります。</translation>
+    </message>
+    <message>
+        <source>This mode needs exactly one wordlist file; it builds chains of its words.</source>
+        <translation>このモードにはワードリストファイルがちょうど 1 つ必要です。単語の連鎖を構築します。</translation>
+    </message>
+    <message>
+        <source>This mode needs a mask with exactly one ?w; a ?q after ?w names a second wordlist, which must be a file.</source>
+        <translation>このモードには ?w をちょうど 1 つ含むマスクが必要です。?w の後の ?q は 2 つ目のワードリストを指定し、それはファイルである必要があります。</translation>
+    </message>
+    <message>
+        <source>This mode needs a mask whose ?1–?4 charsets hold whole tokens (a file of tokens or an inline set).</source>
+        <translation>このモードには、?1–?4 の文字セットにトークン全体を保持するマスクが必要です (トークンのファイルまたはインラインの集合)。</translation>
     </message>
     <message>
         <source>This mode needs a mask.</source>
@@ -191,6 +211,10 @@
         <translation>このモードにはワードリストとマスクが必要です。</translation>
     </message>
     <message>
+        <source>This mode needs a wordlist and a mask; the wordlist must be a file unless -O or rules are used.</source>
+        <translation>このモードにはワードリストとマスクが必要です。-O またはルールを使用しない限り、ワードリストはファイルである必要があります。</translation>
+    </message>
+    <message>
         <source>This mode needs a feed. Arguments depend on the feed: random and stdin need none, wordlist needs a path.</source>
         <translation>このモードにはフィードが必要です。引数はフィードによって異なります。random と stdin には不要で、wordlist にはパスが必要です。</translation>
     </message>
@@ -198,16 +222,16 @@
         <source>This mode needs at most one wordlist. Without one the words come from the hash file and the settings line can bound the run; with one the two files are paired by line.</source>
         <translation>このモードで使用できるワードリストは最大 1 つです。ワードリストがない場合、単語はハッシュファイルから取得され、設定行で実行を制限できます。ワードリストがある場合は、2 つのファイルが行ごとに対応付けられます。</translation>
     </message>
-    <message>
-        <source>This mode needs a mask with exactly one ?w; a ?q after ?w names a second wordlist.</source>
-        <translation>このモードには、?w をちょうど 1 つ含むマスクが必要です。?w の後に ?q を置くと 2 つ目のワードリストを指定できます。</translation>
-    </message>
 </context>
 <context>
     <name>BackendInfoDialog</name>
     <message>
         <source>Backend information</source>
         <translation>バックエンド情報</translation>
+    </message>
+    <message>
+        <source>The backend information hashcat reported.</source>
+        <translation>hashcat が報告したバックエンド情報。</translation>
     </message>
     <message>
         <source>Query hashcat again for backend information.</source>
@@ -220,10 +244,6 @@
     <message>
         <source>Stop the running query.</source>
         <translation>実行中の照会を停止します。</translation>
-    </message>
-    <message>
-        <source>C&amp;ancel</source>
-        <translation>キャンセル(&amp;A)</translation>
     </message>
     <message>
         <source>Copy the backend information to the clipboard.</source>
@@ -256,12 +276,24 @@
         <translation>バックエンド情報を読み込んでいます…</translation>
     </message>
     <message>
-        <source>Backend query cancelled.</source>
+        <source>Backend query canceled.</source>
         <translation>バックエンドの照会をキャンセルしました。</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>操作</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>停止(&amp;S)</translation>
     </message>
     <message>
         <source>hashcat timed out while reading backend information.</source>
         <translation>hashcat がバックエンド情報の読み込み中にタイムアウトしました。</translation>
+    </message>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat の出力が予想より多くなりました。</translation>
     </message>
     <message>
         <source>hashcat could not read backend information.</source>
@@ -291,6 +323,78 @@
     <message>
         <source>Could not write “%1”: %2</source>
         <translation>「%1」を書き込めませんでした: %2</translation>
+    </message>
+</context>
+<context>
+    <name>HashTypeController</name>
+    <message>
+        <source>Updating…</source>
+        <translation>更新中…</translation>
+    </message>
+    <message>
+        <source>Session warning</source>
+        <translation>セッションの警告</translation>
+    </message>
+    <message>
+        <source>Hash type changed</source>
+        <translation>ハッシュタイプが変更されました</translation>
+    </message>
+    <message>
+        <source>The hash types could not be refreshed; showing the previous list.</source>
+        <translation>ハッシュタイプを更新できませんでした。以前の一覧を表示しています。</translation>
+    </message>
+    <message>
+        <source>The hash types could not be loaded. Check the hashcat path in Settings.</source>
+        <translation>ハッシュタイプを読み込めませんでした。設定で hashcat のパスを確認してください。</translation>
+    </message>
+    <message>
+        <source>Failed to obtain supported hash types.
+Error: %1</source>
+        <translation>サポートされているハッシュタイプを取得できませんでした。
+エラー: %1</translation>
+    </message>
+    <message>
+        <source>
+
+This can be caused by Windows Defender or other antivirus software. See the &lt;a href=&quot;%1&quot;&gt;FAQ entry&lt;/a&gt; for a remedy.</source>
+        <translation>
+
+これは Windows Defender などのウイルス対策ソフトが原因の場合があります。対処方法は&lt;a href=&quot;%1&quot;&gt;FAQ の項目&lt;/a&gt;を参照してください。</translation>
+    </message>
+    <message>
+        <source>Failed to load hash types</source>
+        <translation>ハッシュタイプの読み込みに失敗しました</translation>
+    </message>
+    <message>
+        <source>Set the hashcat path under %1 → %2 to load the available hash types.</source>
+        <translation>利用可能なハッシュタイプを読み込むには、%1 → %2 で hashcat のパスを設定してください。</translation>
+    </message>
+    <message>
+        <source>The configured hashcat executable is not found: %1</source>
+        <translation>設定された hashcat 実行ファイルが見つかりません: %1</translation>
+    </message>
+    <message>
+        <source>Auto-detect</source>
+        <translation>自動検出</translation>
+    </message>
+    <message>
+        <source>The session names the hash type %1, which this hashcat version does not support.</source>
+        <translation>セッションはハッシュタイプ %1 を指定していますが、この hashcat のバージョンではサポートされていません。</translation>
+    </message>
+    <message>
+        <source>The session names the hash type %1, which this hashcat version does not support. Auto-detect was selected.</source>
+        <translation>セッションはハッシュタイプ %1 を指定していますが、この hashcat のバージョンではサポートされていません。「自動検出」が選択されました。</translation>
+    </message>
+    <message>
+        <source>The selected hash type %1 is not offered by this hashcat version. Auto-detect was selected.</source>
+        <translation>選択されたハッシュタイプ %1 は、この hashcat のバージョンでは提供されていません。「自動検出」が選択されました。</translation>
+    </message>
+</context>
+<context>
+    <name>HashTypeLoader</name>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat の出力が予想より多くなりました。</translation>
     </message>
 </context>
 <context>
@@ -327,6 +431,13 @@
 %1</source>
         <translation>hashcat の実行に失敗しました
 %1</translation>
+    </message>
+</context>
+<context>
+    <name>HashcatVersionProbe</name>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat の出力が予想より多くなりました。</translation>
     </message>
 </context>
 <context>
@@ -396,16 +507,8 @@
         <translation>選択したハッシュタイプを攻撃に使用します。</translation>
     </message>
     <message>
-        <source>Apply mode to attack</source>
-        <translation>モードを攻撃に適用</translation>
-    </message>
-    <message>
         <source>Stop the running identification.</source>
         <translation>実行中の識別を停止します。</translation>
-    </message>
-    <message>
-        <source>&amp;Cancel</source>
-        <translation>キャンセル(&amp;C)</translation>
     </message>
     <message>
         <source>Close the dialog.</source>
@@ -426,6 +529,18 @@
     <message>
         <source>Input changed. Identify it again.</source>
         <translation>入力が変更されました。もう一度識別してください。</translation>
+    </message>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat の出力が予想より多くなりました。</translation>
+    </message>
+    <message>
+        <source>&amp;Apply mode to attack</source>
+        <translation>モードを攻撃に適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>停止(&amp;S)</translation>
     </message>
     <message>
         <source>Select a hash file</source>
@@ -450,7 +565,11 @@
         <translation>ハッシュを識別しています…</translation>
     </message>
     <message>
-        <source>Identification cancelled.</source>
+        <source>&amp;Apply mode and hash to attack</source>
+        <translation>モードとハッシュを攻撃に適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>Identification canceled.</source>
         <translation>識別をキャンセルしました。</translation>
     </message>
     <message>
@@ -478,12 +597,8 @@
         <translation>この構造に一致するハッシュモードが %1 個あります。1 つ選択して、モードを攻撃に適用してください。</translation>
     </message>
     <message>
-        <source>Cancelling…</source>
+        <source>Canceling…</source>
         <translation>キャンセルしています…</translation>
-    </message>
-    <message>
-        <source>Apply mode and hash to attack</source>
-        <translation>モードとハッシュを攻撃に適用</translation>
     </message>
     <message>
         <source>Another hashcat instance is using this session. Close it and try again.</source>
@@ -535,6 +650,10 @@
         <translation>ルールファイル</translation>
     </message>
     <message>
+        <source>PCFG ruleset</source>
+        <translation>PCFG ルールセット</translation>
+    </message>
+    <message>
         <source>table</source>
         <translation>テーブル</translation>
     </message>
@@ -581,6 +700,12 @@ Navigate to %3 → %4 to change it.</source>
         <translation>このモードには少なくとも 1 つのワードリストが必要です。</translation>
     </message>
     <message>
+        <source>The %1 does not exist:
+%2</source>
+        <translation>%1 が存在しません:
+%2</translation>
+    </message>
+    <message>
         <source>This mode needs exactly %1 wordlists (left, right).
 Currently selected: %2.</source>
         <translation>このモードにはちょうど %1 個のワードリスト (左、右) が必要です。
@@ -597,9 +722,37 @@ Currently selected: %2.</source>
         <translation>ここでは hashcat が 2 つのファイルを行ごとに対応付けます。この GUI では、その役割に使用できるワードリストは 1 つだけです。</translation>
     </message>
     <message>
-        <source>This wordlist has to be a file: hashcat reads it as the multiplied wordlist (the ?q side), and a folder cannot be used there:
+        <source>This wordlist has to be a file: hashcat reads it as a single list (the ?q side, a feed’s wordlist, or the mode 7 wordlist of a run without -O or rules), and a folder cannot be used there:
 %1</source>
-        <translation>このワードリストはファイルである必要があります。hashcat はこれを乗算されるワードリスト (?q 側) として読み込むため、フォルダーは使用できません:
+        <translation>このワードリストはファイルである必要があります。hashcat はこれを単一のリストとして読み込むため (?q 側、フィードのワードリスト、または -O やルールなしの実行でのモード 7 のワードリスト)、フォルダーは使用できません:
+%1</translation>
+    </message>
+    <message>
+        <source>A custom charset is used only inside a mask, and this run named no mask. Add a mask= setting that references ?1–?4, for example mask=?1?1?1?1, or a contains= setting such as contains=?1?d?d?d, or clear the custom charset.</source>
+        <translation>カスタム文字セットはマスク内でのみ使用されますが、この実行ではマスクが指定されていません。?1–?4 を参照する mask= 設定 (例: mask=?1?1?1?1) または contains=?1?d?d?d のような contains= 設定を追加するか、カスタム文字セットをクリアしてください。</translation>
+    </message>
+    <message>
+        <source>The skip value must be a whole number from 0 to %1:
+%2</source>
+        <translation>スキップ値は 0 から %1 までの整数である必要があります:
+%2</translation>
+    </message>
+    <message>
+        <source>The limit value must be a whole number from 1 to %1:
+%2</source>
+        <translation>上限値は 1 から %1 までの整数である必要があります:
+%2</translation>
+    </message>
+    <message>
+        <source>A rules file has to be a file; hashcat does not read a folder with -r:
+%1</source>
+        <translation>ルールファイルはファイルである必要があります。hashcat は -r でフォルダーを読み込みません:
+%1</translation>
+    </message>
+    <message>
+        <source>A PCFG ruleset folder needs Grammar/grammar.txt; choose a ruleset file instead:
+%1</source>
+        <translation>PCFG ルールセットのフォルダーには Grammar/grammar.txt が必要です。代わりにルールセットファイルを選択してください:
 %1</translation>
     </message>
     <message>
@@ -647,10 +800,6 @@ Currently selected: %2.</source>
         <translation>?w と ?q のマーカーは、ハイブリッドモード (マスク + ワードリスト) でのみ使用できます。</translation>
     </message>
     <message>
-        <source>A custom charset is used only inside a mask, and this run named no mask. Add a mask= setting that references ?1–?4, for example mask=?1?1?1?1, or clear the custom charset.</source>
-        <translation>カスタム文字セットはマスク内でのみ使用されますが、今回の実行ではマスクが指定されていません。?1–?4 を参照する mask= 設定を追加するか (例: mask=?1?1?1?1)、カスタム文字セットをクリアしてください。</translation>
-    </message>
-    <message>
         <source>The PCFG feed reads at most %1 rulesets.
 Currently selected: %2.</source>
         <translation>PCFG フィードが読み込むルールセットは最大 %1 個です。
@@ -689,6 +838,12 @@ md5(md5(salt) . pass)。これをハッシュレシピ欄に入力してくだ�
 %1</translation>
     </message>
     <message>
+        <source>The outfile must be a writable file, or a new file in an existing writable folder:
+%1</source>
+        <translation>出力ファイルは書き込み可能なファイル、または書き込み可能な既存フォルダー内の新しいファイルである必要があります:
+%1</translation>
+    </message>
+    <message>
         <source>The cache path must be an existing directory:
 %1</source>
         <translation>キャッシュパスは既存のディレクトリである必要があります:
@@ -699,12 +854,6 @@ md5(md5(salt) . pass)。これをハッシュレシピ欄に入力してくだ�
 %1</source>
         <translation>potfile のパスは書き込み可能なファイル、または書き込み可能な既存フォルダー内の新しいファイルである必要があります:
 %1</translation>
-    </message>
-    <message>
-        <source>The skip or limit value must be a whole number from 0 to %1:
-%2</source>
-        <translation>スキップまたは上限の値は 0 から %1 までの整数である必要があります:
-%2</translation>
     </message>
     <message>
         <source>The device types must be 1 (CPU) or 2 (GPU), separated by commas:
@@ -728,12 +877,6 @@ md5(md5(salt) . pass)。これをハッシュレシピ欄に入力してくだ�
         <source>The session name must not contain a path separator:
 %1</source>
         <translation>セッション名にパスの区切り文字を含めることはできません:
-%1</translation>
-    </message>
-    <message>
-        <source>A ruleset folder needs Grammar/grammar.txt; choose a rules file instead:
-%1</source>
-        <translation>ルールセットのフォルダーには Grammar/grammar.txt が必要です。代わりにルールファイルを選択してください:
 %1</translation>
     </message>
     <message>
@@ -798,24 +941,8 @@ Remove the character and try again.</source>
         <translation>解読済みのハッシュ (potfile に記録済みのものを含む) を除いてハッシュファイルを書き直します。potfile は変更されません。攻撃モード 9 では拒否されます。</translation>
     </message>
     <message>
-        <source>Remove hash from hash list once it is cracked</source>
-        <translation>解読したハッシュをハッシュリストから削除する</translation>
-    </message>
-    <message>
         <source>Ignore the username before the mode’s separator (usually “:”), so accounts sharing a hash are cracked once.</source>
         <translation>モードの区切り文字 (通常は「:」) より前のユーザー名を無視し、同じハッシュを共有するアカウントを 1 回だけ解読します。</translation>
-    </message>
-    <message>
-        <source>Hash recipe, e.g. “md5(md5(salt) . pass)”. Wrap it in the shell’s outer quotes and put any inner strings in the other kind of quotes; PowerShell needs a backtick before $.</source>
-        <translation>ハッシュレシピ (例: 「md5(md5(salt) . pass)」)。シェルの外側の引用符でレシピ全体を囲み、内側の文字列にはもう一方の引用符を使います。PowerShell では $ の前にバッククォートが必要です。</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist up</source>
-        <translation>選択したワードリストを上へ移動</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist down</source>
-        <translation>選択したワードリストを下へ移動</translation>
     </message>
     <message>
         <source>Add one or more wordlist files. Each checked row is passed to hashcat.</source>
@@ -838,10 +965,6 @@ Remove the character and try again.</source>
         <translation>ワードリストは 16 進数</translation>
     </message>
     <message>
-        <source>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; none runs default-passwords.</source>
-        <translation>ルールセットのファイル、Grammar/grammar.txt を含むフォルダー、または同梱の名前。チェックされていない行はスキップされ、1 つもチェックされていない場合は default-passwords が実行されます。</translation>
-    </message>
-    <message>
         <source>Add one or more PCFG ruleset files.</source>
         <translation>PCFG ルールセットのファイルを 1 つ以上追加します。</translation>
     </message>
@@ -856,22 +979,6 @@ Remove the character and try again.</source>
     <message>
         <source>Remove rulesets</source>
         <translation>ルールセットを削除</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset up.</source>
-        <translation>選択したルールセットを上へ移動します。</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset up</source>
-        <translation>選択したルールセットを上へ移動</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset down.</source>
-        <translation>選択したルールセットを下へ移動します。</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset down</source>
-        <translation>選択したルールセットを下へ移動</translation>
     </message>
     <message>
         <source>Sca&amp;le:</source>
@@ -926,10 +1033,6 @@ Remove the character and try again.</source>
         <translation>テーブルのファイルを 1 つ以上追加します。</translation>
     </message>
     <message>
-        <source>Add table</source>
-        <translation>テーブルを追加</translation>
-    </message>
-    <message>
         <source>Remove the selected tables.</source>
         <translation>選択したテーブルを削除します。</translation>
     </message>
@@ -938,28 +1041,16 @@ Remove the character and try again.</source>
         <translation>テーブルを削除</translation>
     </message>
     <message>
-        <source>Move selected table up.</source>
-        <translation>選択したテーブルを上へ移動します。</translation>
-    </message>
-    <message>
-        <source>Move selected table down.</source>
-        <translation>選択したテーブルを下へ移動します。</translation>
-    </message>
-    <message>
         <source>1 (default) keeps a token unchanged as a choice, 0 drops it so the table only yields variations. identity=0 excludes single=1.</source>
         <translation>1 (既定) ではトークンを選択肢としてそのまま残し、0 では除外してテーブルがバリエーションのみを生成します。identity=0 は single=1 を除外します。</translation>
     </message>
     <message>
         <source>1 reads the wordlist as patterns: no word is returned unchanged and unmatched words are dropped. 0 (default) keeps them.</source>
-        <translation>1 にするとワードリストをパターンとして読み込みます。変更されていない単語は返されず、一致しない単語は破棄されます。0 (既定) ではそれらが保持されます。</translation>
+        <translation>1 にするとワードリストをパターンとして読み込みます。単語がそのまま返されることはなく、一致しない単語は破棄されます。0 (既定) ではそれらが保持されます。</translation>
     </message>
     <message>
         <source>single=1: one substitution per candidate instead of the cross product; fewer candidates, more host work on fast hashes.</source>
         <translation>single=1: 直積ではなく候補ごとに 1 回の置換を行います。候補は少なくなりますが、高速なハッシュではホストの処理が増えます。</translation>
-    </message>
-    <message>
-        <source>Keep only the first N replacements of each source word; 0 means no limit. Applies to single=1 too.</source>
-        <translation>各元単語の最初の N 個の置換のみを保持します。0 は無制限を意味します。single=1 にも適用されます。</translation>
     </message>
     <message>
         <source>How much of a word’s cross product the host enumerates before giving up; 0 means no limit.</source>
@@ -1006,22 +1097,6 @@ Remove the character and try again.</source>
         <translation>フィード引数を削除</translation>
     </message>
     <message>
-        <source>Move selected feed argument up.</source>
-        <translation>選択したフィード引数を上へ移動します。</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument up</source>
-        <translation>選択したフィード引数を上へ移動</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument down.</source>
-        <translation>選択したフィード引数を下へ移動します。</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument down</source>
-        <translation>選択したフィード引数を下へ移動</translation>
-    </message>
-    <message>
         <source>Read rules from the files below instead of generating them.</source>
         <translation>ルールを生成する代わりに、下のファイルから読み込みます。</translation>
     </message>
@@ -1064,10 +1139,6 @@ Remove the character and try again.</source>
     <message>
         <source>Number of random rules hashcat generates (-g). Only used with Generate rules; no rules file is read.</source>
         <translation>hashcat が生成するランダムルールの数 (-g)。「ルールを生成」の場合のみ使用され、ルールファイルは読み込まれません。</translation>
-    </message>
-    <message>
-        <source>Treat every -r file as one list: rule counts add instead of multiplying.</source>
-        <translation>すべての -r ファイルを 1 つのリストとして扱います。ルール数は乗算ではなく加算されます。</translation>
     </message>
     <message>
         <source>Wordlist rules</source>
@@ -1126,12 +1197,58 @@ Remove the character and try again.</source>
         <translation>セッション名(&amp;S):</translation>
     </message>
     <message>
+        <source>Name hashcat uses for its restore file and status output. No path separators.</source>
+        <translation>hashcat が復元ファイルとステータス出力に使用する名前。パスの区切り文字は使用できません。</translation>
+    </message>
+    <message>
         <source>R&amp;untime limit:</source>
         <translation>実行時間制限(&amp;U):</translation>
     </message>
     <message>
+        <source>Abort the session after this many seconds; 0 runs until hashcat finishes. Maximum: one year (31536000).</source>
+        <translation>この秒数が経過するとセッションを中止します。0 の場合は hashcat が終了するまで実行します。最大: 1 年 (31536000)。</translation>
+    </message>
+    <message>
+        <source>Periodically update the run status (speed, progress, ETA).</source>
+        <translation>実行ステータス (速度、進捗、残り時間) を定期的に更新します。</translation>
+    </message>
+    <message>
+        <source>Seconds between status updates; only used with automatic status. Default: 10.</source>
+        <translation>ステータス更新の間隔 (秒)。自動ステータス更新の場合にのみ使用されます。既定: 10。</translation>
+    </message>
+    <message>
         <source>&amp;Device types:</source>
         <translation>デバイスタイプ(&amp;D):</translation>
+    </message>
+    <message>
+        <source>Pin hashcat to these host CPU cores (1-based), comma-separated. 0 clears the pinning; leave empty to let hashcat decide.</source>
+        <translation>hashcat をこれらのホスト CPU コア (1 始まり、カンマ区切り) に固定します。0 で固定を解除し、空欄の場合は hashcat が決定します。</translation>
+    </message>
+    <message>
+        <source>Devices to use, separated by commas; IDs are 1–255. Leave empty for all devices.</source>
+        <translation>使用するデバイス (カンマ区切り)。ID は 1–255 です。空欄の場合はすべてのデバイスを使用します。</translation>
+    </message>
+    <message>
+        <source>The file the recovered hashes are written to. Format variables:
+
+&lt;hash&gt; = the hash file’s name, or the whole literal hash with path-unsafe characters replaced by _ (up to 100 characters)
+&lt;unixtime&gt; = current Unix timestamp.</source>
+        <translation>復元したハッシュの書き込み先ファイル。書式変数:
+
+&lt;hash&gt; = ハッシュファイルの名前、またはパスに使用できない文字を _ に置き換えたハッシュ全体 (最大 100 文字)
+&lt;unixtime&gt; = 現在の Unix タイムスタンプ。</translation>
+    </message>
+    <message>
+        <source>Write the outfile as JSON. Cannot be combined with an explicit outfile format.</source>
+        <translation>出力ファイルを JSON として書き出します。明示的な出力ファイル形式とは併用できません。</translation>
+    </message>
+    <message>
+        <source>Disable the potfile entirely: already-cracked hashes are re-cracked and new cracks are not saved.</source>
+        <translation>potfile を完全に無効にします。解読済みのハッシュは再解読され、新たな解読結果は保存されません。</translation>
+    </message>
+    <message>
+        <source>Disable the potfile</source>
+        <translation>potfile を無効にする</translation>
     </message>
     <message>
         <source>Potfile:</source>
@@ -1139,7 +1256,7 @@ Remove the character and try again.</source>
     </message>
     <message>
         <source>Read and write recovered hashes in this potfile instead of the default one.</source>
-        <translation>既定の potfile ではなく、この potfile で解読済みハッシュの読み書きを行います。</translation>
+        <translation>既定の potfile ではなく、この potfile で復元したハッシュの読み書きを行います。</translation>
     </message>
     <message>
         <source>Choose the potfile path.</source>
@@ -1150,16 +1267,40 @@ Remove the character and try again.</source>
         <translation>potfile を選択</translation>
     </message>
     <message>
-        <source>Copy command to clipboard.</source>
-        <translation>コマンドをクリップボードにコピーします。</translation>
-    </message>
-    <message>
         <source>Command preview</source>
         <translation>コマンドのプレビュー</translation>
     </message>
     <message>
+        <source>About &amp;Qt</source>
+        <translation>Qt について(&amp;Q)</translation>
+    </message>
+    <message>
+        <source>&amp;Settings…</source>
+        <translation>設定(&amp;S)…</translation>
+    </message>
+    <message>
+        <source>Import Setti&amp;ngs…</source>
+        <translation>設定のインポート(&amp;N)…</translation>
+    </message>
+    <message>
+        <source>Export Settin&amp;gs…</source>
+        <translation>設定のエクスポート(&amp;G)…</translation>
+    </message>
+    <message>
+        <source>&amp;Export Session…</source>
+        <translation>セッションのエクスポート(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>&amp;Import Session…</source>
+        <translation>セッションのインポート(&amp;I)…</translation>
+    </message>
+    <message>
         <source>Ctrl+Shift+I</source>
         <translation>Ctrl+Shift+I</translation>
+    </message>
+    <message>
+        <source>&amp;Copy as PowerShell Script</source>
+        <translation>PowerShell スクリプトとしてコピー(&amp;C)</translation>
     </message>
     <message>
         <source>Copy the unencoded PowerShell script that starts hashcat.</source>
@@ -1214,14 +1355,6 @@ Remove the character and try again.</source>
         <translation>hashcat の最適化カーネルを使用します (-O)。パスワードの最大長が制限されます。</translation>
     </message>
     <message>
-        <source>Pin hashcat to these CPU devices, separated by commas. Leave empty to let hashcat decide.</source>
-        <translation>hashcat をこれらの CPU デバイスに固定します (カンマ区切り)。空欄の場合は hashcat が決定します。</translation>
-    </message>
-    <message>
-        <source>Devices to use, separated by commas. Leave empty for all devices.</source>
-        <translation>使用するデバイス (カンマ区切り)。空欄の場合はすべてのデバイスを使用します。</translation>
-    </message>
-    <message>
         <source>Abort above</source>
         <translation>中止する温度</translation>
     </message>
@@ -1234,24 +1367,8 @@ Remove the character and try again.</source>
         <translation>保存…</translation>
     </message>
     <message>
-        <source>Write the outfile as JSON. The outfile format is ignored.</source>
-        <translation>出力ファイルを JSON で書き出します。出力ファイルの形式は無視されます。</translation>
-    </message>
-    <message>
         <source>Write JSON</source>
         <translation>JSON を書き出す</translation>
-    </message>
-    <message>
-        <source>Do not write recovered hashes to the potfile.</source>
-        <translation>復元したハッシュを potfile に書き込みません。</translation>
-    </message>
-    <message>
-        <source>Load Example Session</source>
-        <translation>サンプルセッションを読み込む</translation>
-    </message>
-    <message>
-        <source>Reset Session</source>
-        <translation>セッションをリセット</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -1266,8 +1383,36 @@ Remove the character and try again.</source>
         <translation>ソルトが 16 進数で指定されているものとして扱います。</translation>
     </message>
     <message>
+        <source>Remove cracked hashes</source>
+        <translation>解読済みのハッシュを削除</translation>
+    </message>
+    <message>
+        <source>Ignore username</source>
+        <translation>ユーザー名を無視</translation>
+    </message>
+    <message>
         <source>Attack mode. Each choice reveals its own options below.</source>
         <translation>攻撃モード。選択に応じて、下に固有のオプションが表示されます。</translation>
+    </message>
+    <message>
+        <source>Hash recipe for mode 4000, e.g. md5(md5(salt) . pass). The GUI quotes it for the shell automatically.</source>
+        <translation>モード 4000 のハッシュレシピ (例: md5(md5(salt) . pass))。GUI がシェル用に自動的にクォートします。</translation>
+    </message>
+    <message>
+        <source>Move the current wordlist up.</source>
+        <translation>現在のワードリストを上に移動します。</translation>
+    </message>
+    <message>
+        <source>Move current wordlist up</source>
+        <translation>現在のワードリストを上に移動</translation>
+    </message>
+    <message>
+        <source>Move the current wordlist down.</source>
+        <translation>現在のワードリストを下に移動します。</translation>
+    </message>
+    <message>
+        <source>Move current wordlist down</source>
+        <translation>現在のワードリストを下に移動</translation>
     </message>
     <message>
         <source>Add files…</source>
@@ -1318,8 +1463,28 @@ Remove the character and try again.</source>
         <translation>ルールセット名を追加</translation>
     </message>
     <message>
+        <source>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; leaving the list empty runs default-passwords. At most 16 rulesets.</source>
+        <translation>ルールセットファイル、Grammar/grammar.txt を含むフォルダー、または同梱の名前。チェックされていない行はスキップされます。一覧を空にすると default-passwords が実行されます。ルールセットは最大 16 個です。</translation>
+    </message>
+    <message>
         <source>A ruleset folder needs a Grammar/grammar.txt.</source>
         <translation>ルールセットフォルダーには Grammar/grammar.txt が必要です。</translation>
+    </message>
+    <message>
+        <source>Move the current ruleset up.</source>
+        <translation>現在のルールセットを上に移動します。</translation>
+    </message>
+    <message>
+        <source>Move current ruleset up</source>
+        <translation>現在のルールセットを上に移動</translation>
+    </message>
+    <message>
+        <source>Move the current ruleset down.</source>
+        <translation>現在のルールセットを下に移動します。</translation>
+    </message>
+    <message>
+        <source>Move current ruleset down</source>
+        <translation>現在のルールセットを下に移動</translation>
     </message>
     <message>
         <source>One positive number per ruleset, colon-separated, e.g. 2:1; the count must match the number of rulesets.</source>
@@ -1358,6 +1523,14 @@ Remove the character and try again.</source>
         <translation>マスクは、文法が生成できる候補を絞り込みます。?1–?4 はカスタム文字セットを挿入します。omen=1 とは組み合わせられず、hintwords/hintfile なしの hintaccount とも組み合わせられません。</translation>
     </message>
     <message>
+        <source>Contains:</source>
+        <translation>含む:</translation>
+    </message>
+    <message>
+        <source>Fragments every candidate must hold, in mask syntax, comma-separated, e.g. 19?d?d,tom. At most 8, non-empty and distinct; placements may not overlap. Cannot combine with mask, omen=1, or hintaccount without hintwords/hintfile.</source>
+        <translation>すべての候補が含む必要のある断片をマスク構文でカンマ区切りで指定します (例: 19?d?d,tom)。最大 8 個で、空でなく重複しないものに限ります。配置は重なってはいけません。mask、omen=1、または hintwords/hintfile なしの hintaccount とは併用できません。</translation>
+    </message>
+    <message>
         <source>Extra settings (key=value):</source>
         <translation>追加の設定 (key=value):</translation>
     </message>
@@ -1372,14 +1545,6 @@ Remove the character and try again.</source>
     <message>
         <source>Add tables…</source>
         <translation>テーブルを追加…</translation>
-    </message>
-    <message>
-        <source>Move selected table up</source>
-        <translation>選択したテーブルを上へ移動</translation>
-    </message>
-    <message>
-        <source>Move selected table down</source>
-        <translation>選択したテーブルを下へ移動</translation>
     </message>
     <message>
         <source>Identity:</source>
@@ -1410,10 +1575,6 @@ Remove the character and try again.</source>
         <translation>フィード:</translation>
     </message>
     <message>
-        <source>wordlist, stdin, random, association, pcfg, table, hybrid, mask, or a feed path</source>
-        <translation>wordlist、stdin、random、association、pcfg、table、hybrid、mask、またはフィードのパス</translation>
-    </message>
-    <message>
         <source>Browse…</source>
         <translation>参照…</translation>
     </message>
@@ -1422,7 +1583,7 @@ Remove the character and try again.</source>
         <translation>引数:</translation>
     </message>
     <message>
-        <source>Copy as PowerShell Script</source>
+        <source>Copy as PowerShell script</source>
         <translation>PowerShell スクリプトとしてコピー</translation>
     </message>
     <message>
@@ -1430,8 +1591,140 @@ Remove the character and try again.</source>
         <translation>追加</translation>
     </message>
     <message>
+        <source>Move the current table up.</source>
+        <translation>現在のテーブルを上に移動します。</translation>
+    </message>
+    <message>
+        <source>Move current table up</source>
+        <translation>現在のテーブルを上に移動</translation>
+    </message>
+    <message>
+        <source>Move the current table down.</source>
+        <translation>現在のテーブルを下に移動します。</translation>
+    </message>
+    <message>
+        <source>Move current table down</source>
+        <translation>現在のテーブルを下に移動</translation>
+    </message>
+    <message>
+        <source>Keep only the first N replacements of each source token in the table; 0 means no limit (max 4294967295). Applies to single=1 too.</source>
+        <translation>テーブル内の各ソーストークンについて、最初の N 個の置換のみを保持します。0 は無制限 (最大 4294967295) を意味します。single=1 にも適用されます。</translation>
+    </message>
+    <message>
+        <source>wordlist, stdin, random, association, pcfg, table, hybrid, mask, prince, tokenmask, or a feed path</source>
+        <translation>wordlist、stdin、random、association、pcfg、table、hybrid、mask、prince、tokenmask、またはフィードのパス</translation>
+    </message>
+    <message>
         <source>Arguments the feed reads, in order; only checked rows are used.</source>
         <translation>フィードが順に読み込む引数。チェックされた行のみ使用されます。</translation>
+    </message>
+    <message>
+        <source>Move the current feed argument up.</source>
+        <translation>現在のフィード引数を上に移動します。</translation>
+    </message>
+    <message>
+        <source>Move current feed argument up</source>
+        <translation>現在のフィード引数を上に移動</translation>
+    </message>
+    <message>
+        <source>Move the current feed argument down.</source>
+        <translation>現在のフィード引数を下に移動します。</translation>
+    </message>
+    <message>
+        <source>Move current feed argument down</source>
+        <translation>現在のフィード引数を下に移動</translation>
+    </message>
+    <message>
+        <source>PRINCE</source>
+        <translation>PRINCE</translation>
+    </message>
+    <message>
+        <source>&amp;Shortest candidate:</source>
+        <translation>最短候補(&amp;S):</translation>
+    </message>
+    <message>
+        <source>Shortest candidate in bytes (1–32). Empty uses hashcat’s default of 1.</source>
+        <translation>最短候補の長さ (バイト、1–32)。空欄の場合は hashcat の既定値 1 を使用します。</translation>
+    </message>
+    <message>
+        <source>Longest &amp;password:</source>
+        <translation>最長パスワード(&amp;P):</translation>
+    </message>
+    <message>
+        <source>Longest candidate in bytes (1–32). Empty uses hashcat’s default of 16.</source>
+        <translation>最長候補の長さ (バイト、1–32)。空欄の場合は hashcat の既定値 16 を使用します。</translation>
+    </message>
+    <message>
+        <source>Fewest e&amp;lements:</source>
+        <translation>最小要素数(&amp;L):</translation>
+    </message>
+    <message>
+        <source>Fewest words per chain (1–32). Empty uses 1.</source>
+        <translation>連鎖あたりの最小単語数 (1–32)。空欄の場合は 1 を使用します。</translation>
+    </message>
+    <message>
+        <source>Most eleme&amp;nts:</source>
+        <translation>最大要素数(&amp;N):</translation>
+    </message>
+    <message>
+        <source>Most words per chain (0–32). 0 or empty uses min(pw-max, 8); chains beyond 8 elements are skipped.</source>
+        <translation>連鎖あたりの最大単語数 (0–32)。0 または空欄の場合は min(pw-max, 8) を使用します。8 要素を超える連鎖はスキップされます。</translation>
+    </message>
+    <message>
+        <source>Wordlist &amp;quota:</source>
+        <translation>ワードリストのクォータ(&amp;Q):</translation>
+    </message>
+    <message>
+        <source>Most words to read from the wordlist (0–18446744073709551615). Empty uses hashcat’s default of 10000000; 0 reads all.</source>
+        <translation>ワードリストから読み込む最大単語数 (0–18446744073709551615)。空欄の場合は hashcat の既定値 10000000 を使用し、0 はすべて読み込みます。</translation>
+    </message>
+    <message>
+        <source>&amp;Inner loop:</source>
+        <translation>内側ループ(&amp;I):</translation>
+    </message>
+    <message>
+        <source>Inner loop width as a power of two (4–31). Empty uses 20.</source>
+        <translation>内側ループの幅 (2 の累乗、4–31)。空欄の場合は 20 を使用します。</translation>
+    </message>
+    <message>
+        <source>Take the per-length round quotas from the wordlist (wl-dist-len=1), as princeprocessor’s --wl-dist-len does.</source>
+        <translation>princeprocessor の --wl-dist-len と同様に、長さごとのラウンドクォータをワードリストから取得します (wl-dist-len=1)。</translation>
+    </message>
+    <message>
+        <source>Per-length quotas from the wordlist</source>
+        <translation>ワードリストから長さごとのクォータを取得</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings. The fields above cover the documented keys.</source>
+        <translation>スペース区切りの key=value 設定。上記のフィールドで、ドキュメント化されたキーを網羅できます。</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings, passed through as typed. A key already set above must not appear again.</source>
+        <translation>スペース区切りの key=value 設定。入力したとおりに渡されます。上で設定済みのキーを再度指定しないでください。</translation>
+    </message>
+    <message>
+        <source>Token mask</source>
+        <translation>トークンマスク</translation>
+    </message>
+    <message>
+        <source>Shortest candidate in bytes (0–256). 0 or empty uses the hash mode’s own minimum.</source>
+        <translation>最短候補の長さ (バイト、0–256)。0 または空欄の場合は、ハッシュモード自体の最小値を使用します。</translation>
+    </message>
+    <message>
+        <source>Upper &amp;bound:</source>
+        <translation>上限(&amp;B):</translation>
+    </message>
+    <message>
+        <source>Longest candidate in bytes (0–256). 0 or empty uses the hash mode’s own maximum.</source>
+        <translation>最長候補の長さ (バイト、0–256)。0 または空欄の場合は、ハッシュモード自体の最大値を使用します。</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings. Use c5=…c8= to define ?5–?8 when the four charset rows are not enough.</source>
+        <translation>スペース区切りの key=value 設定。4 つの文字セット行では足りない場合、c5=…c8= で ?5–?8 を定義できます。</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings, passed through as typed, e.g. c5=tokens.txt to define ?5.</source>
+        <translation>スペース区切りの key=value 設定。入力したとおりに渡されます (例: ?5 を定義する c5=tokens.txt)。</translation>
     </message>
     <message>
         <source>Rules</source>
@@ -1440,6 +1733,14 @@ Remove the character and try again.</source>
     <message>
         <source>Use rules files:</source>
         <translation>ルールファイルを使用:</translation>
+    </message>
+    <message>
+        <source>Treat every rules file as one list: rule counts add instead of multiplying.</source>
+        <translation>すべてのルールファイルを 1 つのリストとして扱います。ルール数は掛け算ではなく足し算になります。</translation>
+    </message>
+    <message>
+        <source>Join rules files into one list</source>
+        <translation>ルールファイルを 1 つのリストに結合</translation>
     </message>
     <message>
         <source>Enable rules file slot 1 for this run.</source>
@@ -1472,10 +1773,6 @@ Remove the character and try again.</source>
     <message>
         <source>Generate rules:</source>
         <translation>ルールを生成:</translation>
-    </message>
-    <message>
-        <source>Join -r files into one list</source>
-        <translation>-r ファイルを 1 つのリストに結合する</translation>
     </message>
     <message>
         <source>Single rule applied to each word from the left wordlist.</source>
@@ -1518,10 +1815,6 @@ Remove the character and try again.</source>
         <translation>セッションと制限</translation>
     </message>
     <message>
-        <source>Name hashcat uses for its restore file and status output.</source>
-        <translation>hashcat が復元ファイルとステータス出力に使用する名前です。</translation>
-    </message>
-    <message>
         <source>unlimited</source>
         <translation>無制限</translation>
     </message>
@@ -1534,16 +1827,8 @@ Remove the character and try again.</source>
         <translation>上限:</translation>
     </message>
     <message>
-        <source>Keep updating the run status (speed, progress, ETA) instead of printing one final line.</source>
-        <translation>最終行を 1 回だけ出力する代わりに、実行ステータス (速度、進捗、ETA) を更新し続けます。</translation>
-    </message>
-    <message>
         <source>Update status automatically</source>
         <translation>ステータスを自動的に更新する</translation>
-    </message>
-    <message>
-        <source>Seconds between status updates; only used when automatic status is enabled.</source>
-        <translation>ステータス更新の間隔 (秒)。自動ステータスが有効な場合のみ使用されます。</translation>
     </message>
     <message>
         <source>Ignore warnings and start hashcat anyway. Use with care.</source>
@@ -1598,16 +1883,6 @@ Remove the character and try again.</source>
         <translation>復元したハッシュをファイルに書き込む:</translation>
     </message>
     <message>
-        <source>The file the recovered hashes are written to. Format variables:
-
-&lt;hash&gt; = current hash filename or hash
-&lt;unixtime&gt; = current Unix timestamp</source>
-        <translation>復元したハッシュの書き込み先ファイル。書式変数:
-
-&lt;hash&gt; = 現在のハッシュファイル名またはハッシュ
-&lt;unixtime&gt; = 現在の Unix タイムスタンプ</translation>
-    </message>
-    <message>
         <source>Choose the outfile path.</source>
         <translation>出力ファイルのパスを選択します。</translation>
     </message>
@@ -1620,24 +1895,12 @@ Remove the character and try again.</source>
         <translation>形式:</translation>
     </message>
     <message>
-        <source>Do not write the potfile</source>
-        <translation>potfile に書き込まない</translation>
-    </message>
-    <message>
-        <source>Run hashcat in a terminal with these options.</source>
-        <translation>これらのオプションで hashcat をターミナルで実行します。</translation>
-    </message>
-    <message>
         <source>Start</source>
         <translation>開始</translation>
     </message>
     <message>
         <source>General</source>
         <translation>全般</translation>
-    </message>
-    <message>
-        <source>Ignore username in hash file</source>
-        <translation>ハッシュファイル内のユーザー名を無視する</translation>
     </message>
     <message>
         <source>H&amp;ash file or hash:</source>
@@ -1668,16 +1931,8 @@ Remove the character and try again.</source>
         <translation>ワードリスト</translation>
     </message>
     <message>
-        <source>Move selected wordlist up.</source>
-        <translation>選択したワードリストを上へ移動します。</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist down.</source>
-        <translation>選択したワードリストを下へ移動します。</translation>
-    </message>
-    <message>
         <source>Add a folder; hashcat reads every file directly inside it as one wordlist.</source>
-        <translation>フォルダーを追加します。hashcat はその直下のファイルをそれぞれ 1 つのワードリストとして読み込みます。</translation>
+        <translation>フォルダーを追加します。hashcat はその直下のすべてのファイルを 1 つのワードリストとして読み込みます。</translation>
     </message>
     <message>
         <source>&amp;Encoding from:</source>
@@ -1694,10 +1949,6 @@ Remove the character and try again.</source>
     <message>
         <source>Increment the mask length from the minimum to the maximum.</source>
         <translation>マスク長を最小値から最大値まで増やします。</translation>
-    </message>
-    <message>
-        <source>Abort the session after this many seconds; 0 runs until hashcat finishes.</source>
-        <translation>この秒数が経過するとセッションを中止します。0 の場合は hashcat が終了するまで実行します。</translation>
     </message>
     <message>
         <source>&#xa0;s</source>
@@ -1728,6 +1979,14 @@ Remove the character and try again.</source>
         <translation>&#xa0;°C</translation>
     </message>
     <message>
+        <source>Run hashcat in a terminal with these options. (Ctrl+Return)</source>
+        <translation>これらのオプションを付けてターミナルで hashcat を実行します。(Ctrl+Return)</translation>
+    </message>
+    <message>
+        <source>Copy command to clipboard. (Ctrl+Shift+C)</source>
+        <translation>コマンドをクリップボードにコピーします。(Ctrl+Shift+C)</translation>
+    </message>
+    <message>
         <source>Copy command</source>
         <translation>コマンドをコピー</translation>
     </message>
@@ -1740,74 +1999,56 @@ Remove the character and try again.</source>
         <translation>ツール(&amp;T)</translation>
     </message>
     <message>
+        <source>&amp;Load Example Session</source>
+        <translation>サンプルセッションを読み込む(&amp;L)</translation>
+    </message>
+    <message>
         <source>&amp;File</source>
         <translation>ファイル(&amp;F)</translation>
+    </message>
+    <message>
+        <source>&amp;Keyboard Shortcuts…</source>
+        <translation>キーボードショートカット(&amp;K)…</translation>
+    </message>
+    <message>
+        <source>Show the active keyboard shortcuts.</source>
+        <translation>有効なキーボードショートカットを表示します。</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation>バージョン情報(&amp;A)</translation>
+    </message>
+    <message>
+        <source>&amp;Reset Session</source>
+        <translation>セッションをリセット(&amp;R)</translation>
+    </message>
+    <message>
+        <source>&amp;Quit</source>
+        <translation>終了(&amp;Q)</translation>
     </message>
     <message>
         <source>Ctrl+Q</source>
         <translation>Ctrl+Q</translation>
     </message>
     <message>
-        <source>Settings…</source>
-        <translation>設定…</translation>
-    </message>
-    <message>
         <source>Ctrl+,</source>
         <translation>Ctrl+,</translation>
-    </message>
-    <message>
-        <source>Import Settings…</source>
-        <translation>設定のインポート…</translation>
     </message>
     <message>
         <source>Ctrl+Shift+O</source>
         <translation>Ctrl+Shift+O</translation>
     </message>
     <message>
-        <source>Export Settings…</source>
-        <translation>設定のエクスポート…</translation>
-    </message>
-    <message>
         <source>Ctrl+Shift+S</source>
         <translation>Ctrl+Shift+S</translation>
-    </message>
-    <message>
-        <source>Export Session…</source>
-        <translation>セッションのエクスポート…</translation>
     </message>
     <message>
         <source>Ctrl+Shift+E</source>
         <translation>Ctrl+Shift+E</translation>
     </message>
     <message>
-        <source>Import Session…</source>
-        <translation>セッションのインポート…</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>hashcat-gui について</translation>
-    </message>
-    <message>
-        <source>Quit</source>
-        <translation>終了</translation>
-    </message>
-    <message>
-        <source>About Qt</source>
-        <translation>Qt について</translation>
-    </message>
-    <message>
         <source>JSON Files (*.json)</source>
         <translation>JSON ファイル (*.json)</translation>
-    </message>
-    <message>
-        <source>Save failed</source>
-        <translation>保存に失敗しました</translation>
-    </message>
-    <message>
-        <source>Outfile format to use, separated by commas.
-Default: 1,2</source>
-        <translation>使用する出力ファイル形式 (カンマ区切り)。
-既定値: 1,2</translation>
     </message>
     <message>
         <source>Common encodings:</source>
@@ -1844,22 +2085,6 @@ Default: 1,2</source>
     <message>
         <source>OpenCL device types to use, separated by commas.</source>
         <translation>使用する OpenCL デバイスタイプ (カンマ区切り)。</translation>
-    </message>
-    <message>
-        <source>Hash type changed</source>
-        <translation>ハッシュタイプが変更されました</translation>
-    </message>
-    <message>
-        <source>The hash types could not be refreshed; showing the previous list.</source>
-        <translation>ハッシュタイプを更新できませんでした。以前の一覧を表示しています。</translation>
-    </message>
-    <message>
-        <source>The hash algorithm (-m). Auto-detect omits -m and lets hashcat identify the type. Type to search the list.</source>
-        <translation>ハッシュアルゴリズム (-m)。「自動検出」を選ぶと -m を省略し、hashcat がタイプを識別します。入力すると一覧を検索できます。</translation>
-    </message>
-    <message>
-        <source>Use ?1–?4 in a mask to insert a custom charset. A mask is used by Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom charset needs mask=; a charset the mask does not reference is ignored.</source>
-        <translation>マスク内で ?1–?4 を使用すると、カスタム文字セットを挿入できます。マスクはブルートフォース、ハイブリッドモード、PCFG の mask= 設定で使用されます。PCFG でカスタム文字セットを使うには mask= が必要で、マスクが参照しない文字セットは無視されます。</translation>
     </message>
     <message>
         <source>Export session</source>
@@ -1918,14 +2143,6 @@ Default: 1,2</source>
         <translation>セッションの警告</translation>
     </message>
     <message>
-        <source>Updating…</source>
-        <translation>更新中…</translation>
-    </message>
-    <message>
-        <source>Failed to load hash types</source>
-        <translation>ハッシュタイプの読み込みに失敗しました</translation>
-    </message>
-    <message>
         <source>Open hash file</source>
         <translation>ハッシュファイルを開く</translation>
     </message>
@@ -1946,38 +2163,12 @@ Default: 1,2</source>
         <translation>「%1」を起動できませんでした: %2</translation>
     </message>
     <message>
-        <source>The session names the hash type %1, which this hashcat version does not support.</source>
-        <translation>セッションがハッシュタイプ %1 を指定していますが、この hashcat のバージョンはサポートしていません。</translation>
-    </message>
-    <message>
-        <source>Password candidate mask. ?1–?4 insert a custom charset, ?w inserts the wordlist word and ?q a second wordlist word in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?.</source>
-        <translation>パスワード候補のマスク。?1–?4 はカスタム文字セットを挿入し、?w はワードリストの単語を、?q は「ハイブリッド (マスク + ?w/?q)」モードで 2 つ目のワードリストの単語を挿入します。?? はリテラルの ? です。</translation>
-    </message>
-    <message>
         <source>Load the %1 example? The current session is lost.
 
 The example cracks a test hash; hashcat should recover the password %2.</source>
         <translation>%1 のサンプルを読み込みますか? 現在のセッションは失われます。
 
 このサンプルはテスト用ハッシュを解読します。hashcat はパスワード %2 を復元するはずです。</translation>
-    </message>
-    <message>
-        <source>Failed to obtain supported hash types.
-Error: %1</source>
-        <translation>サポートされているハッシュタイプを取得できませんでした。
-エラー: %1</translation>
-    </message>
-    <message>
-        <source>The hash types could not be loaded. Check the hashcat path in Settings.</source>
-        <translation>ハッシュタイプを読み込めませんでした。設定で hashcat のパスを確認してください。</translation>
-    </message>
-    <message>
-        <source>
-
-This can be caused by Windows Defender or other antivirus software. See the &lt;a href=&quot;%1&quot;&gt;FAQ entry&lt;/a&gt; for a remedy.</source>
-        <translation>
-
-これは Windows Defender などのウイルス対策ソフトが原因の場合があります。対処方法は&lt;a href=&quot;%1&quot;&gt;FAQ の項目&lt;/a&gt;を参照してください。</translation>
     </message>
     <message>
         <source>Enter a hash or select a hash file first.</source>
@@ -1988,7 +2179,7 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
         <translation>hashcat 実行ファイルが設定されていません。設定で指定してください。</translation>
     </message>
     <message>
-        <source>Check Against Potfile</source>
+        <source>Check against potfile</source>
         <translation>potfile と照合</translation>
     </message>
     <message>
@@ -2000,7 +2191,7 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
         <translation>キャンセル</translation>
     </message>
     <message>
-        <source>Check cancelled.</source>
+        <source>Check canceled.</source>
         <translation>確認をキャンセルしました。</translation>
     </message>
     <message>
@@ -2020,23 +2211,15 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
         <translation>ハッシュモード %1 は、この hashcat のハッシュタイプ一覧にありません。変更は行われていません。</translation>
     </message>
     <message>
-        <source>The session file could not be read, so the session was not restored.
-
-%1</source>
-        <translation>セッションファイルを読み込めなかったため、セッションは復元されませんでした。
-
-%1</translation>
-    </message>
-    <message>
         <source>Move the file aside to start with a fresh session? It is renamed, never deleted.</source>
         <translation>ファイルを退けて新しいセッションを開始しますか? ファイルは削除されず、名前が変更されます。</translation>
     </message>
     <message>
-        <source>Move File Aside</source>
+        <source>Move file aside</source>
         <translation>ファイルを退ける</translation>
     </message>
     <message>
-        <source>Keep File</source>
+        <source>Keep file</source>
         <translation>ファイルを保持</translation>
     </message>
     <message>
@@ -2050,26 +2233,6 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
 %1</source>
         <translation>セッションファイルを次の場所に移動しました:
 %1</translation>
-    </message>
-    <message>
-        <source>The session names the hash type %1, which this hashcat version does not support. Auto-detect was selected.</source>
-        <translation>セッションがハッシュタイプ %1 を指定していますが、この hashcat のバージョンはサポートしていません。「自動検出」が選択されました。</translation>
-    </message>
-    <message>
-        <source>The selected hash type %1 is not offered by this hashcat version. Auto-detect was selected.</source>
-        <translation>選択されたハッシュタイプ %1 は、この hashcat のバージョンでは提供されていません。「自動検出」が選択されました。</translation>
-    </message>
-    <message>
-        <source>Set the hashcat path under %1 → %2 to load the available hash types.</source>
-        <translation>利用可能なハッシュタイプを読み込むには、%1 → %2 で hashcat のパスを設定してください。</translation>
-    </message>
-    <message>
-        <source>The configured hashcat executable is not found: %1</source>
-        <translation>設定された hashcat 実行ファイルが見つかりません: %1</translation>
-    </message>
-    <message>
-        <source>Auto-detect</source>
-        <translation>自動検出</translation>
     </message>
     <message>
         <source>Open cache directory</source>
@@ -2118,12 +2281,81 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
 %1</translation>
     </message>
     <message>
+        <source>The hash algorithm (-m). Auto-detect omits -m and needs exactly one matching mode. Type to search the list.</source>
+        <translation>ハッシュアルゴリズム (-m)。「自動検出」は -m を省略し、一致するモードがちょうど 1 つ必要です。入力すると一覧を検索できます。</translation>
+    </message>
+    <message>
+        <source>Remove selected wordlists</source>
+        <translation>選択したワードリストを削除</translation>
+    </message>
+    <message>
+        <source>Remove selected PCFG rulesets</source>
+        <translation>選択した PCFG ルールセットを削除</translation>
+    </message>
+    <message>
+        <source>Remove selected tables</source>
+        <translation>選択したテーブルを削除</translation>
+    </message>
+    <message>
+        <source>Remove selected feed arguments</source>
+        <translation>選択したフィード引数を削除</translation>
+    </message>
+    <message>
+        <source>Use ?1–?4 in a mask to insert a custom charset. A mask is used by Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom charset needs mask=; a charset the mask does not reference is ignored. In the Token Mask mode each custom charset holds whole tokens: a value naming a file is one token per line, anything else is an inline set.</source>
+        <translation>マスク内で ?1–?4 を使用すると、カスタム文字セットを挿入できます。マスクはブルートフォース、ハイブリッドモード、および PCFG の mask= 設定で使用されます。PCFG ではカスタム文字セットに mask= が必要で、マスクが参照しない文字セットは無視されます。トークンマスクモードでは、各カスタム文字セットがトークン全体を保持します。ファイル名を指定した値は 1 行 1 トークンとして扱われ、それ以外はインラインの集合として扱われます。</translation>
+    </message>
+    <message>
+        <source>Password candidate mask. ?1–?4 insert a custom charset, ?w inserts the wordlist word and ?q a second wordlist word in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?. In Token Mask a mask position holds one token from its charset instead of one byte.</source>
+        <translation>パスワード候補のマスク。?1–?4 はカスタム文字セットを挿入し、ハイブリッド (マスク + ?w/?q) モードでは ?w がワードリストの単語、?q が 2 つ目のワードリストの単語を挿入します。?? はリテラルの ? です。トークンマスクでは、マスクの各位置が 1 バイトではなく文字セットからの 1 トークンを保持します。</translation>
+    </message>
+    <message>
+        <source>Outfile format to use, comma-separated with no spaces.
+Default: 1,2</source>
+        <translation>使用する出力ファイル形式 (スペースなしのカンマ区切り)。
+既定: 1,2</translation>
+    </message>
+    <message>
+        <source>Next tab</source>
+        <translation>次のタブ</translation>
+    </message>
+    <message>
+        <source>Navigation</source>
+        <translation>ナビゲーション</translation>
+    </message>
+    <message>
+        <source>Previous tab</source>
+        <translation>前のタブ</translation>
+    </message>
+    <message>
+        <source>Not available in Association mode. Uncheck to launch.</source>
+        <translation>「関連付け」モードでは使用できません。チェックを外して起動してください。</translation>
+    </message>
+    <message>
+        <source>Not available in Association mode.</source>
+        <translation>「関連付け」モードでは使用できません。</translation>
+    </message>
+    <message>
         <source>PowerShell script copied to the clipboard</source>
         <translation>PowerShell スクリプトをクリップボードにコピーしました</translation>
     </message>
     <message>
         <source>Launch failed</source>
         <translation>起動に失敗しました</translation>
+    </message>
+</context>
+<context>
+    <name>PathListActions</name>
+    <message>
+        <source>Remove selected rows</source>
+        <translation>選択した行を削除</translation>
+    </message>
+    <message>
+        <source>Remove selected %1</source>
+        <translation>選択した %1 を削除</translation>
+    </message>
+    <message>
+        <source>Lists</source>
+        <translation>一覧</translation>
     </message>
 </context>
 <context>
@@ -2164,6 +2396,13 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
     </message>
 </context>
 <context>
+    <name>PathMonitor</name>
+    <message>
+        <source>Cannot watch the directory “%1”; its entries may stay stale.</source>
+        <translation>ディレクトリ「%1」を監視できません。内容が古いままになる可能性があります。</translation>
+    </message>
+</context>
+<context>
     <name>PotfileCheck</name>
     <message>
         <source>The hashcat path is not configured.</source>
@@ -2178,8 +2417,18 @@ This can be caused by Windows Defender or other antivirus software. See the &lt;
         <translation>ハッシュタイプを選択してください。potfile の照合には明示的なハッシュタイプが必要です。「自動検出」では最善を尽くすだけで、件数が正確でない可能性があります。タイプが不明な場合は「ツール」→「ハッシュを識別」を使用してください。</translation>
     </message>
     <message>
-        <source>The remaining hashes are binary data; the count is unknown.</source>
-        <translation>残りのハッシュはバイナリデータのため、件数は不明です。</translation>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat の出力が予想より多くなりました。</translation>
+    </message>
+    <message>
+        <source>The potfile path is not a regular file:
+%1</source>
+        <translation>potfile のパスが通常のファイルではありません:
+%1</translation>
+    </message>
+    <message>
+        <source>The remaining hashes could not be parsed.</source>
+        <translation>残りのハッシュを解析できませんでした。</translation>
     </message>
     <message>
         <source>Choose a hash type.</source>
@@ -2309,12 +2558,16 @@ Only %1 of %2 entries are included.</source>
         <translation>potfile インスペクター</translation>
     </message>
     <message>
-        <source>Parsed directly; duplicates are exact repeated lines. Separator: ‘:’.</source>
+        <source>Parsed directly; duplicates are exact repeated lines. Separator: “:”.</source>
         <translation>直接解析します。重複は完全に同一の行です。区切り文字は「:」です。</translation>
     </message>
     <message>
         <source>&amp;Potfile:</source>
         <translation>potfile(&amp;P):</translation>
+    </message>
+    <message>
+        <source>Path of the potfile to read.</source>
+        <translation>読み込む potfile のパス。</translation>
     </message>
     <message>
         <source>&amp;Browse…</source>
@@ -2333,8 +2586,8 @@ Only %1 of %2 entries are included.</source>
         <translation>potfile の読み込みを停止します。</translation>
     </message>
     <message>
-        <source>C&amp;ancel</source>
-        <translation>キャンセル(&amp;A)</translation>
+        <source>S&amp;top</source>
+        <translation>停止(&amp;T)</translation>
     </message>
     <message>
         <source>The prefilled path is a heuristic; hashcat may use another path.</source>
@@ -2365,10 +2618,6 @@ Only %1 of %2 entries are included.</source>
         <translation>ダイアログを閉じます。</translation>
     </message>
     <message>
-        <source>&amp;Close</source>
-        <translation>閉じる(&amp;C)</translation>
-    </message>
-    <message>
         <source>Dup</source>
         <translation>重複</translation>
     </message>
@@ -2385,11 +2634,19 @@ Only %1 of %2 entries are included.</source>
         <translation>potfile を選択してください。</translation>
     </message>
     <message>
+        <source>Actions</source>
+        <translation>操作</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>閉じる(&amp;O)</translation>
+    </message>
+    <message>
         <source>Select a potfile</source>
         <translation>potfile を選択</translation>
     </message>
     <message>
-        <source>Cancelling…</source>
+        <source>Canceling…</source>
         <translation>キャンセルしています…</translation>
     </message>
     <message>
@@ -2401,16 +2658,24 @@ Only %1 of %2 entries are included.</source>
         <translation>potfile が見つかりません: %1</translation>
     </message>
     <message>
+        <source>Not a regular file: %1</source>
+        <translation>通常のファイルではありません: %1</translation>
+    </message>
+    <message>
         <source>Reading potfile…</source>
         <translation>potfile を読み込んでいます…</translation>
     </message>
     <message>
-        <source>Reading cancelled.</source>
+        <source>Reading canceled.</source>
         <translation>読み込みをキャンセルしました。</translation>
     </message>
     <message>
         <source>dup</source>
         <translation>重複</translation>
+    </message>
+    <message>
+        <source>Both default potfile locations exist. The inspector shows the first one; use Browse to choose the other.</source>
+        <translation>既定の potfile の場所が両方存在します。インスペクターには最初のものが表示されます。もう一方を選択するには「参照」を使用してください。</translation>
     </message>
     <message>
         <source>1 entry</source>
@@ -2472,18 +2737,6 @@ Only %1 of %2 entries are included.</source>
         <source>%1 incomplete lines skipped</source>
         <translation>不完全な行を %1 件スキップしました</translation>
     </message>
-    <message>
-        <source> · showing first %1 of %2</source>
-        <translation> · 最初の %1 / %2 件を表示</translation>
-    </message>
-    <message>
-        <source> · %1 hidden by filter</source>
-        <translation> · %1 件をフィルターで非表示</translation>
-    </message>
-    <message>
-        <source>Reveal plaintexts to export the real values.</source>
-        <translation>平文をエクスポートするには、平文を表示してください。</translation>
-    </message>
 </context>
 <context>
     <name>PotfileParser</name>
@@ -2494,6 +2747,21 @@ Only %1 of %2 entries are included.</source>
     <message>
         <source>Could not read the potfile: %1</source>
         <translation>potfile を読み込めませんでした: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PotfileResultUi</name>
+    <message>
+        <source>Reveal plaintexts to export the real values.</source>
+        <translation>実際の値をエクスポートするには、平文を表示してください。</translation>
+    </message>
+    <message>
+        <source> · showing first %1 of %2</source>
+        <translation> · 最初の %1 / %2 件を表示</translation>
+    </message>
+    <message>
+        <source> · %1 hidden by filter</source>
+        <translation> · %1 件をフィルターで非表示</translation>
     </message>
 </context>
 <context>
@@ -2523,10 +2791,6 @@ Only %1 of %2 entries are included.</source>
         <translation>ダイアログを閉じます。</translation>
     </message>
     <message>
-        <source>&amp;Close</source>
-        <translation>閉じる(&amp;C)</translation>
-    </message>
-    <message>
         <source>Username</source>
         <translation>ユーザー名</translation>
     </message>
@@ -2537,6 +2801,10 @@ Only %1 of %2 entries are included.</source>
     <message>
         <source>No cracked hashes for this input.</source>
         <translation>この入力に一致する解読済みハッシュはありません。</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>閉じる(&amp;O)</translation>
     </message>
     <message>
         <source>Cracked hashes — mode %1</source>
@@ -2559,16 +2827,12 @@ Only %1 of %2 entries are included.</source>
         <translation>%1 件を解読 (残りは不明)</translation>
     </message>
     <message>
-        <source>Check cancelled.</source>
+        <source>Check canceled.</source>
         <translation>確認をキャンセルしました。</translation>
     </message>
     <message>
         <source>hashcat could not query the potfile.</source>
         <translation>hashcat が potfile を照会できませんでした。</translation>
-    </message>
-    <message>
-        <source> · showing first %1 of %2</source>
-        <translation> · 最初の %1 / %2 件を表示</translation>
     </message>
     <message>
         <source>1 unreadable result line skipped.</source>
@@ -2585,14 +2849,6 @@ Only %1 of %2 entries are included.</source>
     <message>
         <source> · includes a binary hash file</source>
         <translation> · バイナリのハッシュファイルを含みます</translation>
-    </message>
-    <message>
-        <source> · %1 hidden by filter</source>
-        <translation> · %1 件をフィルターで非表示</translation>
-    </message>
-    <message>
-        <source>Reveal plaintexts to export the real values.</source>
-        <translation>平文をエクスポートするには、平文を表示してください。</translation>
     </message>
 </context>
 <context>
@@ -2616,10 +2872,6 @@ Only %1 of %2 entries are included.</source>
     <message>
         <source>Close the dialog.</source>
         <translation>ダイアログを閉じます。</translation>
-    </message>
-    <message>
-        <source>&amp;Close</source>
-        <translation>閉じる(&amp;C)</translation>
     </message>
     <message>
         <source>1 entry</source>
@@ -2690,6 +2942,18 @@ non-ASCII: %11 (%12%)</source>
 非 ASCII: %11 (%12%)</translation>
     </message>
     <message>
+        <source>Password length in Unicode code points.</source>
+        <translation>Unicode コードポイント単位のパスワード長。</translation>
+    </message>
+    <message>
+        <source>Number of passwords with this length.</source>
+        <translation>この長さのパスワード数。</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>閉じる(&amp;O)</translation>
+    </message>
+    <message>
         <source>Calculating statistics…</source>
         <translation>統計を計算しています…</translation>
     </message>
@@ -2705,16 +2969,16 @@ non-ASCII: %11 (%12%)</source>
         <translation>平文は「平文を表示」を有効にした後でのみ検索されます。</translation>
     </message>
     <message>
-        <source>Copy selected</source>
-        <translation>選択をコピー</translation>
+        <source>&amp;Copy selected</source>
+        <translation>選択した項目をコピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>Copy &amp;all</source>
+        <translation>すべてコピー(&amp;A)</translation>
     </message>
     <message>
         <source>Reveal plaintexts to copy the real values.</source>
         <translation>実際の値をコピーするには、平文を表示してください。</translation>
-    </message>
-    <message>
-        <source>Copy all</source>
-        <translation>すべてコピー</translation>
     </message>
     <message>
         <source>Reveal plaintexts</source>
@@ -2745,6 +3009,22 @@ non-ASCII: %11 (%12%)</source>
         <translation>選択した行をコピー</translation>
     </message>
     <message>
+        <source>Potfile table</source>
+        <translation>potfile のテーブル</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>操作</translation>
+    </message>
+    <message>
+        <source>Hash or hash file name.</source>
+        <translation>ハッシュまたはハッシュファイル名。</translation>
+    </message>
+    <message>
+        <source>Recovered plaintext; masked until Reveal plaintexts is enabled, except for empty and encrypted entries.</source>
+        <translation>復元された平文。空の項目と暗号化された項目を除き、「平文を表示」が有効になるまでマスクされます。</translation>
+    </message>
+    <message>
         <source>Copies tab-separated rows. Encrypted rows copy the stored $HCENC$ token.</source>
         <translation>タブ区切りの行をコピーします。暗号化された行は保存されている $HCENC$ トークンをコピーします。</translation>
     </message>
@@ -2771,6 +3051,41 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>(file) %1</source>
         <translation>(ファイル) %1</translation>
+    </message>
+</context>
+<context>
+    <name>SessionController</name>
+    <message>
+        <source>The session file could not be read, so the session was not restored.
+
+%1</source>
+        <translation>セッションファイルを読み込めなかったため、セッションは復元されませんでした。
+
+%1</translation>
+    </message>
+    <message>
+        <source>Session warning</source>
+        <translation>セッションの警告</translation>
+    </message>
+    <message>
+        <source>Save failed</source>
+        <translation>保存に失敗しました</translation>
+    </message>
+    <message>
+        <source>The stored session file cannot be used, so this session was saved to:
+%1
+
+Move the old file aside to save to
+%2 again.</source>
+        <translation>保存されたセッションファイルを使用できないため、このセッションは次の場所に保存しました:
+%1
+
+再度
+%2 に保存するには、古いファイルを移動してください。</translation>
+    </message>
+    <message>
+        <source>Session saved elsewhere</source>
+        <translation>セッションを別の場所に保存しました</translation>
     </message>
 </context>
 <context>
@@ -2811,16 +3126,16 @@ non-ASCII: %11 (%12%)</source>
         <translation>hashcat</translation>
     </message>
     <message>
+        <source>hashcat &amp;path</source>
+        <translation>hashcat のパス(&amp;P)</translation>
+    </message>
+    <message>
         <source>Path to the hashcat executable, or a bare name such as hashcat to look up on PATH.</source>
         <translation>hashcat 実行ファイルのパス、または PATH から検索する hashcat のような名前。</translation>
     </message>
     <message>
         <source>Browse for the hashcat executable.</source>
         <translation>hashcat 実行ファイルを参照します。</translation>
-    </message>
-    <message>
-        <source>Select…</source>
-        <translation>選択…</translation>
     </message>
     <message>
         <source>&amp;Terminal</source>
@@ -2835,12 +3150,12 @@ non-ASCII: %11 (%12%)</source>
         <translation>インターフェースの言語。再起動後に適用されます。</translation>
     </message>
     <message>
-        <source>&amp;Color scheme</source>
-        <translation>カラースキーム(&amp;C)</translation>
-    </message>
-    <message>
         <source>The file the last session is stored in.</source>
         <translation>最後のセッションが保存されるファイル。</translation>
+    </message>
+    <message>
+        <source>Open &amp;data folder</source>
+        <translation>データフォルダーを開く(&amp;D)</translation>
     </message>
     <message>
         <source>Open the folder the session is stored in.</source>
@@ -2851,12 +3166,24 @@ non-ASCII: %11 (%12%)</source>
         <translation>設定が保存されるファイル。</translation>
     </message>
     <message>
+        <source>&amp;Open folder</source>
+        <translation>フォルダーを開く(&amp;O)</translation>
+    </message>
+    <message>
         <source>Open the folder the settings are stored in.</source>
         <translation>設定が保存されているフォルダーを開きます。</translation>
     </message>
     <message>
         <source>Not all color schemes are available on all platforms.</source>
         <translation>すべてのカラースキームがすべてのプラットフォームで利用できるわけではありません。</translation>
+    </message>
+    <message>
+        <source>Sel&amp;ect…</source>
+        <translation>選択(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>Color sc&amp;heme</source>
+        <translation>カラースキーム(&amp;H)</translation>
     </message>
     <message>
         <source>&amp;Use short parameters</source>
@@ -2883,12 +3210,8 @@ non-ASCII: %11 (%12%)</source>
         <translation>起動時に前回のセッションを復元する(&amp;R)</translation>
     </message>
     <message>
-        <source>&amp;Session file</source>
-        <translation>セッションファイル(&amp;S)</translation>
-    </message>
-    <message>
-        <source>Open folder</source>
-        <translation>フォルダーを開く</translation>
+        <source>Session f&amp;ile</source>
+        <translation>セッションファイル(&amp;I)</translation>
     </message>
     <message>
         <source>Settings &amp;file</source>
@@ -2899,16 +3222,24 @@ non-ASCII: %11 (%12%)</source>
         <translation>全般</translation>
     </message>
     <message>
-        <source>Save</source>
-        <translation>保存</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>キャンセル</translation>
-    </message>
-    <message>
         <source>Download from %1</source>
         <translation>ダウンロード元: %1</translation>
+    </message>
+    <message>
+        <source>hashcat status</source>
+        <translation>hashcat の状態</translation>
+    </message>
+    <message>
+        <source>Reports whether the hashcat executable above can be used.</source>
+        <translation>上記の hashcat 実行ファイルを使用できるかを表示します。</translation>
+    </message>
+    <message>
+        <source>Terminal status</source>
+        <translation>ターミナルの状態</translation>
+    </message>
+    <message>
+        <source>Reports whether the selected terminal can be started.</source>
+        <translation>選択したターミナルを起動できるかを表示します。</translation>
     </message>
     <message>
         <source>The terminal hashcat is started in.</source>
@@ -2937,10 +3268,6 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>The hashcat path “%1” was not found on this computer.</source>
         <translation>hashcat のパス「%1」はこのコンピューターで見つかりませんでした。</translation>
-    </message>
-    <message>
-        <source>The terminal “%1” is not installed and was not applied.</source>
-        <translation>ターミナル「%1」はインストールされていないため、適用されませんでした。</translation>
     </message>
     <message>
         <source>The color scheme “%1” is not offered and was not applied.</source>
@@ -2973,8 +3300,20 @@ non-ASCII: %11 (%12%)</source>
         <translation>hashcat 実行ファイルが設定されていないため、hashcat を起動できません。</translation>
     </message>
     <message>
+        <source>The terminal “%1” is not installed. It stays configured for when it becomes available.</source>
+        <translation>ターミナル「%1」はインストールされていません。利用可能になったときに備えて設定は保持されます。</translation>
+    </message>
+    <message>
         <source>The configured hashcat executable was not found on this computer.</source>
         <translation>設定された hashcat 実行ファイルはこのコンピューターで見つかりませんでした。</translation>
+    </message>
+    <message>
+        <source>hashcat %1</source>
+        <translation>hashcat %1</translation>
+    </message>
+    <message>
+        <source>hashcat %1 is older than the verified minimum %2.</source>
+        <translation>hashcat %1 は確認済みの最小バージョン %2 より古いです。</translation>
     </message>
     <message>
         <source>Select the terminal hashcat is started in.</source>
@@ -3001,11 +3340,11 @@ non-ASCII: %11 (%12%)</source>
         <translation>ファイルを退けてこれらの値を保存しますか? ファイルは削除されず、名前が変更されます。</translation>
     </message>
     <message>
-        <source>Move File Aside and Save</source>
+        <source>Move file aside and save</source>
         <translation>退けて保存</translation>
     </message>
     <message>
-        <source>Keep File</source>
+        <source>Keep file</source>
         <translation>ファイルを保持</translation>
     </message>
     <message>
@@ -3030,6 +3369,33 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>The settings file could not be moved to “%1”.</source>
         <translation>設定ファイルを「%1」に移動できませんでした。</translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutsDialog</name>
+    <message>
+        <source>Main window</source>
+        <translation>メインウィンドウ</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>キーボードショートカット</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>操作</translation>
+    </message>
+    <message>
+        <source>Shortcut</source>
+        <translation>ショートカット</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>その他</translation>
+    </message>
+    <message>
+        <source>Command bar</source>
+        <translation>コマンドバー</translation>
     </message>
 </context>
 <context>
@@ -3063,6 +3429,10 @@ non-ASCII: %11 (%12%)</source>
         <translation>「%1」を読み込み用に開けませんでした: %2</translation>
     </message>
     <message>
+        <source>The file “%1” is too large to read.</source>
+        <translation>ファイル「%1」は大きすぎるため読み込めません。</translation>
+    </message>
+    <message>
         <source>The file does not contain a “%1” section.</source>
         <translation>ファイルに「%1」セクションが含まれていません。</translation>
     </message>
@@ -3079,12 +3449,12 @@ non-ASCII: %11 (%12%)</source>
         <translation>「%1」セクションに、数値ではないバージョンが指定されています。</translation>
     </message>
     <message>
-        <source> and </source>
-        <translation> と </translation>
+        <source>%1 and %2</source>
+        <translation>%1、%2</translation>
     </message>
     <message>
-        <source> and %1 more</source>
-        <translation> ほか %1 件</translation>
+        <source>%1 and %2 more</source>
+        <translation>%1 ほか %2 件</translation>
     </message>
     <message>
         <source>The file names values this version does not know, so they were not applied: %1.</source>
@@ -3093,6 +3463,14 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>The file holds values of the wrong type, so they were not applied: %1.</source>
         <translation>ファイルに型が正しくない値が含まれているため、適用されませんでした: %1。</translation>
+    </message>
+    <message>
+        <source>The file holds numbers outside their allowed range, so they were clamped: %1.</source>
+        <translation>ファイルに許容範囲外の数値が含まれていたため、範囲内に丸めました: %1。</translation>
+    </message>
+    <message>
+        <source>The file names selections this version does not offer, so the current selection was kept: %1.</source>
+        <translation>ファイルにこのバージョンでは提供されない選択肢が含まれていたため、現在の選択を保持しました: %1。</translation>
     </message>
 </context>
 <context>
@@ -3115,6 +3493,10 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>GitHub answered with HTTP status %1.</source>
         <translation>GitHub が HTTP ステータス %1 で応答しました。</translation>
+    </message>
+    <message>
+        <source>The release information is too large.</source>
+        <translation>リリース情報が大きすぎます。</translation>
     </message>
     <message>
         <source>The release information is not valid JSON.</source>

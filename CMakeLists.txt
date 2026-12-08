@@ -291,6 +291,7 @@ set(HASHCAT_GUI_TESTS
     tst_shortcutregistry
     tst_statefile
     tst_terminalcatalog
+    tst_translatedmnemonics
     tst_translations
     tst_updatechecker
     tst_widgetstateserializer
@@ -338,14 +339,16 @@ elseif(Qt6Test_FOUND)
     # The round-trip test starts both helpers; build them before it runs.
     add_dependencies(tst_terminalcatalog argecho argecho_crt)
 
-    # The test only proves :/i18n answers if its binary embeds the catalogs like
-    # the application; without LinguistTools there are none and it skips.
+    # The tests only prove :/i18n answers if their binaries embed the catalogs
+    # like the application; without LinguistTools there are none and they skip.
     if(Qt6LinguistTools_FOUND)
-        target_compile_definitions(tst_translations PRIVATE HASHCAT_GUI_QM_EMBEDDED)
-        qt_add_resources(tst_translations "tst_translations_translations"
-            PREFIX "/i18n"
-            BASE ${CMAKE_CURRENT_BINARY_DIR}
-            FILES ${HASHCAT_GUI_QM_FILES})
+        foreach(test IN ITEMS tst_translatedmnemonics tst_translations)
+            target_compile_definitions(${test} PRIVATE HASHCAT_GUI_QM_EMBEDDED)
+            qt_add_resources(${test} "${test}_translations"
+                PREFIX "/i18n"
+                BASE ${CMAKE_CURRENT_BINARY_DIR}
+                FILES ${HASHCAT_GUI_QM_FILES})
+        endforeach()
     endif()
 else()
     message(STATUS "Qt6 Test module not found - building without tests")

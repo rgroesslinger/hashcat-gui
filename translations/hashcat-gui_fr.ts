@@ -28,16 +28,24 @@
         <translation>Recherche de mises à jour…</translation>
     </message>
     <message>
+        <source>Update check progress</source>
+        <translation>Progression de la recherche de mises à jour</translation>
+    </message>
+    <message>
         <source>Ask GitHub whether a newer release is available.</source>
         <translation>Demander à GitHub si une version plus récente est disponible.</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates</source>
+        <translation>&amp;Rechercher des mises à jour</translation>
     </message>
     <message>
         <source>Copy the application, toolkit, system and hashcat versions to the clipboard.</source>
         <translation>Copier les versions de l’application, de la boîte à outils, du système et de hashcat dans le presse-papiers.</translation>
     </message>
     <message>
-        <source>Check for updates</source>
-        <translation>Rechercher des mises à jour</translation>
+        <source>Copy &amp;details</source>
+        <translation>Copier les &amp;détails</translation>
     </message>
     <message>
         <source>System information</source>
@@ -54,14 +62,6 @@
     <message>
         <source>License</source>
         <translation>Licence</translation>
-    </message>
-    <message>
-        <source>Copy details</source>
-        <translation>Copier les détails</translation>
-    </message>
-    <message>
-        <source>OK</source>
-        <translation>OK</translation>
     </message>
     <message>
         <source>Copied to the clipboard</source>
@@ -163,16 +163,36 @@
         <translation>Association</translation>
     </message>
     <message>
+        <source>PRINCE</source>
+        <translation>PRINCE</translation>
+    </message>
+    <message>
         <source>Hybrid (mask + ?w/?q)</source>
         <translation>Hybride (masque + ?w/?q)</translation>
+    </message>
+    <message>
+        <source>Token Mask</source>
+        <translation>Masque de jetons</translation>
     </message>
     <message>
         <source>This mode needs at least one wordlist.</source>
         <translation>Ce mode nécessite au moins une liste de mots.</translation>
     </message>
     <message>
-        <source>This mode needs exactly 2 wordlists (left, right).</source>
-        <translation>Ce mode nécessite exactement 2 listes de mots (gauche, droite).</translation>
+        <source>This mode needs exactly 2 wordlists (left, right); the right one must be a file.</source>
+        <translation>Ce mode nécessite exactement 2 listes de mots (gauche, droite)&#xa0;; celle de droite doit être un fichier.</translation>
+    </message>
+    <message>
+        <source>This mode needs exactly one wordlist file; it builds chains of its words.</source>
+        <translation>Ce mode nécessite exactement un fichier de liste de mots&#xa0;; il construit des chaînes à partir de ses mots.</translation>
+    </message>
+    <message>
+        <source>This mode needs a mask with exactly one ?w; a ?q after ?w names a second wordlist, which must be a file.</source>
+        <translation>Ce mode nécessite un masque avec exactement un ?w&#xa0;; un ?q après ?w désigne une seconde liste de mots, qui doit être un fichier.</translation>
+    </message>
+    <message>
+        <source>This mode needs a mask whose ?1–?4 charsets hold whole tokens (a file of tokens or an inline set).</source>
+        <translation>Ce mode nécessite un masque dont les jeux de caractères ?1–?4 contiennent des jetons entiers (un fichier de jetons ou un ensemble en ligne).</translation>
     </message>
     <message>
         <source>This mode needs a mask.</source>
@@ -191,6 +211,10 @@
         <translation>Ce mode nécessite une liste de mots et un masque.</translation>
     </message>
     <message>
+        <source>This mode needs a wordlist and a mask; the wordlist must be a file unless -O or rules are used.</source>
+        <translation>Ce mode nécessite une liste de mots et un masque&#xa0;; la liste de mots doit être un fichier, sauf si -O ou des règles sont utilisés.</translation>
+    </message>
+    <message>
         <source>This mode needs a feed. Arguments depend on the feed: random and stdin need none, wordlist needs a path.</source>
         <translation>Ce mode nécessite un feed. Les arguments dépendent du feed&#xa0;: random et stdin n’en demandent aucun, wordlist demande un chemin.</translation>
     </message>
@@ -198,16 +222,16 @@
         <source>This mode needs at most one wordlist. Without one the words come from the hash file and the settings line can bound the run; with one the two files are paired by line.</source>
         <translation>Ce mode nécessite au plus une liste de mots. Sans liste, les mots proviennent du fichier de hashes et la ligne de réglages peut borner l’exécution&#xa0;; avec une liste, les deux fichiers sont associés ligne par ligne.</translation>
     </message>
-    <message>
-        <source>This mode needs a mask with exactly one ?w; a ?q after ?w names a second wordlist.</source>
-        <translation>Ce mode nécessite un masque contenant exactement un ?w&#xa0;; un ?q après ?w désigne une seconde liste de mots.</translation>
-    </message>
 </context>
 <context>
     <name>BackendInfoDialog</name>
     <message>
         <source>Backend information</source>
         <translation>Informations sur le backend</translation>
+    </message>
+    <message>
+        <source>The backend information hashcat reported.</source>
+        <translation>Les informations sur le backend signalées par hashcat.</translation>
     </message>
     <message>
         <source>Query hashcat again for backend information.</source>
@@ -220,10 +244,6 @@
     <message>
         <source>Stop the running query.</source>
         <translation>Arrêter la requête en cours.</translation>
-    </message>
-    <message>
-        <source>C&amp;ancel</source>
-        <translation>&amp;Annuler</translation>
     </message>
     <message>
         <source>Copy the backend information to the clipboard.</source>
@@ -256,12 +276,24 @@
         <translation>Lecture des informations sur le backend…</translation>
     </message>
     <message>
-        <source>Backend query cancelled.</source>
+        <source>Backend query canceled.</source>
         <translation>Requête sur le backend annulée.</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>Actions</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>&amp;Arrêter</translation>
     </message>
     <message>
         <source>hashcat timed out while reading backend information.</source>
         <translation>hashcat a dépassé le délai d’attente lors de la lecture des informations sur le backend.</translation>
+    </message>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat a renvoyé plus de sortie que prévu.</translation>
     </message>
     <message>
         <source>hashcat could not read backend information.</source>
@@ -291,6 +323,78 @@
     <message>
         <source>Could not write “%1”: %2</source>
         <translation>Impossible d’écrire «&#xa0;%1&#xa0;»&#xa0;: %2</translation>
+    </message>
+</context>
+<context>
+    <name>HashTypeController</name>
+    <message>
+        <source>Updating…</source>
+        <translation>Mise à jour…</translation>
+    </message>
+    <message>
+        <source>Session warning</source>
+        <translation>Avertissement de session</translation>
+    </message>
+    <message>
+        <source>Hash type changed</source>
+        <translation>Type de hash modifié</translation>
+    </message>
+    <message>
+        <source>The hash types could not be refreshed; showing the previous list.</source>
+        <translation>Les types de hash n’ont pas pu être actualisés&#xa0;; la liste précédente est affichée.</translation>
+    </message>
+    <message>
+        <source>The hash types could not be loaded. Check the hashcat path in Settings.</source>
+        <translation>Les types de hash n’ont pas pu être chargés. Vérifiez le chemin de hashcat dans les réglages.</translation>
+    </message>
+    <message>
+        <source>Failed to obtain supported hash types.
+Error: %1</source>
+        <translation>Impossible d’obtenir les types de hash pris en charge.
+Erreur&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>
+
+This can be caused by Windows Defender or other antivirus software. See the &lt;a href=&quot;%1&quot;&gt;FAQ entry&lt;/a&gt; for a remedy.</source>
+        <translation>
+
+Cela peut être causé par Windows Defender ou un autre logiciel antivirus. Consultez &lt;a href=&quot;%1&quot;&gt;l’entrée de la FAQ&lt;/a&gt; pour y remédier.</translation>
+    </message>
+    <message>
+        <source>Failed to load hash types</source>
+        <translation>Échec du chargement des types de hash</translation>
+    </message>
+    <message>
+        <source>Set the hashcat path under %1 → %2 to load the available hash types.</source>
+        <translation>Définissez le chemin de hashcat sous %1 → %2 pour charger les types de hash disponibles.</translation>
+    </message>
+    <message>
+        <source>The configured hashcat executable is not found: %1</source>
+        <translation>L’exécutable hashcat configuré est introuvable&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Auto-detect</source>
+        <translation>Détection automatique</translation>
+    </message>
+    <message>
+        <source>The session names the hash type %1, which this hashcat version does not support.</source>
+        <translation>La session désigne le type de hash %1, que cette version de hashcat ne prend pas en charge.</translation>
+    </message>
+    <message>
+        <source>The session names the hash type %1, which this hashcat version does not support. Auto-detect was selected.</source>
+        <translation>La session désigne le type de hash %1, que cette version de hashcat ne prend pas en charge. «&#xa0;Détection automatique&#xa0;» a été sélectionnée.</translation>
+    </message>
+    <message>
+        <source>The selected hash type %1 is not offered by this hashcat version. Auto-detect was selected.</source>
+        <translation>Le type de hash sélectionné %1 n’est pas proposé par cette version de hashcat. «&#xa0;Détection automatique&#xa0;» a été sélectionnée.</translation>
+    </message>
+</context>
+<context>
+    <name>HashTypeLoader</name>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat a renvoyé plus de sortie que prévu.</translation>
     </message>
 </context>
 <context>
@@ -330,6 +434,13 @@
     </message>
 </context>
 <context>
+    <name>HashcatVersionProbe</name>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat a renvoyé plus de sortie que prévu.</translation>
+    </message>
+</context>
+<context>
     <name>IdentifyDialog</name>
     <message>
         <source>Identify hash</source>
@@ -337,7 +448,7 @@
     </message>
     <message>
         <source>&amp;Hash or hash file:</source>
-        <translation>&amp;Hash ou fichier de hash&#xa0;:</translation>
+        <translation>&amp;Hash ou fichier de hashes&#xa0;:</translation>
     </message>
     <message>
         <source>Paste a hash or select a hash file to identify.</source>
@@ -396,16 +507,8 @@
         <translation>Utiliser le type de hash sélectionné dans l’attaque.</translation>
     </message>
     <message>
-        <source>Apply mode to attack</source>
-        <translation>Appliquer le mode à l’attaque</translation>
-    </message>
-    <message>
         <source>Stop the running identification.</source>
         <translation>Arrêter l’identification en cours.</translation>
-    </message>
-    <message>
-        <source>&amp;Cancel</source>
-        <translation>&amp;Annuler</translation>
     </message>
     <message>
         <source>Close the dialog.</source>
@@ -426,6 +529,18 @@
     <message>
         <source>Input changed. Identify it again.</source>
         <translation>L’entrée a changé. Identifiez-la à nouveau.</translation>
+    </message>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat a renvoyé plus de sortie que prévu.</translation>
+    </message>
+    <message>
+        <source>&amp;Apply mode to attack</source>
+        <translation>&amp;Appliquer le mode à l’attaque</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>Arrê&amp;ter</translation>
     </message>
     <message>
         <source>Select a hash file</source>
@@ -450,7 +565,11 @@
         <translation>Identification du hash…</translation>
     </message>
     <message>
-        <source>Identification cancelled.</source>
+        <source>&amp;Apply mode and hash to attack</source>
+        <translation>&amp;Appliquer le mode et le hash à l’attaque</translation>
+    </message>
+    <message>
+        <source>Identification canceled.</source>
         <translation>Identification annulée.</translation>
     </message>
     <message>
@@ -478,12 +597,8 @@
         <translation>%1 modes de hash correspondent à cette structure. Sélectionnez-en un et appliquez le mode à l’attaque.</translation>
     </message>
     <message>
-        <source>Cancelling…</source>
+        <source>Canceling…</source>
         <translation>Annulation…</translation>
-    </message>
-    <message>
-        <source>Apply mode and hash to attack</source>
-        <translation>Appliquer le mode et le hash à l’attaque</translation>
     </message>
     <message>
         <source>Another hashcat instance is using this session. Close it and try again.</source>
@@ -535,6 +650,10 @@
         <translation>fichier de règles</translation>
     </message>
     <message>
+        <source>PCFG ruleset</source>
+        <translation>Jeu de règles PCFG</translation>
+    </message>
+    <message>
         <source>table</source>
         <translation>table</translation>
     </message>
@@ -562,7 +681,7 @@ Accédez à %2 → %3 pour le modifier.</translation>
         <source>The configured hashcat path is not an executable file:
 %1
 Navigate to %2 → %3 to change it.</source>
-        <translation>Le chemin hashcat configuré n’est pas un fichier exécutable&#xa0;:
+        <translation>Le chemin configuré de hashcat n’est pas un fichier exécutable&#xa0;:
 %1
 Accédez à %2 → %3 pour le modifier.</translation>
     </message>
@@ -581,6 +700,12 @@ Accédez à %3 → %4 pour le modifier.</translation>
         <translation>Ce mode nécessite au moins une liste de mots.</translation>
     </message>
     <message>
+        <source>The %1 does not exist:
+%2</source>
+        <translation>%1 introuvable&#xa0;:
+%2</translation>
+    </message>
+    <message>
         <source>This mode needs exactly %1 wordlists (left, right).
 Currently selected: %2.</source>
         <translation>Ce mode nécessite exactement %1 listes de mots (gauche, droite).
@@ -597,9 +722,37 @@ Actuellement sélectionnées&#xa0;: %2.</translation>
         <translation>Ici, hashcat associe les deux fichiers ligne par ligne&#xa0;; cette interface ne propose qu’une seule liste de mots pour ce rôle.</translation>
     </message>
     <message>
-        <source>This wordlist has to be a file: hashcat reads it as the multiplied wordlist (the ?q side), and a folder cannot be used there:
+        <source>This wordlist has to be a file: hashcat reads it as a single list (the ?q side, a feed’s wordlist, or the mode 7 wordlist of a run without -O or rules), and a folder cannot be used there:
 %1</source>
-        <translation>Cette liste de mots doit être un fichier&#xa0;: hashcat la lit comme la liste de mots multipliée (le côté ?q), et un dossier n’y est pas utilisable&#xa0;:
+        <translation>Cette liste de mots doit être un fichier&#xa0;: hashcat la lit comme une liste unique (le côté ?q, la liste de mots d’un feed ou la liste de mots du mode 7 d’une exécution sans -O ni règles), et un dossier ne peut pas y être utilisé&#xa0;:
+%1</translation>
+    </message>
+    <message>
+        <source>A custom charset is used only inside a mask, and this run named no mask. Add a mask= setting that references ?1–?4, for example mask=?1?1?1?1, or a contains= setting such as contains=?1?d?d?d, or clear the custom charset.</source>
+        <translation>Un jeu de caractères personnalisé ne s’utilise que dans un masque, et cette exécution n’a désigné aucun masque. Ajoutez un réglage mask= qui référence ?1–?4, par exemple mask=?1?1?1?1, ou un réglage contains= comme contains=?1?d?d?d, ou videz le jeu de caractères personnalisé.</translation>
+    </message>
+    <message>
+        <source>The skip value must be a whole number from 0 to %1:
+%2</source>
+        <translation>La valeur à ignorer doit être un nombre entier de 0 à %1&#xa0;:
+%2</translation>
+    </message>
+    <message>
+        <source>The limit value must be a whole number from 1 to %1:
+%2</source>
+        <translation>La valeur limite doit être un nombre entier de 1 à %1&#xa0;:
+%2</translation>
+    </message>
+    <message>
+        <source>A rules file has to be a file; hashcat does not read a folder with -r:
+%1</source>
+        <translation>Un fichier de règles doit être un fichier&#xa0;; hashcat ne lit pas un dossier avec -r&#xa0;:
+%1</translation>
+    </message>
+    <message>
+        <source>A PCFG ruleset folder needs Grammar/grammar.txt; choose a ruleset file instead:
+%1</source>
+        <translation>Un dossier de jeu de règles PCFG nécessite Grammar/grammar.txt&#xa0;; choisissez plutôt un fichier de jeu de règles&#xa0;:
 %1</translation>
     </message>
     <message>
@@ -647,10 +800,6 @@ Actuellement sélectionnées&#xa0;: %2.</translation>
         <translation>Les marqueurs ?w et ?q ne sont proposés que dans le mode hybride (masque + listes de mots).</translation>
     </message>
     <message>
-        <source>A custom charset is used only inside a mask, and this run named no mask. Add a mask= setting that references ?1–?4, for example mask=?1?1?1?1, or clear the custom charset.</source>
-        <translation>Un jeu de caractères personnalisé n’est utilisé qu’à l’intérieur d’un masque, et cette exécution n’a indiqué aucun masque. Ajoutez un réglage mask= qui référence ?1–?4, par exemple mask=?1?1?1?1, ou videz le jeu de caractères personnalisé.</translation>
-    </message>
-    <message>
         <source>The PCFG feed reads at most %1 rulesets.
 Currently selected: %2.</source>
         <translation>Le feed PCFG lit au plus %1 jeux de règles.
@@ -662,11 +811,11 @@ Actuellement sélectionnés&#xa0;: %2.</translation>
     </message>
     <message>
         <source>The token “%1” is not a setting; settings are written as key=value.</source>
-        <translation>Le token «&#xa0;%1&#xa0;» n’est pas un réglage&#xa0;; les réglages s’écrivent sous la forme key=value.</translation>
+        <translation>Le jeton «&#xa0;%1&#xa0;» n’est pas un réglage&#xa0;; les réglages s’écrivent sous la forme key=value.</translation>
     </message>
     <message>
         <source>The settings line applies only while the words come from the hash file. Clear either the settings line or the wordlist list.</source>
-        <translation>La ligne de réglages ne s’applique que tant que les mots proviennent du fichier de hashes. Videz soit la ligne de réglages, soit la liste de listes de mots.</translation>
+        <translation>La ligne de réglages ne s’applique que tant que les mots proviennent du fichier de hashes. Videz soit la ligne de réglages, soit la liste des listes de mots.</translation>
     </message>
     <message>
         <source>The hash type 4000 describes its hashes as a recipe, for example
@@ -689,6 +838,12 @@ md5(md5(salt) . pass). Saisissez-la dans le champ de recette de hash.</translati
 %1</translation>
     </message>
     <message>
+        <source>The outfile must be a writable file, or a new file in an existing writable folder:
+%1</source>
+        <translation>Le fichier de sortie doit être un fichier accessible en écriture, ou un nouveau fichier dans un dossier existant accessible en écriture&#xa0;:
+%1</translation>
+    </message>
+    <message>
         <source>The cache path must be an existing directory:
 %1</source>
         <translation>Le chemin du cache doit être un répertoire existant&#xa0;:
@@ -699,12 +854,6 @@ md5(md5(salt) . pass). Saisissez-la dans le champ de recette de hash.</translati
 %1</source>
         <translation>Le chemin du potfile doit être un fichier accessible en écriture, ou un nouveau fichier dans un dossier existant accessible en écriture&#xa0;:
 %1</translation>
-    </message>
-    <message>
-        <source>The skip or limit value must be a whole number from 0 to %1:
-%2</source>
-        <translation>La valeur de saut ou de limite doit être un nombre entier compris entre 0 et %1&#xa0;:
-%2</translation>
     </message>
     <message>
         <source>The device types must be 1 (CPU) or 2 (GPU), separated by commas:
@@ -731,12 +880,6 @@ md5(md5(salt) . pass). Saisissez-la dans le champ de recette de hash.</translati
 %1</translation>
     </message>
     <message>
-        <source>A ruleset folder needs Grammar/grammar.txt; choose a rules file instead:
-%1</source>
-        <translation>Un dossier de jeu de règles nécessite Grammar/grammar.txt&#xa0;; choisissez plutôt un fichier de règles&#xa0;:
-%1</translation>
-    </message>
-    <message>
         <source>A table has to be a file; hashcat does not read a folder:
 %1</source>
         <translation>Une table doit être un fichier&#xa0;; hashcat ne lit pas un dossier&#xa0;:
@@ -746,7 +889,7 @@ md5(md5(salt) . pass). Saisissez-la dans le champ de recette de hash.</translati
         <source>The %1 and the %2 use the same path:
 %3
 hashcat writes one or both of them, so a run could change the file. Choose different paths.</source>
-        <translation>Le %1 et le %2 utilisent le même chemin&#xa0;:
+        <translation>%1 et %2 utilisent le même chemin&#xa0;:
 %3
 hashcat écrit l’un ou l’autre, voire les deux, donc une exécution pourrait modifier le fichier. Choisissez des chemins différents.</translation>
     </message>
@@ -798,24 +941,8 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Réécrire le fichier de hashes sans les hashes craqués, y compris ceux déjà connus du potfile&#xa0;; le potfile reste intact. Refusé en mode d’attaque 9.</translation>
     </message>
     <message>
-        <source>Remove hash from hash list once it is cracked</source>
-        <translation>Retirer le hash de la liste une fois craqué</translation>
-    </message>
-    <message>
         <source>Ignore the username before the mode’s separator (usually “:”), so accounts sharing a hash are cracked once.</source>
         <translation>Ignorer le nom d’utilisateur avant le séparateur du mode (généralement «&#xa0;:&#xa0;»), afin que les comptes partageant un hash ne soient craqués qu’une fois.</translation>
-    </message>
-    <message>
-        <source>Hash recipe, e.g. “md5(md5(salt) . pass)”. Wrap it in the shell’s outer quotes and put any inner strings in the other kind of quotes; PowerShell needs a backtick before $.</source>
-        <translation>Recette de hash, p. ex. «&#xa0;md5(md5(salt) . pass)&#xa0;». Entourez-la des guillemets extérieurs du shell et placez les chaînes internes entre l’autre type de guillemets&#xa0;; PowerShell exige un accent grave avant $.</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist up</source>
-        <translation>Monter la liste de mots sélectionnée</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist down</source>
-        <translation>Descendre la liste de mots sélectionnée</translation>
     </message>
     <message>
         <source>Add one or more wordlist files. Each checked row is passed to hashcat.</source>
@@ -838,10 +965,6 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Liste de mots en hexadécimal</translation>
     </message>
     <message>
-        <source>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; none runs default-passwords.</source>
-        <translation>Un fichier de jeu de règles, un dossier contenant Grammar/grammar.txt ou un nom fourni. Les lignes non cochées sont ignorées&#xa0;; si aucune n’est cochée, default-passwords est exécuté.</translation>
-    </message>
-    <message>
         <source>Add one or more PCFG ruleset files.</source>
         <translation>Ajouter un ou plusieurs fichiers de jeux de règles PCFG.</translation>
     </message>
@@ -856,22 +979,6 @@ Supprimez ce caractère et réessayez.</translation>
     <message>
         <source>Remove rulesets</source>
         <translation>Retirer les jeux de règles</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset up.</source>
-        <translation>Monter le jeu de règles sélectionné.</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset up</source>
-        <translation>Monter le jeu de règles sélectionné</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset down.</source>
-        <translation>Descendre le jeu de règles sélectionné.</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset down</source>
-        <translation>Descendre le jeu de règles sélectionné</translation>
     </message>
     <message>
         <source>Sca&amp;le:</source>
@@ -895,7 +1002,7 @@ Supprimez ce caractère et réessayez.</translation>
     </message>
     <message>
         <source>&amp;Kbits:</source>
-        <translation>&amp;Kilobits&#xa0;:</translation>
+        <translation>&amp;Bits&#xa0;:</translation>
     </message>
     <message>
         <source>Bits one inner loop may span (0–27).</source>
@@ -926,24 +1033,12 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Ajouter un ou plusieurs fichiers de tables.</translation>
     </message>
     <message>
-        <source>Add table</source>
-        <translation>Ajouter une table</translation>
-    </message>
-    <message>
         <source>Remove the selected tables.</source>
         <translation>Retirer les tables sélectionnées.</translation>
     </message>
     <message>
         <source>Remove tables</source>
         <translation>Retirer les tables</translation>
-    </message>
-    <message>
-        <source>Move selected table up.</source>
-        <translation>Monter la table sélectionnée.</translation>
-    </message>
-    <message>
-        <source>Move selected table down.</source>
-        <translation>Descendre la table sélectionnée.</translation>
     </message>
     <message>
         <source>1 (default) keeps a token unchanged as a choice, 0 drops it so the table only yields variations. identity=0 excludes single=1.</source>
@@ -956,10 +1051,6 @@ Supprimez ce caractère et réessayez.</translation>
     <message>
         <source>single=1: one substitution per candidate instead of the cross product; fewer candidates, more host work on fast hashes.</source>
         <translation>single=1&#xa0;: une substitution par candidat au lieu du produit cartésien&#xa0;; moins de candidats, plus de travail pour l’hôte avec les hashes rapides.</translation>
-    </message>
-    <message>
-        <source>Keep only the first N replacements of each source word; 0 means no limit. Applies to single=1 too.</source>
-        <translation>Ne conserver que les N premières substitutions de chaque mot source&#xa0;; 0 signifie aucune limite. S’applique aussi à single=1.</translation>
     </message>
     <message>
         <source>How much of a word’s cross product the host enumerates before giving up; 0 means no limit.</source>
@@ -1006,22 +1097,6 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Retirer les arguments de feed</translation>
     </message>
     <message>
-        <source>Move selected feed argument up.</source>
-        <translation>Monter l’argument de feed sélectionné.</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument up</source>
-        <translation>Monter l’argument de feed sélectionné</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument down.</source>
-        <translation>Descendre l’argument de feed sélectionné.</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument down</source>
-        <translation>Descendre l’argument de feed sélectionné</translation>
-    </message>
-    <message>
         <source>Read rules from the files below instead of generating them.</source>
         <translation>Lire les règles dans les fichiers ci-dessous au lieu de les générer.</translation>
     </message>
@@ -1064,10 +1139,6 @@ Supprimez ce caractère et réessayez.</translation>
     <message>
         <source>Number of random rules hashcat generates (-g). Only used with Generate rules; no rules file is read.</source>
         <translation>Nombre de règles aléatoires que hashcat génère (-g). Utilisé uniquement avec «&#xa0;Générer des règles&#xa0;»&#xa0;; aucun fichier de règles n’est lu.</translation>
-    </message>
-    <message>
-        <source>Treat every -r file as one list: rule counts add instead of multiplying.</source>
-        <translation>Traiter chaque fichier -r comme une seule liste&#xa0;: les nombres de règles s’additionnent au lieu de se multiplier.</translation>
     </message>
     <message>
         <source>Wordlist rules</source>
@@ -1126,12 +1197,58 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Nom de &amp;session&#xa0;:</translation>
     </message>
     <message>
+        <source>Name hashcat uses for its restore file and status output. No path separators.</source>
+        <translation>Nom utilisé par hashcat pour son fichier de restauration et l’affichage de l’état. Aucun séparateur de chemin.</translation>
+    </message>
+    <message>
         <source>R&amp;untime limit:</source>
         <translation>D&amp;urée d’exécution&#xa0;:</translation>
     </message>
     <message>
+        <source>Abort the session after this many seconds; 0 runs until hashcat finishes. Maximum: one year (31536000).</source>
+        <translation>Interrompre la session après ce nombre de secondes&#xa0;; 0 poursuit jusqu’à ce que hashcat termine. Maximum&#xa0;: un an (31536000).</translation>
+    </message>
+    <message>
+        <source>Periodically update the run status (speed, progress, ETA).</source>
+        <translation>Mettre à jour périodiquement l’état de l’exécution (vitesse, progression, temps restant estimé).</translation>
+    </message>
+    <message>
+        <source>Seconds between status updates; only used with automatic status. Default: 10.</source>
+        <translation>Secondes entre deux mises à jour de l’état&#xa0;; utilisé uniquement avec la mise à jour automatique. Par défaut&#xa0;: 10.</translation>
+    </message>
+    <message>
         <source>&amp;Device types:</source>
-        <translation>Types de &amp;dispositifs&#xa0;:</translation>
+        <translation>Types &amp;de périphériques&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Pin hashcat to these host CPU cores (1-based), comma-separated. 0 clears the pinning; leave empty to let hashcat decide.</source>
+        <translation>Épingler hashcat sur ces cœurs CPU de l’hôte (à partir de 1), séparés par des virgules. 0 annule l’épinglage&#xa0;; laissez vide pour laisser hashcat décider.</translation>
+    </message>
+    <message>
+        <source>Devices to use, separated by commas; IDs are 1–255. Leave empty for all devices.</source>
+        <translation>Périphériques à utiliser, séparés par des virgules&#xa0;; les identifiants vont de 1 à 255. Laissez vide pour tous les périphériques.</translation>
+    </message>
+    <message>
+        <source>The file the recovered hashes are written to. Format variables:
+
+&lt;hash&gt; = the hash file’s name, or the whole literal hash with path-unsafe characters replaced by _ (up to 100 characters)
+&lt;unixtime&gt; = current Unix timestamp.</source>
+        <translation>Fichier dans lequel les hashes retrouvés sont écrits. Variables de format&#xa0;:
+
+&lt;hash&gt; = le nom du fichier de hashes, ou le hash littéral complet avec les caractères non sûrs pour un chemin remplacés par _ (jusqu’à 100 caractères)
+&lt;unixtime&gt; = horodatage Unix actuel.</translation>
+    </message>
+    <message>
+        <source>Write the outfile as JSON. Cannot be combined with an explicit outfile format.</source>
+        <translation>Écrire le fichier de sortie au format JSON. Incompatible avec un format de fichier de sortie explicite.</translation>
+    </message>
+    <message>
+        <source>Disable the potfile entirely: already-cracked hashes are re-cracked and new cracks are not saved.</source>
+        <translation>Désactiver complètement le potfile&#xa0;: les hashes déjà craqués sont recraqués et les nouveaux résultats ne sont pas enregistrés.</translation>
+    </message>
+    <message>
+        <source>Disable the potfile</source>
+        <translation>Désactiver le potfile</translation>
     </message>
     <message>
         <source>Potfile:</source>
@@ -1150,16 +1267,40 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Choisir le potfile</translation>
     </message>
     <message>
-        <source>Copy command to clipboard.</source>
-        <translation>Copier la commande dans le presse-papiers.</translation>
-    </message>
-    <message>
         <source>Command preview</source>
         <translation>Aperçu de la commande</translation>
     </message>
     <message>
+        <source>About &amp;Qt</source>
+        <translation>À propos de &amp;Qt</translation>
+    </message>
+    <message>
+        <source>&amp;Settings…</source>
+        <translation>Réglage&amp;s…</translation>
+    </message>
+    <message>
+        <source>Import Setti&amp;ngs…</source>
+        <translation>Importer les r&amp;églages…</translation>
+    </message>
+    <message>
+        <source>Export Settin&amp;gs…</source>
+        <translation>Exporter les ré&amp;glages…</translation>
+    </message>
+    <message>
+        <source>&amp;Export Session…</source>
+        <translation>&amp;Exporter la session…</translation>
+    </message>
+    <message>
+        <source>&amp;Import Session…</source>
+        <translation>&amp;Importer la session…</translation>
+    </message>
+    <message>
         <source>Ctrl+Shift+I</source>
         <translation>Ctrl+Shift+I</translation>
+    </message>
+    <message>
+        <source>&amp;Copy as PowerShell Script</source>
+        <translation>&amp;Copier comme script PowerShell</translation>
     </message>
     <message>
         <source>Copy the unencoded PowerShell script that starts hashcat.</source>
@@ -1214,14 +1355,6 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Utiliser les kernels optimisés de hashcat (-O)&#xa0;; ils limitent la longueur maximale du mot de passe.</translation>
     </message>
     <message>
-        <source>Pin hashcat to these CPU devices, separated by commas. Leave empty to let hashcat decide.</source>
-        <translation>Lier hashcat à ces périphériques CPU, séparés par des virgules. Laisser vide pour que hashcat décide.</translation>
-    </message>
-    <message>
-        <source>Devices to use, separated by commas. Leave empty for all devices.</source>
-        <translation>Périphériques à utiliser, séparés par des virgules. Laisser vide pour tous les périphériques.</translation>
-    </message>
-    <message>
         <source>Abort above</source>
         <translation>Interrompre au-dessus de</translation>
     </message>
@@ -1234,24 +1367,8 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Enregistrer…</translation>
     </message>
     <message>
-        <source>Write the outfile as JSON. The outfile format is ignored.</source>
-        <translation>Écrire le fichier de sortie au format JSON. Le format du fichier de sortie est ignoré.</translation>
-    </message>
-    <message>
         <source>Write JSON</source>
         <translation>Écrire en JSON</translation>
-    </message>
-    <message>
-        <source>Do not write recovered hashes to the potfile.</source>
-        <translation>Ne pas écrire les hashes retrouvés dans le potfile.</translation>
-    </message>
-    <message>
-        <source>Load Example Session</source>
-        <translation>Charger la session d’exemple</translation>
-    </message>
-    <message>
-        <source>Reset Session</source>
-        <translation>Réinitialiser la session</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -1266,8 +1383,36 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Considérer que le sel est donné en hexadécimal.</translation>
     </message>
     <message>
+        <source>Remove cracked hashes</source>
+        <translation>Retirer les hashes craqués</translation>
+    </message>
+    <message>
+        <source>Ignore username</source>
+        <translation>Ignorer le nom d’utilisateur</translation>
+    </message>
+    <message>
         <source>Attack mode. Each choice reveals its own options below.</source>
         <translation>Mode d’attaque. Chaque choix affiche ses propres options ci-dessous.</translation>
+    </message>
+    <message>
+        <source>Hash recipe for mode 4000, e.g. md5(md5(salt) . pass). The GUI quotes it for the shell automatically.</source>
+        <translation>Recette de hash pour le mode 4000, p. ex. md5(md5(salt) . pass). L’interface applique automatiquement les guillemets nécessaires pour le shell.</translation>
+    </message>
+    <message>
+        <source>Move the current wordlist up.</source>
+        <translation>Déplacer la liste de mots actuelle vers le haut.</translation>
+    </message>
+    <message>
+        <source>Move current wordlist up</source>
+        <translation>Déplacer la liste de mots actuelle vers le haut</translation>
+    </message>
+    <message>
+        <source>Move the current wordlist down.</source>
+        <translation>Déplacer la liste de mots actuelle vers le bas.</translation>
+    </message>
+    <message>
+        <source>Move current wordlist down</source>
+        <translation>Déplacer la liste de mots actuelle vers le bas</translation>
     </message>
     <message>
         <source>Add files…</source>
@@ -1318,12 +1463,32 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Ajouter un nom de jeu de règles</translation>
     </message>
     <message>
+        <source>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; leaving the list empty runs default-passwords. At most 16 rulesets.</source>
+        <translation>Un fichier de jeu de règles, un dossier contenant Grammar/grammar.txt ou un nom fourni. Les lignes non cochées sont ignorées&#xa0;; si la liste est vide, default-passwords est exécuté. Au plus 16 jeux de règles.</translation>
+    </message>
+    <message>
         <source>A ruleset folder needs a Grammar/grammar.txt.</source>
         <translation>Un dossier de jeu de règles nécessite un Grammar/grammar.txt.</translation>
     </message>
     <message>
+        <source>Move the current ruleset up.</source>
+        <translation>Déplacer le jeu de règles actuel vers le haut.</translation>
+    </message>
+    <message>
+        <source>Move current ruleset up</source>
+        <translation>Déplacer le jeu de règles actuel vers le haut</translation>
+    </message>
+    <message>
+        <source>Move the current ruleset down.</source>
+        <translation>Déplacer le jeu de règles actuel vers le bas.</translation>
+    </message>
+    <message>
+        <source>Move current ruleset down</source>
+        <translation>Déplacer le jeu de règles actuel vers le bas</translation>
+    </message>
+    <message>
         <source>One positive number per ruleset, colon-separated, e.g. 2:1; the count must match the number of rulesets.</source>
-        <translation>Un nombre positif par jeu de règles, séparés par des deux-points, p. ex. 2:1&#xa0;; le nombre de valeurs doit correspondre au nombre de jeux de règles.</translation>
+        <translation>Des nombres positifs, un par jeu de règles, séparés par des deux-points, p. ex. 2:1&#xa0;; le nombre de valeurs doit correspondre au nombre de jeux de règles.</translation>
     </message>
     <message>
         <source>Threads:</source>
@@ -1358,6 +1523,14 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Un masque sélectionne les candidats que la grammaire peut produire. ?1–?4 insèrent un jeu de caractères personnalisé. Impossible à combiner avec omen=1, ni avec hintaccount sans hintwords/hintfile.</translation>
     </message>
     <message>
+        <source>Contains:</source>
+        <translation>Contient&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Fragments every candidate must hold, in mask syntax, comma-separated, e.g. 19?d?d,tom. At most 8, non-empty and distinct; placements may not overlap. Cannot combine with mask, omen=1, or hintaccount without hintwords/hintfile.</source>
+        <translation>Fragments que chaque candidat doit contenir, en syntaxe de masque, séparés par des virgules, p. ex. 19?d?d,tom. Au plus 8, non vides et distincts&#xa0;; les emplacements ne peuvent pas se chevaucher. Incompatible avec mask, omen=1 ou hintaccount sans hintwords/hintfile.</translation>
+    </message>
+    <message>
         <source>Extra settings (key=value):</source>
         <translation>Réglages supplémentaires (key=value)&#xa0;:</translation>
     </message>
@@ -1372,14 +1545,6 @@ Supprimez ce caractère et réessayez.</translation>
     <message>
         <source>Add tables…</source>
         <translation>Ajouter des tables…</translation>
-    </message>
-    <message>
-        <source>Move selected table up</source>
-        <translation>Monter la table sélectionnée</translation>
-    </message>
-    <message>
-        <source>Move selected table down</source>
-        <translation>Descendre la table sélectionnée</translation>
     </message>
     <message>
         <source>Identity:</source>
@@ -1410,10 +1575,6 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Feed&#xa0;:</translation>
     </message>
     <message>
-        <source>wordlist, stdin, random, association, pcfg, table, hybrid, mask, or a feed path</source>
-        <translation>wordlist, stdin, random, association, pcfg, table, hybrid, mask ou un chemin de feed</translation>
-    </message>
-    <message>
         <source>Browse…</source>
         <translation>Parcourir…</translation>
     </message>
@@ -1422,7 +1583,7 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Argument&#xa0;:</translation>
     </message>
     <message>
-        <source>Copy as PowerShell Script</source>
+        <source>Copy as PowerShell script</source>
         <translation>Copier comme script PowerShell</translation>
     </message>
     <message>
@@ -1430,8 +1591,140 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Ajouter</translation>
     </message>
     <message>
+        <source>Move the current table up.</source>
+        <translation>Déplacer la table actuelle vers le haut.</translation>
+    </message>
+    <message>
+        <source>Move current table up</source>
+        <translation>Déplacer la table actuelle vers le haut</translation>
+    </message>
+    <message>
+        <source>Move the current table down.</source>
+        <translation>Déplacer la table actuelle vers le bas.</translation>
+    </message>
+    <message>
+        <source>Move current table down</source>
+        <translation>Déplacer la table actuelle vers le bas</translation>
+    </message>
+    <message>
+        <source>Keep only the first N replacements of each source token in the table; 0 means no limit (max 4294967295). Applies to single=1 too.</source>
+        <translation>Ne conserver que les N premières substitutions de chaque jeton source dans la table&#xa0;; 0 signifie aucune limite (max 4294967295). S’applique aussi à single=1.</translation>
+    </message>
+    <message>
+        <source>wordlist, stdin, random, association, pcfg, table, hybrid, mask, prince, tokenmask, or a feed path</source>
+        <translation>wordlist, stdin, random, association, pcfg, table, hybrid, mask, prince, tokenmask ou un chemin de feed</translation>
+    </message>
+    <message>
         <source>Arguments the feed reads, in order; only checked rows are used.</source>
         <translation>Arguments lus par le feed, dans l’ordre&#xa0;; seules les lignes cochées sont utilisées.</translation>
+    </message>
+    <message>
+        <source>Move the current feed argument up.</source>
+        <translation>Déplacer l’argument de feed actuel vers le haut.</translation>
+    </message>
+    <message>
+        <source>Move current feed argument up</source>
+        <translation>Déplacer l’argument de feed actuel vers le haut</translation>
+    </message>
+    <message>
+        <source>Move the current feed argument down.</source>
+        <translation>Déplacer l’argument de feed actuel vers le bas.</translation>
+    </message>
+    <message>
+        <source>Move current feed argument down</source>
+        <translation>Déplacer l’argument de feed actuel vers le bas</translation>
+    </message>
+    <message>
+        <source>PRINCE</source>
+        <translation>PRINCE</translation>
+    </message>
+    <message>
+        <source>&amp;Shortest candidate:</source>
+        <translation>Candidat le plu&amp;s court&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Shortest candidate in bytes (1–32). Empty uses hashcat’s default of 1.</source>
+        <translation>Candidat le plus court en octets (1–32). Laisser vide pour utiliser la valeur par défaut de hashcat (1).</translation>
+    </message>
+    <message>
+        <source>Longest &amp;password:</source>
+        <translation>Mot de &amp;passe le plus long&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Longest candidate in bytes (1–32). Empty uses hashcat’s default of 16.</source>
+        <translation>Candidat le plus long en octets (1–32). Laisser vide pour utiliser la valeur par défaut de hashcat (16).</translation>
+    </message>
+    <message>
+        <source>Fewest e&amp;lements:</source>
+        <translation>Nombre minimal d’é&amp;léments&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Fewest words per chain (1–32). Empty uses 1.</source>
+        <translation>Nombre minimal de mots par chaîne (1–32). Laisser vide pour utiliser 1.</translation>
+    </message>
+    <message>
+        <source>Most eleme&amp;nts:</source>
+        <translation>Maximum d’éléme&amp;nts&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Most words per chain (0–32). 0 or empty uses min(pw-max, 8); chains beyond 8 elements are skipped.</source>
+        <translation>Nombre maximal de mots par chaîne (0–32). 0 ou vide utilise min(pw-max, 8)&#xa0;; les chaînes de plus de 8 éléments sont ignorées.</translation>
+    </message>
+    <message>
+        <source>Wordlist &amp;quota:</source>
+        <translation>&amp;Quota de la liste de mots&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Most words to read from the wordlist (0–18446744073709551615). Empty uses hashcat’s default of 10000000; 0 reads all.</source>
+        <translation>Nombre maximal de mots à lire dans la liste de mots (0–18446744073709551615). Laisser vide pour utiliser la valeur par défaut de hashcat (10000000)&#xa0;; 0 lit tout.</translation>
+    </message>
+    <message>
+        <source>&amp;Inner loop:</source>
+        <translation>Boucle &amp;interne&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Inner loop width as a power of two (4–31). Empty uses 20.</source>
+        <translation>Largeur de la boucle interne en puissance de deux (4–31). Laisser vide pour utiliser 20.</translation>
+    </message>
+    <message>
+        <source>Take the per-length round quotas from the wordlist (wl-dist-len=1), as princeprocessor’s --wl-dist-len does.</source>
+        <translation>Prendre les quotas de tours par longueur dans la liste de mots (wl-dist-len=1), comme le fait --wl-dist-len de princeprocessor.</translation>
+    </message>
+    <message>
+        <source>Per-length quotas from the wordlist</source>
+        <translation>Quotas par longueur depuis la liste de mots</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings. The fields above cover the documented keys.</source>
+        <translation>Réglages key=value séparés par des espaces. Les champs ci-dessus couvrent les clés documentées.</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings, passed through as typed. A key already set above must not appear again.</source>
+        <translation>Réglages key=value séparés par des espaces, transmis tels quels. Une clé déjà définie ci-dessus ne doit pas réapparaître.</translation>
+    </message>
+    <message>
+        <source>Token mask</source>
+        <translation>Masque de jetons</translation>
+    </message>
+    <message>
+        <source>Shortest candidate in bytes (0–256). 0 or empty uses the hash mode’s own minimum.</source>
+        <translation>Candidat le plus court en octets (0–256). 0 ou vide utilise le minimum propre au mode de hash.</translation>
+    </message>
+    <message>
+        <source>Upper &amp;bound:</source>
+        <translation>&amp;Borne supérieure&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Longest candidate in bytes (0–256). 0 or empty uses the hash mode’s own maximum.</source>
+        <translation>Candidat le plus long en octets (0–256). 0 ou vide utilise le maximum propre au mode de hash.</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings. Use c5=…c8= to define ?5–?8 when the four charset rows are not enough.</source>
+        <translation>Réglages key=value séparés par des espaces. Utilisez c5=…c8= pour définir ?5–?8 lorsque les quatre lignes de jeux de caractères ne suffisent pas.</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings, passed through as typed, e.g. c5=tokens.txt to define ?5.</source>
+        <translation>Réglages key=value séparés par des espaces, transmis tels quels, p. ex. c5=tokens.txt pour définir ?5.</translation>
     </message>
     <message>
         <source>Rules</source>
@@ -1440,6 +1733,14 @@ Supprimez ce caractère et réessayez.</translation>
     <message>
         <source>Use rules files:</source>
         <translation>Utiliser des fichiers de règles&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Treat every rules file as one list: rule counts add instead of multiplying.</source>
+        <translation>Traiter chaque fichier de règles comme une seule liste&#xa0;: les nombres de règles s’additionnent au lieu de se multiplier.</translation>
+    </message>
+    <message>
+        <source>Join rules files into one list</source>
+        <translation>Réunir les fichiers de règles en une seule liste</translation>
     </message>
     <message>
         <source>Enable rules file slot 1 for this run.</source>
@@ -1472,10 +1773,6 @@ Supprimez ce caractère et réessayez.</translation>
     <message>
         <source>Generate rules:</source>
         <translation>Générer des règles&#xa0;:</translation>
-    </message>
-    <message>
-        <source>Join -r files into one list</source>
-        <translation>Réunir les fichiers -r en une seule liste</translation>
     </message>
     <message>
         <source>Single rule applied to each word from the left wordlist.</source>
@@ -1518,10 +1815,6 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Session et limites</translation>
     </message>
     <message>
-        <source>Name hashcat uses for its restore file and status output.</source>
-        <translation>Nom que hashcat utilise pour son fichier de restauration et sa sortie d’état.</translation>
-    </message>
-    <message>
         <source>unlimited</source>
         <translation>illimitée</translation>
     </message>
@@ -1534,16 +1827,8 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Limite&#xa0;:</translation>
     </message>
     <message>
-        <source>Keep updating the run status (speed, progress, ETA) instead of printing one final line.</source>
-        <translation>Continuer à mettre à jour l’état de l’exécution (vitesse, progression, durée restante) au lieu d’afficher une seule ligne finale.</translation>
-    </message>
-    <message>
         <source>Update status automatically</source>
         <translation>Mettre à jour l’état automatiquement</translation>
-    </message>
-    <message>
-        <source>Seconds between status updates; only used when automatic status is enabled.</source>
-        <translation>Secondes entre les mises à jour de l’état&#xa0;; utilisé uniquement lorsque l’état automatique est activé.</translation>
     </message>
     <message>
         <source>Ignore warnings and start hashcat anyway. Use with care.</source>
@@ -1598,16 +1883,6 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Écrire les hashes retrouvés dans le fichier&#xa0;:</translation>
     </message>
     <message>
-        <source>The file the recovered hashes are written to. Format variables:
-
-&lt;hash&gt; = current hash filename or hash
-&lt;unixtime&gt; = current Unix timestamp</source>
-        <translation>Le fichier dans lequel les hashes retrouvés sont écrits. Variables de format&#xa0;:
-
-&lt;hash&gt; = nom du fichier de hashes actuel ou hash
-&lt;unixtime&gt; = horodatage Unix actuel</translation>
-    </message>
-    <message>
         <source>Choose the outfile path.</source>
         <translation>Choisir le chemin du fichier de sortie.</translation>
     </message>
@@ -1620,24 +1895,12 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Format&#xa0;:</translation>
     </message>
     <message>
-        <source>Do not write the potfile</source>
-        <translation>Ne pas écrire le potfile</translation>
-    </message>
-    <message>
-        <source>Run hashcat in a terminal with these options.</source>
-        <translation>Lancer hashcat dans un terminal avec ces options.</translation>
-    </message>
-    <message>
         <source>Start</source>
         <translation>Démarrer</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Général</translation>
-    </message>
-    <message>
-        <source>Ignore username in hash file</source>
-        <translation>Ignorer le nom d’utilisateur dans le fichier de hashes</translation>
     </message>
     <message>
         <source>H&amp;ash file or hash:</source>
@@ -1668,24 +1931,16 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>Listes de mots</translation>
     </message>
     <message>
-        <source>Move selected wordlist up.</source>
-        <translation>Monter la liste de mots sélectionnée.</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist down.</source>
-        <translation>Descendre la liste de mots sélectionnée.</translation>
-    </message>
-    <message>
         <source>Add a folder; hashcat reads every file directly inside it as one wordlist.</source>
         <translation>Ajouter un dossier&#xa0;; hashcat lit chaque fichier situé directement dedans comme une seule liste de mots.</translation>
     </message>
     <message>
         <source>&amp;Encoding from:</source>
-        <translation>&amp;Encodage depuis&#xa0;:</translation>
+        <translation>&amp;Encodage source&#xa0;:</translation>
     </message>
     <message>
         <source>Enc&amp;oding to:</source>
-        <translation>Encodage &amp;vers&#xa0;:</translation>
+        <translation>Encodage &amp;cible&#xa0;:</translation>
     </message>
     <message>
         <source>PCFG rulesets</source>
@@ -1694,10 +1949,6 @@ Supprimez ce caractère et réessayez.</translation>
     <message>
         <source>Increment the mask length from the minimum to the maximum.</source>
         <translation>Incrémenter la longueur du masque du minimum au maximum.</translation>
-    </message>
-    <message>
-        <source>Abort the session after this many seconds; 0 runs until hashcat finishes.</source>
-        <translation>Interrompre la session après ce nombre de secondes&#xa0;; 0 s’exécute jusqu’à ce que hashcat termine.</translation>
     </message>
     <message>
         <source>&#xa0;s</source>
@@ -1728,6 +1979,14 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>&#xa0;°C</translation>
     </message>
     <message>
+        <source>Run hashcat in a terminal with these options. (Ctrl+Return)</source>
+        <translation>Lancer hashcat dans un terminal avec ces options. (Ctrl+Return)</translation>
+    </message>
+    <message>
+        <source>Copy command to clipboard. (Ctrl+Shift+C)</source>
+        <translation>Copier la commande dans le presse-papiers. (Ctrl+Shift+C)</translation>
+    </message>
+    <message>
         <source>Copy command</source>
         <translation>Copier la commande</translation>
     </message>
@@ -1740,74 +1999,56 @@ Supprimez ce caractère et réessayez.</translation>
         <translation>&amp;Outils</translation>
     </message>
     <message>
+        <source>&amp;Load Example Session</source>
+        <translation>Charger &amp;l’exemple de session</translation>
+    </message>
+    <message>
         <source>&amp;File</source>
         <translation>&amp;Fichier</translation>
+    </message>
+    <message>
+        <source>&amp;Keyboard Shortcuts…</source>
+        <translation>&amp;Raccourcis clavier…</translation>
+    </message>
+    <message>
+        <source>Show the active keyboard shortcuts.</source>
+        <translation>Afficher les raccourcis clavier actifs.</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation>&amp;À propos</translation>
+    </message>
+    <message>
+        <source>&amp;Reset Session</source>
+        <translation>&amp;Réinitialiser la session</translation>
+    </message>
+    <message>
+        <source>&amp;Quit</source>
+        <translation>&amp;Quitter</translation>
     </message>
     <message>
         <source>Ctrl+Q</source>
         <translation>Ctrl+Q</translation>
     </message>
     <message>
-        <source>Settings…</source>
-        <translation>Réglages…</translation>
-    </message>
-    <message>
         <source>Ctrl+,</source>
         <translation>Ctrl+,</translation>
-    </message>
-    <message>
-        <source>Import Settings…</source>
-        <translation>Importer les réglages…</translation>
     </message>
     <message>
         <source>Ctrl+Shift+O</source>
         <translation>Ctrl+Shift+O</translation>
     </message>
     <message>
-        <source>Export Settings…</source>
-        <translation>Exporter les réglages…</translation>
-    </message>
-    <message>
         <source>Ctrl+Shift+S</source>
         <translation>Ctrl+Shift+S</translation>
-    </message>
-    <message>
-        <source>Export Session…</source>
-        <translation>Exporter la session…</translation>
     </message>
     <message>
         <source>Ctrl+Shift+E</source>
         <translation>Ctrl+Shift+E</translation>
     </message>
     <message>
-        <source>Import Session…</source>
-        <translation>Importer la session…</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>À propos</translation>
-    </message>
-    <message>
-        <source>Quit</source>
-        <translation>Quitter</translation>
-    </message>
-    <message>
-        <source>About Qt</source>
-        <translation>À propos de Qt</translation>
-    </message>
-    <message>
         <source>JSON Files (*.json)</source>
         <translation>Fichiers JSON (*.json)</translation>
-    </message>
-    <message>
-        <source>Save failed</source>
-        <translation>Échec de l’enregistrement</translation>
-    </message>
-    <message>
-        <source>Outfile format to use, separated by commas.
-Default: 1,2</source>
-        <translation>Format du fichier de sortie à utiliser, séparé par des virgules.
-Par défaut&#xa0;: 1,2</translation>
     </message>
     <message>
         <source>Common encodings:</source>
@@ -1844,22 +2085,6 @@ Par défaut&#xa0;: 1,2</translation>
     <message>
         <source>OpenCL device types to use, separated by commas.</source>
         <translation>Types de périphériques OpenCL à utiliser, séparés par des virgules.</translation>
-    </message>
-    <message>
-        <source>Hash type changed</source>
-        <translation>Type de hash modifié</translation>
-    </message>
-    <message>
-        <source>The hash types could not be refreshed; showing the previous list.</source>
-        <translation>Les types de hash n’ont pas pu être actualisés&#xa0;; la liste précédente est affichée.</translation>
-    </message>
-    <message>
-        <source>The hash algorithm (-m). Auto-detect omits -m and lets hashcat identify the type. Type to search the list.</source>
-        <translation>L’algorithme de hash (-m). «&#xa0;Détection automatique&#xa0;» omet -m et laisse hashcat identifier le type. Saisissez du texte pour rechercher dans la liste.</translation>
-    </message>
-    <message>
-        <source>Use ?1–?4 in a mask to insert a custom charset. A mask is used by Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom charset needs mask=; a charset the mask does not reference is ignored.</source>
-        <translation>Utiliser ?1–?4 dans un masque pour insérer un jeu de caractères personnalisé. Un masque est utilisé par Force brute, les modes hybrides et le réglage mask= de PCFG. Dans PCFG, un jeu de caractères personnalisé nécessite mask=&#xa0;; un jeu de caractères que le masque ne référence pas est ignoré.</translation>
     </message>
     <message>
         <source>Export session</source>
@@ -1918,14 +2143,6 @@ Par défaut&#xa0;: 1,2</translation>
         <translation>Avertissement de session</translation>
     </message>
     <message>
-        <source>Updating…</source>
-        <translation>Mise à jour…</translation>
-    </message>
-    <message>
-        <source>Failed to load hash types</source>
-        <translation>Échec du chargement des types de hash</translation>
-    </message>
-    <message>
         <source>Open hash file</source>
         <translation>Ouvrir un fichier de hashes</translation>
     </message>
@@ -1946,38 +2163,12 @@ Par défaut&#xa0;: 1,2</translation>
         <translation>Impossible de démarrer «&#xa0;%1&#xa0;»&#xa0;: %2</translation>
     </message>
     <message>
-        <source>The session names the hash type %1, which this hashcat version does not support.</source>
-        <translation>La session désigne le type de hash %1, que cette version de hashcat ne prend pas en charge.</translation>
-    </message>
-    <message>
-        <source>Password candidate mask. ?1–?4 insert a custom charset, ?w inserts the wordlist word and ?q a second wordlist word in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?.</source>
-        <translation>Masque des candidats de mot de passe. ?1–?4 insèrent un jeu de caractères personnalisé, ?w insère le mot de la liste de mots et ?q un second mot de liste de mots dans le mode Hybride (masque + ?w/?q), et ?? est un ? littéral.</translation>
-    </message>
-    <message>
         <source>Load the %1 example? The current session is lost.
 
 The example cracks a test hash; hashcat should recover the password %2.</source>
         <translation>Charger l’exemple %1&#xa0;? La session actuelle sera perdue.
 
 L’exemple craque un hash de test&#xa0;; hashcat devrait retrouver le mot de passe %2.</translation>
-    </message>
-    <message>
-        <source>Failed to obtain supported hash types.
-Error: %1</source>
-        <translation>Impossible d’obtenir les types de hash pris en charge.
-Erreur&#xa0;: %1</translation>
-    </message>
-    <message>
-        <source>The hash types could not be loaded. Check the hashcat path in Settings.</source>
-        <translation>Les types de hash n’ont pas pu être chargés. Vérifiez le chemin de hashcat dans les réglages.</translation>
-    </message>
-    <message>
-        <source>
-
-This can be caused by Windows Defender or other antivirus software. See the &lt;a href=&quot;%1&quot;&gt;FAQ entry&lt;/a&gt; for a remedy.</source>
-        <translation>
-
-Cela peut être causé par Windows Defender ou un autre logiciel antivirus. Consultez &lt;a href=&quot;%1&quot;&gt;l’entrée de la FAQ&lt;/a&gt; pour y remédier.</translation>
     </message>
     <message>
         <source>Enter a hash or select a hash file first.</source>
@@ -1988,7 +2179,7 @@ Cela peut être causé par Windows Defender ou un autre logiciel antivirus. Cons
         <translation>Aucun exécutable hashcat n’est configuré. Définissez-en un dans les réglages.</translation>
     </message>
     <message>
-        <source>Check Against Potfile</source>
+        <source>Check against potfile</source>
         <translation>Vérifier dans le potfile</translation>
     </message>
     <message>
@@ -2000,7 +2191,7 @@ Cela peut être causé par Windows Defender ou un autre logiciel antivirus. Cons
         <translation>Annuler</translation>
     </message>
     <message>
-        <source>Check cancelled.</source>
+        <source>Check canceled.</source>
         <translation>Vérification annulée.</translation>
     </message>
     <message>
@@ -2020,23 +2211,15 @@ Cela peut être causé par Windows Defender ou un autre logiciel antivirus. Cons
         <translation>Le mode de hash %1 ne figure pas dans la liste des types de hash de ce hashcat. Rien n’a été modifié.</translation>
     </message>
     <message>
-        <source>The session file could not be read, so the session was not restored.
-
-%1</source>
-        <translation>Le fichier de session n’a pas pu être lu, la session n’a donc pas été restaurée.
-
-%1</translation>
-    </message>
-    <message>
         <source>Move the file aside to start with a fresh session? It is renamed, never deleted.</source>
         <translation>Déplacer le fichier pour démarrer avec une session vierge&#xa0;? Il est renommé, jamais supprimé.</translation>
     </message>
     <message>
-        <source>Move File Aside</source>
-        <translation>Déplacer le fichier</translation>
+        <source>Move file aside</source>
+        <translation>Mettre le fichier de côté</translation>
     </message>
     <message>
-        <source>Keep File</source>
+        <source>Keep file</source>
         <translation>Conserver le fichier</translation>
     </message>
     <message>
@@ -2050,26 +2233,6 @@ Cela peut être causé par Windows Defender ou un autre logiciel antivirus. Cons
 %1</source>
         <translation>Le fichier de session a été déplacé vers&#xa0;:
 %1</translation>
-    </message>
-    <message>
-        <source>The session names the hash type %1, which this hashcat version does not support. Auto-detect was selected.</source>
-        <translation>La session désigne le type de hash %1, que cette version de hashcat ne prend pas en charge. «&#xa0;Détection automatique&#xa0;» a été sélectionnée.</translation>
-    </message>
-    <message>
-        <source>The selected hash type %1 is not offered by this hashcat version. Auto-detect was selected.</source>
-        <translation>Le type de hash sélectionné %1 n’est pas proposé par cette version de hashcat. «&#xa0;Détection automatique&#xa0;» a été sélectionnée.</translation>
-    </message>
-    <message>
-        <source>Set the hashcat path under %1 → %2 to load the available hash types.</source>
-        <translation>Définissez le chemin de hashcat sous %1 → %2 pour charger les types de hash disponibles.</translation>
-    </message>
-    <message>
-        <source>The configured hashcat executable is not found: %1</source>
-        <translation>L’exécutable hashcat configuré est introuvable&#xa0;: %1</translation>
-    </message>
-    <message>
-        <source>Auto-detect</source>
-        <translation>Détection automatique</translation>
     </message>
     <message>
         <source>Open cache directory</source>
@@ -2118,12 +2281,81 @@ Cela peut être causé par Windows Defender ou un autre logiciel antivirus. Cons
 %1</translation>
     </message>
     <message>
+        <source>The hash algorithm (-m). Auto-detect omits -m and needs exactly one matching mode. Type to search the list.</source>
+        <translation>L’algorithme de hash (-m). La détection automatique omet -m et nécessite exactement un mode correspondant. Tapez pour rechercher dans la liste.</translation>
+    </message>
+    <message>
+        <source>Remove selected wordlists</source>
+        <translation>Retirer les listes de mots sélectionnées</translation>
+    </message>
+    <message>
+        <source>Remove selected PCFG rulesets</source>
+        <translation>Retirer les jeux de règles PCFG sélectionnés</translation>
+    </message>
+    <message>
+        <source>Remove selected tables</source>
+        <translation>Retirer les tables sélectionnées</translation>
+    </message>
+    <message>
+        <source>Remove selected feed arguments</source>
+        <translation>Retirer les arguments de feed sélectionnés</translation>
+    </message>
+    <message>
+        <source>Use ?1–?4 in a mask to insert a custom charset. A mask is used by Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom charset needs mask=; a charset the mask does not reference is ignored. In the Token Mask mode each custom charset holds whole tokens: a value naming a file is one token per line, anything else is an inline set.</source>
+        <translation>Utiliser ?1–?4 dans un masque pour insérer un jeu de caractères personnalisé. Un masque est utilisé par la force brute, les modes hybrides et le réglage mask= de PCFG. Dans PCFG, un jeu de caractères personnalisé nécessite mask=&#xa0;; un jeu de caractères que le masque ne référence pas est ignoré. Dans le mode Masque de jetons, chaque jeu de caractères personnalisé contient des jetons entiers&#xa0;: une valeur désignant un fichier correspond à un jeton par ligne, toute autre valeur est un ensemble en ligne.</translation>
+    </message>
+    <message>
+        <source>Password candidate mask. ?1–?4 insert a custom charset, ?w inserts the wordlist word and ?q a second wordlist word in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?. In Token Mask a mask position holds one token from its charset instead of one byte.</source>
+        <translation>Masque de candidats de mots de passe. ?1–?4 insèrent un jeu de caractères personnalisé, ?w insère le mot de la liste de mots et ?q un second mot de la liste dans le mode Hybride (masque + ?w/?q), et ?? est un ? littéral. Dans le masque de jetons, une position du masque contient un jeton de son jeu de caractères au lieu d’un octet.</translation>
+    </message>
+    <message>
+        <source>Outfile format to use, comma-separated with no spaces.
+Default: 1,2</source>
+        <translation>Formats du fichier de sortie à utiliser, séparés par des virgules sans espaces.
+Par défaut&#xa0;: 1,2</translation>
+    </message>
+    <message>
+        <source>Next tab</source>
+        <translation>Onglet suivant</translation>
+    </message>
+    <message>
+        <source>Navigation</source>
+        <translation>Navigation</translation>
+    </message>
+    <message>
+        <source>Previous tab</source>
+        <translation>Onglet précédent</translation>
+    </message>
+    <message>
+        <source>Not available in Association mode. Uncheck to launch.</source>
+        <translation>Non disponible en mode Association. Décochez pour lancer.</translation>
+    </message>
+    <message>
+        <source>Not available in Association mode.</source>
+        <translation>Non disponible en mode Association.</translation>
+    </message>
+    <message>
         <source>PowerShell script copied to the clipboard</source>
         <translation>Script PowerShell copié dans le presse-papiers</translation>
     </message>
     <message>
         <source>Launch failed</source>
         <translation>Échec du lancement</translation>
+    </message>
+</context>
+<context>
+    <name>PathListActions</name>
+    <message>
+        <source>Remove selected rows</source>
+        <translation>Retirer les lignes sélectionnées</translation>
+    </message>
+    <message>
+        <source>Remove selected %1</source>
+        <translation>Retirer les éléments sélectionnés (%1)</translation>
+    </message>
+    <message>
+        <source>Lists</source>
+        <translation>Listes</translation>
     </message>
 </context>
 <context>
@@ -2164,6 +2396,13 @@ Cela peut être causé par Windows Defender ou un autre logiciel antivirus. Cons
     </message>
 </context>
 <context>
+    <name>PathMonitor</name>
+    <message>
+        <source>Cannot watch the directory “%1”; its entries may stay stale.</source>
+        <translation>Impossible de surveiller le répertoire «&#xa0;%1&#xa0;»&#xa0;; ses entrées peuvent rester obsolètes.</translation>
+    </message>
+</context>
+<context>
     <name>PotfileCheck</name>
     <message>
         <source>The hashcat path is not configured.</source>
@@ -2178,8 +2417,18 @@ Cela peut être causé par Windows Defender ou un autre logiciel antivirus. Cons
         <translation>Choisissez un type de hash. Les vérifications du potfile nécessitent un type explicite&#xa0;; la détection automatique est approximative et peut donner un compte erroné. Utilisez Outils → Identifier le hash si vous ne connaissez pas le type.</translation>
     </message>
     <message>
-        <source>The remaining hashes are binary data; the count is unknown.</source>
-        <translation>Les hashes restants sont des données binaires&#xa0;; leur nombre est inconnu.</translation>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat a renvoyé plus de sortie que prévu.</translation>
+    </message>
+    <message>
+        <source>The potfile path is not a regular file:
+%1</source>
+        <translation>Le chemin du potfile n’est pas un fichier normal&#xa0;:
+%1</translation>
+    </message>
+    <message>
+        <source>The remaining hashes could not be parsed.</source>
+        <translation>Les hashes restants n’ont pas pu être analysés.</translation>
     </message>
     <message>
         <source>Choose a hash type.</source>
@@ -2283,7 +2532,7 @@ Seules %1 entrées sur %2 sont incluses.</translation>
     <message>
         <source>Exported %1 to:
 %2</source>
-        <translation>%1 exporté vers&#xa0;:
+        <translation>Exportation de %1 vers&#xa0;:
 %2</translation>
     </message>
 </context>
@@ -2309,12 +2558,16 @@ Seules %1 entrées sur %2 sont incluses.</translation>
         <translation>Inspecteur de potfile</translation>
     </message>
     <message>
-        <source>Parsed directly; duplicates are exact repeated lines. Separator: ‘:’.</source>
+        <source>Parsed directly; duplicates are exact repeated lines. Separator: “:”.</source>
         <translation>Analysé directement&#xa0;; les doublons sont des lignes exactement répétées. Séparateur&#xa0;: «&#xa0;:&#xa0;».</translation>
     </message>
     <message>
         <source>&amp;Potfile:</source>
         <translation>&amp;Potfile&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Path of the potfile to read.</source>
+        <translation>Chemin du potfile à lire.</translation>
     </message>
     <message>
         <source>&amp;Browse…</source>
@@ -2333,8 +2586,8 @@ Seules %1 entrées sur %2 sont incluses.</translation>
         <translation>Arrêter la lecture du potfile.</translation>
     </message>
     <message>
-        <source>C&amp;ancel</source>
-        <translation>&amp;Annuler</translation>
+        <source>S&amp;top</source>
+        <translation>&amp;Arrêter</translation>
     </message>
     <message>
         <source>The prefilled path is a heuristic; hashcat may use another path.</source>
@@ -2365,10 +2618,6 @@ Seules %1 entrées sur %2 sont incluses.</translation>
         <translation>Fermer la boîte de dialogue.</translation>
     </message>
     <message>
-        <source>&amp;Close</source>
-        <translation>&amp;Fermer</translation>
-    </message>
-    <message>
         <source>Dup</source>
         <translation>Dup</translation>
     </message>
@@ -2385,11 +2634,19 @@ Seules %1 entrées sur %2 sont incluses.</translation>
         <translation>Choisissez un potfile.</translation>
     </message>
     <message>
+        <source>Actions</source>
+        <translation>Actions</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>&amp;Fermer</translation>
+    </message>
+    <message>
         <source>Select a potfile</source>
         <translation>Sélectionner un potfile</translation>
     </message>
     <message>
-        <source>Cancelling…</source>
+        <source>Canceling…</source>
         <translation>Annulation…</translation>
     </message>
     <message>
@@ -2401,16 +2658,24 @@ Seules %1 entrées sur %2 sont incluses.</translation>
         <translation>Potfile introuvable&#xa0;: %1</translation>
     </message>
     <message>
+        <source>Not a regular file: %1</source>
+        <translation>N’est pas un fichier normal&#xa0;: %1</translation>
+    </message>
+    <message>
         <source>Reading potfile…</source>
         <translation>Lecture du potfile…</translation>
     </message>
     <message>
-        <source>Reading cancelled.</source>
+        <source>Reading canceled.</source>
         <translation>Lecture annulée.</translation>
     </message>
     <message>
         <source>dup</source>
         <translation>dup</translation>
+    </message>
+    <message>
+        <source>Both default potfile locations exist. The inspector shows the first one; use Browse to choose the other.</source>
+        <translation>Les deux emplacements par défaut du potfile existent. L’inspecteur affiche le premier&#xa0;; utilisez Parcourir pour choisir l’autre.</translation>
     </message>
     <message>
         <source>1 entry</source>
@@ -2472,18 +2737,6 @@ Seules %1 entrées sur %2 sont incluses.</translation>
         <source>%1 incomplete lines skipped</source>
         <translation>%1 lignes incomplètes ignorées</translation>
     </message>
-    <message>
-        <source> · showing first %1 of %2</source>
-        <translation> · %1 premiers affichés sur %2</translation>
-    </message>
-    <message>
-        <source> · %1 hidden by filter</source>
-        <translation> · %1 masquées par le filtre</translation>
-    </message>
-    <message>
-        <source>Reveal plaintexts to export the real values.</source>
-        <translation>Révélez les mots de passe en clair pour exporter les valeurs réelles.</translation>
-    </message>
 </context>
 <context>
     <name>PotfileParser</name>
@@ -2494,6 +2747,21 @@ Seules %1 entrées sur %2 sont incluses.</translation>
     <message>
         <source>Could not read the potfile: %1</source>
         <translation>Impossible de lire le potfile&#xa0;: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PotfileResultUi</name>
+    <message>
+        <source>Reveal plaintexts to export the real values.</source>
+        <translation>Révélez les mots de passe en clair pour exporter les valeurs réelles.</translation>
+    </message>
+    <message>
+        <source> · showing first %1 of %2</source>
+        <translation> · affichage des %1 premiers sur %2</translation>
+    </message>
+    <message>
+        <source> · %1 hidden by filter</source>
+        <translation> · %1 masqués par le filtre</translation>
     </message>
 </context>
 <context>
@@ -2523,20 +2791,20 @@ Seules %1 entrées sur %2 sont incluses.</translation>
         <translation>Fermer la boîte de dialogue.</translation>
     </message>
     <message>
-        <source>&amp;Close</source>
-        <translation>&amp;Fermer</translation>
-    </message>
-    <message>
         <source>Username</source>
         <translation>Nom d’utilisateur</translation>
     </message>
     <message>
         <source>Filter hash or username (plaintext after Reveal)</source>
-        <translation>Filtrer le hash ou le nom d’utilisateur (mot de passe en clair après Révéler)</translation>
+        <translation>Filtrer le hash ou le nom d’utilisateur (mot de passe en clair après révélation)</translation>
     </message>
     <message>
         <source>No cracked hashes for this input.</source>
         <translation>Aucun hash craqué pour cette entrée.</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>&amp;Fermer</translation>
     </message>
     <message>
         <source>Cracked hashes — mode %1</source>
@@ -2559,16 +2827,12 @@ Seules %1 entrées sur %2 sont incluses.</translation>
         <translation>%1 craqués (reste inconnu)</translation>
     </message>
     <message>
-        <source>Check cancelled.</source>
+        <source>Check canceled.</source>
         <translation>Vérification annulée.</translation>
     </message>
     <message>
         <source>hashcat could not query the potfile.</source>
         <translation>hashcat n’a pas pu interroger le potfile.</translation>
-    </message>
-    <message>
-        <source> · showing first %1 of %2</source>
-        <translation> · %1 premiers affichés sur %2</translation>
     </message>
     <message>
         <source>1 unreadable result line skipped.</source>
@@ -2585,14 +2849,6 @@ Seules %1 entrées sur %2 sont incluses.</translation>
     <message>
         <source> · includes a binary hash file</source>
         <translation> · comprend un fichier de hashes binaire</translation>
-    </message>
-    <message>
-        <source> · %1 hidden by filter</source>
-        <translation> · %1 masqués par le filtre</translation>
-    </message>
-    <message>
-        <source>Reveal plaintexts to export the real values.</source>
-        <translation>Révélez les mots de passe en clair pour exporter les valeurs réelles.</translation>
     </message>
 </context>
 <context>
@@ -2616,10 +2872,6 @@ Seules %1 entrées sur %2 sont incluses.</translation>
     <message>
         <source>Close the dialog.</source>
         <translation>Fermer la boîte de dialogue.</translation>
-    </message>
-    <message>
-        <source>&amp;Close</source>
-        <translation>&amp;Fermer</translation>
     </message>
     <message>
         <source>1 entry</source>
@@ -2690,6 +2942,18 @@ espaces&#xa0;: %9 (%10&#xa0;%)
 non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
     </message>
     <message>
+        <source>Password length in Unicode code points.</source>
+        <translation>Longueur du mot de passe en points de code Unicode.</translation>
+    </message>
+    <message>
+        <source>Number of passwords with this length.</source>
+        <translation>Nombre de mots de passe de cette longueur.</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>&amp;Fermer</translation>
+    </message>
+    <message>
         <source>Calculating statistics…</source>
         <translation>Calcul des statistiques…</translation>
     </message>
@@ -2698,23 +2962,23 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
     <name>PotfileTableView</name>
     <message>
         <source>Filter hash (plaintext after Reveal)</source>
-        <translation>Filtrer le hash (mot de passe en clair après Révéler)</translation>
+        <translation>Filtrer le hash (mot de passe en clair après révélation)</translation>
     </message>
     <message>
         <source>Plaintext is searched only after Reveal plaintexts is enabled.</source>
         <translation>Le mot de passe en clair n’est recherché qu’après activation de «&#xa0;Révéler les mots de passe en clair&#xa0;».</translation>
     </message>
     <message>
-        <source>Copy selected</source>
-        <translation>Copier la sélection</translation>
+        <source>&amp;Copy selected</source>
+        <translation>&amp;Copier la sélection</translation>
+    </message>
+    <message>
+        <source>Copy &amp;all</source>
+        <translation>Copier &amp;tout</translation>
     </message>
     <message>
         <source>Reveal plaintexts to copy the real values.</source>
         <translation>Révélez les mots de passe en clair pour copier les valeurs réelles.</translation>
-    </message>
-    <message>
-        <source>Copy all</source>
-        <translation>Tout copier</translation>
     </message>
     <message>
         <source>Reveal plaintexts</source>
@@ -2745,6 +3009,22 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>Copier les lignes sélectionnées</translation>
     </message>
     <message>
+        <source>Potfile table</source>
+        <translation>Table du potfile</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>Actions</translation>
+    </message>
+    <message>
+        <source>Hash or hash file name.</source>
+        <translation>Hash ou nom du fichier de hashes.</translation>
+    </message>
+    <message>
+        <source>Recovered plaintext; masked until Reveal plaintexts is enabled, except for empty and encrypted entries.</source>
+        <translation>Mot de passe en clair retrouvé&#xa0;; masqué jusqu’à l’activation de «&#xa0;Révéler les mots de passe en clair&#xa0;», sauf pour les entrées vides et chiffrées.</translation>
+    </message>
+    <message>
         <source>Copies tab-separated rows. Encrypted rows copy the stored $HCENC$ token.</source>
         <translation>Copie les lignes séparées par des tabulations. Pour les lignes chiffrées, copie le jeton $HCENC$ enregistré.</translation>
     </message>
@@ -2771,6 +3051,41 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
     <message>
         <source>(file) %1</source>
         <translation>(fichier) %1</translation>
+    </message>
+</context>
+<context>
+    <name>SessionController</name>
+    <message>
+        <source>The session file could not be read, so the session was not restored.
+
+%1</source>
+        <translation>Le fichier de session n’a pas pu être lu, la session n’a donc pas été restaurée.
+
+%1</translation>
+    </message>
+    <message>
+        <source>Session warning</source>
+        <translation>Avertissement de session</translation>
+    </message>
+    <message>
+        <source>Save failed</source>
+        <translation>Échec de l’enregistrement</translation>
+    </message>
+    <message>
+        <source>The stored session file cannot be used, so this session was saved to:
+%1
+
+Move the old file aside to save to
+%2 again.</source>
+        <translation>Le fichier de session enregistré est inutilisable&#xa0;; cette session a donc été enregistrée dans&#xa0;:
+%1
+
+Déplacez l’ancien fichier pour enregistrer à nouveau dans
+%2.</translation>
+    </message>
+    <message>
+        <source>Session saved elsewhere</source>
+        <translation>Session enregistrée ailleurs</translation>
     </message>
 </context>
 <context>
@@ -2811,16 +3126,16 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>hashcat</translation>
     </message>
     <message>
+        <source>hashcat &amp;path</source>
+        <translation>&amp;Chemin de hashcat</translation>
+    </message>
+    <message>
         <source>Path to the hashcat executable, or a bare name such as hashcat to look up on PATH.</source>
         <translation>Chemin de l’exécutable hashcat, ou nom simple tel que hashcat à rechercher dans le PATH.</translation>
     </message>
     <message>
         <source>Browse for the hashcat executable.</source>
         <translation>Parcourir pour trouver l’exécutable hashcat.</translation>
-    </message>
-    <message>
-        <source>Select…</source>
-        <translation>Sélectionner…</translation>
     </message>
     <message>
         <source>&amp;Terminal</source>
@@ -2835,12 +3150,12 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>Langue de l’interface. Prend effet après un redémarrage.</translation>
     </message>
     <message>
-        <source>&amp;Color scheme</source>
-        <translation>S&amp;chéma de couleurs</translation>
-    </message>
-    <message>
         <source>The file the last session is stored in.</source>
         <translation>Fichier dans lequel la dernière session est enregistrée.</translation>
+    </message>
+    <message>
+        <source>Open &amp;data folder</source>
+        <translation>Ouvrir le dossier des &amp;données</translation>
     </message>
     <message>
         <source>Open the folder the session is stored in.</source>
@@ -2851,6 +3166,10 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>Fichier dans lequel les réglages sont enregistrés.</translation>
     </message>
     <message>
+        <source>&amp;Open folder</source>
+        <translation>&amp;Ouvrir le dossier</translation>
+    </message>
+    <message>
         <source>Open the folder the settings are stored in.</source>
         <translation>Ouvrir le dossier dans lequel les réglages sont enregistrés.</translation>
     </message>
@@ -2859,12 +3178,20 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>Tous les schémas de couleurs ne sont pas disponibles sur toutes les plateformes.</translation>
     </message>
     <message>
+        <source>Sel&amp;ect…</source>
+        <translation>&amp;Sélectionner…</translation>
+    </message>
+    <message>
+        <source>Color sc&amp;heme</source>
+        <translation>Sc&amp;héma de couleurs</translation>
+    </message>
+    <message>
         <source>&amp;Use short parameters</source>
         <translation>&amp;Utiliser les paramètres courts</translation>
     </message>
     <message>
         <source>Sho&amp;w the exact command in the terminal</source>
-        <translation>&amp;Afficher la commande exacte dans le terminal</translation>
+        <translation>&amp;Voir la commande exacte dans le terminal</translation>
     </message>
     <message>
         <source>Print the exact command hashcat receives in the launch terminal, so a mangled value is visible.</source>
@@ -2883,12 +3210,8 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>&amp;Restaurer la dernière session au démarrage</translation>
     </message>
     <message>
-        <source>&amp;Session file</source>
-        <translation>Fichier de &amp;session</translation>
-    </message>
-    <message>
-        <source>Open folder</source>
-        <translation>Ouvrir le dossier</translation>
+        <source>Session f&amp;ile</source>
+        <translation>Fichier de sess&amp;ion</translation>
     </message>
     <message>
         <source>Settings &amp;file</source>
@@ -2899,16 +3222,24 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>Général</translation>
     </message>
     <message>
-        <source>Save</source>
-        <translation>Enregistrer</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Annuler</translation>
-    </message>
-    <message>
         <source>Download from %1</source>
         <translation>Télécharger depuis %1</translation>
+    </message>
+    <message>
+        <source>hashcat status</source>
+        <translation>État de hashcat</translation>
+    </message>
+    <message>
+        <source>Reports whether the hashcat executable above can be used.</source>
+        <translation>Indique si l’exécutable hashcat ci-dessus peut être utilisé.</translation>
+    </message>
+    <message>
+        <source>Terminal status</source>
+        <translation>État du terminal</translation>
+    </message>
+    <message>
+        <source>Reports whether the selected terminal can be started.</source>
+        <translation>Indique si le terminal sélectionné peut être démarré.</translation>
     </message>
     <message>
         <source>The terminal hashcat is started in.</source>
@@ -2937,10 +3268,6 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
     <message>
         <source>The hashcat path “%1” was not found on this computer.</source>
         <translation>Le chemin de hashcat «&#xa0;%1&#xa0;» est introuvable sur cet ordinateur.</translation>
-    </message>
-    <message>
-        <source>The terminal “%1” is not installed and was not applied.</source>
-        <translation>Le terminal «&#xa0;%1&#xa0;» n’est pas installé et n’a pas été appliqué.</translation>
     </message>
     <message>
         <source>The color scheme “%1” is not offered and was not applied.</source>
@@ -2973,8 +3300,20 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>Aucun exécutable hashcat n’est configuré&#xa0;; hashcat ne peut pas être lancé.</translation>
     </message>
     <message>
+        <source>The terminal “%1” is not installed. It stays configured for when it becomes available.</source>
+        <translation>Le terminal «&#xa0;%1&#xa0;» n’est pas installé. Il reste configuré pour le moment où il sera disponible.</translation>
+    </message>
+    <message>
         <source>The configured hashcat executable was not found on this computer.</source>
         <translation>L’exécutable hashcat configuré est introuvable sur cet ordinateur.</translation>
+    </message>
+    <message>
+        <source>hashcat %1</source>
+        <translation>hashcat %1</translation>
+    </message>
+    <message>
+        <source>hashcat %1 is older than the verified minimum %2.</source>
+        <translation>hashcat %1 est plus ancien que le minimum vérifié %2.</translation>
     </message>
     <message>
         <source>Select the terminal hashcat is started in.</source>
@@ -3001,11 +3340,11 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>Déplacer le fichier et enregistrer ces valeurs&#xa0;? Il est renommé, jamais supprimé.</translation>
     </message>
     <message>
-        <source>Move File Aside and Save</source>
-        <translation>Déplacer le fichier et enregistrer</translation>
+        <source>Move file aside and save</source>
+        <translation>Mettre le fichier de côté et enregistrer</translation>
     </message>
     <message>
-        <source>Keep File</source>
+        <source>Keep file</source>
         <translation>Conserver le fichier</translation>
     </message>
     <message>
@@ -3030,6 +3369,33 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
     <message>
         <source>The settings file could not be moved to “%1”.</source>
         <translation>Le fichier de réglages n’a pas pu être déplacé vers «&#xa0;%1&#xa0;».</translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutsDialog</name>
+    <message>
+        <source>Main window</source>
+        <translation>Fenêtre principale</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Raccourcis clavier</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Action</translation>
+    </message>
+    <message>
+        <source>Shortcut</source>
+        <translation>Raccourci</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Autres</translation>
+    </message>
+    <message>
+        <source>Command bar</source>
+        <translation>Barre de commandes</translation>
     </message>
 </context>
 <context>
@@ -3063,6 +3429,10 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>Impossible d’ouvrir «&#xa0;%1&#xa0;» en lecture&#xa0;: %2</translation>
     </message>
     <message>
+        <source>The file “%1” is too large to read.</source>
+        <translation>Le fichier «&#xa0;%1&#xa0;» est trop volumineux pour être lu.</translation>
+    </message>
+    <message>
         <source>The file does not contain a “%1” section.</source>
         <translation>Le fichier ne contient pas de section «&#xa0;%1&#xa0;».</translation>
     </message>
@@ -3079,12 +3449,12 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>La section «&#xa0;%1&#xa0;» désigne une version qui n’est pas un nombre.</translation>
     </message>
     <message>
-        <source> and </source>
-        <translation> et </translation>
+        <source>%1 and %2</source>
+        <translation>%1 et %2</translation>
     </message>
     <message>
-        <source> and %1 more</source>
-        <translation> et %1 de plus</translation>
+        <source>%1 and %2 more</source>
+        <translation>%1 et %2 de plus</translation>
     </message>
     <message>
         <source>The file names values this version does not know, so they were not applied: %1.</source>
@@ -3093,6 +3463,14 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
     <message>
         <source>The file holds values of the wrong type, so they were not applied: %1.</source>
         <translation>Le fichier contient des valeurs d’un mauvais type, elles n’ont donc pas été appliquées&#xa0;: %1.</translation>
+    </message>
+    <message>
+        <source>The file holds numbers outside their allowed range, so they were clamped: %1.</source>
+        <translation>Le fichier contient des nombres hors de leur plage autorisée&#xa0;; ils ont donc été ramenés dans les limites&#xa0;: %1.</translation>
+    </message>
+    <message>
+        <source>The file names selections this version does not offer, so the current selection was kept: %1.</source>
+        <translation>Le fichier désigne des sélections que cette version ne propose pas&#xa0;; la sélection actuelle a donc été conservée&#xa0;: %1.</translation>
     </message>
 </context>
 <context>
@@ -3115,6 +3493,10 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
     <message>
         <source>GitHub answered with HTTP status %1.</source>
         <translation>GitHub a répondu avec le statut HTTP %1.</translation>
+    </message>
+    <message>
+        <source>The release information is too large.</source>
+        <translation>Les informations de version sont trop volumineuses.</translation>
     </message>
     <message>
         <source>The release information is not valid JSON.</source>

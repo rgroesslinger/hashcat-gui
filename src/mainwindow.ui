@@ -1124,7 +1124,7 @@
                <string>Add one or more table files.</string>
               </property>
               <property name="accessibleName">
-               <string>Add table</string>
+               <string>Add tables</string>
               </property>
               <property name="text">
                <string>Add tables…</string>

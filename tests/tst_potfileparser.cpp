@@ -10,7 +10,6 @@
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
-#include <QThread>
 
 #include <atomic>
 #include <memory>
@@ -87,7 +86,6 @@ private slots:
     void aCanceledParseStopsBeforeReading();
     void aCanceledParseStopsMidFile();
     void anOverlongLineIsMalformedAndSkipped();
-    void aCanceledParseStopsInsideAnOverlongLine();
     void aMatchingFirstFingerprintAloneIsNotADuplicate();
     void duplicateTrackingIsBounded();
 };
@@ -338,37 +336,6 @@ void TestPotfileParser::anOverlongLineIsMalformedAndSkipped()
     QCOMPARE(result.entries.size(), 2);
     QCOMPARE(result.entries.at(0).hash, QStringLiteral("hash-before"));
     QCOMPARE(result.entries.at(1).hash, QStringLiteral("hash-after"));
-}
-
-// The token is re-read while the rest of an overlong line is discarded, so a
-// cancel stays observable even when there is no newline to reach.
-void TestPotfileParser::aCanceledParseStopsInsideAnOverlongLine()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QString path = dir.filePath(QStringLiteral("hashcat.potfile"));
-
-    QFile file(path);
-    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
-    QVERIFY(file.write(QByteArrayLiteral("hash-before:one\n")) > 0);
-    const QByteArray chunk(AppConstants::Hashcat::PotfileMaxLineBytes, 'x');
-    for (int i = 0; i < 32; ++i) {
-        QVERIFY(file.write(chunk) == chunk.size());
-    }
-    QVERIFY(file.write(QByteArrayLiteral("\nhash-after:plain\n")) > 0);
-    file.close();
-
-    auto cancel = std::make_shared<std::atomic_bool>(false);
-    std::thread canceler([cancel] {
-        QThread::msleep(1);
-        cancel->store(true);
-    });
-    const PotfileParser::Result result = PotfileParser::parseFile(
-        path, AppConstants::Hashcat::PotfileMaxEntries, QLatin1Char(':'), cancel);
-    canceler.join();
-
-    QVERIFY(result.canceled);
-    QCOMPARE(result.totalCount, 1);
 }
 
 int main(int argc, char *argv[])

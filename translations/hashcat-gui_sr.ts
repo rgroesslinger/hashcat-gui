@@ -28,16 +28,24 @@
         <translation>Provera ažuriranja…</translation>
     </message>
     <message>
+        <source>Update check progress</source>
+        <translation>Napredak provere ažuriranja</translation>
+    </message>
+    <message>
         <source>Ask GitHub whether a newer release is available.</source>
         <translation>Pitaj GitHub da li je dostupna novija verzija.</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates</source>
+        <translation>Proveri až&amp;uriranja</translation>
     </message>
     <message>
         <source>Copy the application, toolkit, system and hashcat versions to the clipboard.</source>
         <translation>Kopiraj verzije aplikacije, alata, sistema i hashcat-a u privremenu memoriju.</translation>
     </message>
     <message>
-        <source>Check for updates</source>
-        <translation>Proveri ažuriranja</translation>
+        <source>Copy &amp;details</source>
+        <translation>Kopiraj &amp;detalje</translation>
     </message>
     <message>
         <source>System information</source>
@@ -54,14 +62,6 @@
     <message>
         <source>License</source>
         <translation>Licenca</translation>
-    </message>
-    <message>
-        <source>Copy details</source>
-        <translation>Kopiraj detalje</translation>
-    </message>
-    <message>
-        <source>OK</source>
-        <translation>OK</translation>
     </message>
     <message>
         <source>Copied to the clipboard</source>
@@ -163,16 +163,36 @@
         <translation>Asocijacija</translation>
     </message>
     <message>
+        <source>PRINCE</source>
+        <translation>PRINCE</translation>
+    </message>
+    <message>
         <source>Hybrid (mask + ?w/?q)</source>
         <translation>Hibrid (maska + ?w/?q)</translation>
+    </message>
+    <message>
+        <source>Token Mask</source>
+        <translation>Token maska</translation>
     </message>
     <message>
         <source>This mode needs at least one wordlist.</source>
         <translation>Ovaj režim zahteva najmanje jednu listu reči.</translation>
     </message>
     <message>
-        <source>This mode needs exactly 2 wordlists (left, right).</source>
-        <translation>Ovaj režim zahteva tačno 2 liste reči (leva, desna).</translation>
+        <source>This mode needs exactly 2 wordlists (left, right); the right one must be a file.</source>
+        <translation>Ovaj režim zahteva tačno 2 liste reči (leva, desna); desna mora biti datoteka.</translation>
+    </message>
+    <message>
+        <source>This mode needs exactly one wordlist file; it builds chains of its words.</source>
+        <translation>Ovaj režim zahteva tačno jednu datoteku sa listom reči; gradi lance od njenih reči.</translation>
+    </message>
+    <message>
+        <source>This mode needs a mask with exactly one ?w; a ?q after ?w names a second wordlist, which must be a file.</source>
+        <translation>Ovaj režim zahteva masku sa tačno jednim ?w; ?q posle ?w označava drugu listu reči, koja mora biti datoteka.</translation>
+    </message>
+    <message>
+        <source>This mode needs a mask whose ?1–?4 charsets hold whole tokens (a file of tokens or an inline set).</source>
+        <translation>Ovaj režim zahteva masku čiji skupovi znakova ?1–?4 sadrže cele tokene (datoteka sa tokenima ili umetnuti skup).</translation>
     </message>
     <message>
         <source>This mode needs a mask.</source>
@@ -191,6 +211,10 @@
         <translation>Ovaj režim zahteva listu reči i masku.</translation>
     </message>
     <message>
+        <source>This mode needs a wordlist and a mask; the wordlist must be a file unless -O or rules are used.</source>
+        <translation>Ovaj režim zahteva listu reči i masku; lista reči mora biti datoteka osim ako se koriste -O ili pravila.</translation>
+    </message>
+    <message>
         <source>This mode needs a feed. Arguments depend on the feed: random and stdin need none, wordlist needs a path.</source>
         <translation>Ovaj režim zahteva feed. Argumenti zavise od feed-a: random i stdin ne traže nijedan, wordlist traži putanju.</translation>
     </message>
@@ -198,16 +222,16 @@
         <source>This mode needs at most one wordlist. Without one the words come from the hash file and the settings line can bound the run; with one the two files are paired by line.</source>
         <translation>Ovaj režim zahteva najviše jednu listu reči. Bez nje reči potiču iz datoteke sa hash-ovima, a red podešavanja može da ograniči pokretanje; sa listom reči dve datoteke se uparuju red po red.</translation>
     </message>
-    <message>
-        <source>This mode needs a mask with exactly one ?w; a ?q after ?w names a second wordlist.</source>
-        <translation>Ovaj režim zahteva masku sa tačno jednim ?w; ?q posle ?w navodi drugu listu reči.</translation>
-    </message>
 </context>
 <context>
     <name>BackendInfoDialog</name>
     <message>
         <source>Backend information</source>
         <translation>Informacije o backend-u</translation>
+    </message>
+    <message>
+        <source>The backend information hashcat reported.</source>
+        <translation>Informacije o backend-u koje je prijavio hashcat.</translation>
     </message>
     <message>
         <source>Query hashcat again for backend information.</source>
@@ -220,10 +244,6 @@
     <message>
         <source>Stop the running query.</source>
         <translation>Zaustavi tekući upit.</translation>
-    </message>
-    <message>
-        <source>C&amp;ancel</source>
-        <translation>Otk&amp;aži</translation>
     </message>
     <message>
         <source>Copy the backend information to the clipboard.</source>
@@ -256,12 +276,24 @@
         <translation>Čitanje informacija o backend-u…</translation>
     </message>
     <message>
-        <source>Backend query cancelled.</source>
+        <source>Backend query canceled.</source>
         <translation>Upit za backend je otkazan.</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>Radnje</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>&amp;Zaustavi</translation>
     </message>
     <message>
         <source>hashcat timed out while reading backend information.</source>
         <translation>hashcat je dostigao vremenski limit pri čitanju informacija o backend-u.</translation>
+    </message>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat je vratio više izlaza nego što je očekivano.</translation>
     </message>
     <message>
         <source>hashcat could not read backend information.</source>
@@ -291,6 +323,78 @@
     <message>
         <source>Could not write “%1”: %2</source>
         <translation>„%1“ nije moglo da se upiše: %2</translation>
+    </message>
+</context>
+<context>
+    <name>HashTypeController</name>
+    <message>
+        <source>Updating…</source>
+        <translation>Ažuriranje…</translation>
+    </message>
+    <message>
+        <source>Session warning</source>
+        <translation>Upozorenje o sesiji</translation>
+    </message>
+    <message>
+        <source>Hash type changed</source>
+        <translation>Vrsta hash-a je promenjena</translation>
+    </message>
+    <message>
+        <source>The hash types could not be refreshed; showing the previous list.</source>
+        <translation>Vrste hash-ova nisu mogle da se osveže; prikazuje se prethodna lista.</translation>
+    </message>
+    <message>
+        <source>The hash types could not be loaded. Check the hashcat path in Settings.</source>
+        <translation>Vrste hash-ova nisu mogle da se učitaju. Proveri putanju do hashcat-a u podešavanjima.</translation>
+    </message>
+    <message>
+        <source>Failed to obtain supported hash types.
+Error: %1</source>
+        <translation>Preuzimanje podržanih vrsta hash-ova nije uspelo.
+Greška: %1</translation>
+    </message>
+    <message>
+        <source>
+
+This can be caused by Windows Defender or other antivirus software. See the &lt;a href=&quot;%1&quot;&gt;FAQ entry&lt;/a&gt; for a remedy.</source>
+        <translation>
+
+Uzrok može biti Windows Defender ili drugi antivirusni softver. Rešenje potraži u &lt;a href=&quot;%1&quot;&gt;stavci FAQ-a&lt;/a&gt;.</translation>
+    </message>
+    <message>
+        <source>Failed to load hash types</source>
+        <translation>Vrste hash-ova nisu mogle da se učitaju</translation>
+    </message>
+    <message>
+        <source>Set the hashcat path under %1 → %2 to load the available hash types.</source>
+        <translation>Podesi putanju do hashcat-a u %1 → %2 za učitavanje dostupnih vrsta hash-ova.</translation>
+    </message>
+    <message>
+        <source>The configured hashcat executable is not found: %1</source>
+        <translation>Konfigurisani hashcat program nije pronađen: %1</translation>
+    </message>
+    <message>
+        <source>Auto-detect</source>
+        <translation>Automatsko prepoznavanje</translation>
+    </message>
+    <message>
+        <source>The session names the hash type %1, which this hashcat version does not support.</source>
+        <translation>Sesija navodi vrstu hash-a %1, koju ova verzija hashcat-a ne podržava.</translation>
+    </message>
+    <message>
+        <source>The session names the hash type %1, which this hashcat version does not support. Auto-detect was selected.</source>
+        <translation>Sesija navodi vrstu hash-a %1, koju ova verzija hashcat-a ne podržava. Izabrano je „Automatsko prepoznavanje“.</translation>
+    </message>
+    <message>
+        <source>The selected hash type %1 is not offered by this hashcat version. Auto-detect was selected.</source>
+        <translation>Izabrana vrsta hash-a %1 nije dostupna u ovoj verziji hashcat-a. Izabrano je „Automatsko prepoznavanje“.</translation>
+    </message>
+</context>
+<context>
+    <name>HashTypeLoader</name>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat je vratio više izlaza nego što je očekivano.</translation>
     </message>
 </context>
 <context>
@@ -327,6 +431,13 @@
 %1</source>
         <translation>Izvršavanje hashcat-a nije uspelo
 %1</translation>
+    </message>
+</context>
+<context>
+    <name>HashcatVersionProbe</name>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat je vratio više izlaza nego što je očekivano.</translation>
     </message>
 </context>
 <context>
@@ -396,16 +507,8 @@
         <translation>Koristi izabranu vrstu hash-a u napadu.</translation>
     </message>
     <message>
-        <source>Apply mode to attack</source>
-        <translation>Primeni režim na napad</translation>
-    </message>
-    <message>
         <source>Stop the running identification.</source>
         <translation>Zaustavi tekuće prepoznavanje.</translation>
-    </message>
-    <message>
-        <source>&amp;Cancel</source>
-        <translation>&amp;Otkaži</translation>
     </message>
     <message>
         <source>Close the dialog.</source>
@@ -426,6 +529,18 @@
     <message>
         <source>Input changed. Identify it again.</source>
         <translation>Unos je promenjen. Prepoznaj ga ponovo.</translation>
+    </message>
+    <message>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat je vratio više izlaza nego što je očekivano.</translation>
+    </message>
+    <message>
+        <source>&amp;Apply mode to attack</source>
+        <translation>Primeni režim na &amp;napad</translation>
+    </message>
+    <message>
+        <source>&amp;Stop</source>
+        <translation>&amp;Zaustavi</translation>
     </message>
     <message>
         <source>Select a hash file</source>
@@ -450,7 +565,11 @@
         <translation>Prepoznavanje hash-a…</translation>
     </message>
     <message>
-        <source>Identification cancelled.</source>
+        <source>&amp;Apply mode and hash to attack</source>
+        <translation>Primeni &amp;režim i hash na napad</translation>
+    </message>
+    <message>
+        <source>Identification canceled.</source>
         <translation>Prepoznavanje je otkazano.</translation>
     </message>
     <message>
@@ -478,12 +597,8 @@
         <translation>%1 režima hash-ova odgovara ovoj strukturi. Izaberi jedan i primeni režim na napad.</translation>
     </message>
     <message>
-        <source>Cancelling…</source>
+        <source>Canceling…</source>
         <translation>Otkazivanje…</translation>
-    </message>
-    <message>
-        <source>Apply mode and hash to attack</source>
-        <translation>Primeni režim i hash na napad</translation>
     </message>
     <message>
         <source>Another hashcat instance is using this session. Close it and try again.</source>
@@ -535,6 +650,10 @@
         <translation>datoteka sa pravilima</translation>
     </message>
     <message>
+        <source>PCFG ruleset</source>
+        <translation>PCFG skup pravila</translation>
+    </message>
+    <message>
         <source>table</source>
         <translation>tabela</translation>
     </message>
@@ -581,9 +700,15 @@ Idi na %3 → %4 da ga promeniš.</translation>
         <translation>Ovaj režim zahteva najmanje jednu listu reči.</translation>
     </message>
     <message>
+        <source>The %1 does not exist:
+%2</source>
+        <translation>Ne postoji %1:
+%2</translation>
+    </message>
+    <message>
         <source>This mode needs exactly %1 wordlists (left, right).
 Currently selected: %2.</source>
-        <translation>Ovaj režim zahteva liste reči u tačnom broju %1 (leva, desna).
+        <translation>Ovaj režim zahteva tačno %1 liste reči (leva, desna).
 Trenutno izabrano: %2.</translation>
     </message>
     <message>
@@ -597,9 +722,37 @@ Trenutno izabrano: %2.</translation>
         <translation>Ovde hashcat uparuje dve datoteke red po red; ovaj interfejs nudi samo jednu listu reči za tu ulogu.</translation>
     </message>
     <message>
-        <source>This wordlist has to be a file: hashcat reads it as the multiplied wordlist (the ?q side), and a folder cannot be used there:
+        <source>This wordlist has to be a file: hashcat reads it as a single list (the ?q side, a feed’s wordlist, or the mode 7 wordlist of a run without -O or rules), and a folder cannot be used there:
 %1</source>
-        <translation>Ova lista reči mora biti datoteka: hashcat je čita kao umnoženu listu reči (strana ?q), a fascikla se tamo ne može koristiti:
+        <translation>Ova lista reči mora biti datoteka: hashcat je čita kao jednu listu (strana ?q, lista reči feed-a ili lista reči režima 7 u pokretanju bez -O ili pravila), a fascikla se tu ne može koristiti:
+%1</translation>
+    </message>
+    <message>
+        <source>A custom charset is used only inside a mask, and this run named no mask. Add a mask= setting that references ?1–?4, for example mask=?1?1?1?1, or a contains= setting such as contains=?1?d?d?d, or clear the custom charset.</source>
+        <translation>Prilagođeni skup znakova koristi se samo unutar maske, a ovo pokretanje nije navelo nijednu masku. Dodaj podešavanje mask= koje referencira ?1–?4, na primer mask=?1?1?1?1, ili podešavanje contains= kao što je contains=?1?d?d?d, ili obriši prilagođeni skup znakova.</translation>
+    </message>
+    <message>
+        <source>The skip value must be a whole number from 0 to %1:
+%2</source>
+        <translation>Vrednost preskakanja mora biti ceo broj od 0 do %1:
+%2</translation>
+    </message>
+    <message>
+        <source>The limit value must be a whole number from 1 to %1:
+%2</source>
+        <translation>Vrednost ograničenja mora biti ceo broj od 1 do %1:
+%2</translation>
+    </message>
+    <message>
+        <source>A rules file has to be a file; hashcat does not read a folder with -r:
+%1</source>
+        <translation>Datoteka sa pravilima mora biti datoteka; hashcat ne čita fasciklu sa -r:
+%1</translation>
+    </message>
+    <message>
+        <source>A PCFG ruleset folder needs Grammar/grammar.txt; choose a ruleset file instead:
+%1</source>
+        <translation>Fascikla PCFG skupa pravila zahteva Grammar/grammar.txt; izaberi datoteku skupa pravila umesto toga:
 %1</translation>
     </message>
     <message>
@@ -647,10 +800,6 @@ Trenutno izabrano: %2.</translation>
         <translation>Oznake ?w i ?q nude se samo u hibridnom režimu (maska + liste reči).</translation>
     </message>
     <message>
-        <source>A custom charset is used only inside a mask, and this run named no mask. Add a mask= setting that references ?1–?4, for example mask=?1?1?1?1, or clear the custom charset.</source>
-        <translation>Prilagođeni skup znakova koristi se samo unutar maske, a ovo pokretanje nije navelo nijednu masku. Dodaj podešavanje mask= koje upućuje na ?1–?4, na primer mask=?1?1?1?1, ili obriši prilagođeni skup znakova.</translation>
-    </message>
-    <message>
         <source>The PCFG feed reads at most %1 rulesets.
 Currently selected: %2.</source>
         <translation>PCFG feed čita najviše %1 skupova pravila.
@@ -666,7 +815,7 @@ Trenutno izabrano: %2.</translation>
     </message>
     <message>
         <source>The settings line applies only while the words come from the hash file. Clear either the settings line or the wordlist list.</source>
-        <translation>Red podešavanja važi samo dok reči potiču iz datoteke sa hash-ovima. Obriši ili red podešavanja ili listu lista reči.</translation>
+        <translation>Red podešavanja važi samo dok reči potiču iz datoteke sa hash-ovima. Obriši ili red podešavanja ili listu reči.</translation>
     </message>
     <message>
         <source>The hash type 4000 describes its hashes as a recipe, for example
@@ -689,6 +838,12 @@ md5(md5(salt) . pass). Unesi ga u polje recepta za hash.</translation>
 %1</translation>
     </message>
     <message>
+        <source>The outfile must be a writable file, or a new file in an existing writable folder:
+%1</source>
+        <translation>Izlazna datoteka mora biti datoteka koja se može upisivati ili nova datoteka u postojećoj fascikli koja se može upisivati:
+%1</translation>
+    </message>
+    <message>
         <source>The cache path must be an existing directory:
 %1</source>
         <translation>Putanja keša mora biti postojeći direktorijum:
@@ -699,12 +854,6 @@ md5(md5(salt) . pass). Unesi ga u polje recepta za hash.</translation>
 %1</source>
         <translation>Putanja potfile-a mora biti datoteka koja se može upisivati ili nova datoteka u postojećoj fascikli koja se može upisivati:
 %1</translation>
-    </message>
-    <message>
-        <source>The skip or limit value must be a whole number from 0 to %1:
-%2</source>
-        <translation>Vrednost preskakanja ili ograničenja mora biti ceo broj od 0 do %1:
-%2</translation>
     </message>
     <message>
         <source>The device types must be 1 (CPU) or 2 (GPU), separated by commas:
@@ -731,12 +880,6 @@ md5(md5(salt) . pass). Unesi ga u polje recepta za hash.</translation>
 %1</translation>
     </message>
     <message>
-        <source>A ruleset folder needs Grammar/grammar.txt; choose a rules file instead:
-%1</source>
-        <translation>Fascikla skupa pravila zahteva Grammar/grammar.txt; izaberi umesto toga datoteku sa pravilima:
-%1</translation>
-    </message>
-    <message>
         <source>A table has to be a file; hashcat does not read a folder:
 %1</source>
         <translation>Tabela mora biti datoteka; hashcat ne čita fasciklu:
@@ -760,7 +903,7 @@ hashcat upisuje jedno ili oboje, pa pokretanje može promeniti datoteku. Izaberi
     </message>
     <message>
         <source>Keep guessing cannot be combined with removing cracked hashes from the hash file. Clear either option.</source>
-        <translation>Nastavi pogađanje ne može se kombinovati sa uklanjanjem provaljenih hash-ova iz datoteke sa hash-ovima. Obriši jednu od opcija.</translation>
+        <translation>Opcija „Nastavi pogađanje“ ne može se kombinovati sa uklanjanjem provaljenih hash-ova iz datoteke sa hash-ovima. Odznači jednu od opcija.</translation>
     </message>
     <message>
         <source>This value contains a control character that cannot be passed to hashcat:
@@ -798,24 +941,8 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Ponovo upiši datoteku sa hash-ovima bez provaljenih hash-ova, uključujući one koje potfile već poznaje; sam potfile ostaje neizmenjen. Odbija se u režimu napada 9.</translation>
     </message>
     <message>
-        <source>Remove hash from hash list once it is cracked</source>
-        <translation>Ukloni hash sa liste hash-ova kada bude provaljen</translation>
-    </message>
-    <message>
         <source>Ignore the username before the mode’s separator (usually “:”), so accounts sharing a hash are cracked once.</source>
         <translation>Zanemari korisničko ime pre separatora režima (obično „:“), tako da se nalozi sa istim hash-om provaljuju samo jednom.</translation>
-    </message>
-    <message>
-        <source>Hash recipe, e.g. “md5(md5(salt) . pass)”. Wrap it in the shell’s outer quotes and put any inner strings in the other kind of quotes; PowerShell needs a backtick before $.</source>
-        <translation>Recept za hash, npr. „md5(md5(salt) . pass)“. Stavi ga u spoljne navodnike shell-a, a unutrašnje niske u navodnike druge vrste; PowerShell zahteva obrnuti apostrof pre $.</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist up</source>
-        <translation>Pomeri izabranu listu reči gore</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist down</source>
-        <translation>Pomeri izabranu listu reči dole</translation>
     </message>
     <message>
         <source>Add one or more wordlist files. Each checked row is passed to hashcat.</source>
@@ -838,10 +965,6 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Lista reči je heksadecimalna</translation>
     </message>
     <message>
-        <source>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; none runs default-passwords.</source>
-        <translation>Datoteka skupa pravila, fascikla sa Grammar/grammar.txt ili ugrađeno ime. Neoznačeni redovi se preskaču; ako nijedan nije označen, pokreće se default-passwords.</translation>
-    </message>
-    <message>
         <source>Add one or more PCFG ruleset files.</source>
         <translation>Dodaj jednu ili više datoteka PCFG skupova pravila.</translation>
     </message>
@@ -856,22 +979,6 @@ Ukloni znak i pokušaj ponovo.</translation>
     <message>
         <source>Remove rulesets</source>
         <translation>Ukloni skupove pravila</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset up.</source>
-        <translation>Pomeri izabrani skup pravila gore.</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset up</source>
-        <translation>Pomeri izabrani skup pravila gore</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset down.</source>
-        <translation>Pomeri izabrani skup pravila dole.</translation>
-    </message>
-    <message>
-        <source>Move selected ruleset down</source>
-        <translation>Pomeri izabrani skup pravila dole</translation>
     </message>
     <message>
         <source>Sca&amp;le:</source>
@@ -895,7 +1002,7 @@ Ukloni znak i pokušaj ponovo.</translation>
     </message>
     <message>
         <source>&amp;Kbits:</source>
-        <translation>&amp;Kbitovi:</translation>
+        <translation>&amp;Bitovi:</translation>
     </message>
     <message>
         <source>Bits one inner loop may span (0–27).</source>
@@ -926,24 +1033,12 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Dodaj jednu ili više datoteka tabela.</translation>
     </message>
     <message>
-        <source>Add table</source>
-        <translation>Dodaj tabelu</translation>
-    </message>
-    <message>
         <source>Remove the selected tables.</source>
         <translation>Ukloni izabrane tabele.</translation>
     </message>
     <message>
         <source>Remove tables</source>
         <translation>Ukloni tabele</translation>
-    </message>
-    <message>
-        <source>Move selected table up.</source>
-        <translation>Pomeri izabranu tabelu gore.</translation>
-    </message>
-    <message>
-        <source>Move selected table down.</source>
-        <translation>Pomeri izabranu tabelu dole.</translation>
     </message>
     <message>
         <source>1 (default) keeps a token unchanged as a choice, 0 drops it so the table only yields variations. identity=0 excludes single=1.</source>
@@ -956,10 +1051,6 @@ Ukloni znak i pokušaj ponovo.</translation>
     <message>
         <source>single=1: one substitution per candidate instead of the cross product; fewer candidates, more host work on fast hashes.</source>
         <translation>single=1: jedna zamena po kandidatu umesto Dekartovog proizvoda; manje kandidata, više posla za host kod brzih hash-ova.</translation>
-    </message>
-    <message>
-        <source>Keep only the first N replacements of each source word; 0 means no limit. Applies to single=1 too.</source>
-        <translation>Zadrži samo prvih N zamena svake izvorne reči; 0 znači bez ograničenja. Važi i za single=1.</translation>
     </message>
     <message>
         <source>How much of a word’s cross product the host enumerates before giving up; 0 means no limit.</source>
@@ -1006,22 +1097,6 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Ukloni argumente feed-a</translation>
     </message>
     <message>
-        <source>Move selected feed argument up.</source>
-        <translation>Pomeri izabrani argument feed-a gore.</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument up</source>
-        <translation>Pomeri izabrani argument feed-a gore</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument down.</source>
-        <translation>Pomeri izabrani argument feed-a dole.</translation>
-    </message>
-    <message>
-        <source>Move selected feed argument down</source>
-        <translation>Pomeri izabrani argument feed-a dole</translation>
-    </message>
-    <message>
         <source>Read rules from the files below instead of generating them.</source>
         <translation>Čitaj pravila iz datoteka ispod umesto da ih generišeš.</translation>
     </message>
@@ -1064,10 +1139,6 @@ Ukloni znak i pokušaj ponovo.</translation>
     <message>
         <source>Number of random rules hashcat generates (-g). Only used with Generate rules; no rules file is read.</source>
         <translation>Broj nasumičnih pravila koje hashcat generiše (-g). Koristi se samo uz „Generiši pravila“; datoteka sa pravilima se ne čita.</translation>
-    </message>
-    <message>
-        <source>Treat every -r file as one list: rule counts add instead of multiplying.</source>
-        <translation>Tretiraj svaku -r datoteku kao jednu listu: brojevi pravila se sabiraju umesto da se množe.</translation>
     </message>
     <message>
         <source>Wordlist rules</source>
@@ -1126,12 +1197,58 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Naziv &amp;sesije:</translation>
     </message>
     <message>
+        <source>Name hashcat uses for its restore file and status output. No path separators.</source>
+        <translation>Naziv koji hashcat koristi za svoju datoteku za vraćanje i izlaz statusa. Bez separatora putanje.</translation>
+    </message>
+    <message>
         <source>R&amp;untime limit:</source>
-        <translation>&amp;Vremensko ograničenje:</translation>
+        <translation>Ograničenje &amp;trajanja:</translation>
+    </message>
+    <message>
+        <source>Abort the session after this many seconds; 0 runs until hashcat finishes. Maximum: one year (31536000).</source>
+        <translation>Prekini sesiju posle ovoliko sekundi; 0 radi dok hashcat ne završi. Maksimum: jedna godina (31536000).</translation>
+    </message>
+    <message>
+        <source>Periodically update the run status (speed, progress, ETA).</source>
+        <translation>Periodično ažuriraj status pokretanja (brzina, napredak, procena preostalog vremena).</translation>
+    </message>
+    <message>
+        <source>Seconds between status updates; only used with automatic status. Default: 10.</source>
+        <translation>Sekunde između ažuriranja statusa; koristi se samo uz automatski status. Podrazumevano: 10.</translation>
     </message>
     <message>
         <source>&amp;Device types:</source>
         <translation>Vrste &amp;uređaja:</translation>
+    </message>
+    <message>
+        <source>Pin hashcat to these host CPU cores (1-based), comma-separated. 0 clears the pinning; leave empty to let hashcat decide.</source>
+        <translation>Veži hashcat za ova jezgra CPU-a hosta (numerisana od 1), razdvojena zarezima. 0 ukida vezivanje; ostavi prazno da hashcat odluči.</translation>
+    </message>
+    <message>
+        <source>Devices to use, separated by commas; IDs are 1–255. Leave empty for all devices.</source>
+        <translation>Uređaji koje treba koristiti, razdvojeni zarezima; ID-ovi su 1–255. Ostavi prazno za sve uređaje.</translation>
+    </message>
+    <message>
+        <source>The file the recovered hashes are written to. Format variables:
+
+&lt;hash&gt; = the hash file’s name, or the whole literal hash with path-unsafe characters replaced by _ (up to 100 characters)
+&lt;unixtime&gt; = current Unix timestamp.</source>
+        <translation>Datoteka u koju se upisuju pronađeni hash-ovi. Promenljive formata:
+
+&lt;hash&gt; = naziv datoteke sa hash-ovima ili ceo doslovni hash sa znakovima nedozvoljenim u putanji zamenjenim sa _ (do 100 znakova)
+&lt;unixtime&gt; = trenutna Unix vremenska oznaka.</translation>
+    </message>
+    <message>
+        <source>Write the outfile as JSON. Cannot be combined with an explicit outfile format.</source>
+        <translation>Upiši izlaznu datoteku kao JSON. Ne može se kombinovati sa izričitim formatom izlazne datoteke.</translation>
+    </message>
+    <message>
+        <source>Disable the potfile entirely: already-cracked hashes are re-cracked and new cracks are not saved.</source>
+        <translation>Potpuno isključi potfile: već provaljeni hash-ovi se ponovo provaljuju, a nova provaljivanja se ne čuvaju.</translation>
+    </message>
+    <message>
+        <source>Disable the potfile</source>
+        <translation>Isključi potfile</translation>
     </message>
     <message>
         <source>Potfile:</source>
@@ -1150,16 +1267,40 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Izaberi potfile</translation>
     </message>
     <message>
-        <source>Copy command to clipboard.</source>
-        <translation>Kopiraj naredbu u privremenu memoriju.</translation>
-    </message>
-    <message>
         <source>Command preview</source>
         <translation>Pregled naredbe</translation>
     </message>
     <message>
+        <source>About &amp;Qt</source>
+        <translation>O &amp;Qt-u</translation>
+    </message>
+    <message>
+        <source>&amp;Settings…</source>
+        <translation>Pode&amp;šavanja…</translation>
+    </message>
+    <message>
+        <source>Import Setti&amp;ngs…</source>
+        <translation>Uvezi podešava&amp;nja…</translation>
+    </message>
+    <message>
+        <source>Export Settin&amp;gs…</source>
+        <translation>Izvezi &amp;podešavanja…</translation>
+    </message>
+    <message>
+        <source>&amp;Export Session…</source>
+        <translation>&amp;Izvezi sesiju…</translation>
+    </message>
+    <message>
+        <source>&amp;Import Session…</source>
+        <translation>&amp;Uvezi sesiju…</translation>
+    </message>
+    <message>
         <source>Ctrl+Shift+I</source>
         <translation>Ctrl+Shift+I</translation>
+    </message>
+    <message>
+        <source>&amp;Copy as PowerShell Script</source>
+        <translation>Kopiraj kao Po&amp;werShell skriptu</translation>
     </message>
     <message>
         <source>Copy the unencoded PowerShell script that starts hashcat.</source>
@@ -1214,14 +1355,6 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Koristi hashcat-ove optimizovane kernele (-O); oni ograničavaju maksimalnu dužinu lozinke.</translation>
     </message>
     <message>
-        <source>Pin hashcat to these CPU devices, separated by commas. Leave empty to let hashcat decide.</source>
-        <translation>Veži hashcat za ove CPU uređaje, odvojene zarezima. Ostavi prazno da hashcat odluči.</translation>
-    </message>
-    <message>
-        <source>Devices to use, separated by commas. Leave empty for all devices.</source>
-        <translation>Uređaji koji se koriste, odvojeni zarezima. Ostavi prazno za sve uređaje.</translation>
-    </message>
-    <message>
         <source>Abort above</source>
         <translation>Prekini iznad</translation>
     </message>
@@ -1234,24 +1367,8 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Sačuvaj…</translation>
     </message>
     <message>
-        <source>Write the outfile as JSON. The outfile format is ignored.</source>
-        <translation>Upiši izlaznu datoteku kao JSON. Format izlazne datoteke se zanemaruje.</translation>
-    </message>
-    <message>
         <source>Write JSON</source>
         <translation>Upiši JSON</translation>
-    </message>
-    <message>
-        <source>Do not write recovered hashes to the potfile.</source>
-        <translation>Ne upisuj pronađene hash-ove u potfile.</translation>
-    </message>
-    <message>
-        <source>Load Example Session</source>
-        <translation>Učitaj primer sesije</translation>
-    </message>
-    <message>
-        <source>Reset Session</source>
-        <translation>Resetuj sesiju</translation>
     </message>
     <message>
         <source>Attack</source>
@@ -1266,8 +1383,36 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Pretpostavi da je salt zadat heksadecimalno.</translation>
     </message>
     <message>
+        <source>Remove cracked hashes</source>
+        <translation>Ukloni provaljene hash-ove</translation>
+    </message>
+    <message>
+        <source>Ignore username</source>
+        <translation>Zanemari korisničko ime</translation>
+    </message>
+    <message>
         <source>Attack mode. Each choice reveals its own options below.</source>
         <translation>Režim napada. Svaki izbor prikazuje sopstvene opcije ispod.</translation>
+    </message>
+    <message>
+        <source>Hash recipe for mode 4000, e.g. md5(md5(salt) . pass). The GUI quotes it for the shell automatically.</source>
+        <translation>Recept za hash za režim 4000, na primer md5(md5(salt) . pass). Interfejs ga automatski citira za školjku.</translation>
+    </message>
+    <message>
+        <source>Move the current wordlist up.</source>
+        <translation>Pomeri trenutnu listu reči nagore.</translation>
+    </message>
+    <message>
+        <source>Move current wordlist up</source>
+        <translation>Pomeri trenutnu listu reči nagore</translation>
+    </message>
+    <message>
+        <source>Move the current wordlist down.</source>
+        <translation>Pomeri trenutnu listu reči nadole.</translation>
+    </message>
+    <message>
+        <source>Move current wordlist down</source>
+        <translation>Pomeri trenutnu listu reči nadole</translation>
     </message>
     <message>
         <source>Add files…</source>
@@ -1318,12 +1463,32 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Dodaj naziv skupa pravila</translation>
     </message>
     <message>
+        <source>A ruleset file, a folder with Grammar/grammar.txt, or a bundled name. Unchecked rows are skipped; leaving the list empty runs default-passwords. At most 16 rulesets.</source>
+        <translation>Datoteka skupa pravila, fascikla sa Grammar/grammar.txt ili ugrađeni naziv. Neoznačeni redovi se preskaču; prazna lista pokreće default-passwords. Najviše 16 skupova pravila.</translation>
+    </message>
+    <message>
         <source>A ruleset folder needs a Grammar/grammar.txt.</source>
         <translation>Fascikla skupa pravila zahteva Grammar/grammar.txt.</translation>
     </message>
     <message>
+        <source>Move the current ruleset up.</source>
+        <translation>Pomeri trenutni skup pravila nagore.</translation>
+    </message>
+    <message>
+        <source>Move current ruleset up</source>
+        <translation>Pomeri trenutni skup pravila nagore</translation>
+    </message>
+    <message>
+        <source>Move the current ruleset down.</source>
+        <translation>Pomeri trenutni skup pravila nadole.</translation>
+    </message>
+    <message>
+        <source>Move current ruleset down</source>
+        <translation>Pomeri trenutni skup pravila nadole</translation>
+    </message>
+    <message>
         <source>One positive number per ruleset, colon-separated, e.g. 2:1; the count must match the number of rulesets.</source>
-        <translation>Jedan pozitivan broj po skupu pravila, razdvojeni dvotačkom, na primer 2:1; broj vrednosti mora odgovarati broju skupova pravila.</translation>
+        <translation>Jedan pozitivan broj po skupu pravila, razdvojen dvotačkom, na primer 2:1; broj vrednosti mora odgovarati broju skupova pravila.</translation>
     </message>
     <message>
         <source>Threads:</source>
@@ -1358,6 +1523,14 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Maska bira kandidate koje gramatika sme da generiše. ?1–?4 umeću prilagođeni skup znakova. Ne može se kombinovati sa omen=1, niti sa hintaccount bez hintwords/hintfile.</translation>
     </message>
     <message>
+        <source>Contains:</source>
+        <translation>Sadrži:</translation>
+    </message>
+    <message>
+        <source>Fragments every candidate must hold, in mask syntax, comma-separated, e.g. 19?d?d,tom. At most 8, non-empty and distinct; placements may not overlap. Cannot combine with mask, omen=1, or hintaccount without hintwords/hintfile.</source>
+        <translation>Delovi koje svaki kandidat mora da sadrži, u sintaksi maske, razdvojeni zarezima, na primer 19?d?d,tom. Najviše 8, neprazni i različiti; pozicije se ne smeju preklapati. Ne može se kombinovati sa maskom, omen=1 ili hintaccount bez hintwords/hintfile.</translation>
+    </message>
+    <message>
         <source>Extra settings (key=value):</source>
         <translation>Dodatna podešavanja (key=value):</translation>
     </message>
@@ -1372,14 +1545,6 @@ Ukloni znak i pokušaj ponovo.</translation>
     <message>
         <source>Add tables…</source>
         <translation>Dodaj tabele…</translation>
-    </message>
-    <message>
-        <source>Move selected table up</source>
-        <translation>Pomeri izabranu tabelu gore</translation>
-    </message>
-    <message>
-        <source>Move selected table down</source>
-        <translation>Pomeri izabranu tabelu dole</translation>
     </message>
     <message>
         <source>Identity:</source>
@@ -1410,10 +1575,6 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Feed:</translation>
     </message>
     <message>
-        <source>wordlist, stdin, random, association, pcfg, table, hybrid, mask, or a feed path</source>
-        <translation>wordlist, stdin, random, association, pcfg, table, hybrid, mask ili putanja feed-a</translation>
-    </message>
-    <message>
         <source>Browse…</source>
         <translation>Potraži…</translation>
     </message>
@@ -1422,7 +1583,7 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Argument:</translation>
     </message>
     <message>
-        <source>Copy as PowerShell Script</source>
+        <source>Copy as PowerShell script</source>
         <translation>Kopiraj kao PowerShell skriptu</translation>
     </message>
     <message>
@@ -1430,8 +1591,140 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Dodaj</translation>
     </message>
     <message>
+        <source>Move the current table up.</source>
+        <translation>Pomeri trenutnu tabelu nagore.</translation>
+    </message>
+    <message>
+        <source>Move current table up</source>
+        <translation>Pomeri trenutnu tabelu nagore</translation>
+    </message>
+    <message>
+        <source>Move the current table down.</source>
+        <translation>Pomeri trenutnu tabelu nadole.</translation>
+    </message>
+    <message>
+        <source>Move current table down</source>
+        <translation>Pomeri trenutnu tabelu nadole</translation>
+    </message>
+    <message>
+        <source>Keep only the first N replacements of each source token in the table; 0 means no limit (max 4294967295). Applies to single=1 too.</source>
+        <translation>Zadrži samo prvih N zamena svakog izvornog tokena u tabeli; 0 znači bez ograničenja (maks. 4294967295). Primenjuje se i na single=1.</translation>
+    </message>
+    <message>
+        <source>wordlist, stdin, random, association, pcfg, table, hybrid, mask, prince, tokenmask, or a feed path</source>
+        <translation>wordlist, stdin, random, association, pcfg, table, hybrid, mask, prince, tokenmask ili putanja feed-a</translation>
+    </message>
+    <message>
         <source>Arguments the feed reads, in order; only checked rows are used.</source>
         <translation>Argumenti koje feed čita, redom; koriste se samo označeni redovi.</translation>
+    </message>
+    <message>
+        <source>Move the current feed argument up.</source>
+        <translation>Pomeri trenutni argument feed-a nagore.</translation>
+    </message>
+    <message>
+        <source>Move current feed argument up</source>
+        <translation>Pomeri trenutni argument feed-a nagore</translation>
+    </message>
+    <message>
+        <source>Move the current feed argument down.</source>
+        <translation>Pomeri trenutni argument feed-a nadole.</translation>
+    </message>
+    <message>
+        <source>Move current feed argument down</source>
+        <translation>Pomeri trenutni argument feed-a nadole</translation>
+    </message>
+    <message>
+        <source>PRINCE</source>
+        <translation>PRINCE</translation>
+    </message>
+    <message>
+        <source>&amp;Shortest candidate:</source>
+        <translation>Najkra&amp;ći kandidat:</translation>
+    </message>
+    <message>
+        <source>Shortest candidate in bytes (1–32). Empty uses hashcat’s default of 1.</source>
+        <translation>Najkraći kandidat u bajtovima (1–32). Prazno koristi podrazumevanu vrednost programa hashcat: 1.</translation>
+    </message>
+    <message>
+        <source>Longest &amp;password:</source>
+        <translation>Najduža &amp;lozinka:</translation>
+    </message>
+    <message>
+        <source>Longest candidate in bytes (1–32). Empty uses hashcat’s default of 16.</source>
+        <translation>Najduži kandidat u bajtovima (1–32). Prazno koristi podrazumevanu vrednost programa hashcat: 16.</translation>
+    </message>
+    <message>
+        <source>Fewest e&amp;lements:</source>
+        <translation>Naj&amp;manje elemenata:</translation>
+    </message>
+    <message>
+        <source>Fewest words per chain (1–32). Empty uses 1.</source>
+        <translation>Najmanji broj reči po lancu (1–32). Prazno koristi 1.</translation>
+    </message>
+    <message>
+        <source>Most eleme&amp;nts:</source>
+        <translation>Najviše eleme&amp;nata:</translation>
+    </message>
+    <message>
+        <source>Most words per chain (0–32). 0 or empty uses min(pw-max, 8); chains beyond 8 elements are skipped.</source>
+        <translation>Najveći broj reči po lancu (0–32). 0 ili prazno koristi min(pw-max, 8); lanci sa više od 8 elemenata se preskaču.</translation>
+    </message>
+    <message>
+        <source>Wordlist &amp;quota:</source>
+        <translation>&amp;Kvota liste reči:</translation>
+    </message>
+    <message>
+        <source>Most words to read from the wordlist (0–18446744073709551615). Empty uses hashcat’s default of 10000000; 0 reads all.</source>
+        <translation>Najveći broj reči koji se čita iz liste reči (0–18446744073709551615). Prazno koristi podrazumevanu vrednost programa hashcat: 10000000; 0 čita sve.</translation>
+    </message>
+    <message>
+        <source>&amp;Inner loop:</source>
+        <translation>&amp;Unutrašnja petlja:</translation>
+    </message>
+    <message>
+        <source>Inner loop width as a power of two (4–31). Empty uses 20.</source>
+        <translation>Širina unutrašnje petlje kao stepen dvojke (4–31). Prazno koristi 20.</translation>
+    </message>
+    <message>
+        <source>Take the per-length round quotas from the wordlist (wl-dist-len=1), as princeprocessor’s --wl-dist-len does.</source>
+        <translation>Uzmi kvote krugova po dužini iz liste reči (wl-dist-len=1), kao što to radi --wl-dist-len programa princeprocessor.</translation>
+    </message>
+    <message>
+        <source>Per-length quotas from the wordlist</source>
+        <translation>Kvote po dužini iz liste reči</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings. The fields above cover the documented keys.</source>
+        <translation>Podešavanja key=value razdvojena razmacima. Polja iznad pokrivaju dokumentovane ključeve.</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings, passed through as typed. A key already set above must not appear again.</source>
+        <translation>Podešavanja key=value razdvojena razmacima, prosleđena onako kako su uneta. Ključ koji je već postavljen iznad ne sme se ponoviti.</translation>
+    </message>
+    <message>
+        <source>Token mask</source>
+        <translation>Token maska</translation>
+    </message>
+    <message>
+        <source>Shortest candidate in bytes (0–256). 0 or empty uses the hash mode’s own minimum.</source>
+        <translation>Najkraći kandidat u bajtovima (0–256). 0 ili prazno koristi sopstveni minimum režima hash-a.</translation>
+    </message>
+    <message>
+        <source>Upper &amp;bound:</source>
+        <translation>&amp;Gornja granica:</translation>
+    </message>
+    <message>
+        <source>Longest candidate in bytes (0–256). 0 or empty uses the hash mode’s own maximum.</source>
+        <translation>Najduži kandidat u bajtovima (0–256). 0 ili prazno koristi sopstveni maksimum režima hash-a.</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings. Use c5=…c8= to define ?5–?8 when the four charset rows are not enough.</source>
+        <translation>Podešavanja key=value razdvojena razmacima. Koristi c5=…c8= za definisanje ?5–?8 kada četiri reda skupova znakova nisu dovoljna.</translation>
+    </message>
+    <message>
+        <source>Space-separated key=value settings, passed through as typed, e.g. c5=tokens.txt to define ?5.</source>
+        <translation>Podešavanja key=value razdvojena razmacima, prosleđena onako kako su uneta, na primer c5=tokens.txt za definisanje ?5.</translation>
     </message>
     <message>
         <source>Rules</source>
@@ -1440,6 +1733,14 @@ Ukloni znak i pokušaj ponovo.</translation>
     <message>
         <source>Use rules files:</source>
         <translation>Koristi datoteke sa pravilima:</translation>
+    </message>
+    <message>
+        <source>Treat every rules file as one list: rule counts add instead of multiplying.</source>
+        <translation>Tretiraj svaku datoteku sa pravilima kao jednu listu: brojevi pravila se sabiraju umesto da se množe.</translation>
+    </message>
+    <message>
+        <source>Join rules files into one list</source>
+        <translation>Spoji datoteke sa pravilima u jednu listu</translation>
     </message>
     <message>
         <source>Enable rules file slot 1 for this run.</source>
@@ -1472,10 +1773,6 @@ Ukloni znak i pokušaj ponovo.</translation>
     <message>
         <source>Generate rules:</source>
         <translation>Generiši pravila:</translation>
-    </message>
-    <message>
-        <source>Join -r files into one list</source>
-        <translation>Spoji -r datoteke u jednu listu</translation>
     </message>
     <message>
         <source>Single rule applied to each word from the left wordlist.</source>
@@ -1518,10 +1815,6 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Sesija i ograničenja</translation>
     </message>
     <message>
-        <source>Name hashcat uses for its restore file and status output.</source>
-        <translation>Naziv koji hashcat koristi za svoju datoteku za nastavak i izlaz statusa.</translation>
-    </message>
-    <message>
         <source>unlimited</source>
         <translation>neograničeno</translation>
     </message>
@@ -1534,16 +1827,8 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Ograničenje:</translation>
     </message>
     <message>
-        <source>Keep updating the run status (speed, progress, ETA) instead of printing one final line.</source>
-        <translation>Neprekidno ažuriraj status pokretanja (brzina, napredak, procenjeno vreme) umesto ispisivanja jedne završne linije.</translation>
-    </message>
-    <message>
         <source>Update status automatically</source>
         <translation>Automatski ažuriraj status</translation>
-    </message>
-    <message>
-        <source>Seconds between status updates; only used when automatic status is enabled.</source>
-        <translation>Sekunde između ažuriranja statusa; koristi se samo kada je automatski status omogućen.</translation>
     </message>
     <message>
         <source>Ignore warnings and start hashcat anyway. Use with care.</source>
@@ -1598,16 +1883,6 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Upiši pronađene hash-ove u datoteku:</translation>
     </message>
     <message>
-        <source>The file the recovered hashes are written to. Format variables:
-
-&lt;hash&gt; = current hash filename or hash
-&lt;unixtime&gt; = current Unix timestamp</source>
-        <translation>Datoteka u koju se upisuju pronađeni hash-ovi. Promenljive formata:
-
-&lt;hash&gt; = ime trenutne datoteke sa hash-ovima ili hash
-&lt;unixtime&gt; = trenutna Unix vremenska oznaka</translation>
-    </message>
-    <message>
         <source>Choose the outfile path.</source>
         <translation>Izaberi putanju izlazne datoteke.</translation>
     </message>
@@ -1620,14 +1895,6 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Format:</translation>
     </message>
     <message>
-        <source>Do not write the potfile</source>
-        <translation>Ne upisuj potfile</translation>
-    </message>
-    <message>
-        <source>Run hashcat in a terminal with these options.</source>
-        <translation>Pokreni hashcat u terminalu sa ovim opcijama.</translation>
-    </message>
-    <message>
         <source>Start</source>
         <translation>Pokreni</translation>
     </message>
@@ -1636,12 +1903,8 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Opšte</translation>
     </message>
     <message>
-        <source>Ignore username in hash file</source>
-        <translation>Zanemari korisničko ime u datoteci sa hash-ovima</translation>
-    </message>
-    <message>
         <source>H&amp;ash file or hash:</source>
-        <translation>&amp;Hash datoteka ili hash:</translation>
+        <translation>&amp;Hash ili datoteka sa hash-ovima:</translation>
     </message>
     <message>
         <source>Keep attacking a hash after it is cracked, to find further plaintexts such as collisions. Cannot be combined with removing cracked hashes.</source>
@@ -1657,7 +1920,7 @@ Ukloni znak i pokušaj ponovo.</translation>
     </message>
     <message>
         <source>Hash t&amp;ype:</source>
-        <translation>&amp;Tip hash-a:</translation>
+        <translation>&amp;Vrsta hash-a:</translation>
     </message>
     <message>
         <source>Hash &amp;recipe:</source>
@@ -1668,16 +1931,8 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>Liste reči</translation>
     </message>
     <message>
-        <source>Move selected wordlist up.</source>
-        <translation>Pomeri izabranu listu reči gore.</translation>
-    </message>
-    <message>
-        <source>Move selected wordlist down.</source>
-        <translation>Pomeri izabranu listu reči dole.</translation>
-    </message>
-    <message>
         <source>Add a folder; hashcat reads every file directly inside it as one wordlist.</source>
-        <translation>Dodaj fasciklu; hashcat čita svaku datoteku u njoj kao jednu listu reči.</translation>
+        <translation>Dodaj fasciklu; hashcat čita svaku datoteku direktno u njoj kao jednu listu reči.</translation>
     </message>
     <message>
         <source>&amp;Encoding from:</source>
@@ -1685,7 +1940,7 @@ Ukloni znak i pokušaj ponovo.</translation>
     </message>
     <message>
         <source>Enc&amp;oding to:</source>
-        <translation>Ciljno kodira&amp;nje:</translation>
+        <translation>&amp;Ciljno kodiranje:</translation>
     </message>
     <message>
         <source>PCFG rulesets</source>
@@ -1694,10 +1949,6 @@ Ukloni znak i pokušaj ponovo.</translation>
     <message>
         <source>Increment the mask length from the minimum to the maximum.</source>
         <translation>Povećavaj dužinu maske od minimuma do maksimuma.</translation>
-    </message>
-    <message>
-        <source>Abort the session after this many seconds; 0 runs until hashcat finishes.</source>
-        <translation>Prekini sesiju posle ovoliko sekundi; 0 radi dok hashcat ne završi.</translation>
     </message>
     <message>
         <source>&#xa0;s</source>
@@ -1728,6 +1979,14 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>&#xa0;°C</translation>
     </message>
     <message>
+        <source>Run hashcat in a terminal with these options. (Ctrl+Return)</source>
+        <translation>Pokreni hashcat u terminalu sa ovim opcijama. (Ctrl+Return)</translation>
+    </message>
+    <message>
+        <source>Copy command to clipboard. (Ctrl+Shift+C)</source>
+        <translation>Kopiraj naredbu u privremenu memoriju. (Ctrl+Shift+C)</translation>
+    </message>
+    <message>
         <source>Copy command</source>
         <translation>Kopiraj naredbu</translation>
     </message>
@@ -1740,74 +1999,56 @@ Ukloni znak i pokušaj ponovo.</translation>
         <translation>&amp;Alati</translation>
     </message>
     <message>
+        <source>&amp;Load Example Session</source>
+        <translation>&amp;Učitaj primer sesije</translation>
+    </message>
+    <message>
         <source>&amp;File</source>
         <translation>&amp;Datoteka</translation>
+    </message>
+    <message>
+        <source>&amp;Keyboard Shortcuts…</source>
+        <translation>Prečice na &amp;tastaturi…</translation>
+    </message>
+    <message>
+        <source>Show the active keyboard shortcuts.</source>
+        <translation>Prikaži aktivne prečice na tastaturi.</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation>&amp;O programu</translation>
+    </message>
+    <message>
+        <source>&amp;Reset Session</source>
+        <translation>&amp;Resetuj sesiju</translation>
+    </message>
+    <message>
+        <source>&amp;Quit</source>
+        <translation>Iza&amp;đi</translation>
     </message>
     <message>
         <source>Ctrl+Q</source>
         <translation>Ctrl+Q</translation>
     </message>
     <message>
-        <source>Settings…</source>
-        <translation>Podešavanja…</translation>
-    </message>
-    <message>
         <source>Ctrl+,</source>
         <translation>Ctrl+,</translation>
-    </message>
-    <message>
-        <source>Import Settings…</source>
-        <translation>Uvezi podešavanja…</translation>
     </message>
     <message>
         <source>Ctrl+Shift+O</source>
         <translation>Ctrl+Shift+O</translation>
     </message>
     <message>
-        <source>Export Settings…</source>
-        <translation>Izvezi podešavanja…</translation>
-    </message>
-    <message>
         <source>Ctrl+Shift+S</source>
         <translation>Ctrl+Shift+S</translation>
-    </message>
-    <message>
-        <source>Export Session…</source>
-        <translation>Izvezi sesiju…</translation>
     </message>
     <message>
         <source>Ctrl+Shift+E</source>
         <translation>Ctrl+Shift+E</translation>
     </message>
     <message>
-        <source>Import Session…</source>
-        <translation>Uvezi sesiju…</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>O programu</translation>
-    </message>
-    <message>
-        <source>Quit</source>
-        <translation>Izađi</translation>
-    </message>
-    <message>
-        <source>About Qt</source>
-        <translation>O Qt-u</translation>
-    </message>
-    <message>
         <source>JSON Files (*.json)</source>
         <translation>JSON datoteke (*.json)</translation>
-    </message>
-    <message>
-        <source>Save failed</source>
-        <translation>Čuvanje nije uspelo</translation>
-    </message>
-    <message>
-        <source>Outfile format to use, separated by commas.
-Default: 1,2</source>
-        <translation>Format izlazne datoteke koji se koristi, odvojen zarezima.
-Podrazumevano: 1,2</translation>
     </message>
     <message>
         <source>Common encodings:</source>
@@ -1844,22 +2085,6 @@ Podrazumevano: 1,2</translation>
     <message>
         <source>OpenCL device types to use, separated by commas.</source>
         <translation>Vrste OpenCL uređaja koje treba koristiti, razdvojene zarezima.</translation>
-    </message>
-    <message>
-        <source>Hash type changed</source>
-        <translation>Vrsta hash-a je promenjena</translation>
-    </message>
-    <message>
-        <source>The hash types could not be refreshed; showing the previous list.</source>
-        <translation>Vrste hash-ova nisu mogle da se osveže; prikazuje se prethodna lista.</translation>
-    </message>
-    <message>
-        <source>The hash algorithm (-m). Auto-detect omits -m and lets hashcat identify the type. Type to search the list.</source>
-        <translation>Algoritam hash-a (-m). „Automatsko prepoznavanje“ izostavlja -m i prepušta hashcat-u da prepozna vrstu. Kucaj za pretragu liste.</translation>
-    </message>
-    <message>
-        <source>Use ?1–?4 in a mask to insert a custom charset. A mask is used by Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom charset needs mask=; a charset the mask does not reference is ignored.</source>
-        <translation>Koristi ?1–?4 u maski za umetanje prilagođenog skupa znakova. Masku koriste Brute-force, hibridni režimi i podešavanje mask= u PCFG-u. U PCFG-u prilagođeni skup znakova zahteva mask=; skup znakova na koji se maska ne poziva zanemaruje se.</translation>
     </message>
     <message>
         <source>Export session</source>
@@ -1918,14 +2143,6 @@ Podrazumevano: 1,2</translation>
         <translation>Upozorenje o sesiji</translation>
     </message>
     <message>
-        <source>Updating…</source>
-        <translation>Ažuriranje…</translation>
-    </message>
-    <message>
-        <source>Failed to load hash types</source>
-        <translation>Vrste hash-ova nisu mogle da se učitaju</translation>
-    </message>
-    <message>
         <source>Open hash file</source>
         <translation>Otvori datoteku sa hash-ovima</translation>
     </message>
@@ -1946,38 +2163,12 @@ Podrazumevano: 1,2</translation>
         <translation>„%1“ nije moglo da se pokrene: %2</translation>
     </message>
     <message>
-        <source>The session names the hash type %1, which this hashcat version does not support.</source>
-        <translation>Sesija navodi vrstu hash-a %1, koju ova verzija hashcat-a ne podržava.</translation>
-    </message>
-    <message>
-        <source>Password candidate mask. ?1–?4 insert a custom charset, ?w inserts the wordlist word and ?q a second wordlist word in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?.</source>
-        <translation>Maska kandidata za lozinku. ?1–?4 umeću prilagođeni skup znakova, ?w umeće reč iz liste reči, a ?q drugu reč iz liste reči u režimu Hibrid (maska + ?w/?q), dok ?? označava bukvalno ?.</translation>
-    </message>
-    <message>
         <source>Load the %1 example? The current session is lost.
 
 The example cracks a test hash; hashcat should recover the password %2.</source>
         <translation>Učitati primer %1? Trenutna sesija će biti izgubljena.
 
 Primer provaljuje probni hash; hashcat bi trebalo da pronađe lozinku %2.</translation>
-    </message>
-    <message>
-        <source>Failed to obtain supported hash types.
-Error: %1</source>
-        <translation>Preuzimanje podržanih vrsta hash-ova nije uspelo.
-Greška: %1</translation>
-    </message>
-    <message>
-        <source>The hash types could not be loaded. Check the hashcat path in Settings.</source>
-        <translation>Vrste hash-ova nisu mogle da se učitaju. Proveri putanju do hashcat-a u podešavanjima.</translation>
-    </message>
-    <message>
-        <source>
-
-This can be caused by Windows Defender or other antivirus software. See the &lt;a href=&quot;%1&quot;&gt;FAQ entry&lt;/a&gt; for a remedy.</source>
-        <translation>
-
-Uzrok može biti Windows Defender ili drugi antivirusni softver. Rešenje potraži u &lt;a href=&quot;%1&quot;&gt;stavci FAQ-a&lt;/a&gt;.</translation>
     </message>
     <message>
         <source>Enter a hash or select a hash file first.</source>
@@ -1988,7 +2179,7 @@ Uzrok može biti Windows Defender ili drugi antivirusni softver. Rešenje potra�
         <translation>Nijedan hashcat program nije konfigurisan. Podesi ga u podešavanjima.</translation>
     </message>
     <message>
-        <source>Check Against Potfile</source>
+        <source>Check against potfile</source>
         <translation>Proveri u odnosu na potfile</translation>
     </message>
     <message>
@@ -2000,7 +2191,7 @@ Uzrok može biti Windows Defender ili drugi antivirusni softver. Rešenje potra�
         <translation>Otkaži</translation>
     </message>
     <message>
-        <source>Check cancelled.</source>
+        <source>Check canceled.</source>
         <translation>Provera je otkazana.</translation>
     </message>
     <message>
@@ -2020,23 +2211,15 @@ Uzrok može biti Windows Defender ili drugi antivirusni softver. Rešenje potra�
         <translation>Režim hash-a %1 nije na listi vrsta hash-ova ovog hashcat-a. Ništa nije promenjeno.</translation>
     </message>
     <message>
-        <source>The session file could not be read, so the session was not restored.
-
-%1</source>
-        <translation>Datoteka sesije nije mogla da se pročita, pa sesija nije vraćena.
-
-%1</translation>
-    </message>
-    <message>
         <source>Move the file aside to start with a fresh session? It is renamed, never deleted.</source>
         <translation>Premestiti datoteku kako bi se započela nova sesija? Datoteka se samo preimenuje, nikada ne briše.</translation>
     </message>
     <message>
-        <source>Move File Aside</source>
+        <source>Move file aside</source>
         <translation>Premesti datoteku</translation>
     </message>
     <message>
-        <source>Keep File</source>
+        <source>Keep file</source>
         <translation>Zadrži datoteku</translation>
     </message>
     <message>
@@ -2050,26 +2233,6 @@ Uzrok može biti Windows Defender ili drugi antivirusni softver. Rešenje potra�
 %1</source>
         <translation>Datoteka sesije je premestena u:
 %1</translation>
-    </message>
-    <message>
-        <source>The session names the hash type %1, which this hashcat version does not support. Auto-detect was selected.</source>
-        <translation>Sesija navodi vrstu hash-a %1, koju ova verzija hashcat-a ne podržava. Izabrano je „Automatsko prepoznavanje“.</translation>
-    </message>
-    <message>
-        <source>The selected hash type %1 is not offered by this hashcat version. Auto-detect was selected.</source>
-        <translation>Izabrana vrsta hash-a %1 nije dostupna u ovoj verziji hashcat-a. Izabrano je „Automatsko prepoznavanje“.</translation>
-    </message>
-    <message>
-        <source>Set the hashcat path under %1 → %2 to load the available hash types.</source>
-        <translation>Podesi putanju do hashcat-a u %1 → %2 za učitavanje dostupnih vrsta hash-ova.</translation>
-    </message>
-    <message>
-        <source>The configured hashcat executable is not found: %1</source>
-        <translation>Konfigurisani hashcat program nije pronađen: %1</translation>
-    </message>
-    <message>
-        <source>Auto-detect</source>
-        <translation>Automatsko prepoznavanje</translation>
     </message>
     <message>
         <source>Open cache directory</source>
@@ -2118,12 +2281,81 @@ Uzrok može biti Windows Defender ili drugi antivirusni softver. Rešenje potra�
 %1</translation>
     </message>
     <message>
+        <source>The hash algorithm (-m). Auto-detect omits -m and needs exactly one matching mode. Type to search the list.</source>
+        <translation>Algoritam hash-a (-m). Automatsko prepoznavanje izostavlja -m i zahteva tačno jedan odgovarajući režim. Kucaj za pretragu liste.</translation>
+    </message>
+    <message>
+        <source>Remove selected wordlists</source>
+        <translation>Ukloni izabrane liste reči</translation>
+    </message>
+    <message>
+        <source>Remove selected PCFG rulesets</source>
+        <translation>Ukloni izabrane PCFG skupove pravila</translation>
+    </message>
+    <message>
+        <source>Remove selected tables</source>
+        <translation>Ukloni izabrane tabele</translation>
+    </message>
+    <message>
+        <source>Remove selected feed arguments</source>
+        <translation>Ukloni izabrane argumente feed-a</translation>
+    </message>
+    <message>
+        <source>Use ?1–?4 in a mask to insert a custom charset. A mask is used by Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom charset needs mask=; a charset the mask does not reference is ignored. In the Token Mask mode each custom charset holds whole tokens: a value naming a file is one token per line, anything else is an inline set.</source>
+        <translation>Koristi ?1–?4 u maski za umetanje prilagođenog skupa znakova. Masku koriste Brute-force, hibridni režimi i podešavanje mask= kod PCFG-a. U PCFG-u prilagođeni skup znakova zahteva mask=; skup znakova koji maska ne referencira se zanemaruje. U režimu Token maska svaki prilagođeni skup znakova sadrži cele tokene: vrednost koja označava datoteku je jedan token po redu, sve ostalo je umetnuti skup.</translation>
+    </message>
+    <message>
+        <source>Password candidate mask. ?1–?4 insert a custom charset, ?w inserts the wordlist word and ?q a second wordlist word in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?. In Token Mask a mask position holds one token from its charset instead of one byte.</source>
+        <translation>Maska za kandidate lozinki. ?1–?4 umeću prilagođeni skup znakova, ?w umeće reč iz liste reči, a ?q drugu reč iz liste reči u režimu Hibrid (maska + ?w/?q), dok je ?? doslovno ?. U režimu Token maska pozicija maske sadrži jedan token iz svog skupa znakova umesto jednog bajta.</translation>
+    </message>
+    <message>
+        <source>Outfile format to use, comma-separated with no spaces.
+Default: 1,2</source>
+        <translation>Format izlazne datoteke koji se koristi, razdvojen zarezima bez razmaka.
+Podrazumevano: 1,2</translation>
+    </message>
+    <message>
+        <source>Next tab</source>
+        <translation>Sledeći tab</translation>
+    </message>
+    <message>
+        <source>Navigation</source>
+        <translation>Navigacija</translation>
+    </message>
+    <message>
+        <source>Previous tab</source>
+        <translation>Prethodni tab</translation>
+    </message>
+    <message>
+        <source>Not available in Association mode. Uncheck to launch.</source>
+        <translation>Nije dostupno u režimu Asocijacija. Odznači da bi pokrenuo.</translation>
+    </message>
+    <message>
+        <source>Not available in Association mode.</source>
+        <translation>Nije dostupno u režimu Asocijacija.</translation>
+    </message>
+    <message>
         <source>PowerShell script copied to the clipboard</source>
         <translation>PowerShell skripta je kopirana u privremenu memoriju</translation>
     </message>
     <message>
         <source>Launch failed</source>
         <translation>Pokretanje nije uspelo</translation>
+    </message>
+</context>
+<context>
+    <name>PathListActions</name>
+    <message>
+        <source>Remove selected rows</source>
+        <translation>Ukloni izabrane redove</translation>
+    </message>
+    <message>
+        <source>Remove selected %1</source>
+        <translation>Ukloni izabrano: %1</translation>
+    </message>
+    <message>
+        <source>Lists</source>
+        <translation>Liste</translation>
     </message>
 </context>
 <context>
@@ -2164,6 +2396,13 @@ Uzrok može biti Windows Defender ili drugi antivirusni softver. Rešenje potra�
     </message>
 </context>
 <context>
+    <name>PathMonitor</name>
+    <message>
+        <source>Cannot watch the directory “%1”; its entries may stay stale.</source>
+        <translation>Nije moguće pratiti direktorijum „%1“; njegovi unosi mogu ostati zastareli.</translation>
+    </message>
+</context>
+<context>
     <name>PotfileCheck</name>
     <message>
         <source>The hashcat path is not configured.</source>
@@ -2178,8 +2417,18 @@ Uzrok može biti Windows Defender ili drugi antivirusni softver. Rešenje potra�
         <translation>Izaberi vrstu hash-a. Provere potfile-a zahtevaju izričitu vrstu hash-a; automatsko prepoznavanje radi najbolje što može i može pogrešno izbrojati. Koristi Alati → Prepoznaj hash ako ne znaš vrstu.</translation>
     </message>
     <message>
-        <source>The remaining hashes are binary data; the count is unknown.</source>
-        <translation>Preostali hash-ovi su binarni podaci; broj nije poznat.</translation>
+        <source>hashcat returned more output than expected.</source>
+        <translation>hashcat je vratio više izlaza nego što je očekivano.</translation>
+    </message>
+    <message>
+        <source>The potfile path is not a regular file:
+%1</source>
+        <translation>Putanja potfile-a nije obična datoteka:
+%1</translation>
+    </message>
+    <message>
+        <source>The remaining hashes could not be parsed.</source>
+        <translation>Preostali hash-ovi nisu mogli da se protumače.</translation>
     </message>
     <message>
         <source>Choose a hash type.</source>
@@ -2309,12 +2558,16 @@ Uključeno je samo %1 od %2 unosa.</translation>
         <translation>Inspektor potfile-a</translation>
     </message>
     <message>
-        <source>Parsed directly; duplicates are exact repeated lines. Separator: ‘:’.</source>
+        <source>Parsed directly; duplicates are exact repeated lines. Separator: “:”.</source>
         <translation>Čita se direktno; duplikati su tačno ponovljeni redovi. Separator: „:“.</translation>
     </message>
     <message>
         <source>&amp;Potfile:</source>
         <translation>&amp;Potfile:</translation>
+    </message>
+    <message>
+        <source>Path of the potfile to read.</source>
+        <translation>Putanja potfile-a koji treba čitati.</translation>
     </message>
     <message>
         <source>&amp;Browse…</source>
@@ -2333,8 +2586,8 @@ Uključeno je samo %1 od %2 unosa.</translation>
         <translation>Zaustavi čitanje potfile-a.</translation>
     </message>
     <message>
-        <source>C&amp;ancel</source>
-        <translation>Otk&amp;aži</translation>
+        <source>S&amp;top</source>
+        <translation>&amp;Zaustavi</translation>
     </message>
     <message>
         <source>The prefilled path is a heuristic; hashcat may use another path.</source>
@@ -2365,10 +2618,6 @@ Uključeno je samo %1 od %2 unosa.</translation>
         <translation>Zatvori dijalog.</translation>
     </message>
     <message>
-        <source>&amp;Close</source>
-        <translation>&amp;Zatvori</translation>
-    </message>
-    <message>
         <source>Dup</source>
         <translation>Dup</translation>
     </message>
@@ -2385,11 +2634,19 @@ Uključeno je samo %1 od %2 unosa.</translation>
         <translation>Izaberi potfile.</translation>
     </message>
     <message>
+        <source>Actions</source>
+        <translation>Radnje</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>Zatv&amp;ori</translation>
+    </message>
+    <message>
         <source>Select a potfile</source>
         <translation>Izaberi potfile</translation>
     </message>
     <message>
-        <source>Cancelling…</source>
+        <source>Canceling…</source>
         <translation>Otkazivanje…</translation>
     </message>
     <message>
@@ -2401,16 +2658,24 @@ Uključeno je samo %1 od %2 unosa.</translation>
         <translation>Potfile nije pronađen: %1</translation>
     </message>
     <message>
+        <source>Not a regular file: %1</source>
+        <translation>Nije obična datoteka: %1</translation>
+    </message>
+    <message>
         <source>Reading potfile…</source>
         <translation>Čitanje potfile-a…</translation>
     </message>
     <message>
-        <source>Reading cancelled.</source>
+        <source>Reading canceled.</source>
         <translation>Čitanje je otkazano.</translation>
     </message>
     <message>
         <source>dup</source>
         <translation>dup</translation>
+    </message>
+    <message>
+        <source>Both default potfile locations exist. The inspector shows the first one; use Browse to choose the other.</source>
+        <translation>Postoje obe podrazumevane lokacije potfile-a. Inspektor prikazuje prvu; koristi Potraži da izabereš drugu.</translation>
     </message>
     <message>
         <source>1 entry</source>
@@ -2472,18 +2737,6 @@ Uključeno je samo %1 od %2 unosa.</translation>
         <source>%1 incomplete lines skipped</source>
         <translation>%1 nepotpunih redova je preskočeno</translation>
     </message>
-    <message>
-        <source> · showing first %1 of %2</source>
-        <translation> · prikazano prvih %1 od %2</translation>
-    </message>
-    <message>
-        <source> · %1 hidden by filter</source>
-        <translation> · %1 skriveno filtrom</translation>
-    </message>
-    <message>
-        <source>Reveal plaintexts to export the real values.</source>
-        <translation>Otkrij čiste tekstove da bi izvezao prave vrednosti.</translation>
-    </message>
 </context>
 <context>
     <name>PotfileParser</name>
@@ -2494,6 +2747,21 @@ Uključeno je samo %1 od %2 unosa.</translation>
     <message>
         <source>Could not read the potfile: %1</source>
         <translation>Potfile nije mogao da se pročita: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PotfileResultUi</name>
+    <message>
+        <source>Reveal plaintexts to export the real values.</source>
+        <translation>Otkrij čiste tekstove da bi izvezao prave vrednosti.</translation>
+    </message>
+    <message>
+        <source> · showing first %1 of %2</source>
+        <translation> · prikazano prvih %1 od %2</translation>
+    </message>
+    <message>
+        <source> · %1 hidden by filter</source>
+        <translation> · %1 skriveno filtrom</translation>
     </message>
 </context>
 <context>
@@ -2523,10 +2791,6 @@ Uključeno je samo %1 od %2 unosa.</translation>
         <translation>Zatvori dijalog.</translation>
     </message>
     <message>
-        <source>&amp;Close</source>
-        <translation>&amp;Zatvori</translation>
-    </message>
-    <message>
         <source>Username</source>
         <translation>Korisničko ime</translation>
     </message>
@@ -2537,6 +2801,10 @@ Uključeno je samo %1 od %2 unosa.</translation>
     <message>
         <source>No cracked hashes for this input.</source>
         <translation>Nema provaljenih hash-ova za ovaj unos.</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>Zatv&amp;ori</translation>
     </message>
     <message>
         <source>Cracked hashes — mode %1</source>
@@ -2559,16 +2827,12 @@ Uključeno je samo %1 od %2 unosa.</translation>
         <translation>%1 provaljeno (ostatak nepoznat)</translation>
     </message>
     <message>
-        <source>Check cancelled.</source>
+        <source>Check canceled.</source>
         <translation>Provera je otkazana.</translation>
     </message>
     <message>
         <source>hashcat could not query the potfile.</source>
         <translation>hashcat nije mogao da upita potfile.</translation>
-    </message>
-    <message>
-        <source> · showing first %1 of %2</source>
-        <translation> · prikazano prvih %1 od %2</translation>
     </message>
     <message>
         <source>1 unreadable result line skipped.</source>
@@ -2585,14 +2849,6 @@ Uključeno je samo %1 od %2 unosa.</translation>
     <message>
         <source> · includes a binary hash file</source>
         <translation> · sadrži binarnu datoteku sa hash-ovima</translation>
-    </message>
-    <message>
-        <source> · %1 hidden by filter</source>
-        <translation> · %1 skriveno filtrom</translation>
-    </message>
-    <message>
-        <source>Reveal plaintexts to export the real values.</source>
-        <translation>Otkrij čiste tekstove da bi izvezao prave vrednosti.</translation>
     </message>
 </context>
 <context>
@@ -2616,10 +2872,6 @@ Uključeno je samo %1 od %2 unosa.</translation>
     <message>
         <source>Close the dialog.</source>
         <translation>Zatvori dijalog.</translation>
-    </message>
-    <message>
-        <source>&amp;Close</source>
-        <translation>&amp;Zatvori</translation>
     </message>
     <message>
         <source>1 entry</source>
@@ -2690,6 +2942,18 @@ razmaci: %9 (%10%)
 ne-ASCII: %11 (%12%)</translation>
     </message>
     <message>
+        <source>Password length in Unicode code points.</source>
+        <translation>Dužina lozinke u Unicode kodnim tačkama.</translation>
+    </message>
+    <message>
+        <source>Number of passwords with this length.</source>
+        <translation>Broj lozinki ove dužine.</translation>
+    </message>
+    <message>
+        <source>Cl&amp;ose</source>
+        <translation>Zatv&amp;ori</translation>
+    </message>
+    <message>
         <source>Calculating statistics…</source>
         <translation>Računanje statistike…</translation>
     </message>
@@ -2698,23 +2962,23 @@ ne-ASCII: %11 (%12%)</translation>
     <name>PotfileTableView</name>
     <message>
         <source>Filter hash (plaintext after Reveal)</source>
-        <translation>Filtriraj hash (čisti tekst nakon Otkrij)</translation>
+        <translation>Filtriraj hash (čisti tekst nakon otkrivanja)</translation>
     </message>
     <message>
         <source>Plaintext is searched only after Reveal plaintexts is enabled.</source>
         <translation>Čisti tekst se pretražuje samo kada je uključeno Otkrij čiste tekstove.</translation>
     </message>
     <message>
-        <source>Copy selected</source>
-        <translation>Kopiraj izabrano</translation>
+        <source>&amp;Copy selected</source>
+        <translation>&amp;Kopiraj izabrano</translation>
+    </message>
+    <message>
+        <source>Copy &amp;all</source>
+        <translation>Kopiraj &amp;celinu</translation>
     </message>
     <message>
         <source>Reveal plaintexts to copy the real values.</source>
         <translation>Otkrij čiste tekstove da bi kopirao prave vrednosti.</translation>
-    </message>
-    <message>
-        <source>Copy all</source>
-        <translation>Kopiraj sve</translation>
     </message>
     <message>
         <source>Reveal plaintexts</source>
@@ -2745,6 +3009,22 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>Kopiraj izabrane redove</translation>
     </message>
     <message>
+        <source>Potfile table</source>
+        <translation>Tabela potfile-a</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>Radnje</translation>
+    </message>
+    <message>
+        <source>Hash or hash file name.</source>
+        <translation>Hash ili naziv datoteke sa hash-ovima.</translation>
+    </message>
+    <message>
+        <source>Recovered plaintext; masked until Reveal plaintexts is enabled, except for empty and encrypted entries.</source>
+        <translation>Pronađeni čisti tekst; maskiran dok se ne uključi Otkrij čiste tekstove, osim za prazne i šifrovane unose.</translation>
+    </message>
+    <message>
         <source>Copies tab-separated rows. Encrypted rows copy the stored $HCENC$ token.</source>
         <translation>Kopira redove razdvojene tabulatorom. Šifrovani redovi kopiraju sačuvani token $HCENC$.</translation>
     </message>
@@ -2771,6 +3051,41 @@ ne-ASCII: %11 (%12%)</translation>
     <message>
         <source>(file) %1</source>
         <translation>(datoteka) %1</translation>
+    </message>
+</context>
+<context>
+    <name>SessionController</name>
+    <message>
+        <source>The session file could not be read, so the session was not restored.
+
+%1</source>
+        <translation>Datoteka sesije nije mogla da se pročita, pa sesija nije vraćena.
+
+%1</translation>
+    </message>
+    <message>
+        <source>Session warning</source>
+        <translation>Upozorenje o sesiji</translation>
+    </message>
+    <message>
+        <source>Save failed</source>
+        <translation>Čuvanje nije uspelo</translation>
+    </message>
+    <message>
+        <source>The stored session file cannot be used, so this session was saved to:
+%1
+
+Move the old file aside to save to
+%2 again.</source>
+        <translation>Sačuvana datoteka sesije se ne može koristiti, pa je ova sesija sačuvana u:
+%1
+
+Premesti staru datoteku da bi ponovo čuvao u
+%2.</translation>
+    </message>
+    <message>
+        <source>Session saved elsewhere</source>
+        <translation>Sesija sačuvana na drugom mestu</translation>
     </message>
 </context>
 <context>
@@ -2811,16 +3126,16 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>hashcat</translation>
     </message>
     <message>
+        <source>hashcat &amp;path</source>
+        <translation>Putanja do &amp;hashcat</translation>
+    </message>
+    <message>
         <source>Path to the hashcat executable, or a bare name such as hashcat to look up on PATH.</source>
         <translation>Putanja do hashcat programa ili prost naziv poput hashcat koji se traži na PATH-u.</translation>
     </message>
     <message>
         <source>Browse for the hashcat executable.</source>
         <translation>Potraži hashcat program.</translation>
-    </message>
-    <message>
-        <source>Select…</source>
-        <translation>Izaberi…</translation>
     </message>
     <message>
         <source>&amp;Terminal</source>
@@ -2835,12 +3150,12 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>Jezik interfejsa. Stupa na snagu nakon ponovnog pokretanja.</translation>
     </message>
     <message>
-        <source>&amp;Color scheme</source>
-        <translation>Še&amp;ma boja</translation>
-    </message>
-    <message>
         <source>The file the last session is stored in.</source>
         <translation>Datoteka u kojoj se čuva poslednja sesija.</translation>
+    </message>
+    <message>
+        <source>Open &amp;data folder</source>
+        <translation>Otvori fasciklu sa poda&amp;cima</translation>
     </message>
     <message>
         <source>Open the folder the session is stored in.</source>
@@ -2851,12 +3166,24 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>Datoteka u kojoj se čuvaju podešavanja.</translation>
     </message>
     <message>
+        <source>&amp;Open folder</source>
+        <translation>Otvori &amp;fasciklu</translation>
+    </message>
+    <message>
         <source>Open the folder the settings are stored in.</source>
         <translation>Otvori fasciklu u kojoj se čuvaju podešavanja.</translation>
     </message>
     <message>
         <source>Not all color schemes are available on all platforms.</source>
         <translation>Nisu sve šeme boja dostupne na svim platformama.</translation>
+    </message>
+    <message>
+        <source>Sel&amp;ect…</source>
+        <translation>Izab&amp;eri…</translation>
+    </message>
+    <message>
+        <source>Color sc&amp;heme</source>
+        <translation>&amp;Šema boja</translation>
     </message>
     <message>
         <source>&amp;Use short parameters</source>
@@ -2883,12 +3210,8 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>&amp;Vrati poslednju sesiju pri pokretanju</translation>
     </message>
     <message>
-        <source>&amp;Session file</source>
-        <translation>Datoteka &amp;sesije</translation>
-    </message>
-    <message>
-        <source>Open folder</source>
-        <translation>Otvori fasciklu</translation>
+        <source>Session f&amp;ile</source>
+        <translation>Datoteka ses&amp;ije</translation>
     </message>
     <message>
         <source>Settings &amp;file</source>
@@ -2899,16 +3222,24 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>Opšte</translation>
     </message>
     <message>
-        <source>Save</source>
-        <translation>Sačuvaj</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Otkaži</translation>
-    </message>
-    <message>
         <source>Download from %1</source>
         <translation>Preuzmi sa %1</translation>
+    </message>
+    <message>
+        <source>hashcat status</source>
+        <translation>Stanje hashcat-a</translation>
+    </message>
+    <message>
+        <source>Reports whether the hashcat executable above can be used.</source>
+        <translation>Obaveštava da li se gore navedena izvršna datoteka hashcat može koristiti.</translation>
+    </message>
+    <message>
+        <source>Terminal status</source>
+        <translation>Stanje terminala</translation>
+    </message>
+    <message>
+        <source>Reports whether the selected terminal can be started.</source>
+        <translation>Obaveštava da li se izabrani terminal može pokrenuti.</translation>
     </message>
     <message>
         <source>The terminal hashcat is started in.</source>
@@ -2937,10 +3268,6 @@ ne-ASCII: %11 (%12%)</translation>
     <message>
         <source>The hashcat path “%1” was not found on this computer.</source>
         <translation>Putanja do programa hashcat „%1“ nije pronađena na ovom računaru.</translation>
-    </message>
-    <message>
-        <source>The terminal “%1” is not installed and was not applied.</source>
-        <translation>Terminal „%1“ nije instaliran i nije primenjen.</translation>
     </message>
     <message>
         <source>The color scheme “%1” is not offered and was not applied.</source>
@@ -2973,8 +3300,20 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>Nijedan hashcat program nije konfigurisan; hashcat ne može da se pokrene.</translation>
     </message>
     <message>
+        <source>The terminal “%1” is not installed. It stays configured for when it becomes available.</source>
+        <translation>Terminal „%1“ nije instaliran. Ostaje konfigurisan za kada postane dostupan.</translation>
+    </message>
+    <message>
         <source>The configured hashcat executable was not found on this computer.</source>
         <translation>Konfigurisani hashcat program nije pronađen na ovom računaru.</translation>
+    </message>
+    <message>
+        <source>hashcat %1</source>
+        <translation>hashcat %1</translation>
+    </message>
+    <message>
+        <source>hashcat %1 is older than the verified minimum %2.</source>
+        <translation>hashcat %1 je stariji od potvrđenog minimuma %2.</translation>
     </message>
     <message>
         <source>Select the terminal hashcat is started in.</source>
@@ -3001,11 +3340,11 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>Premestiti datoteku i sačuvati ove vrednosti? Datoteka se samo preimenuje, nikada ne briše.</translation>
     </message>
     <message>
-        <source>Move File Aside and Save</source>
+        <source>Move file aside and save</source>
         <translation>Premesti datoteku i sačuvaj</translation>
     </message>
     <message>
-        <source>Keep File</source>
+        <source>Keep file</source>
         <translation>Zadrži datoteku</translation>
     </message>
     <message>
@@ -3030,6 +3369,33 @@ ne-ASCII: %11 (%12%)</translation>
     <message>
         <source>The settings file could not be moved to “%1”.</source>
         <translation>Datoteka podešavanja nije mogla da se premesti u „%1“.</translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutsDialog</name>
+    <message>
+        <source>Main window</source>
+        <translation>Glavni prozor</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Prečice na tastaturi</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Radnja</translation>
+    </message>
+    <message>
+        <source>Shortcut</source>
+        <translation>Prečica</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Ostalo</translation>
+    </message>
+    <message>
+        <source>Command bar</source>
+        <translation>Traka komandi</translation>
     </message>
 </context>
 <context>
@@ -3063,6 +3429,10 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>„%1“ nije moglo da se otvori za čitanje: %2</translation>
     </message>
     <message>
+        <source>The file “%1” is too large to read.</source>
+        <translation>Datoteka „%1“ je prevelika za čitanje.</translation>
+    </message>
+    <message>
         <source>The file does not contain a “%1” section.</source>
         <translation>Datoteka ne sadrži odeljak „%1“.</translation>
     </message>
@@ -3079,12 +3449,12 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>Odeljak „%1“ navodi verziju koja nije broj.</translation>
     </message>
     <message>
-        <source> and </source>
-        <translation> i </translation>
+        <source>%1 and %2</source>
+        <translation>%1 i %2</translation>
     </message>
     <message>
-        <source> and %1 more</source>
-        <translation> i još %1</translation>
+        <source>%1 and %2 more</source>
+        <translation>%1 i još %2</translation>
     </message>
     <message>
         <source>The file names values this version does not know, so they were not applied: %1.</source>
@@ -3093,6 +3463,14 @@ ne-ASCII: %11 (%12%)</translation>
     <message>
         <source>The file holds values of the wrong type, so they were not applied: %1.</source>
         <translation>Datoteka sadrži vrednosti pogrešnog tipa, pa nisu primenjene: %1.</translation>
+    </message>
+    <message>
+        <source>The file holds numbers outside their allowed range, so they were clamped: %1.</source>
+        <translation>Datoteka sadrži brojeve izvan dozvoljenog opsega, pa su ograničeni: %1.</translation>
+    </message>
+    <message>
+        <source>The file names selections this version does not offer, so the current selection was kept: %1.</source>
+        <translation>Datoteka navodi izbore koje ova verzija ne nudi, pa je zadržan trenutni izbor: %1.</translation>
     </message>
 </context>
 <context>
@@ -3117,8 +3495,12 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>GitHub je odgovorio HTTP statusom %1.</translation>
     </message>
     <message>
+        <source>The release information is too large.</source>
+        <translation>Informacije o izdanju su prevelike.</translation>
+    </message>
+    <message>
         <source>The release information is not valid JSON.</source>
-        <translation>Informacije o izdanju nisu ispravan JSON.</translation>
+        <translation>Informacije o izdanju nisu u ispravnom JSON formatu.</translation>
     </message>
     <message>
         <source>The release information does not name a version.</source>
