@@ -87,7 +87,7 @@ private slots:
     void copyIsDisabledWhileMasked();
     void wrongPathIsReportedWithoutCreatingAFile();
     void fifoPathIsRejectedWithoutOpeningIt();
-    void heuristicPathIsLabelled();
+    void heuristicPathIsLabeled();
     void heuristicSurvivesFocusLossAndReloadAndDisappearsOnEdit();
     void focusLossDoesNotLoad();
     void enterLoadsThePath();
@@ -290,7 +290,7 @@ void TestPotfileInspector::fifoPathIsRejectedWithoutOpeningIt()
 #endif
 }
 
-void TestPotfileInspector::heuristicPathIsLabelled()
+void TestPotfileInspector::heuristicPathIsLabeled()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -403,21 +403,21 @@ void TestPotfileInspector::progressAndStopWhileReading()
     QVERIFY(!stop->isEnabled());
     QVERIFY(label(dialog, QStringLiteral("label_status"))
                 ->text()
-                .contains(QStringLiteral("Cancelling")));
+                .contains(QStringLiteral("Canceling")));
     QTRY_VERIFY_WITH_TIMEOUT(
-        label(dialog, QStringLiteral("label_status"))->text().contains(QStringLiteral("cancelled")),
+        label(dialog, QStringLiteral("label_status"))->text().contains(QStringLiteral("canceled")),
         10000);
     QVERIFY(progress->isHidden());
     QVERIFY(button(dialog, QStringLiteral("pushButton_reload"))->isEnabled());
 
-    // A successful reload, then a cancelled one: the rows of the first must
+    // A successful reload, then a canceled one: the rows of the first must
     // not survive the second with their sourceIndex naming empty entries.
     button(dialog, QStringLiteral("pushButton_reload"))->click();
     QTRY_VERIFY_WITH_TIMEOUT(tree(dialog)->topLevelItemCount() > 0, 10000);
     button(dialog, QStringLiteral("pushButton_reload"))->click();
     stop->click();
     QTRY_VERIFY_WITH_TIMEOUT(
-        label(dialog, QStringLiteral("label_status"))->text().contains(QStringLiteral("cancelled")),
+        label(dialog, QStringLiteral("label_status"))->text().contains(QStringLiteral("canceled")),
         10000);
     QCOMPARE(tree(dialog)->topLevelItemCount(), 0);
     QVERIFY(!button(dialog, QStringLiteral("pushButton_export"))->isEnabled());

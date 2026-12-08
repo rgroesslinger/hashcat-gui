@@ -110,8 +110,8 @@ PotfileCheck::PotfileCheck(QObject *parent, Query query)
     : QObject(parent), m_showTask(nullptr, query), m_leftTask(nullptr, std::move(query))
 {
     connect(&m_showTask, &HashcatQueryTask::finished, this, [this](const HashcatResult &result) {
-        if (result.cancelled) {
-            m_result.status = PotfileCheckResult::Status::Cancelled;
+        if (result.canceled) {
+            m_result.status = PotfileCheckResult::Status::Canceled;
             finish();
             return;
         }
@@ -130,8 +130,8 @@ PotfileCheck::PotfileCheck(QObject *parent, Query query)
     });
 
     connect(&m_leftTask, &HashcatQueryTask::finished, this, [this](const HashcatResult &result) {
-        if (result.cancelled) {
-            m_result.status = PotfileCheckResult::Status::Cancelled;
+        if (result.canceled) {
+            m_result.status = PotfileCheckResult::Status::Canceled;
             finish();
             return;
         }
@@ -248,8 +248,8 @@ void PotfileCheck::startParse(HashcatResult showResult)
             [this, sharedResult] {
                 const PotfileShowParser::Result parsed = m_parseWatcher->result();
 
-                if ((m_cancel && m_cancel->load()) || parsed.cancelled) {
-                    m_result.status = PotfileCheckResult::Status::Cancelled;
+                if ((m_cancel && m_cancel->load()) || parsed.canceled) {
+                    m_result.status = PotfileCheckResult::Status::Canceled;
                     finish();
                     return;
                 }
@@ -276,7 +276,7 @@ void PotfileCheck::startParse(HashcatResult showResult)
 void PotfileCheck::startLeft()
 {
     if (m_cancel && m_cancel->load()) {
-        m_result.status = PotfileCheckResult::Status::Cancelled;
+        m_result.status = PotfileCheckResult::Status::Canceled;
         finish();
         return;
     }
@@ -295,7 +295,7 @@ void PotfileCheck::startLeftCount(const QByteArray &output)
         const LeftCount count = m_leftCountWatcher->result();
 
         if (m_cancel && m_cancel->load()) {
-            m_result.status = PotfileCheckResult::Status::Cancelled;
+            m_result.status = PotfileCheckResult::Status::Canceled;
             finish();
             return;
         }

@@ -69,7 +69,7 @@ PotfileParser::Result PotfileParser::parseFile(const QString &path, int maxEntri
 {
     Result result;
     if (cancel && cancel->load()) {
-        result.cancelled = true;
+        result.canceled = true;
         return result;
     }
 
@@ -86,7 +86,7 @@ PotfileParser::Result PotfileParser::parseFile(const QString &path, int maxEntri
 
     while (!file.atEnd()) {
         if (cancel && cancel->load()) {
-            result.cancelled = true;
+            result.canceled = true;
             return result;
         }
 

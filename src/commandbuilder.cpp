@@ -83,10 +83,11 @@ bool CommandBuilder::attackUsesWordlistEncoding(AttackMode mode)
     return AttackModes::of(mode).usesWordlistEncoding;
 }
 
-QString CommandBuilder::expandOutfileTemplate(const QString &tmplate, const QString &hashFile,
-                                              qint64 unixTime, bool hashIsLiteral)
+QString CommandBuilder::expandOutfileTemplate(const QString &outfileTemplate,
+                                              const QString &hashFile, qint64 unixTime,
+                                              bool hashIsLiteral)
 {
-    QString outfile = tmplate;
+    QString outfile = outfileTemplate;
     outfile.replace(AppConstants::Placeholders::UnixTime, QString::number(unixTime));
     const QString hashName =
         hashIsLiteral ? HashInput::safeName(hashFile) : QFileInfo(hashFile).fileName();

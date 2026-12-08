@@ -22,7 +22,7 @@ HashcatQueryTask::Query cannedQuery(const QString &text, int delayMs = 0)
             }
             HashcatResult result;
             if (token && token->load()) {
-                result.cancelled = true;
+                result.canceled = true;
             } else {
                 result.exitStatus = QProcess::NormalExit;
                 result.exitCode = 0;
@@ -42,7 +42,7 @@ private slots:
     void deliversTheResult();
     void restartDropsTheOlderResult();
     void startFromFinishedDeliversTheNextResult();
-    void cancelDeliversACancelledResult();
+    void cancelDeliversACanceledResult();
     void invalidateDropsTheResult();
 };
 
@@ -70,7 +70,7 @@ void TestHashcatQueryTask::restartDropsTheOlderResult()
             }
             HashcatResult result;
             if (token && token->load()) {
-                result.cancelled = true;
+                result.canceled = true;
                 return result;
             }
             result.exitStatus = QProcess::NormalExit;
@@ -124,7 +124,7 @@ void TestHashcatQueryTask::startFromFinishedDeliversTheNextResult()
     QCOMPARE(results.at(1).outputText(), QStringLiteral("2"));
 }
 
-void TestHashcatQueryTask::cancelDeliversACancelledResult()
+void TestHashcatQueryTask::cancelDeliversACanceledResult()
 {
     HashcatQueryTask task(nullptr, cannedQuery(QStringLiteral("late"), 100));
     QList<HashcatResult> results;
@@ -134,7 +134,7 @@ void TestHashcatQueryTask::cancelDeliversACancelledResult()
     task.start(QStringLiteral("hashcat"), {}, 5000);
     task.cancel();
     QTRY_COMPARE_WITH_TIMEOUT(results.size(), 1, 5000);
-    QVERIFY(results.first().cancelled);
+    QVERIFY(results.first().canceled);
 }
 
 void TestHashcatQueryTask::invalidateDropsTheResult()

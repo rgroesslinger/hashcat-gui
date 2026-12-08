@@ -79,8 +79,8 @@ BackendInfoDialog::BackendInfoDialog(QWidget *parent, Query query)
     connect(&m_task, &HashcatQueryTask::finished, this, [this](const HashcatResult &result) {
         setBusy(false);
 
-        if (result.cancelled) {
-            showMessage(tr("Backend query cancelled."));
+        if (result.canceled) {
+            showMessage(tr("Backend query canceled."));
             return;
         }
         if (result.timedOut) {

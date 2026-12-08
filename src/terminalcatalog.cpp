@@ -159,7 +159,7 @@ LaunchCommand TerminalCatalog::launchCommand(const QString &terminal,
     // -Command would re-parse argv as PowerShell code; -EncodedCommand takes
     // the quoted script as UTF-16LE base64, and ProcessStartInfo.Arguments
     // keeps the collected argv verbatim on every PowerShell version.
-    // WaitForExit holds the session: the script must not call exit afterwards.
+    // WaitForExit holds the session: the script must not call exit afterward.
     if (isPowerShell(terminal)) {
         const QString script = powerShellScript(hashcatPath, arguments, showCommand);
 

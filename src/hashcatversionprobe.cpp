@@ -42,7 +42,7 @@ HashcatVersionProbe::HashcatVersionProbe(QObject *parent, Query query)
             emit resultReady(answer);
             return;
         }
-        if (result.cancelled || result.timedOut || result.exitStatus != QProcess::NormalExit
+        if (result.canceled || result.timedOut || result.exitStatus != QProcess::NormalExit
             || result.exitCode != 0) {
             answer.text = result.errorText().simplified();
             emit resultReady(answer);

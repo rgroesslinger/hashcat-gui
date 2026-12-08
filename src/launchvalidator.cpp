@@ -915,7 +915,7 @@ LaunchError validateOptions(const HashcatOptions &options, const QString &resolv
 
     // Two combinations hashcat answers with a usage error. The increment one
     // is gated like the bounds above, for the same reason: only an increment
-    // mode puts -i on the command line. The mode 12 refusal is defence in
+    // mode puts -i on the command line. The mode 12 refusal is defense in
     // depth: the widget is hidden there, and collect drops the flag.
     if (options.increment && CommandBuilder::attackUsesIncrement(options.attackMode)
         && options.speedOnly) {

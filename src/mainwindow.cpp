@@ -711,7 +711,7 @@ void MainWindow::connectDependencySignals()
     connect(ui->pushButton_open_rulesfile_3, &QPushButton::clicked, this,
             &MainWindow::openRulesFile3Clicked);
 
-    // A custom charset field is only editable while its box is ticked.
+    // A custom charset field is only editable while its box is checked.
     bindEnabled(ui->checkBox_custom_charset1, {ui->lineEdit_custom_charset1});
     bindEnabled(ui->checkBox_custom_charset2, {ui->lineEdit_custom_charset2});
     bindEnabled(ui->checkBox_custom_charset3, {ui->lineEdit_custom_charset3});
@@ -1277,14 +1277,14 @@ void MainWindow::potfileInspectorTriggered()
 
 void MainWindow::potfileCheckTriggered()
 {
-    if (refuseWhileHashTypesLoad(tr("Check Against Potfile"))) {
+    if (refuseWhileHashTypesLoad(tr("Check against potfile"))) {
         return;
     }
     m_hashTypeController->commitEditor();
     PotfileQueryInput input;
     QString modeName;
     QString hashcatPath;
-    if (!preparePotfileQuery(tr("Check Against Potfile"), input, modeName, hashcatPath)) {
+    if (!preparePotfileQuery(tr("Check against potfile"), input, modeName, hashcatPath)) {
         return;
     }
 
@@ -1292,7 +1292,7 @@ void MainWindow::potfileCheckTriggered()
 
     std::optional<PotfileCheckResult> result;
     QProgressDialog progress(tr("Checking potfile…"), tr("Cancel"), 0, 0, this);
-    progress.setWindowTitle(tr("Check Against Potfile"));
+    progress.setWindowTitle(tr("Check against potfile"));
     progress.setWindowModality(Qt::WindowModal);
     progress.setMinimumDuration(0);
     progress.setAutoClose(false);
@@ -1304,18 +1304,18 @@ void MainWindow::potfileCheckTriggered()
                     result = checkResult;
                     progress.accept();
                 });
-    auto cancelled = std::make_shared<bool>(false);
-    const auto markCancelled = [cancelled] { *cancelled = true; };
+    auto canceled = std::make_shared<bool>(false);
+    const auto markCanceled = [canceled] { *canceled = true; };
     connect(&progress, &QProgressDialog::canceled, m_potfileCheck.get(), &PotfileCheck::cancel);
     connect(&progress, &QDialog::rejected, m_potfileCheck.get(), &PotfileCheck::cancel);
-    connect(&progress, &QProgressDialog::canceled, &progress, markCancelled);
-    connect(&progress, &QDialog::rejected, &progress, markCancelled);
+    connect(&progress, &QProgressDialog::canceled, &progress, markCanceled);
+    connect(&progress, &QDialog::rejected, &progress, markCanceled);
 
     // Start after exec() has entered its event loop: a reply fast enough to
     // finish first would otherwise close the dialog before it is shown. A
-    // dialog cancelled before this fires must not start a query at all.
-    QTimer::singleShot(0, m_potfileCheck.get(), [this, hashcatPath, input, cancelled] {
-        if (*cancelled) {
+    // dialog canceled before this fires must not start a query at all.
+    QTimer::singleShot(0, m_potfileCheck.get(), [this, hashcatPath, input, canceled] {
+        if (*canceled) {
             return;
         }
         m_potfileCheck->start(hashcatPath, input);
@@ -1328,8 +1328,8 @@ void MainWindow::potfileCheckTriggered()
     if (!result) {
         // The dialog was closed while the query was still running.
         m_potfileCheck->cancel();
-        showPlainMessage(this, QMessageBox::Information, tr("Check Against Potfile"),
-                         tr("Check cancelled."));
+        showPlainMessage(this, QMessageBox::Information, tr("Check against potfile"),
+                         tr("Check canceled."));
         return;
     }
 
@@ -1341,14 +1341,14 @@ void MainWindow::potfileCheckTriggered()
         dialog.exec();
         break;
     }
-    case PotfileCheckResult::Status::Cancelled:
-        showPlainMessage(this, QMessageBox::Information, tr("Check Against Potfile"),
-                         tr("Check cancelled."));
+    case PotfileCheckResult::Status::Canceled:
+        showPlainMessage(this, QMessageBox::Information, tr("Check against potfile"),
+                         tr("Check canceled."));
         break;
     case PotfileCheckResult::Status::ShowFailed: {
         // The combined output can be long: keep it expandable and copyable.
         const QString summary = result->diagnostic.section(QLatin1Char('\n'), 0, 0).trimmed();
-        QMessageBox box(QMessageBox::Warning, tr("Check Against Potfile"),
+        QMessageBox box(QMessageBox::Warning, tr("Check against potfile"),
                         summary.isEmpty() ? tr("hashcat could not query the potfile.") : summary,
                         QMessageBox::Ok, this);
         box.setTextFormat(Qt::PlainText);
@@ -1405,8 +1405,8 @@ void MainWindow::offerSessionFileRecovery(const QString &file, const QString &me
     box.setTextFormat(Qt::PlainText);
     box.setInformativeText(
         tr("Move the file aside to start with a fresh session? It is renamed, never deleted."));
-    QPushButton *move = box.addButton(tr("Move File Aside"), QMessageBox::ActionRole);
-    QPushButton *keep = box.addButton(tr("Keep File"), QMessageBox::RejectRole);
+    QPushButton *move = box.addButton(tr("Move file aside"), QMessageBox::ActionRole);
+    QPushButton *keep = box.addButton(tr("Keep file"), QMessageBox::RejectRole);
     box.setDefaultButton(keep);
     box.setEscapeButton(keep);
     box.exec();
@@ -1576,7 +1576,7 @@ void MainWindow::addFeedClicked()
 
 // The one owner of the rules choice's enable state: the radio pair decides
 // which side applies at all, each file box whether its field is live. Every
-// widget feeding the predicate is connected here, so a session that ticks a
+// widget feeding the predicate is connected here, so a session that checks a
 // file box under the generated side cannot enable its field.
 void MainWindow::updateRulesDependencies()
 {
@@ -1663,7 +1663,7 @@ void MainWindow::copyCommandToClipboard()
 // clipboard is exactly what a PowerShell terminal would run, only readable.
 void MainWindow::copyPowerShellScript()
 {
-    if (refuseWhileHashTypesLoad(tr("Copy as PowerShell Script"))) {
+    if (refuseWhileHashTypesLoad(tr("Copy as PowerShell script"))) {
         return;
     }
     refreshHashcatEnvironment();
@@ -1675,7 +1675,7 @@ void MainWindow::copyPowerShellScript()
         // The path is user supplied, so the message is plain text: a '<' in
         // it would be read as markup by the default AutoText.
         QMessageBox box(
-            QMessageBox::Information, tr("Copy as PowerShell Script"),
+            QMessageBox::Information, tr("Copy as PowerShell script"),
             hashcatPath.isEmpty()
                 ? tr("Select the hashcat executable under %1 → %2 first.")
                       .arg(fileMenuLabel(), settingsMenuLabel())

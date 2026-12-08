@@ -51,7 +51,7 @@ PotfileCheck *installCheck(MainWindow &window, const HashcatResult &show, const 
             }
             HashcatResult result = isLeft ? left : show;
             if (token && token->load()) {
-                result.cancelled = true;
+                result.canceled = true;
             }
             return result;
         });
@@ -243,7 +243,7 @@ void TestPotfilePreflight::recipeWithoutValueIsRefusedWithoutAQuery()
     MainWindow window;
     QVERIFY2(!configureExecutable().isEmpty(), "the stand-in executable could not be written");
     auto *ui = MainWindowTestAccess::ui(window);
-    ui->comboBox_hash_type->addItem(QStringLiteral("4000 | Hashcat"), 4000);
+    ui->comboBox_hash_type->addItem(QStringLiteral("4000 | recipe"), 4000);
     ui->comboBox_hash_type->setCurrentIndex(ui->comboBox_hash_type->count() - 1);
     ui->lineEdit_hashfile->setText(QStringLiteral("a-hash"));
 
@@ -477,7 +477,7 @@ void TestPotfilePreflight::cancelReenablesTheAction()
 
     QVERIFY(sawDisabled);
     QVERIFY(!captured.sawResultsDialog);
-    QVERIFY(captured.message.contains(QStringLiteral("cancelled"), Qt::CaseInsensitive));
+    QVERIFY(captured.message.contains(QStringLiteral("canceled"), Qt::CaseInsensitive));
     QVERIFY(MainWindowTestAccess::ui(window)->actionPotfileCheck->isEnabled());
 }
 

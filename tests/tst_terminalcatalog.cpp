@@ -706,7 +706,7 @@ void TestTerminalCatalog::launchCommandRoundTripsThroughPowerShell()
 
 // keepOpen has to hold the session after hashcat exits: -NoExit only keeps
 // it open while the script itself does not call exit. The helper exits at
-// once, so what the shell does afterwards is the whole keepOpen contract.
+// once, so what the shell does afterward is the whole keepOpen contract.
 void TestTerminalCatalog::launchCommandKeepOpenHoldsTheSession_data()
 {
     QTest::addColumn<bool>("keepOpen");

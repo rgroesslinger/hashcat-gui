@@ -65,7 +65,7 @@ inline HashcatResult truncatedResult()
 }
 
 // Answers with the given result after delayMs, recording the argv and token
-// when asked. A cancelled query returns cancelled=true like the real runner,
+// when asked. A canceled query returns canceled=true like the real runner,
 // so the dialog's finished handler takes the cancellation path.
 inline HashcatQuery cannedQuery(const HashcatResult &result, QStringList *args = nullptr,
                                 HashcatRunner::CancelToken *token = nullptr, int delayMs = 0)
@@ -84,7 +84,7 @@ inline HashcatQuery cannedQuery(const HashcatResult &result, QStringList *args =
             }
             HashcatResult answer = result;
             if (usedToken && usedToken->load()) {
-                answer.cancelled = true;
+                answer.canceled = true;
             }
             return answer;
         });

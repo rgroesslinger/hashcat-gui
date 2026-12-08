@@ -1126,7 +1126,7 @@ void TestLaunchValidator::maskMarkersAreValidated()
              int(LaunchValidator::LaunchError::SecondWordlistWithoutQ));
 
     // The increment is refused in mode 12 as well: the widget is hidden
-    // there and collect drops the flag, so this is defence in depth.
+    // there and collect drops the flag, so this is defense in depth.
     HashcatOptions increment;
     increment.attackMode = AttackMode::Hybrid;
     increment.mask = QStringLiteral("?w");

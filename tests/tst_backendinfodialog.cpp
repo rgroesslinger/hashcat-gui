@@ -163,8 +163,8 @@ void TestBackendInfoDialog::cancelStopsTheQuery()
     // Refresh stays disabled until the runner has killed and reaped its
     // process; a second query now would hit hashcat's pid lock.
     QVERIFY(!refresh->isEnabled());
-    QVERIFY(!status(dialog)->text().contains(QStringLiteral("cancelled")));
-    QTRY_VERIFY_WITH_TIMEOUT(status(dialog)->text().contains(QStringLiteral("cancelled")), 3000);
+    QVERIFY(!status(dialog)->text().contains(QStringLiteral("canceled")));
+    QTRY_VERIFY_WITH_TIMEOUT(status(dialog)->text().contains(QStringLiteral("canceled")), 3000);
     QVERIFY(refresh->isEnabled());
 }
 

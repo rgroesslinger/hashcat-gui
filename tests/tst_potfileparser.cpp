@@ -32,7 +32,7 @@ QByteArray goldenPotfile()
                              "hash-six:plain-six");
 }
 
-// Parks the parse at its midpoint until the canceller has set the token, so
+// Parks the parse at its midpoint until the canceler has set the token, so
 // the next per-line check must see it regardless of thread scheduling.
 struct MidFileCancel {
     std::atomic_int lines{0};
@@ -78,8 +78,8 @@ private slots:
     void anUnterminatedFinalLineIsSkipped();
     void aMissingFileIsAnError();
     void anEmptyFileIsAnEmptyResult();
-    void aCancelledParseStopsBeforeReading();
-    void aCancelledParseStopsMidFile();
+    void aCanceledParseStopsBeforeReading();
+    void aCanceledParseStopsMidFile();
     void aMatchingFirstFingerprintAloneIsNotADuplicate();
     void duplicateTrackingIsBounded();
 };
@@ -93,7 +93,7 @@ void TestPotfileParser::parsesTheGoldenPotfile()
 
     const PotfileParser::Result result = PotfileParser::parseFile(path);
     QVERIFY(result.error.isEmpty());
-    QVERIFY(!result.cancelled);
+    QVERIFY(!result.canceled);
     QCOMPARE(result.totalCount, 6);
     QCOMPARE(result.malformedCount, 1);
     QCOMPARE(result.encryptedCount, 1);
@@ -257,7 +257,7 @@ void TestPotfileParser::duplicateTrackingIsBounded()
     QVERIFY(complete.duplicateCountComplete);
 }
 
-void TestPotfileParser::aCancelledParseStopsBeforeReading()
+void TestPotfileParser::aCanceledParseStopsBeforeReading()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -267,13 +267,13 @@ void TestPotfileParser::aCancelledParseStopsBeforeReading()
     auto cancel = std::make_shared<std::atomic_bool>(true);
     const PotfileParser::Result result = PotfileParser::parseFile(
         path, AppConstants::Hashcat::PotfileMaxEntries, QLatin1Char(':'), cancel);
-    QVERIFY(result.cancelled);
+    QVERIFY(result.canceled);
     QVERIFY(result.entries.isEmpty());
 }
 
 // The token is re-read per line: a cancel that arrives while the file is being
 // read has to stop it, not only one that was set before it started.
-void TestPotfileParser::aCancelledParseStopsMidFile()
+void TestPotfileParser::aCanceledParseStopsMidFile()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -292,7 +292,7 @@ void TestPotfileParser::aCancelledParseStopsMidFile()
     midFileCancel.delivered.store(false);
     // The parse runs here and the cancel arrives from another thread while it
     // is in the loop; a token set before the call is the other test.
-    std::thread canceller([cancel] {
+    std::thread canceler([cancel] {
         while (midFileCancel.lines.load(std::memory_order_relaxed) <= 1000) {
             std::this_thread::yield();
         }
@@ -302,9 +302,9 @@ void TestPotfileParser::aCancelledParseStopsMidFile()
     const PotfileParser::Result result = PotfileParser::parseFile(
         path, AppConstants::Hashcat::PotfileMaxEntries,
         AppConstants::Hashcat::PotfileMaxFingerprints, QLatin1Char(':'), cancel, pauseAtMidFile);
-    canceller.join();
+    canceler.join();
 
-    QVERIFY(result.cancelled);
+    QVERIFY(result.canceled);
     QVERIFY(result.totalCount > 0);
     QVERIFY(result.totalCount < lines);
 }

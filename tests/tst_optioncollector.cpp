@@ -102,7 +102,7 @@ void TestOptionCollector::theHashAndRuleGroupsAreRead()
     form.ui.checkBox_rulesfile_1->setChecked(true);
     form.ui.lineEdit_rulesfile_1->setText(QStringLiteral("/tmp/r1.rule"));
     form.ui.checkBox_rulesfile_2->setChecked(true);
-    // An empty field next to a ticked box contributes no file.
+    // An empty field next to a checked box contributes no file.
     form.ui.checkBox_rules_concat->setChecked(true);
 
     HashcatOptions options = OptionCollector::collect(form.ui, false);

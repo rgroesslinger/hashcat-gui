@@ -35,13 +35,13 @@ private slots:
     void executeGivesUpOnTimeout();
     void executeCapsOutput();
     void executeKillsTheProcessOnCancellation();
-    void teardownWaitsForTheCancelledQuery();
-    void aCancelledQueryNeverStartsTheProcess();
+    void teardownWaitsForTheCanceledQuery();
+    void aCanceledQueryNeverStartsTheProcess();
     void executeAppendsQuietAndUsesBinaryDirectory();
     void executePutsQuietBeforeAnOptionTerminator();
     void executeFollowsASymlinkedBinaryToItsRealDirectory();
     void executeDecodesUtf8Output();
-    void uniqueSessionHonoursItsPrefixAndNeverRepeats();
+    void uniqueSessionHonorsItsPrefixAndNeverRepeats();
 
 private:
     // The stubs only make sense where a #! line does
@@ -149,7 +149,7 @@ void TestHashcatRunner::executeCapsOutput()
 #endif
 }
 
-// A cancelled query kills its process instead of running on to the timeout:
+// A canceled query kills its process instead of running on to the timeout:
 // the token reaches the QProcess, which QFuture::cancel() alone never does.
 void TestHashcatRunner::executeKillsTheProcessOnCancellation()
 {
@@ -160,7 +160,7 @@ void TestHashcatRunner::executeKillsTheProcessOnCancellation()
 
     QTemporaryDir directory;
     QVERIFY(directory.isValid());
-    const QString pidFile = directory.filePath(QStringLiteral("cancelled.pid"));
+    const QString pidFile = directory.filePath(QStringLiteral("canceled.pid"));
     // The stub reports its pid and then becomes the sleeper itself, so the
     // process the query kills is the one named in the file.
     const QString stub = TestEnvironment::writeShellStub(
@@ -187,7 +187,7 @@ void TestHashcatRunner::executeKillsTheProcessOnCancellation()
     QVERIFY2(elapsed.elapsed() < 10000, qPrintable(QStringLiteral("%1 ms").arg(elapsed.elapsed())));
 
     const HashcatResult result = future.result();
-    QVERIFY(result.cancelled);
+    QVERIFY(result.canceled);
     QVERIFY(!result.timedOut);
     QCOMPARE(int(result.exitStatus), int(QProcess::CrashExit));
     QCOMPARE(result.exitCode, -1);
@@ -197,7 +197,7 @@ void TestHashcatRunner::executeKillsTheProcessOnCancellation()
 }
 
 // A destroyed owner must not leave a killed process's worker behind.
-void TestHashcatRunner::teardownWaitsForTheCancelledQuery()
+void TestHashcatRunner::teardownWaitsForTheCanceledQuery()
 {
 #ifdef Q_OS_WIN
     QSKIP("no shell stubs on this platform");
@@ -225,13 +225,13 @@ void TestHashcatRunner::teardownWaitsForTheCancelledQuery()
     QVERIFY(!cancel);
     QVERIFY2(future.isFinished(), "teardown returned before the worker finished");
     QVERIFY2(elapsed.elapsed() < 5000, qPrintable(QStringLiteral("%1 ms").arg(elapsed.elapsed())));
-    QVERIFY(future.result().cancelled);
+    QVERIFY(future.result().canceled);
 #endif
 }
 
 // A token set before the query starts runs no process at all; the path is
 // never touched, so this holds on every platform.
-void TestHashcatRunner::aCancelledQueryNeverStartsTheProcess()
+void TestHashcatRunner::aCanceledQueryNeverStartsTheProcess()
 {
     const auto cancel = std::make_shared<std::atomic_bool>(true);
     const HashcatResult result =
@@ -239,7 +239,7 @@ void TestHashcatRunner::aCancelledQueryNeverStartsTheProcess()
                                {QStringLiteral("--help")}, 20000, cancel)
             .result();
 
-    QVERIFY(result.cancelled);
+    QVERIFY(result.canceled);
     QVERIFY(!result.timedOut);
     QCOMPARE(int(result.exitStatus), int(QProcess::CrashExit));
     QCOMPARE(result.exitCode, -1);
@@ -354,7 +354,7 @@ void TestHashcatRunner::executeDecodesUtf8Output()
 
 // Each query family names its own sessions, and no two queries share one:
 // hashcat's transient pidfile is per session.
-void TestHashcatRunner::uniqueSessionHonoursItsPrefixAndNeverRepeats()
+void TestHashcatRunner::uniqueSessionHonorsItsPrefixAndNeverRepeats()
 {
     const QString pot = HashcatRunner::uniqueSession(AppConstants::Hashcat::PotfileSessionPrefix);
     const QString identify =

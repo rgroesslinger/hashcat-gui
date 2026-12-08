@@ -43,7 +43,7 @@ QFuture<HashcatResult> HashcatRunner::executeWithOutputLimit(const QString &hash
             return result;
         }
 
-        const auto cancelled = [&cancel] { return cancel && cancel->load(); };
+        const auto canceled = [&cancel] { return cancel && cancel->load(); };
         // kill() is asynchronous: the wait blocks until the process has
         // actually exited, so the destructor of proc is not left with a
         // process that is still running.
@@ -56,8 +56,8 @@ QFuture<HashcatResult> HashcatRunner::executeWithOutputLimit(const QString &hash
             }
         };
 
-        if (cancelled()) {
-            result.cancelled = true;
+        if (canceled()) {
+            result.canceled = true;
             return result;
         }
 
@@ -99,9 +99,9 @@ QFuture<HashcatResult> HashcatRunner::executeWithOutputLimit(const QString &hash
 
         for (;;) {
             drain();
-            if (cancelled()) {
+            if (canceled()) {
                 stop();
-                result.cancelled = true;
+                result.canceled = true;
                 return result;
             }
             const qint64 remaining = timeoutMs - deadline.elapsed();
@@ -124,9 +124,9 @@ QFuture<HashcatResult> HashcatRunner::executeWithOutputLimit(const QString &hash
         // The same loop then waits for the process to finish.
         for (;;) {
             drain();
-            if (cancelled()) {
+            if (canceled()) {
                 stop();
-                result.cancelled = true;
+                result.canceled = true;
                 return result;
             }
             const qint64 remaining = timeoutMs - deadline.elapsed();

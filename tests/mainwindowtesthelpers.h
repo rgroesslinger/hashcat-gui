@@ -127,7 +127,7 @@ inline QStringList differingWidgets(const QString &filename, const QJsonObject &
     return names;
 }
 
-// A group box in a row is as tall as its tallest neighbour. Without top
+// A group box in a row is as tall as its tallest neighbor. Without top
 // alignment Qt spreads the children of the shorter boxes over that height or
 // centers them, so the content would not start at the same height.
 inline QStringList groupBoxesWithoutTopAlignment(QWidget *page)

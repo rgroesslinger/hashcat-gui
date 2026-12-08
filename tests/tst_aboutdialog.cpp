@@ -573,7 +573,7 @@ void TestAboutDialog::updateCheckReportsFailure()
     QVERIFY(!button->isEnabled());
 }
 
-// A successful answer ends the check: the button is gone afterwards, and
+// A successful answer ends the check: the button is gone afterward, and
 // even a stray click cannot start a second request.
 void TestAboutDialog::updateCheckCannotBeRunAgain()
 {

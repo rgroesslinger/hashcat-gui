@@ -101,7 +101,9 @@ is frozen; preview, clipboard and tests depend on it.
   `AppConstants::Languages::Available`; `tst_translations` enforces the match.
 - Tests: `TestEnvironment::run` (QStandardPaths test mode), friends (`MainWindowTestAccess`).
   Prefer `useMissingHashcatPath()`/`writeSearchableExecutable()` over Windows `QSKIP`; inject
-  `HashcatRunner::Query` for read-only dialogs (`hashcatquerytesthelpers.h`).
+  `HashcatRunner::Query` for read-only dialogs (`hashcatquerytesthelpers.h`). Add tests only for
+  meaningful behavior; do not pad suites with low-value cases.
+- Comments: short and concise; let clear code speak for itself.
 - Commits: subject <=72 chars, capitalized, imperative, no period.
 - Windows CI sets `HASHCAT_GUI_REQUIRE_SHELL_TESTS=1`: skipped shell round-trips in
   `tst_terminalcatalog` fail. Packaging configures with

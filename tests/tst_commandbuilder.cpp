@@ -688,7 +688,7 @@ void TestCommandBuilder::outfileIsOptInAndExpanded()
     options.hashFile = QStringLiteral("/tmp/example.hash");
     options.outfile = QStringLiteral("cracked.txt");
 
-    // Ticking nothing means hashcat writes where it wants to, even though the
+    // Checking nothing means hashcat writes where it wants to, even though the
     // field already holds a suggestion
     QVERIFY(!CommandBuilder::build(options).contains(QStringLiteral("cracked.txt")));
 

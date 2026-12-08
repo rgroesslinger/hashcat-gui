@@ -520,8 +520,8 @@ void TestIdentifyDialog::stopCancelsTheQuery()
     // process, so Identify stays disabled until the finished handler reports.
     QVERIFY(!stop->isEnabled());
     QVERIFY(!identify->isEnabled());
-    QVERIFY(status(dialog)->text().contains(QStringLiteral("Cancelling")));
-    QTRY_VERIFY_WITH_TIMEOUT(status(dialog)->text().contains(QStringLiteral("cancelled")), 3000);
+    QVERIFY(status(dialog)->text().contains(QStringLiteral("Canceling")));
+    QTRY_VERIFY_WITH_TIMEOUT(status(dialog)->text().contains(QStringLiteral("canceled")), 3000);
     QVERIFY(identify->isEnabled());
 }
 

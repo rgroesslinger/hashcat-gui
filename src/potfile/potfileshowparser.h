@@ -38,8 +38,8 @@ public:
         int totalCount = 0;
         // Lines that are not a JSON object carrying a usable hash and password.
         int malformedCount = 0;
-        // The scan stopped early because the caller cancelled the query.
-        bool cancelled = false;
+        // The scan stopped early because the caller canceled the query.
+        bool canceled = false;
     };
 
     static Result parse(const QString &output,

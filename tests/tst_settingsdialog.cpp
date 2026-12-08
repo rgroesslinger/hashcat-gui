@@ -561,7 +561,7 @@ void TestSettingsDialog::aSupersededPathDoesNotShowItsVersion()
             HashcatResult result = normalResult(
                 path == oldStub ? QStringLiteral("v7.0.0") : QStringLiteral("v%1").arg(release));
             if (token && token->load()) {
-                result.cancelled = true;
+                result.canceled = true;
             }
             return result;
         });
@@ -1016,7 +1016,7 @@ void TestSettingsDialog::aMalformedSaveOffersToMoveTheFileAside()
         for (QAbstractButton *button : buttons) {
             QString text = button->text();
             text.remove(QLatin1Char('&'));
-            if (text.contains(QStringLiteral("Move File Aside and Save"))) {
+            if (text.contains(QStringLiteral("Move file aside and save"))) {
                 button->click();
                 return;
             }

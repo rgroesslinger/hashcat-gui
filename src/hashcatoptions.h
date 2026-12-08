@@ -155,7 +155,7 @@ struct HashcatOptions {
     // resolves it in hashcat's directory; the builder uses it for <hash>.
     bool hashInputIsLiteral = false;
 
-    // The ticked wordlists, in list order
+    // The checked wordlists, in list order
     QStringList wordlists;
 
     // -a 4 (PCFG): the rulesets as positional arguments, then key=value

@@ -63,7 +63,7 @@ public:
         // count then is a lower bound, not the exact number.
         bool duplicateCountComplete = true;
         int truncatedCount = 0;
-        bool cancelled = false;
+        bool canceled = false;
         QString error;
     };
 

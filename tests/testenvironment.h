@@ -251,7 +251,7 @@ inline QString writeSearchableExecutable(const QString &name, const QString &dir
 #endif
 }
 
-// Sets PATH for the lifetime of the guard and restores it afterwards, so a
+// Sets PATH for the lifetime of the guard and restores it afterward, so a
 // failed check cannot leak the lookup configuration into the next test.
 class PathGuard
 {

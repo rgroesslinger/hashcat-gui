@@ -45,7 +45,7 @@ public:
 
     // Applies a JSON object and reports the values that could not be applied.
     // The input is not modified: names are removed from a copy, so the caller
-    // can still read the values afterwards (the hash type, for one).
+    // can still read the values afterward (the hash type, for one).
     static ApplyResult applyToWidgets(const QJsonObject &values, const StateWidgetLists &widgets,
                                       const QStringList &ignoredWidgets = {});
 };

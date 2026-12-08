@@ -48,7 +48,7 @@ PotfileShowParser::Result PotfileShowParser::parse(const QString &output, int ma
     const QStringTokenizer lines(payload, QLatin1Char('\n'), Qt::SkipEmptyParts);
     for (const QStringView line : lines) {
         if (cancel && cancel->load()) {
-            result.cancelled = true;
+            result.canceled = true;
             return result;
         }
         const QString text = line.trimmed().toString();

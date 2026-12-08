@@ -33,13 +33,13 @@ private slots:
     void eachQueryUsesItsOwnSession();
     void aProcessFailureIsReported();
     void aTimeoutIsReported();
-    void unparseableOutputIsReported();
+    void unparsableOutputIsReported();
     void truncatedOutputIsReported();
     void anEmptyPathStartsNoQuery();
     void theLoadingStateIsAnnounced();
     void loadedIsEmittedAfterLoadingEnds();
     void aSupersededQueryDoesNotEmit();
-    void aSupersededQueryIsCancelled();
+    void aSupersededQueryIsCanceled();
     void destructionCancelsTheQuery();
 };
 
@@ -140,7 +140,7 @@ void TestHashTypeLoader::aTimeoutIsReported()
     QCOMPARE(failure.kind, HashTypeFailure::Kind::Timeout);
 }
 
-void TestHashTypeLoader::unparseableOutputIsReported()
+void TestHashTypeLoader::unparsableOutputIsReported()
 {
     HashTypeLoader loader(nullptr, cannedQuery(normalResult(
                                        QStringLiteral("this is not the machine-readable list"))));
@@ -151,7 +151,7 @@ void TestHashTypeLoader::unparseableOutputIsReported()
     QTRY_COMPARE_WITH_TIMEOUT(failed.count(), 1, 5000);
     QCOMPARE(loaded.count(), 0);
     const auto failure = failed.at(0).at(0).value<HashTypeFailure>();
-    QCOMPARE(failure.kind, HashTypeFailure::Kind::Unparseable);
+    QCOMPARE(failure.kind, HashTypeFailure::Kind::Unparsable);
     QVERIFY(!failure.detail.isEmpty());
 }
 
@@ -282,7 +282,7 @@ void TestHashTypeLoader::destructionCancelsTheQuery()
 // Against the real runner: a superseded query's hashcat process is killed,
 // not left running to its 20-second timeout - and an empty path cancels a
 // running query the same way.
-void TestHashTypeLoader::aSupersededQueryIsCancelled()
+void TestHashTypeLoader::aSupersededQueryIsCanceled()
 {
 #ifdef Q_OS_WIN
     QSKIP("no shell stubs on this platform");

@@ -141,7 +141,7 @@ void PotfileResultsDialog::populateRows()
 {
     if (m_result.status != PotfileCheckResult::Status::Ok
         && m_result.status != PotfileCheckResult::Status::LeftUnknown) {
-        // Cancelled or failed checks leave no actionable rows, and the shared
+        // Canceled or failed checks leave no actionable rows, and the shared
         // view owns the copy buttons.
         ui->table_view->clearRows();
         updateStatus();
@@ -197,8 +197,8 @@ void PotfileResultsDialog::updateStatus()
             text += QStringLiteral(" · ") + m_result.diagnostic;
         }
         break;
-    case PotfileCheckResult::Status::Cancelled:
-        text = tr("Check cancelled.");
+    case PotfileCheckResult::Status::Canceled:
+        text = tr("Check canceled.");
         break;
     case PotfileCheckResult::Status::ShowFailed:
         text = m_result.diagnostic.isEmpty() ? tr("hashcat could not query the potfile.")

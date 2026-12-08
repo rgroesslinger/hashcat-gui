@@ -17,7 +17,7 @@
 // Why a hash-type query failed. There is no "not configured": an empty path
 // starts no query at all. The caller maps each kind to its own message.
 struct HashTypeFailure {
-    enum class Kind : std::uint8_t { ProcessFailed, Timeout, Unparseable };
+    enum class Kind : std::uint8_t { ProcessFailed, Timeout, Unparsable };
     Kind kind = Kind::ProcessFailed;
     // stderr, or the parser's error - display-only.
     QString detail;
@@ -27,7 +27,7 @@ Q_DECLARE_METATYPE(HashTypeFailure)
 
 // The asynchronous --example-hashes query: one watcher, one generation counter,
 // and the parsed list or failure as a signal. The path is read on the calling
-// thread. A superseded query is cancelled - its process killed, not just its
+// thread. A superseded query is canceled - its process killed, not just its
 // reply dropped by the generation guard.
 class HashTypeLoader : public QObject
 {

@@ -505,7 +505,7 @@ void TestPotfileCheck::cancelStopsTheQuery()
     QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 5000);
 
     const PotfileCheckResult result = spy.at(0).at(0).value<PotfileCheckResult>();
-    QCOMPARE(result.status, PotfileCheckResult::Status::Cancelled);
+    QCOMPARE(result.status, PotfileCheckResult::Status::Canceled);
 }
 
 void TestPotfileCheck::destructionCancelsTheToken()

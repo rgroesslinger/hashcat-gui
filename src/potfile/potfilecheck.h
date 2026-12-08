@@ -20,7 +20,7 @@
 #include <memory>
 
 struct PotfileCheckResult {
-    enum class Status : std::uint8_t { Ok, Cancelled, ShowFailed, LeftUnknown };
+    enum class Status : std::uint8_t { Ok, Canceled, ShowFailed, LeftUnknown };
 
     Status status = Status::ShowFailed;
     int cracked = 0;

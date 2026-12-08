@@ -1625,7 +1625,7 @@
                  <item row="0" column="2">
               <widget class="QLabel" name="label_prince_elem_cnt_min">
                <property name="text">
-                <string>Few&amp;est elements:</string>
+                <string>Fewest e&amp;lements:</string>
                </property>
               </widget>
                  </item>
@@ -2885,7 +2885,7 @@
                      <item>
                       <widget class="QLineEdit" name="lineEdit_backend_devices">
                        <property name="toolTip">
-                        <string>Devices to use, separated by commas; ids are 1–255. Leave empty for all devices.</string>
+                        <string>Devices to use, separated by commas; IDs are 1–255. Leave empty for all devices.</string>
                        </property>
                        <property name="text">
                         <string/>
@@ -2995,8 +2995,8 @@
                        <property name="toolTip">
                         <string>The file the recovered hashes are written to. Format variables:
 
-&lt;hash&gt; = the hash file's name, or the whole literal hash with path-unsafe characters replaced by _ (up to 100 characters)
-&lt;unixtime&gt; = current Unix timestamp</string>
+&lt;hash&gt; = the hash file’s name, or the whole literal hash with path-unsafe characters replaced by _ (up to 100 characters)
+&lt;unixtime&gt; = current Unix timestamp.</string>
                        </property>
                        <property name="text">
                         <string/>

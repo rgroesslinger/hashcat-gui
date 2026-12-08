@@ -32,7 +32,7 @@ struct HashcatResult {
     // from a crash: the process was killed to end the wait.
     bool timedOut = false;
     // A superseded query: the process was killed before it answered.
-    bool cancelled = false;
+    bool canceled = false;
     // Output exceeded the runner's cap and was discarded beyond it.
     bool truncated = false;
     QByteArray standardOutput;
@@ -93,7 +93,7 @@ void resetHashcatQuery(HashcatRunner::CancelToken &cancel, Watchers &...watchers
 }
 
 // Destructor-time variant: cancel, wait briefly for the workers, then release.
-// The wait is only safe because HashcatRunner reacts to cancelling promptly.
+// The wait is only safe because HashcatRunner reacts to canceling promptly.
 template <typename Watcher> void waitForHashcatQuery(Watcher &watcher)
 {
     if (!watcher) {

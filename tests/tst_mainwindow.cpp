@@ -967,7 +967,7 @@ void TestMainWindow::potfileDisableTakesOverFromThePathField()
 }
 
 // An import applies the file boxes without touching the radio pair, so a
-// session that ticks one under the generated side must not enable its field:
+// session that checks one under the generated side must not enable its field:
 // the whole rules choice belongs to updateRulesDependencies().
 void TestMainWindow::rulesFileFieldsObeyTheGeneratedSide()
 {
@@ -990,7 +990,7 @@ void TestMainWindow::rulesFileFieldsObeyTheGeneratedSide()
     QVERIFY(!ui->lineEdit_rulesfile_1->isEnabled());
     QVERIFY(!ui->pushButton_open_rulesfile_1->isEnabled());
 
-    // The files side takes the ticked box over; unticking it switches the
+    // The files side takes the checked box over; unchecking it switches the
     // field off again without touching the side.
     ui->radioButton_use_rules_file->setChecked(true);
     QVERIFY(ui->lineEdit_rulesfile_1->isEnabled());
@@ -1076,7 +1076,7 @@ void TestMainWindow::hashRecipeRowFollowsTheHashType()
     // row is shown.
     QVERIFY(MainWindowTestAccess::ui(window)->lineEdit_hash_recipe->isHidden());
 
-    MainWindowTestAccess::ui(window)->comboBox_hash_type->addItem(QStringLiteral("4000 | Hashcat"),
+    MainWindowTestAccess::ui(window)->comboBox_hash_type->addItem(QStringLiteral("4000 | recipe"),
                                                                   4000);
     MainWindowTestAccess::ui(window)->comboBox_hash_type->addItem(QStringLiteral("1000 | NTLM"),
                                                                   1000);
@@ -1905,7 +1905,7 @@ void TestMainWindow::failedQueryShowsTheStderrLiterally()
     QVERIFY(recorder.text.contains(QStringLiteral("usage: <b>hashfile</b>")));
 }
 
-// An unparseable reply from the same binary must not throw away a list that
+// An unparsable reply from the same binary must not throw away a list that
 // was already loaded successfully: the IDs still belong to this binary.
 void TestMainWindow::failedQueryKeepsThePreviousListOnTheSameBinary()
 {
@@ -2408,7 +2408,7 @@ void TestMainWindow::importingSettingsReRunsTheQueryWhenTheBinaryChanged()
 // Typed text settles on a short timer; a check box rebuilds at once.
 void TestMainWindow::textEditsDebounceButTogglesAreImmediate()
 {
-    // A configured path keeps the constructor from queueing the settings
+    // A configured path keeps the constructor from queuing the settings
     // dialog; QTRY spins the event loop and would open it.
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath,
                                        QStringLiteral("/nonexistent/hashcat"));
@@ -2433,7 +2433,7 @@ void TestMainWindow::textEditsDebounceButTogglesAreImmediate()
 // fields and the attack combo's own slot.
 void TestMainWindow::everyCommandWidgetReachesThePreview()
 {
-    // A configured path keeps the constructor from queueing the settings
+    // A configured path keeps the constructor from queuing the settings
     // dialog; QTRY spins the event loop below.
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath,
                                        QStringLiteral("/nonexistent/hashcat"));

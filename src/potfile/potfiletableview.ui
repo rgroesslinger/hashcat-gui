@@ -124,7 +124,7 @@
         <bool>false</bool>
        </property>
        <property name="text">
-        <string>&amp;Reveal plaintexts</string>
+        <string>Reveal plaintexts</string>
        </property>
        <property name="toolTip">
         <string>Show or mask plaintext values.</string>

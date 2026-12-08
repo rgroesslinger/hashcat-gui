@@ -112,7 +112,7 @@ void PotfileTableView::setExtraColumns(const QStringList &headers)
 {
     QStringList labels{tr("Hash"), tr("Plaintext")};
     labels += headers;
-    // setHeaderLabels() resets the resize modes, so configure them afterwards.
+    // setHeaderLabels() resets the resize modes, so configure them afterward.
     ui->treeWidget_results->setHeaderLabels(labels);
 
     // Item tooltips mask a widget-level tooltip, so column help lives on the header items.

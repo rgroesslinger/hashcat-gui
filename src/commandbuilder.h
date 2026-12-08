@@ -100,7 +100,7 @@ public:
     // outfile template. The caller owns the clock read, so build() stays
     // reproducible. A literal hash contributes its sanitized whole text; a
     // file contributes its name.
-    static QString expandOutfileTemplate(const QString &tmplate, const QString &hashFile,
+    static QString expandOutfileTemplate(const QString &outfileTemplate, const QString &hashFile,
                                          qint64 unixTime, bool hashIsLiteral = false);
 
     // The ?w and ?q markers in a mask. ?? is a literal question mark and

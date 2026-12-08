@@ -126,8 +126,8 @@ IdentifyDialog::IdentifyDialog(QWidget *parent, Query query)
     connect(&m_task, &HashcatQueryTask::finished, this, [this](const HashcatResult &result) {
         setBusy(false);
 
-        if (result.cancelled) {
-            showMessage(tr("Identification cancelled."));
+        if (result.canceled) {
+            showMessage(tr("Identification canceled."));
             return;
         }
         if (result.timedOut) {
@@ -279,7 +279,7 @@ void IdentifyDialog::showResults(const QList<HashcatInfoParser::IdentifiedHashMo
         ui->treeWidget_results->addTopLevelItem(item);
     }
     ui->treeWidget_results->setSortingEnabled(true);
-    // One fit after populating; the columns stay draggable afterwards.
+    // One fit after populating; the columns stay draggable afterward.
     for (int column = 0; column < ui->treeWidget_results->columnCount(); ++column) {
         ui->treeWidget_results->resizeColumnToContents(column);
     }
@@ -311,7 +311,7 @@ void IdentifyDialog::stopClicked()
     // reaped the process. Re-enabling now would let a second query hit
     // hashcat's single-instance pid lock while this one is still alive.
     m_stopButton->setEnabled(false);
-    showMessage(tr("Cancelling…"));
+    showMessage(tr("Canceling…"));
 }
 
 void IdentifyDialog::applyClicked()

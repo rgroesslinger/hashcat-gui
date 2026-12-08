@@ -890,7 +890,7 @@ void TestSession::anUnusableStartupSessionCanBeMovedAside()
         for (QAbstractButton *button : buttons) {
             QString label = button->text();
             label.remove(QLatin1Char('&'));
-            if (label.contains(QStringLiteral("Move File Aside"))) {
+            if (label.contains(QStringLiteral("Move file aside"))) {
                 button->click();
                 return;
             }

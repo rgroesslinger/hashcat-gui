@@ -682,8 +682,8 @@ void SettingsDialog::saveClicked()
         box.setTextFormat(Qt::PlainText);
         box.setInformativeText(
             tr("Move the file aside and save these values? It is renamed, never deleted."));
-        QPushButton *move = box.addButton(tr("Move File Aside and Save"), QMessageBox::ActionRole);
-        QPushButton *keep = box.addButton(tr("Keep File"), QMessageBox::RejectRole);
+        QPushButton *move = box.addButton(tr("Move file aside and save"), QMessageBox::ActionRole);
+        QPushButton *keep = box.addButton(tr("Keep file"), QMessageBox::RejectRole);
         box.setDefaultButton(keep);
         box.setEscapeButton(keep);
         box.exec();

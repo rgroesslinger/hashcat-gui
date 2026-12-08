@@ -40,7 +40,7 @@ struct ShortcutSpec {
     QKeySequence::StandardKey standardKey = QKeySequence::UnknownKey;
 };
 
-// Process-wide catalogue of dialog shortcuts. The main window scans live
+// Process-wide catalog of dialog shortcuts. The main window scans live
 // widgets; dialogs register here so Help can list them before they open.
 class ShortcutRegistry
 {

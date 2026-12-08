@@ -122,7 +122,7 @@ HashcatOptions OptionCollector::collect(const Ui::MainWindow &ui, bool useShortP
             }
         }
         // Stored as a plain bool: the builder only emits it next to the -r
-        // files, so a ticked box with generated rules selected stays silent.
+        // files, so a checked box with generated rules selected stays silent.
         options.rulesConcat = ui.checkBox_rules_concat->isChecked();
     } else if (ui.radioButton_generate_rules->isChecked()) {
         options.generateRules = ui.spinBox_generate_rules->value();

@@ -26,11 +26,6 @@
 
 namespace
 {
-QString fallbackGroup(const char *text)
-{
-    return QCoreApplication::translate("ShortcutsDialog", text);
-}
-
 // A widget belongs to the root when its parent chain reaches the root. Menus
 // are crossed; another window rejects the branch.
 bool belongsTo(const QWidget *widget, const QWidget *root)
@@ -111,7 +106,7 @@ QList<ShortcutEntry> collectShortcuts(const QWidget &root)
         }
         QString group = action->property("shortcutGroup").toString();
         if (group.isEmpty()) {
-            group = fallbackGroup("Other");
+            group = QCoreApplication::translate("ShortcutsDialog", "Other");
         }
         const QVariant groupOrder = action->property("shortcutGroupOrder");
         const int order = groupOrder.isValid() ? groupOrder.toInt() : 4;
@@ -132,7 +127,7 @@ QList<ShortcutEntry> collectShortcuts(const QWidget &root)
         }
         QString group = button->property("shortcutGroup").toString();
         if (group.isEmpty()) {
-            group = fallbackGroup("Command bar");
+            group = QCoreApplication::translate("ShortcutsDialog", "Command bar");
         }
         const QVariant groupOrder = button->property("shortcutGroupOrder");
         const int order = groupOrder.isValid() ? groupOrder.toInt() : 2;
@@ -169,7 +164,7 @@ QList<ShortcutEntry> combinedShortcuts(const QWidget &mainWindow)
 ShortcutsDialog::ShortcutsDialog(const QList<ShortcutEntry> &entries, QWidget *parent)
     : QDialog(parent)
 {
-    setWindowTitle(tr("Keyboard Shortcuts"));
+    setWindowTitle(tr("Keyboard shortcuts"));
     setMinimumSize(480, 360);
 
     auto *layout = new QVBoxLayout(this);

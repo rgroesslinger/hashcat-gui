@@ -40,7 +40,7 @@ public:
     PotfileInspectorDialog(PotfileInspectorDialog &&) = delete;
     PotfileInspectorDialog &operator=(PotfileInspectorDialog &&) = delete;
 
-    // Prefills the path from the form. An empty path tries the labelled
+    // Prefills the path from the form. An empty path tries the labeled
     // heuristic candidates next to hashcat and in XDG's data directory.
     void setPotfilePath(const QString &path);
 

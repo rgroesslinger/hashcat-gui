@@ -170,7 +170,7 @@ void PotfileInspectorDialog::stopClicked()
         m_cancel->store(true);
     }
     ui->pushButton_stop->setEnabled(false);
-    ui->label_status->setText(tr("Cancelling…"));
+    ui->label_status->setText(tr("Canceling…"));
 }
 
 QList<PotfileExporter::Row> PotfileInspectorDialog::resultRows() const
@@ -300,10 +300,10 @@ void PotfileInspectorDialog::showResult(const PotfileParser::Result &result)
     m_result = result;
 
     // A failed read must not leave rows whose sourceIndex names no entry.
-    if (result.cancelled) {
+    if (result.canceled) {
         m_loadedPath.clear();
         ui->table_view->clearRows(m_preserveViewState);
-        ui->label_status->setText(tr("Reading cancelled."));
+        ui->label_status->setText(tr("Reading canceled."));
         updateButtons();
         return;
     }

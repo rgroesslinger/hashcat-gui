@@ -34,7 +34,7 @@ HashTypeLoader::HashTypeLoader(QObject *parent, Query query)
         QString error;
         if (!HashcatInfoParser::parseExampleHashes(result.outputText(), parsed, &error)) {
             setLoading(false);
-            emit failed({HashTypeFailure::Kind::Unparseable, error});
+            emit failed({HashTypeFailure::Kind::Unparsable, error});
             return;
         }
         // Stay busy through the parse; consumers run with the list ready.

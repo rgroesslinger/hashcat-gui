@@ -119,7 +119,7 @@ void TestLayout::attackTabGroupBoxesAlignTheirContentToTheTop()
 // measures the content on its first show instead.
 void TestLayout::windowFitsItsContent()
 {
-    // A configured path keeps the constructor from queueing the settings
+    // A configured path keeps the constructor from queuing the settings
     // dialog; the path need not exist.
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath,
                                        QStringLiteral("/nonexistent/hashcat"));
@@ -316,10 +316,10 @@ void TestLayout::windowFitsEveryAttackMode()
 }
 
 // The recipe and association rows hide their label and field together. The
-// row layout has to collapse, not leave an empty strip between its neighbours.
+// row layout has to collapse, not leave an empty strip between its neighbors.
 void TestLayout::hiddenRowsCollapse()
 {
-    // A configured path keeps the constructor from queueing the settings
+    // A configured path keeps the constructor from queuing the settings
     // dialog, which would otherwise block processEvents() below.
     SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath,
                                        QStringLiteral("/nonexistent/hashcat"));

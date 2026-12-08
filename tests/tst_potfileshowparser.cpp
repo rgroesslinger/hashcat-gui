@@ -36,8 +36,8 @@ private slots:
     void diagnosticsOnlyOutputHasNoEntries();
     void diagnosticsWithoutTrailingNewlineStayInRange();
     void noiseAfterThePayloadIsStillMalformed();
-    void aCancelledTokenStopsTheScan();
-    void aCancelledTokenStopsMidScan();
+    void aCanceledTokenStopsTheScan();
+    void aCanceledTokenStopsMidScan();
 };
 
 void TestPotfileShowParser::parsesEntriesAndFlags()
@@ -270,7 +270,7 @@ void TestPotfileShowParser::noiseAfterThePayloadIsStillMalformed()
     QCOMPARE(result.malformedCount, 1);
 }
 
-void TestPotfileShowParser::aCancelledTokenStopsTheScan()
+void TestPotfileShowParser::aCanceledTokenStopsTheScan()
 {
     const auto cancel = std::make_shared<std::atomic_bool>(true);
     const QString output = showLine("hash", "plain");
@@ -278,14 +278,14 @@ void TestPotfileShowParser::aCancelledTokenStopsTheScan()
     const PotfileShowParser::Result result =
         PotfileShowParser::parse(output, AppConstants::Hashcat::PotfileMaxEntries, cancel);
 
-    QVERIFY(result.cancelled);
+    QVERIFY(result.canceled);
     QCOMPARE(result.totalCount, 0);
     QCOMPARE(result.entries.size(), 0);
 }
 
 // The token is re-read per line: a cancel that arrives while the output is
 // being parsed has to stop it, not only one that was set before it started.
-void TestPotfileShowParser::aCancelledTokenStopsMidScan()
+void TestPotfileShowParser::aCanceledTokenStopsMidScan()
 {
     const int lines = 200000;
     QString output;
@@ -297,15 +297,15 @@ void TestPotfileShowParser::aCancelledTokenStopsMidScan()
     auto cancel = std::make_shared<std::atomic_bool>(false);
     // The parse runs here and the cancel arrives from another thread while it
     // is in the loop; a token set before the call is the other test.
-    std::thread canceller([cancel] {
+    std::thread canceler([cancel] {
         QThread::msleep(1);
         cancel->store(true);
     });
     const PotfileShowParser::Result result =
         PotfileShowParser::parse(output, AppConstants::Hashcat::PotfileMaxEntries, cancel);
-    canceller.join();
+    canceler.join();
 
-    QVERIFY(result.cancelled);
+    QVERIFY(result.canceled);
     QVERIFY(result.totalCount > 0);
     QVERIFY(result.totalCount < lines);
 }
