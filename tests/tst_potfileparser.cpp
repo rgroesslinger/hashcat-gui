@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThread>
 
 #include <atomic>
 #include <memory>
@@ -39,12 +40,17 @@ struct MidFileCancel {
     std::atomic_bool delivered{false};
 };
 
-MidFileCancel midFileCancel;
+MidFileCancel &midFileCancelState()
+{
+    static MidFileCancel state;
+    return state;
+}
 
 PotfileParser::LineFingerprint pauseAtMidFile(const QByteArray &line)
 {
-    if (midFileCancel.lines.fetch_add(1, std::memory_order_relaxed) == 1000) {
-        while (!midFileCancel.delivered.load(std::memory_order_acquire)) {
+    MidFileCancel &state = midFileCancelState();
+    if (state.lines.fetch_add(1, std::memory_order_relaxed) == 1000) {
+        while (!state.delivered.load(std::memory_order_acquire)) {
             std::this_thread::yield();
         }
     }
@@ -80,6 +86,8 @@ private slots:
     void anEmptyFileIsAnEmptyResult();
     void aCanceledParseStopsBeforeReading();
     void aCanceledParseStopsMidFile();
+    void anOverlongLineIsMalformedAndSkipped();
+    void aCanceledParseStopsInsideAnOverlongLine();
     void aMatchingFirstFingerprintAloneIsNotADuplicate();
     void duplicateTrackingIsBounded();
 };
@@ -288,16 +296,16 @@ void TestPotfileParser::aCanceledParseStopsMidFile()
     QVERIFY(writeFile(path, content));
 
     auto cancel = std::make_shared<std::atomic_bool>(false);
-    midFileCancel.lines.store(0);
-    midFileCancel.delivered.store(false);
+    midFileCancelState().lines.store(0);
+    midFileCancelState().delivered.store(false);
     // The parse runs here and the cancel arrives from another thread while it
     // is in the loop; a token set before the call is the other test.
     std::thread canceler([cancel] {
-        while (midFileCancel.lines.load(std::memory_order_relaxed) <= 1000) {
+        while (midFileCancelState().lines.load(std::memory_order_relaxed) <= 1000) {
             std::this_thread::yield();
         }
         cancel->store(true);
-        midFileCancel.delivered.store(true, std::memory_order_release);
+        midFileCancelState().delivered.store(true, std::memory_order_release);
     });
     const PotfileParser::Result result = PotfileParser::parseFile(
         path, AppConstants::Hashcat::PotfileMaxEntries,
@@ -307,6 +315,60 @@ void TestPotfileParser::aCanceledParseStopsMidFile()
     QVERIFY(result.canceled);
     QVERIFY(result.totalCount > 0);
     QVERIFY(result.totalCount < lines);
+}
+
+// A line past the cap is not read whole: it is malformed, and the next line
+// still parses.
+void TestPotfileParser::anOverlongLineIsMalformedAndSkipped()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("hashcat.potfile"));
+
+    QByteArray content = QByteArrayLiteral("hash-before:one\n");
+    content += QByteArray(AppConstants::Hashcat::PotfileMaxLineBytes + 16, 'x');
+    content += QByteArrayLiteral("\nhash-after:plain\n");
+    QVERIFY(writeFile(path, content));
+
+    const PotfileParser::Result result = PotfileParser::parseFile(path);
+    QVERIFY(result.error.isEmpty());
+    QCOMPARE(result.totalCount, 2);
+    QCOMPARE(result.malformedCount, 1);
+    QCOMPARE(result.truncatedCount, 0);
+    QCOMPARE(result.entries.size(), 2);
+    QCOMPARE(result.entries.at(0).hash, QStringLiteral("hash-before"));
+    QCOMPARE(result.entries.at(1).hash, QStringLiteral("hash-after"));
+}
+
+// The token is re-read while the rest of an overlong line is discarded, so a
+// cancel stays observable even when there is no newline to reach.
+void TestPotfileParser::aCanceledParseStopsInsideAnOverlongLine()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("hashcat.potfile"));
+
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    QVERIFY(file.write(QByteArrayLiteral("hash-before:one\n")) > 0);
+    const QByteArray chunk(AppConstants::Hashcat::PotfileMaxLineBytes, 'x');
+    for (int i = 0; i < 32; ++i) {
+        QVERIFY(file.write(chunk) == chunk.size());
+    }
+    QVERIFY(file.write(QByteArrayLiteral("\nhash-after:plain\n")) > 0);
+    file.close();
+
+    auto cancel = std::make_shared<std::atomic_bool>(false);
+    std::thread canceler([cancel] {
+        QThread::msleep(1);
+        cancel->store(true);
+    });
+    const PotfileParser::Result result = PotfileParser::parseFile(
+        path, AppConstants::Hashcat::PotfileMaxEntries, QLatin1Char(':'), cancel);
+    canceler.join();
+
+    QVERIFY(result.canceled);
+    QCOMPARE(result.totalCount, 1);
 }
 
 int main(int argc, char *argv[])

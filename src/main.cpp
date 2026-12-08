@@ -12,6 +12,7 @@
 #include <QCommandLineParser>
 #include <QIcon>
 #include <QLocale>
+#include <QMessageBox>
 #include <QTranslator>
 #include <array>
 
@@ -78,6 +79,18 @@ int main(int argc, char *argv[])
                         QStringLiteral("hashcat-gui"), QStringLiteral("_"),
                         QStringLiteral(":/i18n"), QStringLiteral(".qm"))) {
         QApplication::installTranslator(&translator);
+    }
+
+    // Report a settings file the reader could not parse before the window
+    // opens; the settings dialog offers to move it aside when saving.
+    const SettingsManager &settings = SettingsManager::instance();
+    const QSettings::Status settingsStatus = settings.status();
+    if (settingsStatus != QSettings::NoError) {
+        QMessageBox box(QMessageBox::Warning, QApplication::applicationName(),
+                        SettingsManager::errorText(settingsStatus, settings.fileName()),
+                        QMessageBox::Ok);
+        box.setTextFormat(Qt::PlainText);
+        box.exec();
     }
 
     MainWindow w;

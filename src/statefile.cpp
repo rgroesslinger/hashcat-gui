@@ -206,14 +206,14 @@ QString StateFile::nameList(const QStringList &names, int limit)
     limit = std::max(1, limit);
 
     if (names.size() <= limit) {
-        return names.mid(0, names.size() - 1).join(QStringLiteral(", ")) + tr(" and ")
-               + names.last();
+        return tr("%1 and %2")
+            .arg(names.mid(0, names.size() - 1).join(QStringLiteral(", ")), names.last());
     }
 
     // More names than fit in a line: the first ones and the number of the
     // rest.
-    return names.mid(0, limit).join(QStringLiteral(", "))
-           + tr(" and %1 more").arg(names.size() - limit);
+    return tr("%1 and %2 more")
+        .arg(names.mid(0, limit).join(QStringLiteral(", ")), QString::number(names.size() - limit));
 }
 
 QString StateFile::unknownValuesNote(const QStringList &names)

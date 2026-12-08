@@ -138,7 +138,6 @@ AboutDialog::AboutDialog(UpdateChecker *checker, QWidget *parent, HashcatRunner:
     ui->buttonBox->setStandardButtons(QDialogButtonBox::Ok);
     QPushButton *okButton = ui->buttonBox->button(QDialogButtonBox::Ok);
     okButton->setObjectName(QStringLiteral("pushButton_ok"));
-    okButton->setText(tr("OK"));
     okButton->setDefault(true);
 
     connect(ui->buttonBox, &QDialogButtonBox::accepted, this, &QDialog::accept);

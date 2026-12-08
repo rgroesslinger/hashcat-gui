@@ -5,6 +5,7 @@
 
 #include "commandpreview.h"
 
+#include "appconstants.h"
 #include "argumentquoting.h"
 #include "textutils.h"
 
@@ -69,16 +70,6 @@ QStringList splitDisplayCommand(const QString &command, CommandPreview::Dialect 
     return parts;
 }
 
-// The last token of a line, without the quotes a display token may carry, so
-// the wrap can tell a flag from a value in either dialect.
-QString lastToken(const QString &line)
-{
-    QString token = line.section(QLatin1Char(' '), -1);
-    if (token.startsWith(QLatin1Char('\''))) {
-        token.remove(0, 1);
-    }
-    return token;
-}
 } // namespace
 
 QString CommandPreview::format(const QString &binary, const QStringList &arguments, Dialect dialect)
@@ -109,19 +100,23 @@ QString CommandPreview::tooltip(const QString &command, Dialect dialect)
     const QStringList parts = splitDisplayCommand(command, dialect);
     QStringList lines;
     QString line;
+    QString lastPart;
     for (const QString &part : parts) {
         // A line that ends in the call operator or in a flag keeps the value
         // that follows it, even past the limit.
-        const QString token = lastToken(line);
-        const bool endsWithFlag = line == QStringLiteral("&") || token.startsWith(QLatin1Char('-'));
+        const bool endsWithFlag =
+            lastPart == QStringLiteral("&") || lastPart.startsWith(QLatin1Char('-'));
         // The space between the parts counts too: the line is one character
         // longer than the two of them together.
-        if (!line.isEmpty() && line.size() + part.size() + 1 > 120 && !endsWithFlag) {
+        if (!line.isEmpty()
+            && line.size() + part.size() + 1 > AppConstants::Presentation::CommandPreviewWrapColumns
+            && !endsWithFlag) {
             lines << line;
             line = part;
         } else {
             line += (line.isEmpty() ? QString() : QStringLiteral(" ")) + part;
         }
+        lastPart = part;
     }
     if (!line.isEmpty()) {
         lines << line;

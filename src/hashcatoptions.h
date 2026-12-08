@@ -94,8 +94,7 @@ struct HashcatOptions {
     int statusTimer = AppConstants::Defaults::StatusTimer; // seconds
     bool force = false;
     bool potfileDisable = false;
-    // --potfile-path; left out in mode 9 and under --potfile-disable, the
-    // way JSON wins over the outfile format.
+    // --potfile-path; left out in mode 9 and under --potfile-disable.
     QString potfilePath;
 
     // Mask incrementing, only meaningful in the mask based attack modes.

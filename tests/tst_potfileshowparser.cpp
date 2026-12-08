@@ -31,8 +31,8 @@ private slots:
     void autoDetectPreambleIsSkipped();
     void legacyDirectoryBlockIsSkippedWhole();
     void oldPotfileBlockIsSkipped();
-    void repeatedHashfileWarningsAreSkipped();
-    void anUnknownLeadingLineIsStillMalformed();
+    void repeatedParseWarningBlocksAreSkipped();
+    void anUnknownLeadingLineIsADiagnostic();
     void diagnosticsOnlyOutputHasNoEntries();
     void diagnosticsWithoutTrailingNewlineStayInRange();
     void noiseAfterThePayloadIsStillMalformed();
@@ -131,8 +131,8 @@ void TestPotfileShowParser::emptyOutputIsAValidEmptyAnswer()
 
 void TestPotfileShowParser::malformedLinesAreCounted()
 {
-    const QString output = QStringLiteral("not json\n{}\n") + showLine("hash", "plain")
-                           + QLatin1Char('\n') + QStringLiteral("\n   \n");
+    const QString output =
+        showLine("hash", "plain") + QLatin1Char('\n') + QStringLiteral("not json\n{}\n   \n");
 
     const PotfileShowParser::Result result = PotfileShowParser::parse(output);
     QCOMPARE(result.totalCount, 1);
@@ -208,24 +208,37 @@ void TestPotfileShowParser::oldPotfileBlockIsSkipped()
     QCOMPARE(result.malformedCount, 0);
 }
 
-void TestPotfileShowParser::repeatedHashfileWarningsAreSkipped()
+// hashcat 8.1.0 prints a human-readable warning block, blank lines included,
+// before the --json payload when an input line fails to parse.
+void TestPotfileShowParser::repeatedParseWarningBlocksAreSkipped()
 {
-    const QString output = QStringLiteral("Hashfile 'hashes.txt': Token length exception\n"
-                                          "Hashfile 'hashes.txt': Token length exception\n")
-                           + showLine("hash", "plain");
+    const QString warning =
+        QStringLiteral("Hash parsing error in hashfile: 'hashes.txt' on line 2 (# comment): "
+                       "Token length exception near '# comment' (32 required but only 9 "
+                       "entered)\n"
+                       "\n"
+                       "* Token length exception: 1/2 hashes\n"
+                       "  This error happens if the wrong hash type is specified, if the hashes "
+                       "are\n"
+                       "  malformed, or if input is otherwise not as expected (for example, if "
+                       "the\n"
+                       "  --username or --dynamic-x option is used but no username or "
+                       "dynamic-tag is present)\n"
+                       "\n");
+    const QString output = warning + warning + showLine("hash", "plain");
 
     const PotfileShowParser::Result result = PotfileShowParser::parse(output);
     QCOMPARE(result.totalCount, 1);
     QCOMPARE(result.malformedCount, 0);
 }
 
-void TestPotfileShowParser::anUnknownLeadingLineIsStillMalformed()
+void TestPotfileShowParser::anUnknownLeadingLineIsADiagnostic()
 {
     const QString output = QStringLiteral("something unexpected\n") + showLine("hash", "plain");
 
     const PotfileShowParser::Result result = PotfileShowParser::parse(output);
     QCOMPARE(result.totalCount, 1);
-    QCOMPARE(result.malformedCount, 1);
+    QCOMPARE(result.malformedCount, 0);
 }
 
 void TestPotfileShowParser::diagnosticsOnlyOutputHasNoEntries()

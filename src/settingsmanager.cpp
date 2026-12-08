@@ -5,8 +5,14 @@
 
 #include "settingsmanager.h"
 
+#include "fileutils.h"
+
 #include <QCoreApplication>
 #include <QFile>
+#include <QStringDecoder>
+#include <QStringTokenizer>
+
+#include <algorithm>
 
 namespace
 {
@@ -16,8 +22,9 @@ std::unique_ptr<QSettings> makeSettings()
                                        QCoreApplication::applicationName(),
                                        QStringLiteral("settings"));
 }
+} // namespace
 
-QString syncErrorText(QSettings::Status status, const QString &file)
+QString SettingsManager::errorText(QSettings::Status status, const QString &file)
 {
     switch (status) {
     case QSettings::AccessError:
@@ -34,7 +41,39 @@ QString syncErrorText(QSettings::Status status, const QString &file)
     }
     return {};
 }
-} // namespace
+
+// QSettings tolerates more than a strict INI file and drops what it cannot
+// parse, so a malformed file has to be recognized before a rewrite.
+bool SettingsManager::isWellFormedIni(const QByteArray &contents)
+{
+    QStringDecoder decoder(QStringDecoder::Utf8);
+    const QString text = decoder.decode(contents);
+    if (decoder.hasError()) {
+        return false;
+    }
+
+    // A byte order mark is not part of the first line.
+    QStringView body = QStringView(text);
+    if (body.startsWith(QChar(0xFEFF))) {
+        body = body.mid(1);
+    }
+
+    const auto lineIsValid = [](QStringView raw) {
+        const QStringView line = raw.trimmed();
+        if (line.isEmpty()) {
+            return true;
+        }
+        if (line.startsWith(QLatin1Char(';')) || line.startsWith(QLatin1Char('#'))) {
+            return true;
+        }
+        if (line.startsWith(QLatin1Char('[')) && line.endsWith(QLatin1Char(']'))
+            && line.size() > 2) {
+            return true;
+        }
+        return line.indexOf(QLatin1Char('=')) > 0;
+    };
+    return std::ranges::all_of(QStringTokenizer(body, QLatin1Char('\n')), lineIsValid);
+}
 
 SettingsManager::SettingsManager() : m_settings(makeSettings()) {}
 
@@ -54,7 +93,7 @@ void SettingsManager::discardPending()
     m_pending.clear();
 }
 
-bool SettingsManager::moveFileAside(QString *backupPath, QString *errorMessage) const
+bool SettingsManager::moveFileAside(QString *backupPath, QString *errorMessage)
 {
     if (backupPath) {
         backupPath->clear();
@@ -65,10 +104,7 @@ bool SettingsManager::moveFileAside(QString *backupPath, QString *errorMessage) 
 
     // Bump the suffix until the backup name is free.
     const QString path = fileName();
-    QString backup = path + QStringLiteral(".bak");
-    for (int suffix = 1; QFile::exists(backup); ++suffix) {
-        backup = path + QStringLiteral(".bak.%1").arg(suffix);
-    }
+    const QString backup = uniqueBackupPath(path);
     if (!QFile::rename(path, backup)) {
         if (errorMessage) {
             *errorMessage = QCoreApplication::translate(
@@ -77,6 +113,9 @@ bool SettingsManager::moveFileAside(QString *backupPath, QString *errorMessage) 
         }
         return false;
     }
+    // The read instance still holds the moved file's error; start over on the
+    // now absent path.
+    m_settings = makeSettings();
     if (backupPath) {
         *backupPath = backup;
     }
@@ -98,6 +137,50 @@ bool SettingsManager::sync(QString *errorMessage)
         return true;
     }
 
+    const QString path = fileName();
+
+    // The writer's fresh instance shares Qt's in-process parse cache with the
+    // reader, so it can report NoError for a file that did not parse. Check
+    // the bytes that are on disk now.
+    bool fileExists = false;
+    QByteArray contents;
+    {
+        QFile file(path);
+        fileExists = file.exists();
+        if (fileExists) {
+            if (!file.open(QIODevice::ReadOnly)) {
+                m_lastStatus = QSettings::AccessError;
+                if (errorMessage) {
+                    *errorMessage = errorText(m_lastStatus, path);
+                }
+                return false;
+            }
+            contents = file.readAll();
+        }
+    }
+    if (fileExists && !isWellFormedIni(contents)) {
+        m_lastStatus = QSettings::FormatError;
+        if (errorMessage) {
+            *errorMessage = errorText(m_lastStatus, path);
+        }
+        return false;
+    }
+
+    // An error from an earlier read can outlive the file it came from. Reload
+    // the bytes on disk before refusing; the strict check above is the
+    // authority for the file as it is now.
+    if (m_settings->status() != QSettings::NoError) {
+        m_settings = makeSettings();
+        (void)m_settings->allKeys();
+        if (m_settings->status() != QSettings::NoError) {
+            m_lastStatus = m_settings->status();
+            if (errorMessage) {
+                *errorMessage = errorText(m_lastStatus, path);
+            }
+            return false;
+        }
+    }
+
     // A fresh instance reads the file as it is now.
     QSettings writer(QSettings::IniFormat, QSettings::UserScope,
                      QCoreApplication::applicationName(), QStringLiteral("settings"));
@@ -108,7 +191,7 @@ bool SettingsManager::sync(QString *errorMessage)
     if (writer.status() != QSettings::NoError) {
         m_lastStatus = writer.status();
         if (errorMessage) {
-            *errorMessage = syncErrorText(m_lastStatus, fileName());
+            *errorMessage = errorText(m_lastStatus, path);
         }
         return false;
     }
@@ -120,7 +203,7 @@ bool SettingsManager::sync(QString *errorMessage)
     m_lastStatus = writer.status();
     if (m_lastStatus != QSettings::NoError) {
         if (errorMessage) {
-            *errorMessage = syncErrorText(m_lastStatus, fileName());
+            *errorMessage = errorText(m_lastStatus, path);
         }
         return false;
     }
@@ -129,6 +212,12 @@ bool SettingsManager::sync(QString *errorMessage)
     // Start the read instance again from the file just written.
     m_settings = makeSettings();
     return true;
+}
+
+QSettings::Status SettingsManager::status() const
+{
+    const QSettings::Status readStatus = m_settings->status();
+    return readStatus != QSettings::NoError ? readStatus : m_lastStatus;
 }
 
 QString SettingsManager::fileName() const

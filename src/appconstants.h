@@ -154,6 +154,9 @@ namespace Files
 // Saved by MainWindow::saveSession(), relative to
 // QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
 inline constexpr QLatin1StringView SessionFile{"session.json"};
+// Appended to the session path when the stored file cannot be used: the run
+// is kept next to it instead of being dropped.
+inline constexpr QLatin1StringView SessionRecoverySuffix{".recovered"};
 // Suggested names for the files the File menu exports.
 inline constexpr QLatin1StringView SessionExport{"hashcat-gui-session.json"};
 inline constexpr QLatin1StringView SettingsExport{"hashcat-gui-settings.json"};
@@ -350,6 +353,33 @@ inline constexpr int RequestTimeoutMs = 10000;
 inline constexpr qint64 MaxResponseBytes = qint64{1024} * 1024;
 } // namespace UpdateCheck
 
+// Presentation constants shared by the window, the shortcuts dialog and the
+// command preview.
+namespace Presentation
+{
+// The order of the groups in the shortcuts dialog.
+inline constexpr int ShortcutGroupNavigation = 1;
+inline constexpr int ShortcutGroupCommandBar = 2;
+inline constexpr int ShortcutGroupLists = 3;
+inline constexpr int ShortcutGroupOther = 4;
+// The width at which the command tooltip starts a new line.
+inline constexpr int CommandPreviewWrapColumns = 120;
+// Room for the window decorations when capping a window to the screen.
+inline constexpr int ScreenMarginWidth = 40;
+inline constexpr int ScreenMarginHeight = 80;
+} // namespace Presentation
+
+// The terminal launch command's limits.
+namespace Terminal
+{
+// CreateProcessW refuses a command line longer than 32,767 characters. The
+// same limit is applied on every platform, so a refusal does not depend on
+// the OS.
+inline constexpr int MaxCommandLineChars = 32767;
+// The margin covers the program name, its quotes and the fixed flags.
+inline constexpr int CommandLineMargin = 64;
+} // namespace Terminal
+
 // Command line tokens that belong to hashcat itself.
 namespace Hashcat
 {
@@ -395,6 +425,9 @@ inline constexpr QLatin1StringView BackendInfoSessionPrefix{"hcgui-backend-"};
 inline constexpr QLatin1StringView DeprecatedCheckDisable{"--deprecated-check-disable"};
 // The show parser retains at most this many entries; the counts stay complete.
 inline constexpr int PotfileMaxEntries = 100000;
+// A potfile line longer than this is skipped as malformed instead of being
+// read whole into memory. hashcat caps its own lines at 16 MiB.
+inline constexpr qint64 PotfileMaxLineBytes = qint64{1024} * 1024;
 // The duplicate detector remembers at most this many distinct lines. A larger
 // file keeps exact totals, but the duplicate count becomes a lower bound.
 inline constexpr int PotfileMaxFingerprints = 1000000;

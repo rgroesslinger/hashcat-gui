@@ -144,12 +144,36 @@ void SessionController::saveInternal(bool reportFailure)
     }
 
     const QString file = sessionFile();
-    if (QFile::exists(file) && !fileIsUnderstood(file)) {
-        return;
-    }
-
     // A typed mode counts as selected before the session stores it.
     m_hashTypes.commitEditor();
+
+    if (QFile::exists(file) && !fileIsUnderstood(file)) {
+        // The stored file may belong to a newer version or be damaged; it is
+        // left alone, but the run is not dropped with it.
+        const QString recovered = file + QString(AppConstants::Files::SessionRecoverySuffix);
+        QDir().mkpath(QFileInfo(file).absolutePath());
+        QString error;
+        if (!StateFile::write(recovered, AppConstants::FileSections::Session,
+                              AppConstants::Sessions::Version, values(), &error)) {
+            if (reportFailure) {
+                emit warningRequested(tr("Save failed"), error);
+            } else {
+                qWarning().noquote() << error;
+            }
+            return;
+        }
+        const QString note =
+            tr("The stored session file cannot be used, so this session was saved to:\n%1\n\n"
+               "Move the old file aside to save to\n%2 again.")
+                .arg(recovered, file);
+        if (reportFailure) {
+            emit warningRequested(tr("Session saved elsewhere"), note);
+        } else {
+            // The shutdown save stays non-modal; the file above holds the run.
+            qWarning().noquote() << note;
+        }
+        return;
+    }
 
     QDir().mkpath(QFileInfo(file).absolutePath());
 

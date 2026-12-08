@@ -16,10 +16,15 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QVersionNumber>
+#include <memory>
 #include <utility>
 
 namespace
 {
+struct BodyState {
+    QByteArray bytes;
+    bool oversized = false;
+};
 // Normalizes a release tag such as "v0.8.0" into a comparable version.
 //
 // A suffix makes the tag ambiguous - "0.9.0-rc1" is not the same release as
@@ -76,15 +81,37 @@ void UpdateChecker::check()
     QNetworkReply *reply = m_manager->get(request);
     m_reply = reply;
 
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+    // Read as the data arrives, one byte past the cap: a reply that is never
+    // read buffers the whole body, so waiting for finished() alone would not
+    // bound memory.
+    auto body = std::make_shared<BodyState>();
+    const auto readMore = [reply, body] {
+        if (body->oversized) {
+            return;
+        }
+        const qint64 room = AppConstants::UpdateCheck::MaxResponseBytes + 1 - body->bytes.size();
+        if (room > 0) {
+            body->bytes.append(reply->read(room));
+        }
+        if (body->bytes.size() > AppConstants::UpdateCheck::MaxResponseBytes) {
+            body->oversized = true;
+            reply->abort();
+        }
+    };
+    connect(reply, &QNetworkReply::readyRead, this, readMore);
+
+    connect(reply, &QNetworkReply::finished, this, [this, reply, body, readMore] {
         if (m_reply == reply) {
             m_reply.clear();
         }
+        readMore();
 
         UpdateCheckResult result;
         const QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
 
-        if (reply->error() != QNetworkReply::NoError) {
+        if (body->oversized) {
+            result.detail = tr("The release information is too large.");
+        } else if (reply->error() != QNetworkReply::NoError) {
             result.detail = statusCode.isValid() ? tr("GitHub answered with HTTP status %1: %2")
                                                        .arg(statusCode.toInt())
                                                        .arg(reply->errorString())
@@ -92,14 +119,7 @@ void UpdateChecker::check()
         } else if (statusCode.isValid() && statusCode.toInt() != 200) {
             result.detail = tr("GitHub answered with HTTP status %1.").arg(statusCode.toInt());
         } else {
-            // One byte past the cap tells an oversized body from one of
-            // exactly the maximum size.
-            const QByteArray body = reply->read(AppConstants::UpdateCheck::MaxResponseBytes + 1);
-            if (body.size() > AppConstants::UpdateCheck::MaxResponseBytes) {
-                result.detail = tr("The release information is too large.");
-            } else {
-                result = evaluateResponse(body, QCoreApplication::applicationVersion());
-            }
+            result = evaluateResponse(body->bytes, QCoreApplication::applicationVersion());
         }
 
         reply->deleteLater();

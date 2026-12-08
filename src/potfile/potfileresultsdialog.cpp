@@ -6,6 +6,7 @@
 #include "potfileresultsdialog.h"
 
 #include "potfileexportui.h"
+#include "potfileresultui.h"
 #include "potfilestatisticsdialog.h"
 #include "textutils.h"
 #include "ui_potfileresultsdialog.h"
@@ -78,23 +79,18 @@ void PotfileResultsDialog::setResult(const PotfileCheckResult &result, const QSt
 
 QList<PotfileExporter::Row> PotfileResultsDialog::resultRows() const
 {
-    QList<PotfileExporter::Row> rows;
-    const QList<PotfileTableView::Row> visible = ui->table_view->visibleRows();
-    rows.reserve(visible.size());
-    for (const PotfileTableView::Row &row : visible) {
-        if (row.sourceIndex < 0 || row.sourceIndex >= m_result.entries.size()) {
-            continue;
-        }
-        const PotfileShowParser::Entry &entry = m_result.entries.at(row.sourceIndex);
-        rows.append({entry.hash, entry.plain, entry.username, 0, false, entry.encrypted, false});
-    }
-    return rows;
+    return PotfileResultUi::visibleRows(
+        *ui->table_view, m_result.entries.size(), [this](qsizetype index) {
+            const PotfileShowParser::Entry &entry = m_result.entries.at(index);
+            return PotfileExporter::Row{entry.hash, entry.plain,     entry.username, 0,
+                                        false,      entry.encrypted, false};
+        });
 }
 
 void PotfileResultsDialog::exportClicked()
 {
     // The button is disabled while masked; do not bypass it programmatically.
-    if (!ui->table_view->isRevealed() && ui->table_view->canReveal()) {
+    if (!PotfileResultUi::exportAllowed(*ui->table_view)) {
         return;
     }
     const QList<PotfileExporter::Row> rows = resultRows();
@@ -209,9 +205,7 @@ void PotfileResultsDialog::updateStatus()
     if (m_result.status == PotfileCheckResult::Status::Ok
         || m_result.status == PotfileCheckResult::Status::LeftUnknown) {
         if (m_result.entries.size() < m_result.totalCount) {
-            text += tr(" · showing first %1 of %2")
-                        .arg(formatCount(static_cast<int>(m_result.entries.size())),
-                             formatCount(m_result.totalCount));
+            text += PotfileResultUi::showingFirst(m_result.entries.size(), m_result.totalCount);
         }
         if (m_result.malformedCount > 0) {
             text += QStringLiteral(" · ")
@@ -231,9 +225,7 @@ void PotfileResultsDialog::updateStatus()
             text += tr(" · includes a binary hash file");
         }
         const int hidden = ui->table_view->rowCount() - ui->table_view->visibleRowCount();
-        if (hidden > 0) {
-            text += tr(" · %1 hidden by filter").arg(hidden);
-        }
+        text += PotfileResultUi::hiddenByFilter(hidden);
     }
 
     ui->label_status->setText(text);
@@ -245,10 +237,6 @@ void PotfileResultsDialog::updateButtons()
                           || m_result.status == PotfileCheckResult::Status::LeftUnknown)
                          && ui->table_view->visibleRowCount() > 0;
     // Export writes the real plaintexts even while the table masks them.
-    const bool exportable =
-        hasRows && (ui->table_view->isRevealed() || !ui->table_view->canReveal());
-    m_exportButton->setEnabled(exportable);
-    m_exportButton->setToolTip(exportable ? m_exportToolTip
-                                          : tr("Reveal plaintexts to export the real values."));
+    PotfileResultUi::updateExportButton(m_exportButton, m_exportToolTip, hasRows, *ui->table_view);
     m_statisticsButton->setEnabled(hasRows);
 }

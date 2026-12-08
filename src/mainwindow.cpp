@@ -13,6 +13,7 @@
 #include "commandcontroller.h"
 #include "examples.h"
 #include "examplesession.h"
+#include "fileutils.h"
 #include "hashinput.h"
 #include "hashtypecontroller.h"
 #include "identifydialog.h"
@@ -601,7 +602,7 @@ void MainWindow::configureWidgets()
     nextTab->setShortcut(QKeySequence(QStringLiteral("Ctrl+PgDown")));
     nextTab->setShortcutContext(Qt::WindowShortcut);
     nextTab->setProperty("shortcutGroup", tr("Navigation"));
-    nextTab->setProperty("shortcutGroupOrder", 1);
+    nextTab->setProperty("shortcutGroupOrder", AppConstants::Presentation::ShortcutGroupNavigation);
     connect(nextTab, &QAction::triggered, this, [switchTab] { switchTab(1); });
     addAction(nextTab);
 
@@ -609,7 +610,8 @@ void MainWindow::configureWidgets()
     previousTab->setShortcut(QKeySequence(QStringLiteral("Ctrl+PgUp")));
     previousTab->setShortcutContext(Qt::WindowShortcut);
     previousTab->setProperty("shortcutGroup", tr("Navigation"));
-    previousTab->setProperty("shortcutGroupOrder", 1);
+    previousTab->setProperty("shortcutGroupOrder",
+                             AppConstants::Presentation::ShortcutGroupNavigation);
     connect(previousTab, &QAction::triggered, this, [switchTab] { switchTab(-1); });
     addAction(previousTab);
 
@@ -837,7 +839,9 @@ void MainWindow::fitToContent()
     const QScreen *scr = screen();
     QSize cap;
     if (scr) {
-        cap = scr->availableGeometry().size() - QSize(40, 80);
+        cap = scr->availableGeometry().size()
+              - QSize(AppConstants::Presentation::ScreenMarginWidth,
+                      AppConstants::Presentation::ScreenMarginHeight);
     }
 
     // Hidden pages report the minima they had before their layouts first ran.
@@ -1415,10 +1419,7 @@ void MainWindow::offerSessionFileRecovery(const QString &file, const QString &me
     }
 
     // Bump the suffix until the backup name is free.
-    QString backup = file + QStringLiteral(".bak");
-    for (int suffix = 1; QFile::exists(backup); ++suffix) {
-        backup = file + QStringLiteral(".bak.%1").arg(suffix);
-    }
+    const QString backup = uniqueBackupPath(file);
     if (!QFile::rename(file, backup)) {
         QMessageBox warning(QMessageBox::Warning, tr("Session warning"),
                             tr("The session file could not be moved to:\n%1").arg(backup),

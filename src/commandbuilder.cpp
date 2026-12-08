@@ -468,7 +468,7 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
 
     // Everything from here on is read by hashcat as a positional value. A
     // value that starts with a dash would be parsed as an option - a mask
-    // "-?d?d" or a session value "--outfile=..." - so "--" ends option
+    // "-?d?d" or a wordlist named "--outfile=..." - so "--" ends option
     // parsing first when the tail holds one.
     const qsizetype positionalStart = arguments.size();
 

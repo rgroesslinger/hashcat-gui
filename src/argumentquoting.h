@@ -60,20 +60,36 @@ inline QString msvcrtJoinArguments(const QStringList &arguments)
     return quoted.join(QLatin1Char(' '));
 }
 
+// The characters both display dialects leave bare: letters, digits and the
+// punctuation neither shell treats specially.
+inline bool isCommonShellLiteral(QChar c)
+{
+    const char16_t u = c.unicode();
+    return (u >= u'a' && u <= u'z') || (u >= u'A' && u <= u'Z') || (u >= u'0' && u <= u'9')
+           || u == u'_' || u == u'-' || u == u'+' || u == u'=' || u == u':' || u == u'.'
+           || u == u'/';
+}
+
+// POSIX additionally reads @, % and , literally; PowerShell reads backslash.
+inline bool isPosixShellLiteral(QChar c)
+{
+    const char16_t u = c.unicode();
+    return isCommonShellLiteral(c) || u == u'@' || u == u'%' || u == u',';
+}
+
+inline bool isPowerShellLiteral(QChar c)
+{
+    return isCommonShellLiteral(c) || c == QLatin1Char('\\');
+}
+
 // One token for a POSIX shell: left alone while it is non-empty and made
 // only of characters the shell reads literally, otherwise wrapped in single
 // quotes with every embedded quote spliced out as '\''.
 inline QString posixQuoteArgument(const QString &token)
 {
-    const auto literal = [](QChar c) {
-        const char16_t u = c.unicode();
-        return (u >= u'a' && u <= u'z') || (u >= u'A' && u <= u'Z') || (u >= u'0' && u <= u'9')
-               || u == u'_' || u == u'@' || u == u'%' || u == u'+' || u == u'=' || u == u':'
-               || u == u',' || u == u'.' || u == u'/' || u == u'-';
-    };
     bool safe = !token.isEmpty();
     for (const QChar c : token) {
-        if (!literal(c)) {
+        if (!isPosixShellLiteral(c)) {
             safe = false;
             break;
         }
@@ -124,13 +140,7 @@ inline bool powerShellNeedsQuoting(const QString &token)
     if (token.startsWith(QLatin1Char('-')) && token.contains(QLatin1Char('.'))) {
         return true;
     }
-    return std::ranges::any_of(token, [](QChar c) {
-        const char16_t u = c.unicode();
-        const bool literal = (u >= u'a' && u <= u'z') || (u >= u'A' && u <= u'Z')
-                             || (u >= u'0' && u <= u'9') || u == u'_' || u == u'-' || u == u'+'
-                             || u == u'=' || u == u':' || u == u'.' || u == u'/' || u == u'\\';
-        return !literal;
-    });
+    return std::ranges::any_of(token, [](QChar c) { return !isPowerShellLiteral(c); });
 }
 
 inline QString powerShellDisplayArgument(const QString &token)

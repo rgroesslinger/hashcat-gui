@@ -6,6 +6,7 @@
 #ifndef SETTINGSMANAGER_H
 #define SETTINGSMANAGER_H
 
+#include <QByteArray>
 #include <QHash>
 #include <QLatin1String>
 #include <QMetaType>
@@ -59,10 +60,21 @@ public:
 
     // Renames the settings file aside to .bak[.N], never deleting it.
     [[nodiscard]] bool moveFileAside(QString *backupPath = nullptr,
-                                     QString *errorMessage = nullptr) const;
+                                     QString *errorMessage = nullptr);
 
     // The result of the last sync(): NoError when the values reached the file.
     [[nodiscard]] QSettings::Status lastStatus() const;
+
+    // The reader's status, falling back to the last sync() result.
+    [[nodiscard]] QSettings::Status status() const;
+
+    // Why a status is not NoError; empty for NoError.
+    [[nodiscard]] static QString errorText(QSettings::Status status, const QString &file);
+
+    // Every non-blank line is a comment, a [section] header or key=value, and
+    // the bytes are valid UTF-8. QSettings itself is more tolerant and drops
+    // what it cannot parse.
+    [[nodiscard]] static bool isWellFormedIni(const QByteArray &contents);
 
     // Flushes the pending writes and reports a failure. Every save goes
     // through here instead of trusting that the file was written.

@@ -15,6 +15,7 @@
 #include <QStringTokenizer>
 
 #include <algorithm>
+#include <array>
 #include <optional>
 
 namespace
@@ -44,7 +45,22 @@ PotfileShowParser::Result PotfileShowParser::parse(const QString &output, int ma
     Result result;
     const int cap = std::max(0, maxEntries);
 
-    const QStringView payload = QStringView(output).mid(payloadOffset(output));
+    const qsizetype offset = payloadOffset(output);
+    if (offset >= output.size()) {
+        // No JSON payload: diagnostics alone are an empty answer, anything
+        // else is unreadable output.
+        if (output.trimmed().isEmpty() || startsWithDiagnostic(output.toUtf8())) {
+            return result;
+        }
+        for (const QStringView line : QStringTokenizer(output, QLatin1Char('\n'))) {
+            if (!line.trimmed().isEmpty()) {
+                ++result.malformedCount;
+            }
+        }
+        return result;
+    }
+
+    const QStringView payload = QStringView(output).mid(offset);
     const QStringTokenizer lines(payload, QLatin1Char('\n'), Qt::SkipEmptyParts);
     for (const QStringView line : lines) {
         if (cancel && cancel->load()) {
@@ -111,59 +127,57 @@ PotfileShowParser::Result PotfileShowParser::parse(const QString &output, int ma
     return result;
 }
 
+// hashcat prints human-readable diagnostics to stdout before the --json
+// payload. The payload starts at the first line that opens a JSON object;
+// everything before it is a diagnostic, including per-line parse warnings
+// whose wording changes between hashcat versions.
 int PotfileShowParser::payloadOffset(const QString &output)
 {
-    const qsizetype size = output.size();
-    const auto lineEnd = [&output, size](qsizetype start) {
-        const qsizetype newline = output.indexOf(QLatin1Char('\n'), start);
-        return newline < 0 ? size : newline;
-    };
-    // A final line without a trailing newline must not push past the end.
-    const auto nextLine = [&lineEnd, size](qsizetype start) {
-        return std::min(lineEnd(start) + 1, size);
-    };
-    const auto lineAt = [&output, &lineEnd](qsizetype start) {
-        return QStringView(output).mid(start, lineEnd(start) - start).trimmed();
-    };
-    const auto skipThrough = [&](qsizetype start, QLatin1StringView end) {
-        qsizetype pos = start;
-        while (pos < size) {
-            if (lineAt(pos).startsWith(end)) {
-                return nextLine(pos);
-            }
-            pos = nextLine(pos);
+    qsizetype pos = 0;
+    while (pos < output.size()) {
+        const qsizetype newline = output.indexOf(QLatin1Char('\n'), pos);
+        // A final line without a trailing newline must not push past the end.
+        const qsizetype end = newline < 0 ? output.size() : newline;
+        if (QStringView(output).mid(pos, end - pos).trimmed().startsWith(QLatin1Char('{'))) {
+            return static_cast<int>(pos);
         }
-        return size;
+        if (newline < 0) {
+            break;
+        }
+        pos = newline + 1;
+    }
+    return static_cast<int>(output.size());
+}
+
+bool PotfileShowParser::startsWithDiagnostic(const QByteArray &output)
+{
+    static const std::array<QByteArray, 5> prefixes{
+        QByteArrayLiteral("Hash parsing error in hashfile:"),
+        QByteArrayLiteral("Hashfile '"),
+        QByteArrayLiteral("Hash-mode was not specified with -m"),
+        QByteArrayLiteral("Found "),
+        QByteArrayLiteral("Old potfile detected:"),
     };
 
     qsizetype pos = 0;
-    while (pos < size) {
-        const QStringView text = lineAt(pos);
-        if (text.isEmpty()) {
-            pos = nextLine(pos);
-            continue;
+    while (pos < output.size()) {
+        const qsizetype newline = output.indexOf('\n', pos);
+        const qsizetype end = newline < 0 ? output.size() : newline;
+        qsizetype start = pos;
+        while (
+            start < end
+            && (output.at(start) == ' ' || output.at(start) == '\t' || output.at(start) == '\r')) {
+            ++start;
         }
-        // Auto-detect preamble; defensive, the GUI always passes -m.
-        if (text.startsWith(QLatin1StringView("Hash-mode was not specified with -m"))) {
-            pos = skipThrough(pos, QLatin1StringView("Do NOT report auto-detect issues"));
-            continue;
+        if (start < end) {
+            const QByteArrayView line = QByteArrayView(output).mid(start, end - start);
+            return std::ranges::any_of(
+                prefixes, [&line](const QByteArray &prefix) { return line.startsWith(prefix); });
         }
-        // Legacy ~/.hashcat block; it contains bare path lines, so skip whole.
-        if (text.startsWith(QLatin1StringView("Found "))
-            && text.contains(QLatin1StringView(", which hashcat no longer uses."))) {
-            pos = skipThrough(pos, QLatin1StringView("Move what you still want across"));
-            continue;
+        if (newline < 0) {
+            break;
         }
-        if (text.startsWith(QLatin1StringView("Old potfile detected:"))) {
-            pos = skipThrough(pos, QLatin1StringView("New potfile is:"));
-            continue;
-        }
-        // Per-line parse warnings on mixed-mode input; they can repeat.
-        if (text.startsWith(QLatin1StringView("Hashfile '"))) {
-            pos = nextLine(pos);
-            continue;
-        }
-        break;
+        pos = newline + 1;
     }
-    return static_cast<int>(pos);
+    return false;
 }

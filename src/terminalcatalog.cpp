@@ -171,8 +171,8 @@ LaunchCommand TerminalCatalog::launchCommand(const QString &terminal,
         // The encoded script is the only large token; the margin covers the
         // program name, its quotes and the fixed flags. The same limit applies
         // on every platform, so a refusal does not depend on the OS.
-        constexpr int maxCommandLine = 32767;
-        constexpr int commandLineMargin = 64;
+        const int maxCommandLine = AppConstants::Terminal::MaxCommandLineChars;
+        const int commandLineMargin = AppConstants::Terminal::CommandLineMargin;
         if (terminalProgram.size() + encoded.size() + commandLineMargin > maxCommandLine) {
             LaunchCommand refused;
             refused.refusal = LaunchCommand::Refusal::CommandTooLong;
@@ -194,11 +194,11 @@ LaunchCommand TerminalCatalog::launchCommand(const QString &terminal,
     command.arguments = it.value();
 
     // Fixed sh -c wrapper: the echo is the only conditional block, so the
-    // fixed part stays one literal and the cd/exit/hold-open contract reads in
-    // one place. The echo reads the wrapper's own parameters, never a spliced
-    // value, so a terminal that mangles the command line is visible. The INT
-    // trap keeps dash alive on Ctrl-C and is reset to default in the child so
-    // hashcat still gets the signal.
+    // fixed parts stay literals around it and the cd/exit/hold-open contract
+    // reads in one place. The echo reads the wrapper's own parameters, never a
+    // spliced value, so a terminal that mangles the command line is visible.
+    // The INT trap keeps dash alive on Ctrl-C and is reset to default in the
+    // child so hashcat still gets the signal.
     QString commandEcho;
     if (showCommand) {
         commandEcho =
@@ -210,10 +210,12 @@ for a in "$@"; do
 done
 )");
     }
-    const QString wrapperTemplate = QStringLiteral(R"(trap : INT
+    QString wrapper = QStringLiteral(R"(trap : INT
 dir=$1
 shift
-%1cd "$dir" || {
+)");
+    wrapper += commandEcho;
+    wrapper += QStringLiteral(R"(cd "$dir" || {
     printf 'hashcat-gui: cannot enter %s\n' "$dir" >&2
     printf '[press Enter to close]\n' >&2
     read -r _
@@ -223,7 +225,6 @@ shift
 rc=$?
 printf '\n[hashcat exited with %s - press Enter to close]\n' "$rc"
 read -r _)");
-    const QString wrapper = wrapperTemplate.arg(commandEcho);
     command.arguments << QStringLiteral("sh") << QStringLiteral("-c")
                       << wrapper
                       // $0 for the wrapper, then the directory, the hashcat

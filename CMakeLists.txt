@@ -72,6 +72,7 @@ set(HASHCAT_GUI_SOURCES
     src/executable.h
     src/feedsettings.h
     src/feedsettings.cpp
+    src/fileutils.h
     src/hashcatenvironment.h
     src/hashcatenvironment.cpp
     src/hashcatinfoparser.h
@@ -147,6 +148,8 @@ set(HASHCAT_GUI_SOURCES
     src/potfile/potfilequery.cpp
     src/potfile/potfileresultsdialog.h
     src/potfile/potfileresultsdialog.cpp
+    src/potfile/potfileresultui.h
+    src/potfile/potfileresultui.cpp
     src/potfile/potfileshowparser.h
     src/potfile/potfileshowparser.cpp
     src/potfile/potfiletableview.h

@@ -129,6 +129,16 @@ SettingsDialog::SettingsDialog(QWidget *parent, HashcatRunner::Query query)
     ui->label_color_scheme->setBuddy(ui->comboBox_color_scheme);
     ui->label_session_path_text->setBuddy(ui->lineEdit_session_path);
     ui->label_settings_path_text->setBuddy(ui->lineEdit_settings_path);
+    ui->label_hc_path->setBuddy(ui->lineEdit_hc_path);
+
+    // The two status rows name the control they report on, for screen readers
+    // that reach them without the visual order.
+    ui->label_hashcat_status->setAccessibleName(tr("hashcat status"));
+    ui->label_hashcat_status->setAccessibleDescription(
+        tr("Reports whether the hashcat executable above can be used."));
+    ui->label_terminal_status->setAccessibleName(tr("Terminal status"));
+    ui->label_terminal_status->setAccessibleDescription(
+        tr("Reports whether the selected terminal can be started."));
 
     ui->comboBox_color_scheme->setToolTip(
         tr("Not all color schemes are available on all platforms."));
@@ -144,11 +154,9 @@ SettingsDialog::SettingsDialog(QWidget *parent, HashcatRunner::Query query)
     ui->buttonBox->setStandardButtons(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
     QPushButton *saveButton = ui->buttonBox->button(QDialogButtonBox::Save);
     saveButton->setObjectName(QStringLiteral("pushButton_save"));
-    saveButton->setText(tr("&Save"));
     saveButton->setDefault(true);
     QPushButton *cancelButton = ui->buttonBox->button(QDialogButtonBox::Cancel);
     cancelButton->setObjectName(QStringLiteral("pushButton_cancel"));
-    cancelButton->setText(tr("&Cancel"));
 
     connect(&m_versionProbe, &HashcatVersionProbe::resultReady, this,
             &SettingsDialog::applyVersionVerdict);

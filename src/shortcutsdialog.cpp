@@ -5,6 +5,8 @@
 
 #include "shortcutsdialog.h"
 
+#include "appconstants.h"
+
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAction>
@@ -109,7 +111,8 @@ QList<ShortcutEntry> collectShortcuts(const QWidget &root)
             group = QCoreApplication::translate("ShortcutsDialog", "Other");
         }
         const QVariant groupOrder = action->property("shortcutGroupOrder");
-        const int order = groupOrder.isValid() ? groupOrder.toInt() : 4;
+        const int order = groupOrder.isValid() ? groupOrder.toInt()
+                                               : AppConstants::Presentation::ShortcutGroupOther;
         entries.append({scope, group, description, action->shortcut(), 0, order});
     }
 
@@ -130,7 +133,9 @@ QList<ShortcutEntry> collectShortcuts(const QWidget &root)
             group = QCoreApplication::translate("ShortcutsDialog", "Command bar");
         }
         const QVariant groupOrder = button->property("shortcutGroupOrder");
-        const int order = groupOrder.isValid() ? groupOrder.toInt() : 2;
+        const int order = groupOrder.isValid()
+                              ? groupOrder.toInt()
+                              : AppConstants::Presentation::ShortcutGroupCommandBar;
         entries.append({scope, group, description, button->shortcut(), 0, order});
     }
 

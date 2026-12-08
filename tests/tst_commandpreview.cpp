@@ -87,6 +87,8 @@ void TestCommandPreview::formatQuotesTokensForTheShell_data()
     QTest::newRow("empty") << QString() << QStringLiteral("''") << QStringLiteral("''");
     QTest::newRow("safe punctuation")
         << QStringLiteral("1,2") << QStringLiteral("1,2") << QStringLiteral("'1,2'");
+    QTest::newRow("leading equals")
+        << QStringLiteral("=ls") << QStringLiteral("=ls") << QStringLiteral("=ls");
     QTest::newRow("bcrypt hash") << QStringLiteral("$2a$10$abc") << QStringLiteral("'$2a$10$abc'")
                                  << QStringLiteral("'$2a$10$abc'");
     QTest::newRow("subexpression")

@@ -99,6 +99,7 @@ private slots:
     void aNewerStartupSessionIsLeftAlone();
     void anUnusableStartupSessionCanBeMovedAside();
     void aNewerSessionSurvivesTheExit();
+    void aBlockedSaveKeepsTheRunInARecoveredFile();
     void theNewerSessionWarningSaysWhatIsLost();
     void aSessionFileThatCannotBeReadIsLeftAlone();
     void aSessionFileOfAnotherShapeIsLeftAlone();
@@ -945,6 +946,44 @@ void TestSession::aNewerSessionSurvivesTheExit()
     MainWindowTestAccess::saveSession(window);
     QCOMPARE(readJsonObject(session), before);
     QVERIFY(QFile::exists(session));
+}
+
+// A stored session this build cannot use must not drop the run with it: the
+// save keeps the current state in a sibling file and says where it went.
+void TestSession::aBlockedSaveKeepsTheRunInARecoveredFile()
+{
+    const QString session = StateFile::sessionFilePath();
+    QVERIFY(QFileInfo(session).dir().mkpath(QStringLiteral(".")));
+
+    QJsonObject values;
+    values.insert(QStringLiteral("spinBox_runtime"), 64);
+    QVERIFY(StateFile::write(session, AppConstants::FileSections::Session,
+                             AppConstants::Sessions::Version + 1, values, nullptr));
+    const QJsonObject before = readJsonObject(session);
+
+    TestEnvironment::useMissingHashcatPath();
+    m_fixture.startWatchdog();
+
+    MainWindow window;
+    window.restoreSession();
+    MainWindowTestAccess::ui(window)->spinBox_runtime->setValue(32);
+    MainWindowTestAccess::saveSession(window);
+
+    QCOMPARE(readJsonObject(session), before);
+    const QString recovered = session + QString(AppConstants::Files::SessionRecoverySuffix);
+    QVERIFY(QFile::exists(recovered));
+    QCOMPARE(readJsonObject(recovered)
+                 .value(QStringLiteral("sections"))
+                 .toObject()
+                 .value(QString(AppConstants::FileSections::Session))
+                 .toObject()
+                 .value(QStringLiteral("values"))
+                 .toObject()
+                 .value(QStringLiteral("spinBox_runtime"))
+                 .toInt(),
+             32);
+
+    QFile::remove(recovered);
 }
 
 // The warning of a newer session says what the user loses: the session is not

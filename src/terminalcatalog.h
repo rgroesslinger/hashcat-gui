@@ -75,8 +75,9 @@ public:
     // it. terminalProgram is the resolved absolute path. PowerShell gets an
     // -EncodedCommand script that quotes every token and starts hashcat through
     // ProcessStartInfo; other terminals run a fixed sh wrapper. keepOpen
-    // controls -NoExit, while the wrapper always holds the window open.
-    // showCommand makes the command hashcat receives the first terminal output.
+    // controls -NoExit and is ignored for the wrapper, which always holds the
+    // window open. showCommand makes the command hashcat receives the first
+    // terminal output.
     static LaunchCommand launchCommand(const QString &terminal, const QString &terminalProgram,
                                        const QString &hashcatPath, const QStringList &arguments,
                                        bool keepOpen, bool showCommand = false);

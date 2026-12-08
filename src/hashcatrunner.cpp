@@ -49,8 +49,8 @@ QFuture<HashcatResult> HashcatRunner::executeWithOutputLimit(const QString &hash
         // process that is still running.
         const auto stop = [&proc] {
             proc.kill();
-            // SIGKILL normally lands at once. Keep the old five-second budget
-            // as a fallback for a slow or wedged CI host.
+            // SIGKILL normally lands at once. The 1s + 4s fallback covers a slow or
+            // wedged CI host without waiting forever.
             if (!proc.waitForFinished(1000)) {
                 proc.waitForFinished(4000);
             }

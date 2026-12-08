@@ -149,6 +149,7 @@ void TestArgumentQuoting::posixQuotesForTheShell_data()
     QTest::newRow("flag") << QStringLiteral("--attack-mode") << QStringLiteral("--attack-mode");
     QTest::newRow("safe punctuation") << QStringLiteral("1,2") << QStringLiteral("1,2");
     QTest::newRow("assignment") << QStringLiteral("scale=2") << QStringLiteral("scale=2");
+    QTest::newRow("leading equals") << QStringLiteral("=ls") << QStringLiteral("=ls");
     QTest::newRow("path") << QStringLiteral("/path/to.x") << QStringLiteral("/path/to.x");
     QTest::newRow("spaces") << QStringLiteral("two words") << QStringLiteral("'two words'");
     QTest::newRow("single quote") << QStringLiteral("it's") << QStringLiteral("'it'\\''s'");
@@ -230,6 +231,7 @@ void TestArgumentQuoting::powerShellDisplayQuotesOnlyWhatNeedsIt_data()
         << QStringLiteral("my.session") << QStringLiteral("my.session");
     QTest::newRow("dotted parameter") << QStringLiteral("-a.b") << QStringLiteral("'-a.b'");
     QTest::newRow("comma") << QStringLiteral("1,2") << QStringLiteral("'1,2'");
+    QTest::newRow("leading equals") << QStringLiteral("=ls") << QStringLiteral("=ls");
     QTest::newRow("empty") << QString() << QStringLiteral("''");
     QTest::newRow("spaces") << QStringLiteral("two words") << QStringLiteral("'two words'");
     QTest::newRow("dollar") << QStringLiteral("$2a$10$abc") << QStringLiteral("'$2a$10$abc'");

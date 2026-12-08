@@ -29,6 +29,13 @@
       <item row="0" column="0" colspan="2">
        <layout class="QHBoxLayout" name="horizontalLayout_hc_path">
         <item>
+         <widget class="QLabel" name="label_hc_path">
+          <property name="text">
+           <string>hashcat &amp;path</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QLineEdit" name="lineEdit_hc_path">
           <property name="minimumSize">
            <size>

@@ -36,6 +36,31 @@ QString cappedText(const QByteArray &bytes)
     return QString::fromUtf8(bytes.constData(), std::min<qsizetype>(bytes.size(), limit)).trimmed();
 }
 
+// hashcat prints human-readable diagnostics to stdout before the --json
+// payload. The payload starts at the first line that opens a JSON object;
+// everything before it is a diagnostic.
+qsizetype jsonPayloadStart(const QByteArray &data)
+{
+    qsizetype pos = 0;
+    while (pos < data.size()) {
+        const qsizetype newline = data.indexOf('\n', pos);
+        const qsizetype end = newline < 0 ? data.size() : newline;
+        qsizetype start = pos;
+        while (start < end
+               && (data.at(start) == ' ' || data.at(start) == '\t' || data.at(start) == '\r')) {
+            ++start;
+        }
+        if (start < end && data.at(start) == '{') {
+            return start;
+        }
+        if (newline < 0) {
+            break;
+        }
+        pos = newline + 1;
+    }
+    return data.size();
+}
+
 // --left --json emits one object per remaining hash, without an EOL between
 // objects for binary hash files. Count top-level objects rather than lines.
 int countJsonObjects(const QByteArray &data, bool *malformed)
@@ -45,8 +70,17 @@ int countJsonObjects(const QByteArray &data, bool *malformed)
     bool inString = false;
     bool escaped = false;
 
-    for (const char raw : data) {
-        const unsigned char c = static_cast<unsigned char>(raw);
+    const qsizetype start = jsonPayloadStart(data);
+    if (start >= data.size()) {
+        // No JSON payload: diagnostics alone are an empty answer, anything
+        // else is unreadable output.
+        if (!isBlank(data) && !PotfileShowParser::startsWithDiagnostic(data)) {
+            *malformed = true;
+        }
+        return 0;
+    }
+    for (qsizetype i = start; i < data.size(); ++i) {
+        const unsigned char c = static_cast<unsigned char>(data.at(i));
         if (inString) {
             if (escaped) {
                 escaped = false;
@@ -193,8 +227,9 @@ void PotfileCheck::start(const QString &hashcatPath, const PotfileQueryInput &in
         return;
     }
 
-    // A missing potfile is legal: hashcat creates it. An existing FIFO or
-    // device would block the query instead.
+    // A missing potfile is legal: --show and --left answer with nothing to
+    // report, and hashcat 8.1.0 does not create the file for them. An existing
+    // FIFO or device would block the query instead.
     if (!m_input.potfilePath.trimmed().isEmpty()) {
         const QFileInfo potfile(PotfileQuery::resolvePath(m_input.potfilePath, m_hashcatPath));
         if (potfile.exists() && !potfile.isFile()) {

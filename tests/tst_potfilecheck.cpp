@@ -48,6 +48,21 @@ HashcatQuery queryFrom(const HashcatResult &show, const HashcatResult &left,
     };
 }
 
+// The warning block hashcat 8.1.0 prints when an input line fails to parse.
+QString parseWarningBlock()
+{
+    return QStringLiteral(
+        "Hash parsing error in hashfile: 'hashes.txt' on line 2 (# comment): Token length "
+        "exception near '# comment' (32 required but only 9 entered)\n"
+        "\n"
+        "* Token length exception: 1/2 hashes\n"
+        "  This error happens if the wrong hash type is specified, if the hashes are\n"
+        "  malformed, or if input is otherwise not as expected (for example, if the\n"
+        "  --username or --dynamic-x option is used but no username or dynamic-tag is "
+        "present)\n"
+        "\n");
+}
+
 } // namespace
 
 class TestPotfileCheck : public QObject
@@ -74,6 +89,8 @@ private slots:
     void nonJsonShowOutputIsAFailure();
     void emptyShowOutputIsAnEmptyAnswer();
     void diagnosticsOnlyShowOutputIsAnEmptyAnswer();
+    void parseWarningBlockOnShowIsAnEmptyAnswer();
+    void parseWarningBlockOnLeftIsCounted();
     void malformedShowLinesAreReported();
     void malformedLeftJsonIsUnknown();
     void emptyLeftOutputCountsZero();
@@ -411,7 +428,8 @@ void TestPotfileCheck::emptyShowOutputIsAnEmptyAnswer()
 
 // A reply that carries only a known diagnostic block is an empty answer:
 // hashcat had nothing in the potfile for these hashes, and `--left` still
-// has to run. Only lines the parser cannot recognize make the query fail.
+// has to run. Leading non-JSON lines are diagnostics; only noise after the
+// payload makes the query fail.
 void TestPotfileCheck::diagnosticsOnlyShowOutputIsAnEmptyAnswer()
 {
     const QString show =
@@ -432,9 +450,43 @@ void TestPotfileCheck::diagnosticsOnlyShowOutputIsAnEmptyAnswer()
     QCOMPARE(result.malformedCount, 0);
 }
 
+// hashcat 8.1.0 warns about unparsable input lines before an empty or partial
+// --json payload; the warnings are not result lines.
+void TestPotfileCheck::parseWarningBlockOnShowIsAnEmptyAnswer()
+{
+    PotfileCheck check(nullptr, queryFrom(normalResult(parseWarningBlock()),
+                                          normalResult(leftLine(QByteArrayLiteral("a"))
+                                                       + leftLine(QByteArrayLiteral("b")))));
+    QSignalSpy spy(&check, &PotfileCheck::finished);
+
+    check.start(QStringLiteral("hashcat"), input());
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 5000);
+
+    const PotfileCheckResult result = spy.at(0).at(0).value<PotfileCheckResult>();
+    QCOMPARE(result.status, PotfileCheckResult::Status::Ok);
+    QCOMPARE(result.cracked, 0);
+    QCOMPARE(result.left, 2);
+    QCOMPARE(result.malformedCount, 0);
+}
+
+void TestPotfileCheck::parseWarningBlockOnLeftIsCounted()
+{
+    const QString left = parseWarningBlock() + leftLine(QByteArrayLiteral("a"));
+    PotfileCheck check(nullptr, queryFrom(normalResult(showLine()), normalResult(left)));
+    QSignalSpy spy(&check, &PotfileCheck::finished);
+
+    check.start(QStringLiteral("hashcat"), input());
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 5000);
+
+    const PotfileCheckResult result = spy.at(0).at(0).value<PotfileCheckResult>();
+    QCOMPARE(result.status, PotfileCheckResult::Status::Ok);
+    QCOMPARE(result.cracked, 1);
+    QCOMPARE(result.left, 1);
+}
+
 void TestPotfileCheck::malformedShowLinesAreReported()
 {
-    PotfileCheck check(nullptr, queryFrom(normalResult(QStringLiteral("not json\n") + showLine()),
+    PotfileCheck check(nullptr, queryFrom(normalResult(showLine() + QStringLiteral("\nnot json\n")),
                                           normalResult()));
     QSignalSpy spy(&check, &PotfileCheck::finished);
 
@@ -449,7 +501,7 @@ void TestPotfileCheck::malformedShowLinesAreReported()
 
 void TestPotfileCheck::malformedLeftJsonIsUnknown()
 {
-    const QString left = QStringLiteral("not a JSON object\n") + leftLine();
+    const QString left = leftLine() + QStringLiteral("\nnot a JSON object\n");
     PotfileCheck check(nullptr, queryFrom(normalResult(showLine()), normalResult(left)));
     QSignalSpy spy(&check, &PotfileCheck::finished);
 

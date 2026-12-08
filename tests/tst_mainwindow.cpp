@@ -63,6 +63,19 @@
 
 using TestEnvironment::writeFile;
 
+namespace
+{
+// The hash type an example session stores. The session file is the source of
+// truth; the table only names the resource.
+int exampleHashType(const Examples::Entry &entry)
+{
+    const StateFile::Document document =
+        StateFile::readDocument(QString(entry.resource), AppConstants::FileSections::Session,
+                                AppConstants::Sessions::Version);
+    return document.values.value(QStringLiteral("comboBox_hash_type")).toInt();
+}
+} // namespace
+
 // The widget half of the main window: defaults, gating, lists, examples
 // and the hash-type query.
 class TestMainWindow : public QObject
@@ -577,9 +590,10 @@ void TestMainWindow::exampleSessionsCoverEveryAttackMode()
     QSet<QString> passwords;
     for (const Examples::Entry &entry : Examples::All) {
         QVERIFY2(QFile::exists(QString(entry.resource)), qPrintable(QString(entry.resource)));
-        QVERIFY2(!hashTypes.contains(entry.hashType),
-                 qPrintable(QStringLiteral("hash type %1 is used twice").arg(entry.hashType)));
-        hashTypes.insert(entry.hashType);
+        const int hashType = exampleHashType(entry);
+        QVERIFY2(!hashTypes.contains(hashType),
+                 qPrintable(QStringLiteral("hash type %1 is used twice").arg(hashType)));
+        hashTypes.insert(hashType);
         QVERIFY(!entry.password.isEmpty());
         const QString password = QString(entry.password);
         QVERIFY2(!passwords.contains(password),
@@ -610,9 +624,10 @@ void TestMainWindow::exampleSessionFilesAreValid()
 
         // The hash type list normally arrives from hashcat in the background;
         // the tests only need the entry the example names.
+        const int hashType = document.values.value(QStringLiteral("comboBox_hash_type")).toInt();
         MainWindowTestAccess::ui(window)->comboBox_hash_type->clear();
-        MainWindowTestAccess::ui(window)->comboBox_hash_type->addItem(
-            QString::number(entry.hashType), entry.hashType);
+        MainWindowTestAccess::ui(window)->comboBox_hash_type->addItem(QString::number(hashType),
+                                                                      hashType);
 
         const QStringList notes = MainWindowTestAccess::applySessionFile(window, document);
         QVERIFY2(notes.isEmpty(),
@@ -621,7 +636,7 @@ void TestMainWindow::exampleSessionFilesAreValid()
         QCOMPARE(MainWindowTestAccess::ui(window)->comboBox_attack->currentData().toInt(),
                  static_cast<int>(entry.attackMode));
         QCOMPARE(MainWindowTestAccess::ui(window)->comboBox_hash_type->currentData().toInt(),
-                 entry.hashType);
+                 hashType);
 
         // A widget added later must be added to every example as well, or
         // loading one would leave that widget at whatever the user had in the
@@ -679,9 +694,10 @@ void TestMainWindow::exampleSessionsProduceTheGoldenArguments()
         MainWindow window;
         // The hash type list arrives from hashcat in the background; the
         // example only needs the entry it names.
+        const int hashType = exampleHashType(entry);
         MainWindowTestAccess::ui(window)->comboBox_hash_type->clear();
-        MainWindowTestAccess::ui(window)->comboBox_hash_type->addItem(
-            QString::number(entry.hashType), entry.hashType);
+        MainWindowTestAccess::ui(window)->comboBox_hash_type->addItem(QString::number(hashType),
+                                                                      hashType);
 
         const QStringList notes = MainWindowTestAccess::applySessionFile(window, document);
         QVERIFY2(notes.isEmpty(),

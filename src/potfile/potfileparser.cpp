@@ -84,25 +84,55 @@ PotfileParser::Result PotfileParser::parseFile(const QString &path, int maxEntri
     QSet<LineFingerprint> seenFingerprints;
     int lineNumber = 0;
 
+    // A line is read through one bounded buffer. readLine() stops at the
+    // newline or at the cap; the latter is an overlong line whose remainder is
+    // discarded, so a single line cannot exhaust memory.
+    const qsizetype lineCapacity = AppConstants::Hashcat::PotfileMaxLineBytes + 2;
+    QByteArray buffer(lineCapacity, '\0');
+
     while (!file.atEnd()) {
         if (cancel && cancel->load()) {
             result.canceled = true;
             return result;
         }
 
-        QByteArray line = file.readLine();
+        const qint64 read = file.readLine(buffer.data(), lineCapacity);
+        if (read <= 0) {
+            break;
+        }
         ++lineNumber;
 
-        const bool terminated = line.endsWith('\n');
-        if (!terminated && file.atEnd()) {
+        if (buffer.at(static_cast<qsizetype>(read) - 1) != '\n') {
+            bool overlong = false;
+            if (!file.atEnd()) {
+                // Skip the rest of the line, checking the token per chunk: a
+                // multi-gigabyte line must stay cancellable.
+                overlong = true;
+                while (!file.atEnd()) {
+                    if (cancel && cancel->load()) {
+                        result.canceled = true;
+                        return result;
+                    }
+                    const qint64 chunk = file.readLine(buffer.data(), lineCapacity);
+                    if (chunk <= 0) {
+                        break;
+                    }
+                    if (buffer.at(static_cast<qsizetype>(chunk) - 1) == '\n') {
+                        break;
+                    }
+                }
+            }
+            if (overlong) {
+                ++result.malformedCount;
+                continue;
+            }
             // A potfile write ends each record with '\n'; an unterminated
             // final line is a partial write, not an entry.
             ++result.truncatedCount;
             break;
         }
-        if (terminated) {
-            line.chop(1);
-        }
+
+        QByteArray line(buffer.constData(), static_cast<qsizetype>(read) - 1);
         if (line.endsWith('\r')) {
             line.chop(1);
         }

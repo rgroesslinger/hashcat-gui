@@ -5,6 +5,7 @@
 
 #include "pathlistactions.h"
 
+#include "appconstants.h"
 #include "checkeditemlist.h"
 #include "pathlistcontroller.h"
 
@@ -52,7 +53,8 @@ PathListActions::PathListActions(PathListController &controller, QListWidget *li
         }
         deleteAction->setText(text);
         deleteAction->setProperty("shortcutGroup", tr("Lists"));
-        deleteAction->setProperty("shortcutGroupOrder", 3);
+        deleteAction->setProperty("shortcutGroupOrder",
+                                  AppConstants::Presentation::ShortcutGroupLists);
         m_list->addAction(deleteAction);
         connect(deleteAction, &QAction::triggered, this, &PathListActions::removeSelection);
     }

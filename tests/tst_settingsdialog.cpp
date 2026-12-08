@@ -157,6 +157,8 @@ private slots:
     void mnemonicsAreUnique();
     void savedSettingsHoldTheKnownSettings();
     void syncRefusesToOverwriteAMalformedFile();
+    void syncRefusesAFileWithAnUnparsableLine();
+    void iniFileStructureIsChecked();
     void moveFileAsidePreservesTheFileAndSaves();
     void aFailedSaveKeepsTheStoredValues();
     void aMalformedSaveOffersToMoveTheFileAside();
@@ -911,6 +913,55 @@ void TestSettingsDialog::syncRefusesToOverwriteAMalformedFile()
 
     settings.discardPending();
     QFile::remove(file);
+}
+
+// QSettings tolerates a UTF-8 line it cannot parse and drops it on rewrite;
+// the strict check has to refuse such a file even when the reader's cache says
+// NoError.
+void TestSettingsDialog::syncRefusesAFileWithAnUnparsableLine()
+{
+    auto &settings = SettingsManager::instance();
+    const QString file = settings.fileName();
+    QVERIFY(QDir().mkpath(QFileInfo(file).absolutePath()));
+
+    const QByteArray malformed("[General]\nkeep=old\nnot a pair\n");
+    QVERIFY(TestEnvironment::writeFile(file, malformed));
+    settings.setKey(AppConstants::SettingsKeys::Language, QStringLiteral("de"));
+    QString error;
+    QVERIFY(!settings.sync(&error));
+    QVERIFY(!error.isEmpty());
+    QCOMPARE(settings.lastStatus(), QSettings::FormatError);
+    QCOMPARE(fileContents(file), malformed);
+
+    settings.discardPending();
+    QFile::remove(file);
+}
+
+void TestSettingsDialog::iniFileStructureIsChecked()
+{
+    const QList<QByteArray> valid = {
+        QByteArray(),
+        QByteArray("\n  \n"),
+        QByteArray("[General]\nkey=value\n"),
+        QByteArray("; comment\n# other\n\n[%General]\nkey = a=b\n"),
+        QByteArray("language=de\npath=/tmp/") + QByteArray("\xC3\xA9") + QByteArray("\n"),
+        QByteArray("[General]\r\nkey=value\r\n"),
+        QByteArray("\xEF\xBB\xBF[General]\nkey=value\n"),
+    };
+    for (const QByteArray &contents : valid) {
+        QVERIFY2(SettingsManager::isWellFormedIni(contents), contents.constData());
+    }
+
+    const QList<QByteArray> invalid = {
+        QByteArray("\xff\xfe garbage\n"),
+        QByteArray("not a pair\n"),
+        QByteArray("=value\n"),
+        QByteArray("[General\nkey=value\n"),
+        QByteArray("[General]\nbad line\n"),
+    };
+    for (const QByteArray &contents : invalid) {
+        QVERIFY2(!SettingsManager::isWellFormedIni(contents), contents.constData());
+    }
 }
 
 // The recovery path preserves the malformed file under a backup name, then

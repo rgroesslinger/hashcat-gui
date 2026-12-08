@@ -21,11 +21,7 @@ HashcatQueryTask::~HashcatQueryTask()
 void HashcatQueryTask::start(const QString &program, const QStringList &args, int timeoutMs)
 {
     ++m_generation;
-    for (Run &run : m_runs) {
-        if (run.cancel) {
-            run.cancel->store(true);
-        }
-    }
+    cancel();
 
     Run run;
     run.generation = m_generation;
@@ -72,11 +68,7 @@ void HashcatQueryTask::invalidate()
 void HashcatQueryTask::stop()
 {
     ++m_generation;
-    for (Run &run : m_runs) {
-        if (run.cancel) {
-            run.cancel->store(true);
-        }
-    }
+    cancel();
     for (Run &run : m_runs) {
         waitForHashcatQuery(run.watcher);
         run.watcher->deleteLater();

@@ -47,8 +47,13 @@ public:
                         const HashcatRunner::CancelToken &cancel = {});
 
     // hashcat prints diagnostics to stdout before the payload. Returns the
-    // offset of the first payload character, skipping known leading blocks.
+    // offset of the first payload character; leading non-JSON lines are
+    // diagnostics.
     static int payloadOffset(const QString &output);
+
+    // True when the first non-blank line starts a known hashcat diagnostic
+    // block; used to tell a diagnostics-only reply from unreadable output.
+    static bool startsWithDiagnostic(const QByteArray &output);
 };
 
 #endif // POTFILESHOWPARSER_H
