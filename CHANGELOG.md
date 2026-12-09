@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 (2026-12-09)
 
 - **Support for hashcat 8.1.0**: the attack mode selector gains PRINCE (`-a 10`) and Token Mask (`-a 13`), each with its own settings; PCFG gains the `contains` filter; the mode-7 wordlist rule is now `-k`, matching hashcat’s corrected side, and a mode-7 folder wordlist is refused unless the optimized kernel or a rules pass makes it the base
 - The minimum hashcat version is now 8.1.0
