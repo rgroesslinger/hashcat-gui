@@ -8,6 +8,7 @@
 #include "checkeditemlist.h"
 #include "commandbuilder.h"
 #include "commandpreview.h"
+#include "fileutils.h"
 #include "hashcatoptions.h"
 #include "hashtypeloader.h"
 #include "launchvalidator.h"
@@ -100,6 +101,11 @@ private slots:
     void anUnusableStartupSessionCanBeMovedAside();
     void aNewerSessionSurvivesTheExit();
     void aBlockedSaveKeepsTheRunInARecoveredFile();
+    void aRecoveredSessionIsOfferedAndRestored();
+    void aDeclinedRecoveryIsKeptAsABackup();
+    void aFailedRecoveryKeepsTheNewerFile();
+    void theShutdownSaveNeverOverwritesAnUnknownRecoveredFile();
+    void theShutdownSaveBacksUpAKnownRecoveredFile();
     void theNewerSessionWarningSaysWhatIsLost();
     void aSessionFileThatCannotBeReadIsLeftAlone();
     void aSessionFileOfAnotherShapeIsLeftAlone();
@@ -984,6 +990,260 @@ void TestSession::aBlockedSaveKeepsTheRunInARecoveredFile()
              32);
 
     QFile::remove(recovered);
+}
+
+// The run a blocked save put next to the stored file is offered at the next
+// start, after the stored file's own question, and can be restored.
+void TestSession::aRecoveredSessionIsOfferedAndRestored()
+{
+    const QString session = StateFile::sessionFilePath();
+    QVERIFY(QFileInfo(session).dir().mkpath(QStringLiteral(".")));
+
+    QJsonObject stored;
+    stored.insert(QStringLiteral("spinBox_runtime"), 64);
+    QVERIFY(StateFile::write(session, AppConstants::FileSections::Session,
+                             AppConstants::Sessions::Version + 1, stored, nullptr));
+    QJsonObject recoveredValues;
+    recoveredValues.insert(QStringLiteral("spinBox_runtime"), 32);
+    const QString recovered = session + QString(AppConstants::Files::SessionRecoverySuffix);
+    QVERIFY(StateFile::write(recovered, AppConstants::FileSections::Session,
+                             AppConstants::Sessions::Version, recoveredValues, nullptr));
+
+    TestEnvironment::useMissingHashcatPath();
+
+    int boxes = 0;
+    QTimer timer;
+    timer.setInterval(20);
+    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
+        auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+        if (!box) {
+            return;
+        }
+        ++boxes;
+        const QList<QAbstractButton *> buttons = box->buttons();
+        for (QAbstractButton *button : buttons) {
+            QString label = button->text();
+            label.remove(QLatin1Char('&'));
+            // The stored file stays; the recovered run is restored after it.
+            if ((boxes == 1 && label.contains(QStringLiteral("Keep file")))
+                || (boxes == 2 && label.contains(QStringLiteral("Restore")))) {
+                button->click();
+                return;
+            }
+        }
+        // A box the test does not drive itself.
+        box->close();
+    });
+    timer.start();
+
+    MainWindow window;
+    window.restoreSession();
+    timer.stop();
+
+    QCOMPARE(boxes, 2);
+    QCOMPARE(MainWindowTestAccess::ui(window)->spinBox_runtime->value(), 32);
+    QVERIFY(QFile::exists(recovered));
+
+    QFile::remove(recovered);
+    QFile::remove(session);
+}
+
+// A declined recovery is renamed aside, not left in the save slot: the
+// shutdown save must not overwrite the run the dialog said was kept.
+void TestSession::aDeclinedRecoveryIsKeptAsABackup()
+{
+    const QString session = StateFile::sessionFilePath();
+    QVERIFY(QFileInfo(session).dir().mkpath(QStringLiteral(".")));
+
+    QJsonObject stored;
+    stored.insert(QStringLiteral("spinBox_runtime"), 64);
+    QVERIFY(StateFile::write(session, AppConstants::FileSections::Session,
+                             AppConstants::Sessions::Version + 1, stored, nullptr));
+    QJsonObject recoveredValues;
+    recoveredValues.insert(QStringLiteral("spinBox_runtime"), 32);
+    const QString recovered = session + QString(AppConstants::Files::SessionRecoverySuffix);
+    QVERIFY(StateFile::write(recovered, AppConstants::FileSections::Session,
+                             AppConstants::Sessions::Version, recoveredValues, nullptr));
+    // The name the declined file is renamed to, before the rename happens.
+    const QString backup = uniqueBackupPath(recovered);
+
+    TestEnvironment::useMissingHashcatPath();
+
+    int boxes = 0;
+    QTimer timer;
+    timer.setInterval(20);
+    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
+        auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+        if (!box) {
+            return;
+        }
+        ++boxes;
+        const QList<QAbstractButton *> buttons = box->buttons();
+        for (QAbstractButton *button : buttons) {
+            QString label = button->text();
+            label.remove(QLatin1Char('&'));
+            if (label.contains(QStringLiteral("Keep file"))) {
+                button->click();
+                return;
+            }
+        }
+        box->close();
+    });
+    timer.start();
+
+    MainWindow window;
+    window.restoreSession();
+    timer.stop();
+
+    QCOMPARE(boxes, 2);
+    QVERIFY(!QFile::exists(recovered));
+    QCOMPARE(storedSessionValues(backup).value(QStringLiteral("spinBox_runtime")).toInt(), 32);
+
+    // The shutdown save fills the slot again with the current run; the kept
+    // run is still under its backup name, byte for byte.
+    MainWindowTestAccess::ui(window)->spinBox_runtime->setValue(16);
+    MainWindowTestAccess::saveSessionAtShutdown(window);
+    QCOMPARE(storedSessionValues(backup).value(QStringLiteral("spinBox_runtime")).toInt(), 32);
+    QCOMPARE(storedSessionValues(recovered).value(QStringLiteral("spinBox_runtime")).toInt(), 16);
+
+    QFile::remove(backup);
+    QFile::remove(recovered);
+    QFile::remove(session);
+}
+
+// A recovered file this build cannot read is never left in the save slot:
+// a failed restore renames it aside before the shutdown save fills the slot.
+void TestSession::aFailedRecoveryKeepsTheNewerFile()
+{
+    const QString session = StateFile::sessionFilePath();
+    QVERIFY(QFileInfo(session).dir().mkpath(QStringLiteral(".")));
+
+    QJsonObject stored;
+    stored.insert(QStringLiteral("spinBox_runtime"), 64);
+    QVERIFY(StateFile::write(session, AppConstants::FileSections::Session,
+                             AppConstants::Sessions::Version + 1, stored, nullptr));
+    QJsonObject recoveredValues;
+    recoveredValues.insert(QStringLiteral("spinBox_runtime"), 32);
+    const QString recovered = session + QString(AppConstants::Files::SessionRecoverySuffix);
+    QVERIFY(StateFile::write(recovered, AppConstants::FileSections::Session,
+                             AppConstants::Sessions::Version + 1, recoveredValues, nullptr));
+    const QString backup = uniqueBackupPath(recovered);
+
+    TestEnvironment::useMissingHashcatPath();
+
+    int boxes = 0;
+    QTimer timer;
+    timer.setInterval(20);
+    QObject::connect(&timer, &QTimer::timeout, &timer, [&] {
+        auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+        if (!box) {
+            return;
+        }
+        ++boxes;
+        const QList<QAbstractButton *> buttons = box->buttons();
+        for (QAbstractButton *button : buttons) {
+            QString label = button->text();
+            label.remove(QLatin1Char('&'));
+            if ((boxes == 1 && label.contains(QStringLiteral("Keep file")))
+                || (boxes == 2 && label.contains(QStringLiteral("Restore")))) {
+                button->click();
+                return;
+            }
+        }
+        // The warning that the recovered session is newer than this build.
+        box->close();
+    });
+    timer.start();
+
+    MainWindow window;
+    window.restoreSession();
+    timer.stop();
+
+    QCOMPARE(boxes, 3);
+    QVERIFY(!QFile::exists(recovered));
+    QCOMPARE(storedSessionValues(backup).value(QStringLiteral("spinBox_runtime")).toInt(), 32);
+
+    MainWindowTestAccess::ui(window)->spinBox_runtime->setValue(16);
+    MainWindowTestAccess::saveSessionAtShutdown(window);
+    QCOMPARE(storedSessionValues(backup).value(QStringLiteral("spinBox_runtime")).toInt(), 32);
+    QCOMPARE(storedSessionValues(recovered).value(QStringLiteral("spinBox_runtime")).toInt(), 16);
+
+    QFile::remove(backup);
+    QFile::remove(recovered);
+    QFile::remove(session);
+}
+
+// The save slot is guarded on its own: a file that appears after the startup
+// offer is renamed aside, never written over.
+void TestSession::theShutdownSaveNeverOverwritesAnUnknownRecoveredFile()
+{
+    const QString session = StateFile::sessionFilePath();
+    QVERIFY(QFileInfo(session).dir().mkpath(QStringLiteral(".")));
+
+    QJsonObject stored;
+    stored.insert(QStringLiteral("spinBox_runtime"), 64);
+    QVERIFY(StateFile::write(session, AppConstants::FileSections::Session,
+                             AppConstants::Sessions::Version + 1, stored, nullptr));
+
+    TestEnvironment::useMissingHashcatPath();
+    m_fixture.startWatchdog();
+
+    MainWindow window;
+    window.restoreSession();
+
+    // After the offer (there was none: no recovered file existed yet).
+    const QString recovered = session + QString(AppConstants::Files::SessionRecoverySuffix);
+    QJsonObject recoveredValues;
+    recoveredValues.insert(QStringLiteral("spinBox_runtime"), 32);
+    QVERIFY(StateFile::write(recovered, AppConstants::FileSections::Session,
+                             AppConstants::Sessions::Version + 1, recoveredValues, nullptr));
+    const QString backup = uniqueBackupPath(recovered);
+
+    MainWindowTestAccess::ui(window)->spinBox_runtime->setValue(16);
+    MainWindowTestAccess::saveSessionAtShutdown(window);
+
+    QCOMPARE(storedSessionValues(backup).value(QStringLiteral("spinBox_runtime")).toInt(), 32);
+    QCOMPARE(storedSessionValues(recovered).value(QStringLiteral("spinBox_runtime")).toInt(), 16);
+
+    QFile::remove(backup);
+    QFile::remove(recovered);
+    QFile::remove(session);
+}
+
+// Even a recovered file this build could read is backed up before the
+// shutdown save writes into its slot: no snapshot is ever overwritten.
+void TestSession::theShutdownSaveBacksUpAKnownRecoveredFile()
+{
+    const QString session = StateFile::sessionFilePath();
+    QVERIFY(QFileInfo(session).dir().mkpath(QStringLiteral(".")));
+
+    QJsonObject stored;
+    stored.insert(QStringLiteral("spinBox_runtime"), 64);
+    QVERIFY(StateFile::write(session, AppConstants::FileSections::Session,
+                             AppConstants::Sessions::Version + 1, stored, nullptr));
+
+    TestEnvironment::useMissingHashcatPath();
+    m_fixture.startWatchdog();
+
+    MainWindow window;
+    window.restoreSession();
+
+    const QString recovered = session + QString(AppConstants::Files::SessionRecoverySuffix);
+    QJsonObject recoveredValues;
+    recoveredValues.insert(QStringLiteral("spinBox_runtime"), 32);
+    QVERIFY(StateFile::write(recovered, AppConstants::FileSections::Session,
+                             AppConstants::Sessions::Version, recoveredValues, nullptr));
+    const QString backup = uniqueBackupPath(recovered);
+
+    MainWindowTestAccess::ui(window)->spinBox_runtime->setValue(16);
+    MainWindowTestAccess::saveSessionAtShutdown(window);
+
+    QCOMPARE(storedSessionValues(backup).value(QStringLiteral("spinBox_runtime")).toInt(), 32);
+    QCOMPARE(storedSessionValues(recovered).value(QStringLiteral("spinBox_runtime")).toInt(), 16);
+
+    QFile::remove(backup);
+    QFile::remove(recovered);
+    QFile::remove(session);
 }
 
 // The warning of a newer session says what the user loses: the session is not

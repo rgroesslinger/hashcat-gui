@@ -2259,6 +2259,40 @@ The example cracks a test hash; hashcat should recover the password %2.</source>
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>Oturum kurtarma</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>Önceki bir çalıştırmadan kalan oturum normal konumuna kaydedilemedi:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>Geri yüklensin mi? Aksi halde dosya yedek olarak saklanır.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Geri yükle</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Kurtarılan oturum şuraya taşınamadı:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>Kurtarılan oturum daha yeni bir sürüm tarafından yazıldı.</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>Kurtarılan oturum okunamadı:
+%1</translation>
+    </message>
+    <message>
         <source>Copied to the clipboard</source>
         <translation>Panoya kopyalandı</translation>
     </message>
@@ -2981,7 +3015,7 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>Gerçek değerleri kopyalamak için düz metinleri göster.</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>Düz metinleri göster</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ ASCII olmayan: %11 (%12%)</translation>
         <translation>Sekmeyle ayrılmış satırları kopyalar. Şifreli satırlar saklanan $HCENC$ belirtecini kopyalar.</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>Düz metinleri gizle</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ ASCII olmayan: %11 (%12%)</translation>
     <message>
         <source>Session warning</source>
         <translation>Oturum uyarısı</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Kurtarılan oturum şuraya taşınamadı:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

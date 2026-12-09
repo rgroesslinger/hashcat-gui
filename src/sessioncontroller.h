@@ -50,6 +50,9 @@ public:
 signals:
     void warningRequested(const QString &title, const QString &text);
     void recoveryRequested(const QString &file, const QString &message);
+    // A run whose save was blocked by the stored session file; the window
+    // offers to restore it.
+    void recoveredSessionRequested(const QString &file);
     // True while a document or the defaults are written into the widgets. A
     // consumer that reacts to a widget change must not treat it as user input.
     void bulkApplyChanged(bool applying);

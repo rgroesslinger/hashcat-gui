@@ -7,11 +7,19 @@
 - The potfile inspector prefers `%LOCALAPPDATA%\hashcat\hashcat.potfile` on Windows, where hashcat 8.1.0 keeps an installed copy’s potfile
 - The settings dialog shows the version of the configured hashcat and warns when it is older than the recommended minimum version ([#23](https://github.com/rgroesslinger/hashcat-gui/issues/23))
 - `Help → Keyboard Shortcuts` lists the active shortcuts; menus and dialog buttons now have complete mnemonics
+- A session with out-of-range numbers or selections this version no longer offers now says which values were clamped or kept
+
+### Bug Fixes
 - `--limit 0` is refused before launch, and `--remove` is disabled in Association mode instead of failing at launch
 - Corrected multiple misleading tooltips
 - `Tools → Check Against Potfile` now counts remaining hashes correctly for binary hash files
-- A session with out-of-range numbers or selections this version no longer offers now says which values were clamped or kept
 - If the hash-type list cannot be refreshed, the previously loaded list stays in the selector instead of being cleared
+- A session that cannot be saved in its usual file is kept as a `.recovered` file and offered for restore at the next start
+- A settings file that cannot be parsed is reported at startup and never rewritten
+- Turning off session restore no longer deletes the stored session
+- On Unix, paths that differ only in case are kept as separate list entries
+- Potfile paths that are not regular files are refused, query errors are capped and redacted, and overlong lines cannot exhaust memory
+- A failed session save at shutdown no longer blocks quitting
 
 ## 0.9.1 (2026-11-28)
 

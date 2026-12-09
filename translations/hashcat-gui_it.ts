@@ -2235,6 +2235,40 @@ L’esempio decifra un hash di prova; hashcat dovrebbe recuperare la password %2
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>Recupero della sessione</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>Non è stato possibile salvare una sessione di un’esecuzione precedente nel percorso abituale:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>Ripristinarla? In caso contrario, il file viene conservato come backup.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Ripristina</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Non è stato possibile spostare la sessione recuperata in:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>La sessione recuperata è stata scritta da una versione più recente.</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>Non è stato possibile leggere la sessione recuperata:
+%1</translation>
+    </message>
+    <message>
         <source>Open cache directory</source>
         <translation>Apri directory della cache</translation>
     </message>
@@ -2981,7 +3015,7 @@ non-ASCII: %11 (%12%)</translation>
         <translation>Rivela le password in chiaro per copiare i valori reali.</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>Rivela password in chiaro</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ non-ASCII: %11 (%12%)</translation>
         <translation>Copia le righe separate da tabulazioni. Le righe crittografate copiano il token $HCENC$ memorizzato.</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>Nascondi password in chiaro</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ non-ASCII: %11 (%12%)</translation>
     <message>
         <source>Session warning</source>
         <translation>Avviso di sessione</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Non è stato possibile spostare la sessione recuperata in:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

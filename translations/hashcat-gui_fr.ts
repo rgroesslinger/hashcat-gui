@@ -2235,6 +2235,40 @@ L’exemple craque un hash de test&#xa0;; hashcat devrait retrouver le mot de pa
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>Récupération de session</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>Une session d’une exécution précédente n’a pas pu être enregistrée à l’emplacement habituel&#xa0;:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>La restaurer&#xa0;? Sinon, le fichier est conservé comme sauvegarde.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restaurer</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>La session récupérée n’a pas pu être déplacée vers&#xa0;:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>La session récupérée a été écrite par une version plus récente.</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>La session récupérée n’a pas pu être lue&#xa0;:
+%1</translation>
+    </message>
+    <message>
         <source>Open cache directory</source>
         <translation>Ouvrir le répertoire du cache</translation>
     </message>
@@ -2981,7 +3015,7 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>Révélez les mots de passe en clair pour copier les valeurs réelles.</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>Révéler les mots de passe en clair</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
         <translation>Copie les lignes séparées par des tabulations. Pour les lignes chiffrées, copie le jeton $HCENC$ enregistré.</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>Masquer les mots de passe en clair</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ non-ASCII&#xa0;: %11 (%12&#xa0;%)</translation>
     <message>
         <source>Session warning</source>
         <translation>Avertissement de session</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>La session récupérée n’a pas pu être déplacée vers&#xa0;:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

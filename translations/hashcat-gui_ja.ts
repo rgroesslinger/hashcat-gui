@@ -2235,6 +2235,40 @@ The example cracks a test hash; hashcat should recover the password %2.</source>
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>セッションの復元</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>以前の実行のセッションを通常の場所に保存できませんでした:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>復元しますか？復元しない場合、ファイルはバックアップとして保持されます。</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>復元</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>復元されたセッションを次の場所に移動できませんでした:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>復元されたセッションは新しいバージョンで書き込まれました。</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>復元されたセッションを読み込めませんでした:
+%1</translation>
+    </message>
+    <message>
         <source>Open cache directory</source>
         <translation>キャッシュディレクトリを開く</translation>
     </message>
@@ -2981,7 +3015,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>実際の値をコピーするには、平文を表示してください。</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>平文を表示</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>タブ区切りの行をコピーします。暗号化された行は保存されている $HCENC$ トークンをコピーします。</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>平文を非表示</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>Session warning</source>
         <translation>セッションの警告</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>復元されたセッションを次の場所に移動できませんでした:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

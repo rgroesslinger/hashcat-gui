@@ -2235,6 +2235,40 @@ El ejemplo descifra un hash de prueba; hashcat debería recuperar la contraseña
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>Recuperación de sesión</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>No se pudo guardar una sesión de una ejecución anterior en el lugar habitual:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>¿Restaurarla? Si no, el archivo se conserva como copia de seguridad.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restaurar</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>No se pudo mover la sesión recuperada a:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>La sesión recuperada fue escrita por una versión más reciente.</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>No se pudo leer la sesión recuperada:
+%1</translation>
+    </message>
+    <message>
         <source>Open cache directory</source>
         <translation>Abrir directorio de la caché</translation>
     </message>
@@ -2981,7 +3015,7 @@ no ASCII: %11 (%12%)</translation>
         <translation>Revele los textos en claro para copiar los valores reales.</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>Revelar textos en claro</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ no ASCII: %11 (%12%)</translation>
         <translation>Copia filas separadas por tabulaciones. Las filas cifradas copian el token $HCENC$ almacenado.</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>Ocultar textos en claro</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ no ASCII: %11 (%12%)</translation>
     <message>
         <source>Session warning</source>
         <translation>Aviso de sesión</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>No se pudo mover la sesión recuperada a:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

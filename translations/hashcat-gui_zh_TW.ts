@@ -2259,6 +2259,40 @@ The example cracks a test hash; hashcat should recover the password %2.</source>
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>工作階段還原</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>無法將上次執行中的工作階段儲存到通常位置：
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>要還原它嗎？若不還原，檔案會保留為備份。</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>還原</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>無法將還原的工作階段移動到：
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>還原的工作階段是由較新版本寫入的。</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>無法讀取還原的工作階段：
+%1</translation>
+    </message>
+    <message>
         <source>Copied to the clipboard</source>
         <translation>已複製到剪貼簿</translation>
     </message>
@@ -2981,7 +3015,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>顯示明文以複製真實值。</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>顯示明文</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>複製以 Tab 分隔的列。加密列複製儲存的 $HCENC$ 標記。</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>隱藏明文</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>Session warning</source>
         <translation>工作階段警告</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>無法將還原的工作階段移動到：
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

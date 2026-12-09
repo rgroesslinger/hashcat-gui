@@ -223,10 +223,10 @@ void TestPotfileTableView::revealTogglesTextAndMasks()
     view.setRows({row("hash", "secret")});
     auto *reveal = button(view, "pushButton_reveal");
 
-    QCOMPARE(reveal->text(), QStringLiteral("Reveal plaintexts"));
+    QCOMPARE(reveal->text(), QStringLiteral("Re&veal plaintexts"));
     QVERIFY(tree(view)->topLevelItem(0)->text(1).contains(QStringLiteral("•")));
     reveal->click();
-    QCOMPARE(reveal->text(), QStringLiteral("Hide plaintexts"));
+    QCOMPARE(reveal->text(), QStringLiteral("&Hide plaintexts"));
     QCOMPARE(tree(view)->topLevelItem(0)->text(1), QStringLiteral("secret"));
     reveal->click();
     QVERIFY(tree(view)->topLevelItem(0)->text(1).contains(QStringLiteral("•")));
@@ -363,7 +363,7 @@ void TestPotfileTableView::preserveViewStateKeepsSearchRevealAndSort()
                  /*preserveViewState=*/true);
 
     QCOMPARE(search(view)->text(), QStringLiteral("b"));
-    QCOMPARE(button(view, "pushButton_reveal")->text(), QStringLiteral("Hide plaintexts"));
+    QCOMPARE(button(view, "pushButton_reveal")->text(), QStringLiteral("&Hide plaintexts"));
     QCOMPARE(tree(view)->header()->sortIndicatorOrder(), Qt::DescendingOrder);
     QVERIFY(tree(view)->topLevelItem(0)->isHidden());
     QVERIFY(tree(view)->selectedItems().isEmpty());
@@ -380,7 +380,7 @@ void TestPotfileTableView::defaultSetRowsResetsTheViewState()
 
     view.setRows({row("b", "two")});
     QVERIFY(search(view)->text().isEmpty());
-    QCOMPARE(button(view, "pushButton_reveal")->text(), QStringLiteral("Reveal plaintexts"));
+    QCOMPARE(button(view, "pushButton_reveal")->text(), QStringLiteral("Re&veal plaintexts"));
     QVERIFY(tree(view)->topLevelItem(0)->text(1).contains(QStringLiteral("•")));
     QCOMPARE(tree(view)->header()->sortIndicatorOrder(), Qt::AscendingOrder);
 }

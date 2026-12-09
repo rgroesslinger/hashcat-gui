@@ -2235,6 +2235,40 @@ The example cracks a test hash; hashcat should recover the password %2.</source>
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>会话恢复</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>无法将上次运行中的会话保存到通常位置：
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>要恢复它吗？如果不恢复，文件将作为备份保留。</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>恢复</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>无法将恢复的会话移动到：
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>恢复的会话是由较新版本写入的。</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>无法读取恢复的会话：
+%1</translation>
+    </message>
+    <message>
         <source>Open cache directory</source>
         <translation>打开缓存目录</translation>
     </message>
@@ -2981,7 +3015,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>显示明文以复制真实值。</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>显示明文</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>复制以制表符分隔的行。加密行复制存储的 $HCENC$ 标记。</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>隐藏明文</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>Session warning</source>
         <translation>会话警告</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>无法将恢复的会话移动到：
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

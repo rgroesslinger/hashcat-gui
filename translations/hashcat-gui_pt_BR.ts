@@ -2259,6 +2259,40 @@ O exemplo quebra um hash de teste; o hashcat deve recuperar a senha %2.</transla
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>Recuperação de sessão</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>Não foi possível salvar uma sessão de uma execução anterior no local habitual:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>Restaurá-la? Caso contrário, o arquivo é mantido como backup.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restaurar</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Não foi possível mover a sessão recuperada para:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>A sessão recuperada foi gravada por uma versão mais recente.</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>Não foi possível ler a sessão recuperada:
+%1</translation>
+    </message>
+    <message>
         <source>Copied to the clipboard</source>
         <translation>Copiado para a área de transferência</translation>
     </message>
@@ -2981,7 +3015,7 @@ não ASCII: %11 (%12%)</translation>
         <translation>Revele os textos claros para copiar os valores reais.</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>Revelar textos claros</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ não ASCII: %11 (%12%)</translation>
         <translation>Copia linhas separadas por tabulação. As linhas criptografadas copiam o token $HCENC$ armazenado.</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>Ocultar textos claros</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ não ASCII: %11 (%12%)</translation>
     <message>
         <source>Session warning</source>
         <translation>Aviso de sessão</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Não foi possível mover a sessão recuperada para:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

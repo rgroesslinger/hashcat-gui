@@ -2235,6 +2235,40 @@ Das Beispiel knackt einen Test-Hash; hashcat sollte das Passwort %2 wiederherste
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>Sitzungswiederherstellung</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>Eine Sitzung aus einem früheren Lauf konnte nicht am üblichen Ort gespeichert werden:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>Wiederherstellen? Andernfalls wird die Datei als Sicherung aufbewahrt.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Wiederherstellen</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Die wiederhergestellte Sitzung konnte nicht verschoben werden nach:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>Die wiederhergestellte Sitzung wurde von einer neueren Version geschrieben.</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>Die wiederhergestellte Sitzung konnte nicht gelesen werden:
+%1</translation>
+    </message>
+    <message>
         <source>Open cache directory</source>
         <translation>Cache-Verzeichnis öffnen</translation>
     </message>
@@ -2981,7 +3015,7 @@ Nicht-ASCII: %11 (%12%)</translation>
         <translation>Klartexte einblenden, um die echten Werte zu kopieren.</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>Klartexte einblenden</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ Nicht-ASCII: %11 (%12%)</translation>
         <translation>Kopiert tabulatorgetrennte Zeilen. Verschlüsselte Zeilen kopieren das gespeicherte $HCENC$-Token.</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>Klartexte ausblenden</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ Nicht-ASCII: %11 (%12%)</translation>
     <message>
         <source>Session warning</source>
         <translation>Sitzungswarnung</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Die wiederhergestellte Sitzung konnte nicht verschoben werden nach:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

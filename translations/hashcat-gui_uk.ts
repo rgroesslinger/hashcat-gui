@@ -2259,6 +2259,40 @@ The example cracks a test hash; hashcat should recover the password %2.</source>
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>Відновлення сеансу</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>Не вдалося зберегти сеанс із попереднього запуску у звичайному місці:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>Відновити його? Якщо ні, файл буде збережено як резервну копію.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Відновити</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Не вдалося перемістити відновлений сеанс до:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>Відновлений сеанс було записано новішою версією.</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>Не вдалося прочитати відновлений сеанс:
+%1</translation>
+    </message>
+    <message>
         <source>Copied to the clipboard</source>
         <translation>Скопійовано до буфера обміну</translation>
     </message>
@@ -2981,7 +3015,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>Покажіть відкритий текст, щоб скопіювати справжні значення.</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>Показати відкритий текст</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>Копіює рядки, розділені табуляцією. Для зашифрованих рядків копіюється збережений токен $HCENC$.</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>Приховати відкритий текст</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>Session warning</source>
         <translation>Попередження щодо сеансу</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Не вдалося перемістити відновлений сеанс до:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

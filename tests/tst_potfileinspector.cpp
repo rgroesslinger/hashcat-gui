@@ -519,7 +519,7 @@ void TestPotfileInspector::reloadPreservesFilterAndReveal()
     QVERIFY(tree(dialog)->topLevelItem(0)->isHidden());
     QCOMPARE(tree(dialog)->topLevelItem(1)->text(1), QStringLiteral("hunter2"));
     QCOMPARE(button(dialog, QStringLiteral("pushButton_reveal"))->text(),
-             QStringLiteral("Hide plaintexts"));
+             QStringLiteral("&Hide plaintexts"));
     QVERIFY(label(dialog, QStringLiteral("label_status"))
                 ->text()
                 .contains(QStringLiteral("1 hidden by filter")));
@@ -540,7 +540,7 @@ void TestPotfileInspector::reloadOfADifferentFileResetsReveal()
     QTRY_COMPARE_WITH_TIMEOUT(tree(dialog)->topLevelItemCount(), 1, 5000);
     button(dialog, QStringLiteral("pushButton_reveal"))->click();
     QCOMPARE(button(dialog, QStringLiteral("pushButton_reveal"))->text(),
-             QStringLiteral("Hide plaintexts"));
+             QStringLiteral("&Hide plaintexts"));
 
     auto *lineEdit = dialog.findChild<QLineEdit *>(QStringLiteral("lineEdit_potfile"));
     lineEdit->setText(second);
@@ -548,7 +548,7 @@ void TestPotfileInspector::reloadOfADifferentFileResetsReveal()
     QTRY_COMPARE_WITH_TIMEOUT(tree(dialog)->topLevelItemCount(), 2, 5000);
 
     QCOMPARE(button(dialog, QStringLiteral("pushButton_reveal"))->text(),
-             QStringLiteral("Reveal plaintexts"));
+             QStringLiteral("Re&veal plaintexts"));
     QVERIFY(tree(dialog)->topLevelItem(0)->text(1).contains(QStringLiteral("•")));
 }
 

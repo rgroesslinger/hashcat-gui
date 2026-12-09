@@ -21,6 +21,7 @@
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QFile>
+#include <QFileInfo>
 #include <QGroupBox>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -195,7 +196,18 @@ public:
         // them here - not in cleanup() - is what guarantees that the first test of
         // the next run starts as fresh as every later one. resetSettings() clears
         // the ini so every setting falls back to its production default.
-        QFile::remove(StateFile::sessionFilePath());
+        const QString sessionFile = StateFile::sessionFilePath();
+        QFile::remove(sessionFile);
+        const QString recovered = sessionFile + QString(AppConstants::Files::SessionRecoverySuffix);
+        QFile::remove(recovered);
+        // A declined or failed recovery leaves .bak.N siblings behind.
+        QDir sessionDir = QFileInfo(sessionFile).absoluteDir();
+        const QString recoveredName = QFileInfo(recovered).fileName();
+        const QStringList leftovers =
+            sessionDir.entryList({recoveredName + QStringLiteral(".bak*")}, QDir::Files);
+        for (const QString &name : leftovers) {
+            sessionDir.remove(name);
+        }
         QDir(QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
                  .filePath(QString(Examples::DataDirectory)))
             .removeRecursively();

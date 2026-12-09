@@ -27,6 +27,7 @@
 #include <QTranslator>
 #include <QtConcurrent/QtConcurrentRun>
 
+#ifdef HASHCAT_GUI_QM_EMBEDDED
 namespace
 {
 using TestEnvironment::mnemonicOf;
@@ -144,6 +145,7 @@ QStringList dialogProblems(const QWidget &dialog, const QString &name)
     return named;
 }
 } // namespace
+#endif
 
 class TestTranslatedMnemonics : public QObject
 {

@@ -2259,6 +2259,40 @@ Przykład łamie testowy hash; hashcat powinien odzyskać hasło %2.</translatio
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>Odzyskiwanie sesji</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>Nie udało się zapisać sesji z wcześniejszego uruchomienia w zwykłym miejscu:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>Przywrócić ją? Jeśli nie, plik zostanie zachowany jako kopia zapasowa.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Przywróć</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Nie udało się przenieść odzyskanej sesji do:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>Odzyskana sesja została zapisana przez nowszą wersję.</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>Nie udało się odczytać odzyskanej sesji:
+%1</translation>
+    </message>
+    <message>
         <source>Copied to the clipboard</source>
         <translation>Skopiowano do schowka</translation>
     </message>
@@ -2981,7 +3015,7 @@ znaki spoza ASCII: %11 (%12%)</translation>
         <translation>Odsłoń jawne hasła, aby skopiować rzeczywiste wartości.</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>Odsłoń jawne hasła</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ znaki spoza ASCII: %11 (%12%)</translation>
         <translation>Kopiuje wiersze oddzielone tabulacją. Zaszyfrowane wiersze kopiują zapisany token $HCENC$.</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>Ukryj jawne hasła</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ znaki spoza ASCII: %11 (%12%)</translation>
     <message>
         <source>Session warning</source>
         <translation>Ostrzeżenie o sesji</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Nie udało się przenieść odzyskanej sesji do:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

@@ -356,7 +356,7 @@ void PotfileTableView::updateButtons()
 
 void PotfileTableView::updateRevealButton()
 {
-    ui->pushButton_reveal->setText(m_revealed ? tr("Hide plaintexts") : tr("Reveal plaintexts"));
+    ui->pushButton_reveal->setText(m_revealed ? tr("&Hide plaintexts") : tr("Re&veal plaintexts"));
     ui->pushButton_reveal->setToolTip(tr("Show or mask plaintext values."));
 }
 

@@ -2259,6 +2259,40 @@ The example cracks a test hash; hashcat should recover the password %2.</source>
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>Восстановление сессии</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>Не удалось сохранить сессию из предыдущего запуска в обычном месте:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>Восстановить её? Если нет, файл будет сохранён как резервная копия.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Восстановить</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Не удалось переместить восстановленную сессию в:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>Восстановленная сессия была записана более новой версией.</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>Не удалось прочитать восстановленную сессию:
+%1</translation>
+    </message>
+    <message>
         <source>Copied to the clipboard</source>
         <translation>Скопировано в буфер обмена</translation>
     </message>
@@ -2981,7 +3015,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>Покажите открытый текст, чтобы скопировать настоящие значения.</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>Показать открытый текст</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>Копирует строки, разделённые табуляцией. Для зашифрованных строк копируется сохранённый токен $HCENC$.</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>Скрыть открытый текст</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>Session warning</source>
         <translation>Предупреждение о сессии</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Не удалось переместить восстановленную сессию в:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

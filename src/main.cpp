@@ -11,6 +11,7 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QIcon>
+#include <QLibraryInfo>
 #include <QLocale>
 #include <QMessageBox>
 #include <QTranslator>
@@ -73,6 +74,15 @@ int main(int argc, char *argv[])
     const QString language = SettingsManager::instance().getKey<QString>(
         AppConstants::SettingsKeys::Language,
         AppConstants::SettingsKeys::defaultOf<QString>(AppConstants::SettingsKeys::Language));
+
+    // Qt's own texts - the standard dialog buttons, for one - live in the
+    // qtbase catalog, which ships with Qt and is not embedded in the binary.
+    QTranslator qtTranslator;
+    if (qtTranslator.load(language.isEmpty() ? QLocale() : QLocale(language),
+                          QStringLiteral("qtbase"), QStringLiteral("_"),
+                          QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
+        QApplication::installTranslator(&qtTranslator);
+    }
 
     QTranslator translator;
     if (translator.load(language.isEmpty() ? QLocale() : QLocale(language),

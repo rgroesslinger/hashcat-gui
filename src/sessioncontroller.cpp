@@ -7,6 +7,7 @@
 
 #include "appconstants.h"
 #include "commandcontroller.h"
+#include "fileutils.h"
 #include "hashtypecontroller.h"
 #include "sessiontransfer.h"
 #include "settingsmanager.h"
@@ -46,20 +47,31 @@ void SessionController::load()
     }
 
     const QString file = sessionFile();
+    const QString recovered = file + QString(AppConstants::Files::SessionRecoverySuffix);
     if (!QFile::exists(file)) {
+        // The stored file may have been moved aside after a blocked save; the
+        // recovered run is then the only session left.
+        if (QFile::exists(recovered)) {
+            emit recoveredSessionRequested(recovered);
+        }
         return;
     }
 
     const StateFile::Document document = StateFile::readDocument(
         file, AppConstants::FileSections::Session, AppConstants::Sessions::Version);
-    if (document.status == StateFile::Status::Unreadable) {
+    if (document.status == StateFile::Status::Unreadable
+        || document.status == StateFile::Status::Newer) {
         emit recoveryRequested(
-            file, tr("The session file could not be read, so the session was not restored.\n\n%1")
-                      .arg(document.error));
-        return;
-    }
-    if (document.status == StateFile::Status::Newer) {
-        emit recoveryRequested(file, SessionTransfer::newerSessionNote(document.version));
+            file,
+            document.status == StateFile::Status::Unreadable
+                ? tr("The session file could not be read, so the session was not restored.\n\n%1")
+                      .arg(document.error)
+                : SessionTransfer::newerSessionNote(document.version));
+        // The stored file blocks the next save, so an earlier blocked save may
+        // have left its run next to it.
+        if (QFile::exists(recovered)) {
+            emit recoveredSessionRequested(recovered);
+        }
         return;
     }
 
@@ -152,6 +164,22 @@ void SessionController::saveInternal(bool reportFailure)
         // left alone, but the run is not dropped with it.
         const QString recovered = file + QString(AppConstants::Files::SessionRecoverySuffix);
         QDir().mkpath(QFileInfo(file).absolutePath());
+        // The slot holds the run of an earlier save - restored, declined, or
+        // left behind by a failed rename. Whatever its version, it is renamed
+        // aside rather than written over.
+        if (QFile::exists(recovered)) {
+            const QString backup = uniqueBackupPath(recovered);
+            if (!QFile::rename(recovered, backup)) {
+                const QString error =
+                    tr("The recovered session could not be moved to:\n%1").arg(backup);
+                if (reportFailure) {
+                    emit warningRequested(tr("Save failed"), error);
+                } else {
+                    qWarning().noquote() << error;
+                }
+                return;
+            }
+        }
         QString error;
         if (!StateFile::write(recovered, AppConstants::FileSections::Session,
                               AppConstants::Sessions::Version, values(), &error)) {

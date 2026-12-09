@@ -182,7 +182,7 @@ void TestPotfileResultsDialog::copyIsDisabledWhileMasked()
     button(dialog, QStringLiteral("pushButton_reveal"))->click();
     QVERIFY(button(dialog, QStringLiteral("pushButton_copy_all"))->isEnabled());
     QCOMPARE(button(dialog, QStringLiteral("pushButton_reveal"))->text(),
-             QStringLiteral("Hide plaintexts"));
+             QStringLiteral("&Hide plaintexts"));
 }
 
 void TestPotfileResultsDialog::revealedCopyIsTabSeparated()

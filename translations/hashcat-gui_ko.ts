@@ -2235,6 +2235,40 @@ The example cracks a test hash; hashcat should recover the password %2.</source>
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>세션 복구</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>이전 실행의 세션을 일반 위치에 저장할 수 없습니다:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>복원하시겠습니까? 복원하지 않으면 파일은 백업으로 보관됩니다.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>복원</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>복구된 세션을 다음 위치로 옮길 수 없습니다:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>복구된 세션은 더 새로운 버전에서 작성되었습니다.</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>복구된 세션을 읽을 수 없습니다:
+%1</translation>
+    </message>
+    <message>
         <source>Open cache directory</source>
         <translation>캐시 디렉터리 열기</translation>
     </message>
@@ -2981,7 +3015,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>실제 값을 복사하려면 평문을 표시하세요.</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>평문 표시</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ non-ASCII: %11 (%12%)</source>
         <translation>탭으로 구분된 행을 복사합니다. 암호화된 행은 저장된 $HCENC$ 토큰을 복사합니다.</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>평문 숨기기</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ non-ASCII: %11 (%12%)</source>
     <message>
         <source>Session warning</source>
         <translation>세션 경고</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>복구된 세션을 다음 위치로 옮길 수 없습니다:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

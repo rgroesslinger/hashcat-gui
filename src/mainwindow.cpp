@@ -186,6 +186,8 @@ MainWindow::MainWindow(QWidget *parent)
             });
     connect(m_sessionController.get(), &SessionController::recoveryRequested, this,
             &MainWindow::offerSessionFileRecovery);
+    connect(m_sessionController.get(), &SessionController::recoveredSessionRequested, this,
+            &MainWindow::offerRecoveredSession);
     connect(m_sessionController.get(), &SessionController::bulkApplyChanged, this,
             [this](bool applying) {
                 m_suppressOutfileSuggestion = applying;
@@ -1432,6 +1434,67 @@ void MainWindow::offerSessionFileRecovery(const QString &file, const QString &me
                       tr("The session file was moved to:\n%1").arg(backup), QMessageBox::Ok, this);
     moved.setTextFormat(Qt::PlainText);
     moved.exec();
+}
+
+// A blocked save keeps the run in a sibling file. Offer it once the stored
+// file has had its say. Any answer that leaves the run unused renames it
+// aside: the save slot must not overwrite it.
+void MainWindow::offerRecoveredSession(const QString &file)
+{
+    QMessageBox box(
+        QMessageBox::Question, tr("Session recovery"),
+        tr("A session from an earlier run could not be saved in the usual place:\n%1").arg(file),
+        QMessageBox::NoButton, this);
+    box.setTextFormat(Qt::PlainText);
+    box.setInformativeText(tr("Restore it? If not, the file is kept as a backup."));
+    QPushButton *restore = box.addButton(tr("Restore"), QMessageBox::ActionRole);
+    QPushButton *keep = box.addButton(tr("Keep file"), QMessageBox::RejectRole);
+    box.setDefaultButton(keep);
+    box.setEscapeButton(keep);
+    box.exec();
+    if (box.clickedButton() != restore) {
+        moveRecoveredSessionAside(file);
+        return;
+    }
+
+    const StateFile::Document document = StateFile::readDocument(
+        file, AppConstants::FileSections::Session, AppConstants::Sessions::Version);
+    if (document.status != StateFile::Status::Read) {
+        const QString problem =
+            document.status == StateFile::Status::Newer
+                ? tr("The recovered session was written by a newer version.")
+                : tr("The recovered session could not be read:\n%1").arg(document.error);
+        QMessageBox warning(QMessageBox::Warning, tr("Session recovery"), problem, QMessageBox::Ok,
+                            this);
+        warning.setTextFormat(Qt::PlainText);
+        warning.exec();
+        // The file stays unusable for this build; keep it out of the slot.
+        moveRecoveredSessionAside(file);
+        return;
+    }
+
+    const QStringList notes = m_sessionController->applyDocument(document);
+    if (!notes.isEmpty()) {
+        QMessageBox warning(QMessageBox::Warning, tr("Session recovery"),
+                            notes.join(QLatin1Char('\n')), QMessageBox::Ok, this);
+        warning.setTextFormat(Qt::PlainText);
+        warning.exec();
+    }
+}
+
+// The recovered run is renamed, never deleted, and the save slot is free
+// afterwards.
+void MainWindow::moveRecoveredSessionAside(const QString &file)
+{
+    const QString backup = uniqueBackupPath(file);
+    if (QFile::rename(file, backup)) {
+        return;
+    }
+    QMessageBox warning(QMessageBox::Warning, tr("Session recovery"),
+                        tr("The recovered session could not be moved to:\n%1").arg(backup),
+                        QMessageBox::Ok, this);
+    warning.setTextFormat(Qt::PlainText);
+    warning.exec();
 }
 
 // The recipe belongs to hash mode 4000 alone, so its row only exists where

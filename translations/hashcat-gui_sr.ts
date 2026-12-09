@@ -2235,6 +2235,40 @@ Primer provaljuje probni hash; hashcat bi trebalo da pronađe lozinku %2.</trans
 %1</translation>
     </message>
     <message>
+        <source>Session recovery</source>
+        <translation>Oporavak sesije</translation>
+    </message>
+    <message>
+        <source>A session from an earlier run could not be saved in the usual place:
+%1</source>
+        <translation>Sesija iz prethodnog pokretanja nije mogla da se sačuva na uobičajenom mestu:
+%1</translation>
+    </message>
+    <message>
+        <source>Restore it? If not, the file is kept as a backup.</source>
+        <translation>Vratiti je? Ako ne, datoteka se čuva kao rezervna kopija.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Vrati</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Oporavljena sesija nije mogla da se premesti u:
+%1</translation>
+    </message>
+    <message>
+        <source>The recovered session was written by a newer version.</source>
+        <translation>Oporavljenu sesiju je zapisala novija verzija.</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be read:
+%1</source>
+        <translation>Oporavljena sesija nije mogla da se pročita:
+%1</translation>
+    </message>
+    <message>
         <source>Open cache directory</source>
         <translation>Otvori direktorijum keša</translation>
     </message>
@@ -2981,7 +3015,7 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>Otkrij čiste tekstove da bi kopirao prave vrednosti.</translation>
     </message>
     <message>
-        <source>Reveal plaintexts</source>
+        <source>Re&amp;veal plaintexts</source>
         <translation>Otkrij čiste tekstove</translation>
     </message>
     <message>
@@ -3029,7 +3063,7 @@ ne-ASCII: %11 (%12%)</translation>
         <translation>Kopira redove razdvojene tabulatorom. Šifrovani redovi kopiraju sačuvani token $HCENC$.</translation>
     </message>
     <message>
-        <source>Hide plaintexts</source>
+        <source>&amp;Hide plaintexts</source>
         <translation>Sakrij čiste tekstove</translation>
     </message>
     <message>
@@ -3066,6 +3100,12 @@ ne-ASCII: %11 (%12%)</translation>
     <message>
         <source>Session warning</source>
         <translation>Upozorenje o sesiji</translation>
+    </message>
+    <message>
+        <source>The recovered session could not be moved to:
+%1</source>
+        <translation>Oporavljena sesija nije mogla da se premesti u:
+%1</translation>
     </message>
     <message>
         <source>Save failed</source>

@@ -207,6 +207,12 @@ private:
     // Reports an unusable session file and offers to rename it aside.
     void offerSessionFileRecovery(const QString &file, const QString &message);
 
+    // Offers to restore the run of a blocked save from its sibling file.
+    void offerRecoveredSession(const QString &file);
+
+    // Renames a recovered file this build cannot use out of the save slot.
+    void moveRecoveredSessionAside(const QString &file);
+
     // The largest minimum the attack tab needs across all modes; see the definition for wrapWidth.
     QSize attackModeEnvelope(int wrapWidth);
 
