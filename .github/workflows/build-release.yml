@@ -4,6 +4,10 @@ on:
   release:
     types: [published]
 
+# Keep parallelism low so we don't run OOM
+env:
+  CMAKE_BUILD_PARALLEL_LEVEL: 2
+
 jobs:
   build:
     runs-on: windows-latest
@@ -95,7 +99,7 @@ jobs:
           # /usr keeps the binary and desktop file where linuxdeploy looks.
           cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
             -DBUILD_TESTING=OFF -DHASHCAT_GUI_REQUIRE_TRANSLATIONS=ON
-          cmake --build build --parallel
+          cmake --build build
           DESTDIR="$PWD/AppDir" cmake --install build
 
           # linuxdeploy bundles the host's Qt and OpenSSL plus their Debian
