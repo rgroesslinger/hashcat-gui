@@ -18,6 +18,9 @@ namespace AttackModes
 struct Info {
     AttackMode mode = AttackMode::Straight;
     bool usesMask = false;
+    // A mask value may name a mask file. Token Mask parses the mask itself
+    // and does not read one.
+    bool usesMaskFile = false;
     bool usesIncrement = false;
     bool usesWordlists = false;
     // Rules apply in every mode since hashcat 8.0.0.
@@ -49,6 +52,7 @@ inline constexpr std::array<Info, 12> Table{{
      .maxWordlists = 2},
     {.mode = AttackMode::BruteForce,
      .usesMask = true,
+     .usesMaskFile = true,
      .usesIncrement = true,
      .usesCustomCharset = true},
     {.mode = AttackMode::Pcfg, .usesCustomCharset = true},
@@ -60,6 +64,7 @@ inline constexpr std::array<Info, 12> Table{{
      .maxWordlists = 1},
     {.mode = AttackMode::HybridWordMask,
      .usesMask = true,
+     .usesMaskFile = true,
      .usesIncrement = true,
      .usesWordlists = true,
      .usesRuleLeft = true,
@@ -69,6 +74,7 @@ inline constexpr std::array<Info, 12> Table{{
      .minWordlists = 1},
     {.mode = AttackMode::HybridMaskWord,
      .usesMask = true,
+     .usesMaskFile = true,
      .usesIncrement = true,
      .usesWordlists = true,
      .usesRuleRight = true,
@@ -89,6 +95,7 @@ inline constexpr std::array<Info, 12> Table{{
     {.mode = AttackMode::Prince, .usesWordlists = true, .minWordlists = 1, .maxWordlists = 1},
     {.mode = AttackMode::Hybrid,
      .usesMask = true,
+     .usesMaskFile = true,
      .usesWordlists = true,
      .usesRuleLeft = true,
      .usesRuleRight = true,

@@ -40,6 +40,9 @@ private:
 void TestAttackModeView::everyGroupFollowsItsPredicate()
 {
     Form form;
+    // The library button belongs to the mask group; only its contents are
+    // mode-independent.
+    QVERIFY(form.ui.groupBox_mask->isAncestorOf(form.ui.pushButton_mask_library));
     for (const AttackMode mode : AllAttackModes) {
         form.view.apply(mode);
 
@@ -49,11 +52,18 @@ void TestAttackModeView::everyGroupFollowsItsPredicate()
         QCOMPARE(!form.ui.groupBox_custom_charset->isHidden(),
                  CommandBuilder::attackUsesCustomCharset(mode));
         QCOMPARE(!form.ui.groupBox_mask->isHidden(), CommandBuilder::attackUsesMask(mode));
+        // A mask file is a positional mask: Token Mask does not read one.
+        const bool showsMaskFile = CommandBuilder::attackUsesMaskFile(mode);
+        QCOMPARE(!form.ui.pushButton_open_mask_file->isHidden(), showsMaskFile);
+        QCOMPARE(form.ui.pushButton_open_mask_file->isEnabled(), showsMaskFile);
         QCOMPARE(!form.ui.groupBox_pcfg->isHidden(), mode == AttackMode::Pcfg);
         QCOMPARE(!form.ui.groupBox_table->isHidden(), mode == AttackMode::Table);
         QCOMPARE(!form.ui.groupBox_feed->isHidden(), mode == AttackMode::Generic);
         QCOMPARE(!form.ui.groupBox_prince->isHidden(), mode == AttackMode::Prince);
         QCOMPARE(!form.ui.groupBox_tokenmask->isHidden(), mode == AttackMode::TokenMask);
+        // The library button is part of the mask group and follows it.
+        QCOMPARE(form.ui.pushButton_mask_library->isVisibleTo(&form.window),
+                 CommandBuilder::attackUsesMask(mode));
         QCOMPARE(!form.ui.label_association_settings->isHidden(), mode == AttackMode::Association);
         QCOMPARE(!form.ui.lineEdit_association_settings->isHidden(),
                  mode == AttackMode::Association);

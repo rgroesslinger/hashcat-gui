@@ -133,6 +133,8 @@ void TestOptionCollector::theMaskAndCharsetGroupsAreRead()
     form.ui.spinBox_increment_max->setValue(6);
     form.ui.checkBox_custom_charset1->setChecked(true);
     form.ui.lineEdit_custom_charset1->setText(QStringLiteral("?l"));
+    form.ui.checkBox_custom_charset8->setChecked(true);
+    form.ui.lineEdit_custom_charset8->setText(QStringLiteral("tokens.txt"));
     form.ui.checkBox_hex_charset->setChecked(true);
     form.ui.checkBox_hex_salt->setChecked(true);
 
@@ -146,6 +148,8 @@ void TestOptionCollector::theMaskAndCharsetGroupsAreRead()
     QCOMPARE(options.customCharsets.at(0).enabled, true);
     QCOMPARE(options.customCharsets.at(0).value, QStringLiteral("?l"));
     QCOMPARE(options.customCharsets.at(1).enabled, false);
+    QCOMPARE(options.customCharsets.at(7).enabled, true);
+    QCOMPARE(options.customCharsets.at(7).value, QStringLiteral("tokens.txt"));
     QCOMPARE(options.hexCharset, true);
     QCOMPARE(options.hexSalt, true);
 

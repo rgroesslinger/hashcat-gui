@@ -200,11 +200,17 @@ public:
         QFile::remove(sessionFile);
         const QString recovered = sessionFile + QString(AppConstants::Files::SessionRecoverySuffix);
         QFile::remove(recovered);
+        // The test-mode app data directory persists across runs; a user mask
+        // library saved by one case must not reach the next.
+        const QString libraryFile = StateFile::maskLibraryFilePath();
+        QFile::remove(libraryFile);
         // A declined or failed recovery leaves .bak.N siblings behind.
         QDir sessionDir = QFileInfo(sessionFile).absoluteDir();
         const QString recoveredName = QFileInfo(recovered).fileName();
-        const QStringList leftovers =
-            sessionDir.entryList({recoveredName + QStringLiteral(".bak*")}, QDir::Files);
+        const QString libraryName = QFileInfo(libraryFile).fileName();
+        const QStringList leftovers = sessionDir.entryList(
+            {recoveredName + QStringLiteral(".bak*"), libraryName + QStringLiteral(".bak*")},
+            QDir::Files);
         for (const QString &name : leftovers) {
             sessionDir.remove(name);
         }

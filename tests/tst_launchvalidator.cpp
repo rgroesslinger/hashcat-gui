@@ -5,6 +5,7 @@
 
 #include "appconstants.h"
 #include "launchvalidator.h"
+#include "masklibrary.h"
 #include "testenvironment.h"
 
 #include <QDir>
@@ -85,6 +86,9 @@ private slots:
     void tableSettingsAreValidated();
     void associationSettingsAreValidated();
     void maskMarkersAreValidated();
+    void maskAndCharsetFilesAreValidated();
+    void maskLengthLimitsAreValidated();
+    void maskSyntaxAndTokenMaskCharsetPathsAreValidated();
     void hashRecipeIsRequiredFor4000();
     void cachePathNeedsAnExistingDirectory();
     void relativePathsResolveAgainstTheProgramDirectory();
@@ -896,6 +900,7 @@ void TestLaunchValidator::newModeSettingsAreValidated()
     HashcatOptions token;
     token.attackMode = AttackMode::TokenMask;
     token.mask = QStringLiteral("?1?1");
+    token.tokenMaskExtraSettings = QStringList{QStringLiteral("c1=abc")};
     token.tokenMaskPwMin = QStringLiteral("2");
     token.tokenMaskPwMax = QStringLiteral("64");
     expect(token, LaunchValidator::LaunchError::None);
@@ -912,8 +917,11 @@ void TestLaunchValidator::newModeSettingsAreValidated()
     inverted.tokenMaskExtraSettings = QStringList{QStringLiteral("pw-min=70")};
     expect(inverted, LaunchValidator::LaunchError::InvalidTokenMaskSetting);
 
+    // An empty override is refused only when the mask references it.
     token.tokenMaskExtraSettings = QStringList{QStringLiteral("c1=")};
-    expect(token, LaunchValidator::LaunchError::InvalidTokenMaskSetting);
+    expect(token, LaunchValidator::LaunchError::InvalidCharset);
+    token.mask = QStringLiteral("?d");
+    expect(token, LaunchValidator::LaunchError::None);
     token.tokenMaskExtraSettings.clear();
 
     // ?w/?q are not mask tokens in this mode.
@@ -1143,6 +1151,27 @@ void TestLaunchValidator::maskMarkersAreValidated()
     QCOMPARE(int(::validateOptions(brute).code),
              int(LaunchValidator::LaunchError::MaskMarkersNotAllowed));
 
+    // The marker check wins over increment bounds: ?w is not a position, so
+    // validating the increment first would report a misleading length error.
+    HashcatOptions markerIncrement;
+    markerIncrement.attackMode = AttackMode::BruteForce;
+    markerIncrement.mask = QStringLiteral("?w");
+    markerIncrement.increment = true;
+    QCOMPARE(int(::validateOptions(markerIncrement).code),
+             int(LaunchValidator::LaunchError::MaskMarkersNotAllowed));
+
+    // Syntax and charset errors still win over the marker diagnostic.
+    HashcatOptions markerInvalidToken;
+    markerInvalidToken.attackMode = AttackMode::BruteForce;
+    markerInvalidToken.mask = QStringLiteral("?w?x");
+    QCOMPARE(int(::validateOptions(markerInvalidToken).code),
+             int(LaunchValidator::LaunchError::InvalidMask));
+    HashcatOptions markerEmptyCharset;
+    markerEmptyCharset.attackMode = AttackMode::BruteForce;
+    markerEmptyCharset.mask = QStringLiteral("?w?1");
+    QCOMPARE(int(::validateOptions(markerEmptyCharset).code),
+             int(LaunchValidator::LaunchError::InvalidCharset));
+
     HashcatOptions hybridWord;
     hybridWord.attackMode = AttackMode::HybridWordMask;
     hybridWord.wordlists = one;
@@ -1153,6 +1182,272 @@ void TestLaunchValidator::maskMarkersAreValidated()
     // A mask without the markers is fine in every mode.
     brute.mask = QStringLiteral("?d?d");
     QCOMPARE(int(::validateOptions(brute).code), int(LaunchValidator::LaunchError::None));
+}
+
+// An existing path in the mask or a charset field is a file hashcat reads,
+// not inline text: the GUI refuses what hashcat would only fail on after the
+// launch, and the file roles join the collision check.
+void TestLaunchValidator::maskAndCharsetFilesAreValidated()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto writeFile = [](const QString &path, const QByteArray &contents) {
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly)) {
+            return false;
+        }
+        file.write(contents);
+        return true;
+    };
+
+    const QString program = directory.filePath(QStringLiteral("hashcat"));
+    const QString hashFile = directory.filePath(QStringLiteral("hashes.txt"));
+    const QString wordlist = directory.filePath(QStringLiteral("words.txt"));
+    const QString maskFile = directory.filePath(QStringLiteral("masks.hcmask"));
+    const QString charsetFile = directory.filePath(QStringLiteral("chars.hcchr"));
+    QVERIFY(writeFile(program, "x\n"));
+    QVERIFY(writeFile(hashFile, "x\n"));
+    QVERIFY(writeFile(wordlist, "x\n"));
+    QVERIFY(writeFile(maskFile, "?d?d\n"));
+    QVERIFY(writeFile(charsetFile, "abc\n"));
+
+    const auto code = [&program](const HashcatOptions &options) {
+        return int(validateOptionsAt(options, program).code);
+    };
+    const auto detail = [&program](const HashcatOptions &options) {
+        return validateOptionsAt(options, program).detail;
+    };
+
+    HashcatOptions options;
+    options.attackMode = AttackMode::BruteForce;
+    options.hashFile = hashFile;
+    options.mask = maskFile;
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+
+    // A mask file carries its own charsets, so any emitted -N conflicts.
+    options.customCharsets.at(0) = {true, QStringLiteral("?d")};
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::MaskFileWithCharset));
+    QCOMPARE(detail(options), maskFile);
+
+    // A checked but empty row, and an unchecked filled one, emit nothing.
+    options.customCharsets.at(0) = {true, QString()};
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+    options.customCharsets.at(0) = {false, QStringLiteral("?d")};
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+    options.customCharsets.at(0) = {};
+
+    // Mode 12's marker checks skip a mask file: its lines carry their own
+    // ?w/?q story and hashcat parses them.
+    options.attackMode = AttackMode::Hybrid;
+    options.wordlists = QStringList{wordlist};
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+
+    // Token Mask does not read a mask file at all.
+    options.attackMode = AttackMode::TokenMask;
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::MaskFileNotAllowed));
+
+    // A directory is not a mask file hashcat could read.
+    options.attackMode = AttackMode::BruteForce;
+    options.mask = directory.path();
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::InvalidMaskFile));
+
+    // A charset naming a directory fails when hashcat reads it.
+    options.mask = QStringLiteral("?1?1");
+    options.customCharsets.at(0) = {true, directory.path()};
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::InvalidCharsetFile));
+    options.customCharsets.at(0) = {true, charsetFile};
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+
+    // The mask file now collides with a writer role.
+    options.mask = maskFile;
+    options.customCharsets.at(0) = {};
+    options.outfileEnabled = true;
+    options.outfile = maskFile;
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::PathCollision));
+
+    // The charset file collides as well; the mask is inline here.
+    options.outfileEnabled = false;
+    options.outfile.clear();
+    options.mask = QStringLiteral("?1?1");
+    options.customCharsets.at(0) = {true, charsetFile};
+    options.potfilePath = charsetFile;
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::PathCollision));
+
+    // The BF/6/7 marker block skips a mask file too: even a path that itself
+    // contains ?w passes, because hashcat reads the lines, not the path.
+    // A '?' is not a legal file name character on Windows.
+    options.potfilePath.clear();
+#ifndef Q_OS_WIN
+    const QString markerMaskFile = directory.filePath(QStringLiteral("?w?d.hcmask"));
+    QVERIFY(writeFile(markerMaskFile, "?d?d\n"));
+    options.mask = markerMaskFile;
+    options.customCharsets.at(0) = {};
+    options.attackMode = AttackMode::BruteForce;
+    options.wordlists.clear();
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+    options.attackMode = AttackMode::TokenMask;
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::MaskFileNotAllowed));
+    options.attackMode = AttackMode::HybridWordMask;
+    options.wordlists = QStringList{wordlist};
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+    options.attackMode = AttackMode::HybridMaskWord;
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+#endif
+
+    // An unreadable file fails the same way as a directory. Root can still
+    // read a write-only file, so assert only when the chmod took effect.
+    options.attackMode = AttackMode::BruteForce;
+    options.wordlists.clear();
+    options.mask = maskFile;
+    {
+        QFile file(maskFile);
+        QVERIFY(file.setPermissions(QFileDevice::WriteOwner));
+        if (!QFileInfo(maskFile).isReadable()) {
+            QCOMPARE(code(options), int(LaunchValidator::LaunchError::InvalidMaskFile));
+        }
+        QVERIFY(file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+    }
+    options.mask = QStringLiteral("?1?1");
+    options.customCharsets.at(0) = {true, charsetFile};
+    {
+        QFile file(charsetFile);
+        QVERIFY(file.setPermissions(QFileDevice::WriteOwner));
+        if (!QFileInfo(charsetFile).isReadable()) {
+            QCOMPARE(code(options), int(LaunchValidator::LaunchError::InvalidCharsetFile));
+        }
+        QVERIFY(file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+    }
+
+    // Token Mask: a c1= setting overrides -1, so the native value is never
+    // read as a charset file and never joins the collision check.
+    options.attackMode = AttackMode::TokenMask;
+    options.customCharsets.at(0) = {true, directory.path()};
+    options.tokenMaskExtraSettings = QStringList{QStringLiteral("c1=") + wordlist};
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+    options.customCharsets.at(0) = {true, charsetFile};
+    options.potfilePath = charsetFile;
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+    options.tokenMaskExtraSettings.clear();
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::PathCollision));
+}
+
+void TestLaunchValidator::maskLengthLimitsAreValidated()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString program = directory.filePath(QStringLiteral("hashcat"));
+    const QString hashFile = directory.filePath(QStringLiteral("hash.txt"));
+    QVERIFY(TestEnvironment::writeFile(program, QByteArrayLiteral("x")));
+    QVERIFY(TestEnvironment::writeFile(hashFile, QByteArrayLiteral("x")));
+
+    HashcatOptions options;
+    options.attackMode = AttackMode::BruteForce;
+    options.hashFile = hashFile;
+
+    // hashcat's mask processor holds 256 positions.
+    options.mask = QStringLiteral("?d").repeated(MaskLibrary::MaxMaskPositions);
+    QCOMPARE(int(validateOptionsAt(options, program).code),
+             int(LaunchValidator::LaunchError::None));
+    options.mask += QStringLiteral("?d");
+    QCOMPARE(int(validateOptionsAt(options, program).code),
+             int(LaunchValidator::LaunchError::MaskTooLong));
+
+    // A minimum past the mask leaves no length to enumerate.
+    options.mask = QStringLiteral("?d?d");
+    options.increment = true;
+    options.incrementMin = 5;
+    options.incrementMax = 8;
+    QCOMPARE(int(validateOptionsAt(options, program).code),
+             int(LaunchValidator::LaunchError::InvalidIncrement));
+    options.incrementMin = 2;
+    QCOMPARE(int(validateOptionsAt(options, program).code),
+             int(LaunchValidator::LaunchError::None));
+}
+
+void TestLaunchValidator::maskSyntaxAndTokenMaskCharsetPathsAreValidated()
+{
+    HashcatOptions options;
+    options.attackMode = AttackMode::BruteForce;
+
+    options.mask = QStringLiteral("?x");
+    LaunchValidator::LaunchProblem problem = ::validateOptions(options);
+    QCOMPARE(int(problem.code), int(LaunchValidator::LaunchError::InvalidMask));
+    QVERIFY(problem.detail.contains(QStringLiteral("Unknown")));
+    options.mask = QStringLiteral("?d?");
+    problem = ::validateOptions(options);
+    QCOMPARE(int(problem.code), int(LaunchValidator::LaunchError::InvalidMask));
+    QVERIFY(problem.detail.contains(QStringLiteral("ends with")));
+    options.mask = QStringLiteral("?1");
+    problem = ::validateOptions(options);
+    QCOMPARE(int(problem.code), int(LaunchValidator::LaunchError::InvalidCharset));
+    QCOMPARE(problem.charsetIndex, 0);
+    QVERIFY(problem.detail.contains(QStringLiteral("empty")));
+
+    options.customCharsets.at(0) = {true, QStringLiteral("?x")};
+    problem = ::validateOptions(options);
+    QCOMPARE(int(problem.code), int(LaunchValidator::LaunchError::InvalidCharset));
+    QCOMPARE(problem.charsetIndex, 0);
+    QVERIFY(problem.detail.contains(QStringLiteral("invalid mask token")));
+
+    options = {};
+    options.attackMode = AttackMode::BruteForce;
+    options.mask = QStringLiteral("   ");
+    QCOMPARE(int(::validateOptions(options).code), int(LaunchValidator::LaunchError::NoMask));
+
+    // Token Mask cN= charset files are charset file roles too.
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString program = directory.filePath(QStringLiteral("hashcat"));
+    const QString hashFile = directory.filePath(QStringLiteral("hash.txt"));
+    const QString charsetFile = directory.filePath(QStringLiteral("tokens.txt"));
+    QVERIFY(TestEnvironment::writeFile(program, QByteArrayLiteral("x")));
+    QVERIFY(TestEnvironment::writeFile(hashFile, QByteArrayLiteral("x")));
+    QVERIFY(TestEnvironment::writeFile(charsetFile, QByteArrayLiteral("tok\n")));
+
+    options = {};
+    options.attackMode = AttackMode::TokenMask;
+    options.mask = QStringLiteral("?1");
+    options.tokenMaskExtraSettings = QStringList{QStringLiteral("c1=") + charsetFile};
+    options.hashFile = hashFile;
+    options.potfileDisable = true;
+    QCOMPARE(int(validateOptionsAt(options, program).code),
+             int(LaunchValidator::LaunchError::None));
+
+    options.outfileEnabled = true;
+    options.outfile = charsetFile;
+    QCOMPARE(int(validateOptionsAt(options, program).code),
+             int(LaunchValidator::LaunchError::PathCollision));
+
+    options.outfileEnabled = false;
+    options.outfile.clear();
+    options.tokenMaskExtraSettings = QStringList{QStringLiteral("c1=") + directory.path()};
+    QCOMPARE(int(validateOptionsAt(options, program).code),
+             int(LaunchValidator::LaunchError::InvalidCharsetFile));
+
+    // Token Mask hex pairing applies to inline charsets, not mask positions.
+    options.tokenMaskExtraSettings = QStringList{QStringLiteral("c1=abc")};
+    options.hexCharset = true;
+    problem = validateOptionsAt(options, program);
+    QCOMPARE(int(problem.code), int(LaunchValidator::LaunchError::InvalidCharset));
+    QCOMPARE(problem.charsetIndex, 0);
+    QVERIFY(problem.charsetFromOverride);
+    QVERIFY(problem.detail.contains(QStringLiteral("hexadecimal")));
+    options.tokenMaskExtraSettings = QStringList{QStringLiteral("c1=616263")};
+    QCOMPARE(int(validateOptionsAt(options, program).code),
+             int(LaunchValidator::LaunchError::None));
+
+    // An invalid native row is not an override even when one exists for
+    // another slot.
+    options.hexCharset = false;
+    options.customCharsets.at(0) = {true, QStringLiteral("?x")};
+    options.tokenMaskExtraSettings = QStringList{QStringLiteral("c2=abc")};
+    options.mask = QStringLiteral("?1?2");
+    problem = validateOptionsAt(options, program);
+    QCOMPARE(int(problem.code), int(LaunchValidator::LaunchError::InvalidCharset));
+    QCOMPARE(problem.charsetIndex, 0);
+    QVERIFY(!problem.charsetFromOverride);
+    options.customCharsets.at(0) = {};
+    options.tokenMaskExtraSettings.clear();
 }
 
 // Hash mode 4000 describes its hashes as a recipe; without one hashcat

@@ -5,6 +5,8 @@
 
 #include "feedsettings.h"
 
+#include <QRegularExpression>
+
 #include <cmath>
 #include <optional>
 
@@ -98,4 +100,58 @@ QStringList FeedSettings::typedKeys(const HashcatOptions &options, std::span<con
         }
     }
     return keys;
+}
+
+QStringList FeedSettings::splitSettings(const QString &text)
+{
+    static const QRegularExpression separator{QStringLiteral("\\s+")};
+    return text.split(separator, Qt::SkipEmptyParts);
+}
+
+std::array<std::optional<FeedSettings::CharsetOverride>, 8>
+FeedSettings::charsetOverrides(const QStringList &settings)
+{
+    std::array<std::optional<CharsetOverride>, 8> overrides;
+    for (const QString &token : settings) {
+        if (token.size() < 3 || token.at(0) != QLatin1Char('c')
+            || token.at(2) != QLatin1Char('=')) {
+            continue;
+        }
+        const QChar digit = token.at(1);
+        if (digit < QLatin1Char('1') || digit > QLatin1Char('8')) {
+            continue;
+        }
+        const int index = digit.digitValue() - 1;
+        overrides.at(index) = CharsetOverride{token, token.mid(3)};
+    }
+    return overrides;
+}
+
+std::array<QString, 8> FeedSettings::applyCharsetOverrides(std::array<QString, 8> charsets,
+                                                           bool tokenMask,
+                                                           const QStringList &settings)
+{
+    if (!tokenMask) {
+        return charsets;
+    }
+    const auto overrides = charsetOverrides(settings);
+    for (std::size_t i = 0; i < overrides.size(); ++i) {
+        if (const auto &override = overrides.at(i)) {
+            charsets.at(i) = override->value;
+        }
+    }
+    return charsets;
+}
+
+std::array<QString, 8> FeedSettings::effectiveCharsets(const HashcatOptions &options)
+{
+    std::array<QString, 8> charsets{};
+    for (std::size_t i = 0; i < options.customCharsets.size(); ++i) {
+        const auto &charset = options.customCharsets.at(i);
+        if (charset.enabled && !charset.value.isEmpty()) {
+            charsets.at(i) = charset.value;
+        }
+    }
+    return applyCharsetOverrides(charsets, options.attackMode == AttackMode::TokenMask,
+                                 options.tokenMaskExtraSettings);
 }

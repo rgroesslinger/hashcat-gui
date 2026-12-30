@@ -21,6 +21,13 @@ bool CommandBuilder::attackUsesMask(AttackMode mode)
     return AttackModes::of(mode).usesMask;
 }
 
+// A mask value that names a file is read as a mask file. Token Mask parses
+// its mask itself and does not expand one.
+bool CommandBuilder::attackUsesMaskFile(AttackMode mode)
+{
+    return AttackModes::of(mode).usesMaskFile;
+}
+
 // -i walks a mask up from its minimum length. Hashcat takes it in mode 1 as
 // well, but that mode has no mask in the GUI - the increment widgets live in
 // the mask group - and mode 12 conflicts with it upstream, so the flag is
@@ -62,7 +69,7 @@ bool CommandBuilder::attackUsesRuleRight(AttackMode mode)
     return AttackModes::of(mode).usesRuleRight;
 }
 
-// Custom charsets name parts of a mask (-1 ... -4). The PCFG feed takes the
+// Custom charsets name parts of a mask (-1 ... -8). The PCFG feed takes the
 // same markers in its mask= setting, so mode 4 needs them as well; mode 8
 // has no mask field of its own, and the token mask uses them as token sets.
 bool CommandBuilder::attackUsesCustomCharset(AttackMode mode)
@@ -95,36 +102,10 @@ QString CommandBuilder::expandOutfileTemplate(const QString &outfileTemplate,
     return outfile;
 }
 
-// The markers of attack mode 12. ?? is a literal question mark, every other
-// ?x is a charset token, and the markers exist only in lower case - ?W and
-// ?Q are not them.
+// MaskLibrary owns the scan so preview and validation agree.
 CommandBuilder::MaskMarkers CommandBuilder::maskMarkers(const QString &mask)
 {
-    MaskMarkers markers;
-
-    for (int i = 0; i < mask.size(); ++i) {
-        if (mask.at(i) != QLatin1Char('?')) {
-            continue;
-        }
-        if (i + 1 >= mask.size()) {
-            break; // a trailing ? stands for itself
-        }
-
-        const QChar token = mask.at(++i);
-        if (token == QLatin1Char('?')) {
-            continue; // the literal pair is consumed
-        }
-        if (token == QLatin1Char('w')) {
-            ++markers.word;
-        } else if (token == QLatin1Char('q')) {
-            ++markers.second;
-            if (markers.word == 0) {
-                markers.secondBeforeWord = true;
-            }
-        }
-    }
-
-    return markers;
+    return MaskLibrary::maskMarkers(mask);
 }
 
 namespace
@@ -172,6 +153,10 @@ QString CommandBuilder::parameterName(Parameter key, bool useShort)
         {Parameter::CustomCharset2, {QStringLiteral("-2"), QStringLiteral("--custom-charset2")}},
         {Parameter::CustomCharset3, {QStringLiteral("-3"), QStringLiteral("--custom-charset3")}},
         {Parameter::CustomCharset4, {QStringLiteral("-4"), QStringLiteral("--custom-charset4")}},
+        {Parameter::CustomCharset5, {QStringLiteral("-5"), QStringLiteral("--custom-charset5")}},
+        {Parameter::CustomCharset6, {QStringLiteral("-6"), QStringLiteral("--custom-charset6")}},
+        {Parameter::CustomCharset7, {QStringLiteral("-7"), QStringLiteral("--custom-charset7")}},
+        {Parameter::CustomCharset8, {QStringLiteral("-8"), QStringLiteral("--custom-charset8")}},
         {Parameter::EncodingFrom, {QString(), QStringLiteral("--encoding-from")}},
         {Parameter::EncodingTo, {QString(), QStringLiteral("--encoding-to")}},
         {Parameter::Force, {QString(), QStringLiteral("--force")}},
@@ -387,7 +372,7 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
 
     // Custom charsets are only meaningful together with a mask. The UI
     // disables the group box for the other attack modes; here that gating is
-    // expressed directly so a stale checkbox cannot leak -1 ... -4 into a
+    // expressed directly so a stale checkbox cannot leak -1 ... -8 into a
     // command that does not use them.
     if (attackUsesCustomCharset(mode)) {
         static const auto charsetParameters = std::to_array<Parameter>({
@@ -395,6 +380,10 @@ QStringList CommandBuilder::build(const HashcatOptions &options)
             Parameter::CustomCharset2,
             Parameter::CustomCharset3,
             Parameter::CustomCharset4,
+            Parameter::CustomCharset5,
+            Parameter::CustomCharset6,
+            Parameter::CustomCharset7,
+            Parameter::CustomCharset8,
         });
         for (std::size_t i = 0; i < charsetParameters.size(); ++i) {
             const auto &charset = options.customCharsets.at(i);

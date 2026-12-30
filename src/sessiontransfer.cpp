@@ -15,8 +15,8 @@ QStringList SessionTransfer::applyToWidgets(const StateFile::Document &document,
     const WidgetStateSerializer::ApplyResult notApplied =
         WidgetStateSerializer::applyToWidgets(document.values, widgets, ignoredNames);
 
-    QStringList notes =
-        fileNotes(document.version, AppConstants::Sessions::Version, document.otherSections);
+    QStringList notes = StateFile::versionNotes(document.version, AppConstants::Sessions::Version,
+                                                document.otherSections);
 
     // The notes are only there when there is something to say.
     const QString unknownNote = StateFile::unknownValuesNote(notApplied.unknownKeys);
@@ -46,37 +46,6 @@ QStringList SessionTransfer::applyToWidgets(const StateFile::Document &document,
 QJsonObject SessionTransfer::toDocument(const StateWidgetLists &widgets)
 {
     return WidgetStateSerializer::toJson(widgets, {AppConstants::Files::PreviewWidget});
-}
-
-QStringList SessionTransfer::fileNotes(int fileVersion, int currentVersion,
-                                       const QStringList &otherSections)
-{
-    QStringList notes;
-
-    // A newer format version is refused before it gets here: a name that
-    // survived may mean something else there. A file that names no version
-    // is hand-edited; its values are applied like an older file's.
-    if (fileVersion >= 0 && fileVersion < currentVersion) {
-        notes << tr("The file was made by an older version of hashcat-gui (format version %1; "
-                    "this version reads format version %2).")
-                     .arg(fileVersion)
-                     .arg(currentVersion);
-    }
-
-    if (!otherSections.isEmpty()) {
-        notes << tr("The file holds sections this import does not use: %1.")
-                     .arg(StateFile::nameList(otherSections));
-    }
-
-    return notes;
-}
-
-QString SessionTransfer::newerFileNote(int fileVersion, int currentVersion)
-{
-    return tr("The file is in format version %1, but this version reads format version %2, so it "
-              "was not applied. Update hashcat-gui to read it.")
-        .arg(fileVersion)
-        .arg(currentVersion);
 }
 
 QString SessionTransfer::newerSessionNote(int fileVersion)

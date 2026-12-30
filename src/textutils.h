@@ -22,6 +22,13 @@ inline QString escapeRichText(QString text)
     return text.toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>"));
 }
 
+// A character that must never reach an argument: NUL ends the token at exec;
+// tab is the one control a value may carry.
+inline bool isForbiddenControlCharacter(QChar c)
+{
+    return c.unicode() == 0 || (c.category() == QChar::Other_Control && c != QLatin1Char('\t'));
+}
+
 // Picks a singular or plural template. The caller passes already-translated
 // strings, and the plural one carries the count placeholder.
 inline QString countText(int count, const QString &one, const QString &many)

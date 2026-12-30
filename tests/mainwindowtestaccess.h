@@ -11,6 +11,8 @@
 #include "hashtypecontroller.h"
 #include "hashtypeloader.h"
 #include "mainwindow.h"
+#include "maskcontroller.h"
+#include "masklibrarydialog.h"
 #include "pathlistactions.h"
 #include "sessioncontroller.h"
 #include "statefile.h"
@@ -50,6 +52,27 @@ struct MainWindowTestAccess {
     static QStringList generateArguments(MainWindow &window)
     {
         return window.m_commandController->arguments();
+    }
+
+    static void applyMaskLibrary(MainWindow &window, const MaskLibrary::Preset &applied)
+    {
+        window.m_maskController->applyPreset(applied);
+    }
+
+    static std::unique_ptr<MaskLibraryDialog> makeMaskLibraryDialog(MainWindow &window)
+    {
+        return window.m_maskController->makeDialog(&window);
+    }
+
+    static void updateMaskFeedback(MainWindow &window)
+    {
+        window.m_maskController->updateFeedback();
+    }
+
+    static void focusLaunchProblem(MainWindow &window,
+                                   const LaunchValidator::LaunchProblem &problem)
+    {
+        window.focusProblemField(problem);
     }
 
     static void saveSession(MainWindow &window)

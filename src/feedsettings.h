@@ -88,6 +88,27 @@ std::optional<bool> boolean(const QString &value);
 
 // The keys of the non-empty fields, in table order.
 QStringList typedKeys(const HashcatOptions &options, std::span<const Spec> specs);
+
+// An "Extra settings" line is whitespace-separated; every reader splits it
+// the same way.
+QStringList splitSettings(const QString &text);
+
+// One Token Mask cN= charset override.
+struct CharsetOverride {
+    QString token; // the original token, for messages
+    QString value;
+};
+
+// The c1= through c8= overrides in already-split extra settings, by slot. A
+// repeated cN= keeps the later token here; feed and launch validation refuse
+// repeats. An empty value is still an override.
+std::array<std::optional<CharsetOverride>, 8> charsetOverrides(const QStringList &settings);
+
+// Applies Token Mask cN= overrides to already-resolved native charset values.
+std::array<QString, 8> applyCharsetOverrides(std::array<QString, 8> charsets, bool tokenMask,
+                                             const QStringList &settings);
+// The effective checked charset values for options, with cN= overrides in Token Mask.
+std::array<QString, 8> effectiveCharsets(const HashcatOptions &options);
 } // namespace FeedSettings
 
 #endif // FEEDSETTINGS_H

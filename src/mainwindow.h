@@ -11,6 +11,7 @@
 #include "hashcatoptions.h"
 #include "hashcatrunner.h"
 #include "launchvalidator.h"
+#include "masklibrary.h"
 #include "pathlistcontroller.h"
 #include "potfilecheck.h"
 #include "statefile.h"
@@ -20,6 +21,7 @@
 #include <QJsonObject>
 #include <QMainWindow>
 #include <QShowEvent>
+#include <array>
 #include <memory>
 #include <optional>
 
@@ -30,7 +32,10 @@ class MainWindow;
 
 class CommandController;
 class HashTypeController;
+class MaskController;
 class PathListActions;
+class QCheckBox;
+class QLineEdit;
 class SessionController;
 struct LaunchMessage;
 
@@ -163,6 +168,9 @@ private:
     // One checkbox enables (or disables) its targets, applied at bind time.
     void bindEnabled(QAbstractButton *toggle, const QList<QWidget *> &targets);
     void bindDisabled(QAbstractButton *toggle, const QList<QWidget *> &targets);
+
+    // The mask form, file pickers, advisory line and template store.
+    std::unique_ptr<MaskController> m_maskController;
 
     // Fills the attack combo once, in the constructor; a settings change
     // must not refill it and reset the selected mode.

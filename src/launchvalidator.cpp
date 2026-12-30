@@ -8,9 +8,11 @@
 #include "appconstants.h"
 #include "commandbuilder.h"
 #include "feedsettings.h"
+#include "masklibrary.h"
 #include "pathroles.h"
 #include "potfilequery.h"
 #include "programdirectory.h"
+#include "textutils.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -197,6 +199,13 @@ struct LaunchPath {
     bool writes;
 };
 
+// hashcat decides whether a mask or charset value is a file by whether the
+// path exists; a directory exists too and then fails while being read.
+bool launchPathExists(const QString &value, const QString &resolvedHashcatPath)
+{
+    return ProgramPath::existingForHashcat(value, resolvedHashcatPath).has_value();
+}
+
 // One writer and any other role on the same path would corrupt it;
 // two readers may share one.
 LaunchError findPathCollision(const HashcatOptions &options, const QString &resolvedHashcatPath,
@@ -257,6 +266,20 @@ LaunchError findPathCollision(const HashcatOptions &options, const QString &reso
     if (options.attackMode == AttackMode::Table) {
         for (const QString &tableFile : options.tableFiles) {
             add(PathRole::Table, tableFile);
+        }
+    }
+    // An existing path is a file hashcat reads; anything else is inline mask
+    // or charset text and has no path role.
+    if (CommandBuilder::attackUsesMaskFile(options.attackMode)
+        && launchPathExists(options.mask, resolvedHashcatPath)) {
+        add(PathRole::MaskFile, options.mask);
+    }
+    if (CommandBuilder::attackUsesCustomCharset(options.attackMode)) {
+        const std::array<QString, 8> charsets = FeedSettings::effectiveCharsets(options);
+        for (const QString &charset : charsets) {
+            if (!charset.isEmpty() && launchPathExists(charset, resolvedHashcatPath)) {
+                add(PathRole::CharsetFile, charset);
+            }
         }
     }
 
@@ -662,16 +685,6 @@ LaunchError checkTokenMaskSettings(const HashcatOptions &options, QString *detai
         return fail(namedSetting(AppConstants::HashcatSettings::PwMin, QString::number(min)));
     }
 
-    // An empty cN= defines nothing.
-    for (const QString &token : options.tokenMaskExtraSettings) {
-        const QString key = settingsKey(token);
-        if (key.size() == 2 && key.at(0) == QLatin1Char('c') && key.at(1) >= QLatin1Char('1')
-            && key.at(1) <= QLatin1Char('8')
-            && token.mid(token.indexOf(QLatin1Char('=')) + 1).trimmed().isEmpty()) {
-            return fail(token);
-        }
-    }
-
     return checkExtraSettings(FeedSettings::typedKeys(options, FeedSettings::TokenMask),
                               options.tokenMaskExtraSettings, LaunchError::InvalidTokenMaskSetting,
                               detail);
@@ -712,9 +725,7 @@ LaunchError checkTableSettings(const HashcatOptions &options, QString *detail)
 // the other controls are passed through to the terminal and the clipboard.
 bool hasForbiddenControlCharacter(const QString &token)
 {
-    return std::ranges::any_of(token, [](QChar c) {
-        return c.unicode() == 0 || (c.category() == QChar::Other_Control && c != QLatin1Char('\t'));
-    });
+    return std::ranges::any_of(token, [](QChar c) { return isForbiddenControlCharacter(c); });
 }
 
 // The offending token with its controls spelled out, so the message names the
@@ -725,7 +736,7 @@ QString showControlCharacters(const QString &token)
     shown.reserve(token.size());
     for (const QChar c : token) {
         const ushort code = c.unicode();
-        if (code == 0 || (c.category() == QChar::Other_Control && c != QLatin1Char('\t'))) {
+        if (isForbiddenControlCharacter(c)) {
             shown += QStringLiteral("\\x%1").arg(int(code), 2, 16, QLatin1Char('0'));
         } else {
             shown += c;
@@ -735,10 +746,17 @@ QString showControlCharacters(const QString &token)
 }
 
 LaunchError validateOptions(const HashcatOptions &options, const QString &resolvedHashcatPath,
-                            QString *detail, PathRole *firstRole, PathRole *secondRole)
+                            QString *detail, int *charsetIndex, bool *charsetFromOverride,
+                            PathRole *firstRole, PathRole *secondRole)
 {
     if (detail) {
         detail->clear();
+    }
+    if (charsetIndex) {
+        *charsetIndex = -1;
+    }
+    if (charsetFromOverride) {
+        *charsetFromOverride = false;
     }
     if (firstRole) {
         *firstRole = PathRole::None;
@@ -853,9 +871,105 @@ LaunchError validateOptions(const HashcatOptions &options, const QString &resolv
         return LaunchError::NoHashRecipe;
     }
 
+    // The mask and effective charsets go through the one model the UI and
+    // the library use, so syntax, file roles and bounds agree everywhere.
+    const bool usesMask = CommandBuilder::attackUsesMask(options.attackMode);
+    const std::array<QString, 8> effectiveCharsets = FeedSettings::effectiveCharsets(options);
+
+    MaskLibrary::ValidationOptions validationOptions =
+        MaskLibrary::validationOptions(options.attackMode, options.hexCharset, resolvedHashcatPath);
+    // Marker diagnostics stay with the dedicated marker checks below.
+    validationOptions.allowMarkers = usesMask;
+    // First check everything but increment bounds: marker diagnostics should
+    // beat a bogus length error, while syntax and charset errors still win.
+    MaskLibrary::ValidationOptions syntaxOptions = validationOptions;
+    syntaxOptions.validateIncrement = false;
+
+    const auto markCharsetSource = [charsetFromOverride, &options](int index) {
+        if (charsetFromOverride == nullptr || index < 0
+            || options.attackMode != AttackMode::TokenMask) {
+            return;
+        }
+        const auto overrides = FeedSettings::charsetOverrides(options.tokenMaskExtraSettings);
+        if (std::cmp_less(index, overrides.size()) && overrides.at(index).has_value()) {
+            *charsetFromOverride = true;
+        }
+    };
+
+    bool maskIsFile = false;
+    MaskLibrary::Preset preset;
+    if (usesMask) {
+        preset = MaskLibrary::presetFromOptions(options, effectiveCharsets);
+        const MaskLibrary::ValidationResult result =
+            MaskLibrary::validatePreset(preset, syntaxOptions);
+        maskIsFile = result.maskIsFile;
+        if (!result.ok()) {
+            const auto setDetail = [detail](const QString &value) {
+                if (detail) {
+                    *detail = value;
+                }
+            };
+            const auto setCharsetIndex = [charsetIndex](int index) {
+                if (charsetIndex) {
+                    *charsetIndex = index;
+                }
+            };
+            switch (result.error) {
+            case MaskLibrary::ValidationError::EmptyMask:
+                return LaunchError::NoMask;
+            case MaskLibrary::ValidationError::MaskTooLong:
+                return LaunchError::MaskTooLong;
+            case MaskLibrary::ValidationError::InvalidMask:
+                setDetail(result.message);
+                return LaunchError::InvalidMask;
+            case MaskLibrary::ValidationError::InvalidCharset:
+                setDetail(result.message);
+                setCharsetIndex(result.charsetIndex);
+                markCharsetSource(result.charsetIndex);
+                return LaunchError::InvalidCharset;
+            case MaskLibrary::ValidationError::InvalidMaskFile:
+                setDetail(options.mask);
+                return LaunchError::InvalidMaskFile;
+            case MaskLibrary::ValidationError::MaskFileNotAllowed:
+                setDetail(options.mask);
+                return LaunchError::MaskFileNotAllowed;
+            case MaskLibrary::ValidationError::MaskFileWithCharset:
+                setDetail(options.mask);
+                return LaunchError::MaskFileWithCharset;
+            case MaskLibrary::ValidationError::InvalidCharsetFile:
+                setDetail(result.offendingValue);
+                setCharsetIndex(result.charsetIndex);
+                markCharsetSource(result.charsetIndex);
+                return LaunchError::InvalidCharsetFile;
+            case MaskLibrary::ValidationError::InvalidIncrementRange:
+                return LaunchError::InvalidIncrement;
+            case MaskLibrary::ValidationError::None:
+                break;
+            }
+        }
+    } else if (CommandBuilder::attackUsesCustomCharset(options.attackMode)) {
+        const MaskLibrary::ValidationResult result =
+            MaskLibrary::validateCharsets(effectiveCharsets, validationOptions);
+        if (!result.ok()) {
+            if (charsetIndex) {
+                *charsetIndex = result.charsetIndex;
+            }
+            if (result.error == MaskLibrary::ValidationError::InvalidCharsetFile) {
+                if (detail) {
+                    *detail = result.offendingValue;
+                }
+                return LaunchError::InvalidCharsetFile;
+            }
+            if (detail) {
+                *detail = result.message;
+            }
+            return LaunchError::InvalidCharset;
+        }
+    }
+
     // The hybrid mode 12 pairs the wordlists with the mask by markers; the
     // markers have to line up with what is selected.
-    if (options.attackMode == AttackMode::Hybrid) {
+    if (options.attackMode == AttackMode::Hybrid && !maskIsFile) {
         const CommandBuilder::MaskMarkers markers = CommandBuilder::maskMarkers(options.mask);
         if (markers.word == 0) {
             return LaunchError::MaskNeedsWordMarker;
@@ -877,15 +991,30 @@ LaunchError validateOptions(const HashcatOptions &options, const QString &resolv
         }
     }
 
-    // The other modes would take the markers for their literal ?w/?q or
-    // rewrite them: hashcat only understands them in the hybrid mode 12.
-    if (options.attackMode == AttackMode::BruteForce
-        || options.attackMode == AttackMode::HybridWordMask
-        || options.attackMode == AttackMode::HybridMaskWord
-        || options.attackMode == AttackMode::TokenMask) {
+    // The other mask modes would take the markers for their literal ?w/?q
+    // or rewrite them: hashcat only understands them in the hybrid mode 12.
+    if (!maskIsFile
+        && (options.attackMode == AttackMode::BruteForce
+            || options.attackMode == AttackMode::HybridWordMask
+            || options.attackMode == AttackMode::HybridMaskWord
+            || options.attackMode == AttackMode::TokenMask)) {
         const CommandBuilder::MaskMarkers markers = CommandBuilder::maskMarkers(options.mask);
         if (markers.word > 0 || markers.second > 0) {
             return LaunchError::MaskMarkersNotAllowed;
+        }
+    }
+
+    // Increment bounds are checked after the marker diagnostics, so ?w/?q in a
+    // mode that refuses them reports the marker rather than a length error.
+    if (usesMask && validationOptions.validateIncrement && options.increment) {
+        const MaskLibrary::ValidationResult result =
+            MaskLibrary::validatePreset(preset, validationOptions);
+        // The syntax pass above covers every check except increment bounds, so
+        // this pass can only add InvalidIncrementRange.
+        Q_ASSERT(result.ok()
+                 || result.error == MaskLibrary::ValidationError::InvalidIncrementRange);
+        if (result.error == MaskLibrary::ValidationError::InvalidIncrementRange) {
+            return LaunchError::InvalidIncrement;
         }
     }
 
@@ -902,15 +1031,6 @@ LaunchError validateOptions(const HashcatOptions &options, const QString &resolv
             }
             return LaunchError::WordlistMustBeFile;
         }
-    }
-
-    // Hashcat refuses a minimum length that is larger than the maximum. The
-    // builder emits the flag and its bounds only in the increment modes, so
-    // a stale pair in a disabled group box must not block the other modes.
-    if (options.increment && CommandBuilder::attackUsesIncrement(options.attackMode)
-        && options.incrementMin > 0 && options.incrementMax > 0
-        && options.incrementMin > options.incrementMax) {
-        return LaunchError::InvalidIncrement;
     }
 
     // Two combinations hashcat answers with a usage error. The increment one
@@ -1108,6 +1228,7 @@ LaunchProblem validate(const LaunchContext &context)
 {
     LaunchProblem problem;
     problem.code = validateOptions(context.options, context.resolvedHashcatPath, &problem.detail,
+                                   &problem.charsetIndex, &problem.charsetFromOverride,
                                    &problem.firstRole, &problem.secondRole);
     if (problem.code != LaunchError::None) {
         return problem;

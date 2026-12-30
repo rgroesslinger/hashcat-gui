@@ -7,6 +7,7 @@
 #define COMMANDBUILDER_H
 
 #include "hashcatoptions.h"
+#include "masklibrary.h"
 
 #include <QString>
 #include <QStringList>
@@ -29,6 +30,10 @@ public:
         CustomCharset2,
         CustomCharset3,
         CustomCharset4,
+        CustomCharset5,
+        CustomCharset6,
+        CustomCharset7,
+        CustomCharset8,
         EncodingFrom,
         EncodingTo,
         Force,
@@ -84,15 +89,7 @@ public:
 
     // The markers of attack mode 12: ?w names the word position, ?q the
     // second word that only exists with two word lists.
-    struct MaskMarkers {
-        // How many unescaped ?w the mask holds.
-        int word = 0;
-        // How many unescaped ?q it holds.
-        int second = 0;
-        // True when a ?q appears before the first ?w, which hashcat refuses:
-        // the second word has no first word to follow.
-        bool secondBeforeWord = false;
-    };
+    using MaskMarkers = MaskLibrary::MaskMarkers;
 
     static QStringList build(const HashcatOptions &options);
 
@@ -112,6 +109,7 @@ public:
     // predicates that decide the group box states in the main window, so the
     // preview and the widgets can never disagree.
     static bool attackUsesMask(AttackMode mode);
+    static bool attackUsesMaskFile(AttackMode mode);
     static bool attackUsesIncrement(AttackMode mode);
     static bool attackUsesWordlists(AttackMode mode);
     static bool attackUsesRules(AttackMode mode);

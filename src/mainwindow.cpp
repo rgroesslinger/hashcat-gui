@@ -9,23 +9,27 @@
 #include "appconstants.h"
 #include "attackmodeview.h"
 #include "backendinfodialog.h"
+#include "charsetrows.h"
 #include "commandbuilder.h"
 #include "commandcontroller.h"
+#include "dialogutils.h"
 #include "examples.h"
 #include "examplesession.h"
+#include "feedsettings.h"
 #include "fileutils.h"
 #include "hashinput.h"
 #include "hashtypecontroller.h"
 #include "identifydialog.h"
 #include "launchmessage.h"
 #include "launchvalidator.h"
+#include "maskcontroller.h"
+#include "masklibrary.h"
 #include "pathlistactions.h"
 #include "pathlistcontroller.h"
 #include "pathmonitor.h"
 #include "potfileinspector.h"
 #include "potfileresultsdialog.h"
 #include "sessioncontroller.h"
-#include "sessiontransfer.h"
 #include "settingsdialog.h"
 #include "settingsmanager.h"
 #include "shortcutsdialog.h"
@@ -40,6 +44,7 @@
 #include <QCompleter>
 #include <QCursor>
 #include <QDir>
+#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QIcon>
@@ -56,7 +61,6 @@
 #include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
-#include <QStandardPaths>
 #include <QStyle>
 #include <QTimer>
 #include <QToolTip>
@@ -95,25 +99,6 @@ QString menuPath(const QString &text)
     return path.remove(QLatin1Char('&')).trimmed();
 }
 
-// Where a file dialog starts: a folder the user knows. A bare file name
-// would open the dialog in the application's working directory, wherever it
-// happened to be started from.
-QString suggestedFolder()
-{
-    QString folder = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-    if (!QFileInfo(folder).isDir()) {
-        folder = QDir::homePath();
-    }
-    return folder;
-}
-
-// Where a file dialog for an export starts: that folder, with the name the
-// application suggests.
-QString suggestedExportPath(QLatin1StringView fileName)
-{
-    return QDir(suggestedFolder()).filePath(QString(fileName));
-}
-
 // The default comes from the setting table, like every other setting.
 bool showLaunchCommand()
 {
@@ -126,16 +111,6 @@ bool showLaunchCommand()
 QRegularExpressionValidator *makeValidator(QLatin1StringView shape, QWidget *parent)
 {
     return new QRegularExpressionValidator(QRegularExpression(QString(shape)), parent);
-}
-
-// Messages that carry a path or hashcat output are plain text: AutoText would
-// read a leading '<' as markup.
-void showPlainMessage(QWidget *parent, QMessageBox::Icon icon, const QString &title,
-                      const QString &text)
-{
-    QMessageBox box(icon, title, text, QMessageBox::Ok, parent);
-    box.setTextFormat(Qt::PlainText);
-    box.exec();
 }
 
 } // namespace
@@ -157,8 +132,12 @@ MainWindow::MainWindow(QWidget *parent)
     m_potfileCheck = std::make_unique<PotfileCheck>(this);
 
     configureWidgets();
+    m_maskController = std::make_unique<MaskController>(*ui, m_hashcatEnvironment, this);
     m_commandController =
         std::make_unique<CommandController>(*ui, m_stateWidgets, this, m_hashcatEnvironment);
+    m_maskController->setCommandPreviewProvider([this](const MaskLibrary::Preset &preset) {
+        return m_commandController->previewTextForPreset(preset);
+    });
     m_hashTypeController =
         std::make_unique<HashTypeController>(*ui, *m_commandController, this, m_hashcatEnvironment);
     m_sessionController = std::make_unique<SessionController>(
@@ -191,11 +170,19 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_sessionController.get(), &SessionController::bulkApplyChanged, this,
             [this](bool applying) {
                 m_suppressOutfileSuggestion = applying;
+                // The feedback must not report half-restored widgets; the
+                // false edge is emitted after the whole bulk write.
+                if (m_maskController) {
+                    m_maskController->setSuppressFeedback(applying);
+                }
                 for (PathListController *list : {m_wordlistList.get(), m_pcfgRulesetList.get(),
                                                  m_tableList.get(), m_feedArgumentList.get()}) {
                     if (list) {
                         list->setBulkApply(applying);
                     }
+                }
+                if (!applying && m_maskController) {
+                    m_maskController->updateFeedback();
                 }
             });
     initExampleSessionMenu();
@@ -281,6 +268,10 @@ void MainWindow::initStateWidgets()
         ui->lineEdit_custom_charset2,
         ui->lineEdit_custom_charset3,
         ui->lineEdit_custom_charset4,
+        ui->lineEdit_custom_charset5,
+        ui->lineEdit_custom_charset6,
+        ui->lineEdit_custom_charset7,
+        ui->lineEdit_custom_charset8,
         ui->lineEdit_command,
     };
 
@@ -297,6 +288,8 @@ void MainWindow::initStateWidgets()
         ui->checkBox_increment,        ui->checkBox_increment_inverse,
         ui->checkBox_custom_charset1,  ui->checkBox_custom_charset2,
         ui->checkBox_custom_charset3,  ui->checkBox_custom_charset4,
+        ui->checkBox_custom_charset5,  ui->checkBox_custom_charset6,
+        ui->checkBox_custom_charset7,  ui->checkBox_custom_charset8,
         ui->checkBox_hex_charset,
     };
 
@@ -481,23 +474,27 @@ void MainWindow::configureWidgets()
 
     /* ---------- help tooltips: translatable label + fixed reference tables -- */
     const QString charsetTip =
-        tr("Use ?1–?4 in a mask to insert a custom charset. A mask is used by "
-           "Brute-force, the hybrid modes and PCFG’s mask= setting. In PCFG a custom "
-           "charset needs mask=; a charset the mask does not reference is ignored. In the "
-           "Token Mask mode each custom charset holds whole tokens: a value naming a file "
-           "is one token per line, anything else is an inline set.")
+        tr("Use ?1–?8 in a mask to insert a custom charset.\n"
+           "A mask is used by Brute-force, the hybrid modes and PCFG’s mask= setting.\n"
+           "In PCFG a custom charset needs mask=; a charset the mask does not reference "
+           "is ignored.\n"
+           "In the Token Mask mode each custom charset holds whole tokens: a value naming "
+           "a file is one token per line, anything else is an inline set.")
         + QLatin1String("\n\n") + tr("Built-in charsets:") + QLatin1String("\n\n")
-        + QString::fromUtf8(AppConstants::HelpText::BuiltinCharsets);
-    ui->lineEdit_mask->setToolTip(tr("Password candidate mask. ?1–?4 insert a custom charset, "
+        + MaskLibrary::charsetReference();
+    ui->label_mask_feedback->setTextFormat(Qt::PlainText);
+    ui->lineEdit_mask->setToolTip(tr("Password candidate mask.\n"
+                                     "?1–?8 insert a custom charset, "
                                      "?w inserts the wordlist word and ?q a second wordlist word "
-                                     "in the Hybrid (mask + ?w/?q) mode, and ?? is a literal ?. "
+                                     "in the Hybrid (mask + ?w/?q) mode.\n"
                                      "In Token Mask a mask position holds one token from its "
-                                     "charset instead of one byte.")
+                                     "charset instead of one byte.\n"
+                                     "In modes that read mask files, a value naming an existing "
+                                     "file is read as a mask file; Token Mask refuses one.")
                                   + QLatin1String("\n\n") + charsetTip);
-    ui->lineEdit_custom_charset1->setToolTip(charsetTip);
-    ui->lineEdit_custom_charset2->setToolTip(charsetTip);
-    ui->lineEdit_custom_charset3->setToolTip(charsetTip);
-    ui->lineEdit_custom_charset4->setToolTip(charsetTip);
+    for (QLineEdit *edit : charsetRows(*ui).edits) {
+        edit->setToolTip(charsetTip);
+    }
 
     const QString outfileFormatTip =
         tr("Outfile format to use, comma-separated with no spaces.\nDefault: 1,2")
@@ -716,10 +713,13 @@ void MainWindow::connectDependencySignals()
             &MainWindow::openRulesFile3Clicked);
 
     // A custom charset field is only editable while its box is checked.
-    bindEnabled(ui->checkBox_custom_charset1, {ui->lineEdit_custom_charset1});
-    bindEnabled(ui->checkBox_custom_charset2, {ui->lineEdit_custom_charset2});
-    bindEnabled(ui->checkBox_custom_charset3, {ui->lineEdit_custom_charset3});
-    bindEnabled(ui->checkBox_custom_charset4, {ui->lineEdit_custom_charset4});
+    {
+        const CharsetRows rows = charsetRows(*ui);
+        for (std::size_t i = 0; i < rows.boxes.size(); ++i) {
+            bindEnabled(rows.boxes.at(i), {rows.edits.at(i), rows.browse.at(i)});
+        }
+    }
+    m_maskController->connectSignals();
 
     // JSON and the format field depend on the outfile itself.
     const auto updateOutfileFields = [this] {
@@ -796,6 +796,7 @@ MainWindow::~MainWindow()
     m_sessionController.reset();
     m_hashTypeController = nullptr;
     m_commandController.reset();
+    m_maskController.reset();
     // ~QWidget emits editingFinished after delete ui; disconnect first.
     disconnect(ui->comboBox_hash_type->lineEdit(), &QLineEdit::editingFinished, this,
                &MainWindow::hashTypeEditingFinished);
@@ -955,6 +956,12 @@ QSize MainWindow::attackModeEnvelope(int wrapWidth)
                 minimum.setHeight(wrapped);
             }
         }
+        // A hidden advisory still reserves its row for a mask mode; a
+        // visible one was measured above.
+        if (CommandBuilder::attackUsesMask(mode) && ui->label_mask_feedback->isHidden()) {
+            minimum.setHeight(minimum.height() + ui->label_mask_feedback->minimumSize().height()
+                              + ui->horizontalLayout_mask_feedback->spacing());
+        }
         envelope = envelope.expandedTo(minimum);
     }
 
@@ -962,6 +969,7 @@ QSize MainWindow::attackModeEnvelope(int wrapWidth)
     m_attackModeView.apply(current);
     activateLayouts(content);
     content->setUpdatesEnabled(updates);
+
     return envelope;
 }
 
@@ -1007,7 +1015,7 @@ void MainWindow::importTriggered()
     if (document.status == StateFile::Status::Newer) {
         showPlainMessage(
             this, QMessageBox::Warning, tr("Import failed"),
-            SessionTransfer::newerFileNote(document.version, AppConstants::Sessions::Version));
+            StateFile::newerVersionNote(document.version, AppConstants::Sessions::Version));
         return;
     }
 
@@ -1065,7 +1073,7 @@ void MainWindow::importSettingsTriggered()
     if (document.status == StateFile::Status::Newer) {
         showPlainMessage(
             this, QMessageBox::Warning, tr("Import failed"),
-            SessionTransfer::newerFileNote(document.version, AppConstants::Settings::Version));
+            StateFile::newerVersionNote(document.version, AppConstants::Settings::Version));
         return;
     }
 
@@ -1073,8 +1081,8 @@ void MainWindow::importSettingsTriggered()
     // them before Save applies them.
     SettingsDialog settingsDialog(this);
     QStringList notes = settingsDialog.applyImportedSettings(document.values);
-    notes << SessionTransfer::fileNotes(document.version, AppConstants::Settings::Version,
-                                        document.otherSections);
+    notes << StateFile::versionNotes(document.version, AppConstants::Settings::Version,
+                                     document.otherSections);
 
     QStringList message;
     message << tr("Settings loaded from “%1”.").arg(file);
@@ -1555,6 +1563,9 @@ void MainWindow::refreshAfterSettingsChange()
     // Relative wordlists, rulesets, tables and the cache path follow the
     // program directory, so a new binary changes what they point at.
     updatePathMonitorBasePaths();
+    // A new hashcat path changes what relative mask and charset paths
+    // resolve to.
+    m_maskController->refresh();
     commandChanged();
 }
 
@@ -1828,6 +1839,60 @@ void MainWindow::focusProblemField(const LaunchValidator::LaunchProblem &problem
     using Error = LaunchValidator::LaunchError;
 
     QWidget *field = nullptr;
+
+    // The widget a path role lives in. A collision detail names both paths
+    // ("one\ntwo"), so a field matches when its text is either spelling.
+    const auto fieldForRole = [this, &problem](LaunchValidator::PathRole role) -> QWidget * {
+        const auto textMatches = [&problem](const QLineEdit *edit) {
+            if (!edit->isEnabled()) {
+                return false;
+            }
+            return edit->text() == problem.detail
+                   || problem.detail.split(QLatin1Char('\n')).contains(edit->text());
+        };
+        switch (role) {
+        case LaunchValidator::PathRole::HashFile:
+            return ui->lineEdit_hashfile;
+        case LaunchValidator::PathRole::Wordlist:
+            return ui->listWidget_wordlist;
+        case LaunchValidator::PathRole::RulesFile:
+            for (QLineEdit *rules :
+                 {ui->lineEdit_rulesfile_1, ui->lineEdit_rulesfile_2, ui->lineEdit_rulesfile_3}) {
+                if (textMatches(rules)) {
+                    return rules;
+                }
+            }
+            break;
+        case LaunchValidator::PathRole::PcfgRuleset:
+            return ui->listWidget_pcfg_rulesets;
+        case LaunchValidator::PathRole::Table:
+            return ui->listWidget_tables;
+        case LaunchValidator::PathRole::MaskFile:
+            return ui->lineEdit_mask;
+        case LaunchValidator::PathRole::CharsetFile:
+            for (QLineEdit *charset : charsetRows(*ui).edits) {
+                if (textMatches(charset)) {
+                    return charset;
+                }
+            }
+            if (currentAttackMode() == AttackMode::TokenMask) {
+                const auto overrides = FeedSettings::charsetOverrides(
+                    FeedSettings::splitSettings(ui->lineEdit_tokenmask_extra->text()));
+                for (const auto &override : overrides) {
+                    if (override.has_value()
+                        && (override->value == problem.detail
+                            || problem.detail.split(QLatin1Char('\n')).contains(override->value))) {
+                        return ui->lineEdit_tokenmask_extra;
+                    }
+                }
+            }
+            break;
+        default:
+            break;
+        }
+        return nullptr;
+    };
+
     switch (problem.code) {
     case Error::NoHashFile:
         field = ui->lineEdit_hashfile;
@@ -1843,6 +1908,8 @@ void MainWindow::focusProblemField(const LaunchValidator::LaunchProblem &problem
         field = ui->listWidget_tables;
         break;
     case Error::NoMask:
+    case Error::MaskTooLong:
+    case Error::InvalidMask:
     case Error::MaskNeedsWordMarker:
     case Error::MaskMultipleWordMarkers:
     case Error::MaskQBeforeWord:
@@ -1850,8 +1917,55 @@ void MainWindow::focusProblemField(const LaunchValidator::LaunchProblem &problem
     case Error::MaskQWithoutWordlist:
     case Error::SecondWordlistWithoutQ:
     case Error::MaskMarkersNotAllowed:
+    case Error::InvalidMaskFile:
+    case Error::MaskFileNotAllowed:
+    case Error::MaskFileWithCharset:
     case Error::PcfgCharsetWithoutMask:
         field = ui->lineEdit_mask;
+        break;
+    case Error::InvalidCharsetFile:
+        if (problem.charsetFromOverride && currentAttackMode() == AttackMode::TokenMask) {
+            field = ui->lineEdit_tokenmask_extra;
+        }
+        if (field == nullptr) {
+            field = fieldForRole(LaunchValidator::PathRole::CharsetFile);
+        }
+        if (field == nullptr && currentAttackMode() == AttackMode::TokenMask
+            && ui->lineEdit_tokenmask_extra->text().contains(problem.detail)) {
+            field = ui->lineEdit_tokenmask_extra;
+        }
+        if (field == nullptr && problem.charsetIndex >= 0
+            && static_cast<std::size_t>(problem.charsetIndex) < charsetRows(*ui).edits.size()) {
+            QLineEdit *edit = charsetRows(*ui).edits.at(problem.charsetIndex);
+            if (edit->isEnabled()) {
+                field = edit;
+            }
+        }
+        if (field == nullptr && currentAttackMode() == AttackMode::TokenMask) {
+            field = ui->lineEdit_tokenmask_extra;
+        }
+        break;
+    case Error::InvalidCharset:
+        if (problem.charsetFromOverride && currentAttackMode() == AttackMode::TokenMask) {
+            field = ui->lineEdit_tokenmask_extra;
+        }
+        if (field == nullptr) {
+            field = fieldForRole(LaunchValidator::PathRole::CharsetFile);
+        }
+        if (field == nullptr && problem.charsetIndex >= 0
+            && static_cast<std::size_t>(problem.charsetIndex) < charsetRows(*ui).edits.size()) {
+            const std::array<QLineEdit *, 8> edits = charsetRows(*ui).edits;
+            QLineEdit *edit = edits.at(problem.charsetIndex);
+            if (edit->isEnabled()) {
+                field = edit;
+            }
+        }
+        if (field == nullptr && currentAttackMode() == AttackMode::TokenMask) {
+            field = ui->lineEdit_tokenmask_extra;
+        }
+        if (field == nullptr) {
+            field = ui->lineEdit_mask;
+        }
         break;
     case Error::NoFeed:
         field = ui->lineEdit_feed;
@@ -1890,40 +2004,16 @@ void MainWindow::focusProblemField(const LaunchValidator::LaunchProblem &problem
         field = ui->lineEdit_session;
         break;
     case Error::MissingInput:
-        switch (problem.firstRole) {
-        case LaunchValidator::PathRole::HashFile:
-            field = ui->lineEdit_hashfile;
-            break;
-        case LaunchValidator::PathRole::Wordlist:
-            field = ui->listWidget_wordlist;
-            break;
-        case LaunchValidator::PathRole::RulesFile:
-            for (QLineEdit *rules :
-                 {ui->lineEdit_rulesfile_1, ui->lineEdit_rulesfile_2, ui->lineEdit_rulesfile_3}) {
-                if (rules->text() == problem.detail) {
-                    field = rules;
-                    break;
-                }
-            }
-            break;
-        case LaunchValidator::PathRole::PcfgRuleset:
-            field = ui->listWidget_pcfg_rulesets;
-            break;
-        case LaunchValidator::PathRole::Table:
-            field = ui->listWidget_tables;
-            break;
-        default:
-            break;
+        field = fieldForRole(problem.firstRole);
+        break;
+    case Error::PathCollision:
+        field = fieldForRole(problem.firstRole);
+        if (field == nullptr) {
+            field = fieldForRole(problem.secondRole);
         }
         break;
     case Error::RulesFileMustBeFile:
-        for (QLineEdit *rules :
-             {ui->lineEdit_rulesfile_1, ui->lineEdit_rulesfile_2, ui->lineEdit_rulesfile_3}) {
-            if (rules->text() == problem.detail) {
-                field = rules;
-                break;
-            }
-        }
+        field = fieldForRole(LaunchValidator::PathRole::RulesFile);
         break;
     case Error::InvalidPcfgRulesetPath:
         field = ui->listWidget_pcfg_rulesets;

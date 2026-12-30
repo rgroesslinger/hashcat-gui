@@ -39,6 +39,8 @@ private slots:
     void outfileIsOptInAndExpanded();
     void expandOutfileTemplateSubstitutesUnixTimeAndHash();
     void nonAsciiArgumentsSurviveVerbatim();
+    void customCharsetsKeepTheirOrder();
+    void maskFilePathsReachTheArgvVerbatim();
     void maskMarkersAreCounted();
     void positionalInputsFollowTheMode();
     void feedSettingsAreEmittedTrimmed();
@@ -791,6 +793,58 @@ void TestCommandBuilder::nonAsciiArgumentsSurviveVerbatim()
     QVERIFY(commandLine.contains(QByteArray::fromHex("c3b6")));
 }
 
+// The eight native charsets are emitted in slot order, and only when the row
+// is checked and filled - a slot 8 value does not move slots 1-7.
+void TestCommandBuilder::customCharsetsKeepTheirOrder()
+{
+    HashcatOptions options;
+    options.attackMode = AttackMode::BruteForce;
+    options.mask = QStringLiteral("?1?2?3?4?5?6?7?8");
+    for (int i = 0; i < 8; ++i) {
+        options.customCharsets.at(i).enabled = true;
+        options.customCharsets.at(i).value = QStringLiteral("set%1").arg(i + 1);
+    }
+    options.hashFile = QStringLiteral("hash.txt");
+
+    const QStringList arguments = CommandBuilder::build(options);
+    const auto position = [&arguments](const QString &name) { return arguments.indexOf(name); };
+    for (int i = 0; i < 8; ++i) {
+        QVERIFY(position(QStringLiteral("--custom-charset%1").arg(i + 1)) >= 0);
+        QCOMPARE(arguments.value(position(QStringLiteral("--custom-charset%1").arg(i + 1)) + 1),
+                 QStringLiteral("set%1").arg(i + 1));
+        if (i > 0) {
+            QVERIFY(position(QStringLiteral("--custom-charset%1").arg(i + 1))
+                    > position(QStringLiteral("--custom-charset%1").arg(i)));
+        }
+    }
+
+    // Unchecked and empty rows emit nothing, even at slot 8.
+    options.customCharsets.at(7).enabled = false;
+    QVERIFY(!CommandBuilder::build(options).contains(QStringLiteral("--custom-charset8")));
+    options.customCharsets.at(7).enabled = true;
+    options.customCharsets.at(7).value.clear();
+    QVERIFY(!CommandBuilder::build(options).contains(QStringLiteral("--custom-charset8")));
+
+    // The short spelling follows the same order.
+    options.useShortParameters = true;
+    const QStringList shortForm = CommandBuilder::build(options);
+    QVERIFY(shortForm.indexOf(QStringLiteral("-1")) < shortForm.indexOf(QStringLiteral("-7")));
+}
+
+// A mask value that names a file is hashcat's mask-file positional; the
+// builder passes it through byte-for-byte, spaces and all.
+void TestCommandBuilder::maskFilePathsReachTheArgvVerbatim()
+{
+    HashcatOptions options;
+    options.attackMode = AttackMode::BruteForce;
+    options.hashFile = QStringLiteral("hash.txt");
+    options.mask = QStringLiteral("/tmp/my masks.hcmask");
+
+    const QStringList arguments = CommandBuilder::build(options);
+    QVERIFY(arguments.contains(QStringLiteral("/tmp/my masks.hcmask")));
+    QCOMPARE(arguments.last(), QStringLiteral("/tmp/my masks.hcmask"));
+}
+
 // ?w and ?q name word positions in the mask of attack mode 12. They are not
 // simply the question marks in the mask: ?? is a literal, ?W and ?Q are not
 // the markers, and every other ?x is a charset token.
@@ -1195,6 +1249,10 @@ void TestCommandBuilder::parameterSpelling_data()
         {Parameter::CustomCharset2, "--custom-charset2", "-2"},
         {Parameter::CustomCharset3, "--custom-charset3", "-3"},
         {Parameter::CustomCharset4, "--custom-charset4", "-4"},
+        {Parameter::CustomCharset5, "--custom-charset5", "-5"},
+        {Parameter::CustomCharset6, "--custom-charset6", "-6"},
+        {Parameter::CustomCharset7, "--custom-charset7", "-7"},
+        {Parameter::CustomCharset8, "--custom-charset8", "-8"},
         {Parameter::EncodingFrom, "--encoding-from", ""},
         {Parameter::EncodingTo, "--encoding-to", ""},
         {Parameter::Force, "--force", ""},

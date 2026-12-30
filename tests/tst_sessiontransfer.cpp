@@ -224,20 +224,20 @@ void TestSessionTransfer::notesNameTheVersionAndSections()
 {
     const int current = AppConstants::Sessions::Version;
 
-    const QStringList older = SessionTransfer::fileNotes(current - 1, current, {});
+    const QStringList older = StateFile::versionNotes(current - 1, current, {});
     QCOMPARE(older.size(), 1);
     QVERIFY(older.first().contains(QString::number(current - 1)));
     QVERIFY(older.first().contains(QString::number(current)));
 
     // A file without a version gets no older-version note.
-    QVERIFY(SessionTransfer::fileNotes(-1, current, {}).isEmpty());
+    QVERIFY(StateFile::versionNotes(-1, current, {}).isEmpty());
 
     const QStringList sections =
-        SessionTransfer::fileNotes(current, current, {QStringLiteral("settings")});
+        StateFile::versionNotes(current, current, {QStringLiteral("settings")});
     QCOMPARE(sections.size(), 1);
     QVERIFY(sections.first().contains(QStringLiteral("settings")));
 
-    const QString newer = SessionTransfer::newerFileNote(current + 1, current);
+    const QString newer = StateFile::newerVersionNote(current + 1, current);
     QVERIFY(newer.contains(QString::number(current + 1)));
 
     const QString newerSession = SessionTransfer::newerSessionNote(current + 1);

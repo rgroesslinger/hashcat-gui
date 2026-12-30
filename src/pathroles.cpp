@@ -17,7 +17,7 @@
 
 namespace
 {
-constexpr std::array<PathRoleRules::Rule, 8> RoleTable{{
+constexpr std::array<PathRoleRules::Rule, 10> RoleTable{{
     {LaunchValidator::PathRole::HashFile, QT_TRANSLATE_NOOP("LaunchMessage", "hash file"), false},
     {LaunchValidator::PathRole::Outfile, QT_TRANSLATE_NOOP("LaunchMessage", "outfile"), true},
     {LaunchValidator::PathRole::Potfile, QT_TRANSLATE_NOOP("LaunchMessage", "potfile"), true},
@@ -27,7 +27,27 @@ constexpr std::array<PathRoleRules::Rule, 8> RoleTable{{
      false},
     {LaunchValidator::PathRole::Table, QT_TRANSLATE_NOOP("LaunchMessage", "table"), false},
     {LaunchValidator::PathRole::Cache, QT_TRANSLATE_NOOP("LaunchMessage", "cache folder"), true},
+    {LaunchValidator::PathRole::MaskFile, QT_TRANSLATE_NOOP("LaunchMessage", "mask file"), false},
+    {LaunchValidator::PathRole::CharsetFile, QT_TRANSLATE_NOOP("LaunchMessage", "charset file"),
+     false},
 }};
+
+// One row per PathRole (None has none), in enum order: a new role cannot be
+// forgotten or silently fall back to an empty display name.
+constexpr bool coversEveryPathRole()
+{
+    // None has no row, so the table holds every value below Count but one.
+    if (RoleTable.size() != static_cast<std::size_t>(LaunchValidator::PathRole::Count) - 1) {
+        return false;
+    }
+    for (std::size_t i = 0; i < RoleTable.size(); ++i) {
+        if (RoleTable.at(i).role != static_cast<LaunchValidator::PathRole>(i + 1)) {
+            return false;
+        }
+    }
+    return true;
+}
+static_assert(coversEveryPathRole(), "RoleTable needs one row per PathRole, in order");
 } // namespace
 
 const PathRoleRules::Rule &PathRoleRules::of(LaunchValidator::PathRole role)

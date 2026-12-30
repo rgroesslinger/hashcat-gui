@@ -137,7 +137,15 @@ namespace FileSections
 {
 inline constexpr QLatin1StringView Session{"session"};
 inline constexpr QLatin1StringView Settings{"settings"};
+inline constexpr QLatin1StringView MaskLibrary{"masklibrary"};
 } // namespace FileSections
+
+// The user's mask library: entries the mask library dialog saves, kept in
+// the same envelope as the session.
+namespace MaskLibrary
+{
+inline constexpr int Version = 1;
+} // namespace MaskLibrary
 
 // The color schemes the settings dialog offers.
 //
@@ -160,6 +168,14 @@ inline constexpr QLatin1StringView SessionRecoverySuffix{".recovered"};
 // Suggested names for the files the File menu exports.
 inline constexpr QLatin1StringView SessionExport{"hashcat-gui-session.json"};
 inline constexpr QLatin1StringView SettingsExport{"hashcat-gui-settings.json"};
+// The mask library between two runs, and the name an export suggests.
+inline constexpr QLatin1StringView MaskLibraryFile{"mask-library.json"};
+inline constexpr QLatin1StringView MaskLibraryExport{"hashcat-gui-mask-library.json"};
+// Mask and charset file extensions shown in the pickers.
+inline constexpr QLatin1StringView MaskFileSuffix{"hcmask"};
+inline constexpr QLatin1StringView CharsetFileSuffix{"hcchr"};
+// Hashcat's Token Mask token-set file extension (tokensets/*.tokenset).
+inline constexpr QLatin1StringView TokenSetFileSuffix{"tokenset"};
 // The command preview: it is regenerated on every change, so it must never
 // be part of a stored session.
 inline constexpr QLatin1StringView PreviewWidget{"lineEdit_command"};
@@ -300,14 +316,6 @@ inline constexpr QLatin1StringView Hash{"<hash>"};
 // shows it.
 namespace HelpText
 {
-inline constexpr const char *BuiltinCharsets = "  ?l = abcdefghijklmnopqrstuvwxyz [a-z]\n"
-                                               "  ?u = ABCDEFGHIJKLMNOPQRSTUVWXYZ [A-Z]\n"
-                                               "  ?d = 0123456789 [0-9]\n"
-                                               "  ?h = 0123456789abcdef [0-9a-f]\n"
-                                               "  ?H = 0123456789ABCDEF [0-9A-F]\n"
-                                               "  ?s =  !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\n"
-                                               "  ?a = ?l?u?d?s\n"
-                                               "  ?b = 0x00–0xff";
 inline constexpr const char *OutfileFormats = "  1 = hash[:salt]\n"
                                               "  2 = plain\n"
                                               "  3 = hex_plain\n"
@@ -329,6 +337,9 @@ inline constexpr QLatin1StringView HashcatFaq{
     "https://hashcat.net/wiki/doku.php?id=frequently_asked_questions"};
 inline constexpr QLatin1StringView Project{"https://github.com/rgroesslinger/hashcat-gui"};
 inline constexpr QLatin1StringView Issues{"https://github.com/rgroesslinger/hashcat-gui/issues"};
+// The mask attack documentation the mask library links to.
+inline constexpr QLatin1StringView HashcatMaskAttack{
+    "https://hashcat.net/wiki/doku.php?id=mask_attack"};
 // The latest release as the GitHub API reports it, and the page a user can
 // open to read about it.
 inline constexpr QLatin1StringView LatestReleaseApi{

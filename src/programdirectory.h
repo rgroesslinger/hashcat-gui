@@ -10,6 +10,8 @@
 #include <QFileInfo>
 #include <QString>
 
+#include <optional>
+
 // The directory hashcat runs in: the canonical directory of its program, so a
 // symlink in ~/bin does not send it looking for its kernels in ~/bin. The
 // program path itself stays the resolved one; only the directory follows the
@@ -51,6 +53,20 @@ inline QString forHashcat(const QString &path, const QString &hashcatPath)
         }
     }
     return QFileInfo(path).absoluteFilePath();
+}
+
+// The path hashcat would open for `path`, if it exists there. Relative paths
+// classify only with a resolved program path, never against the process cwd.
+inline std::optional<QFileInfo> existingForHashcat(const QString &path, const QString &hashcatPath)
+{
+    if (path.isEmpty() || (hashcatPath.isEmpty() && !QDir::isAbsolutePath(path))) {
+        return std::nullopt;
+    }
+    QFileInfo info(forHashcat(path, hashcatPath));
+    if (!info.exists()) {
+        return std::nullopt;
+    }
+    return info;
 }
 } // namespace ProgramPath
 

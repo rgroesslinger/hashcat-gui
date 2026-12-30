@@ -33,6 +33,12 @@ QString StateFile::sessionFilePath()
     return QDir(dirPath).filePath(AppConstants::Files::SessionFile);
 }
 
+QString StateFile::maskLibraryFilePath()
+{
+    const QString dirPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    return QDir(dirPath).filePath(AppConstants::Files::MaskLibraryFile);
+}
+
 StateFile::Document StateFile::readDocument(const QString &filename, QLatin1StringView section,
                                             int maxVersion)
 {
@@ -255,4 +261,35 @@ QString StateFile::unknownSelectionsNote(const QStringList &names)
     return tr("The file names selections this version does not offer, so the current selection "
               "was kept: %1.")
         .arg(nameList(names));
+}
+
+QStringList StateFile::versionNotes(int fileVersion, int currentVersion,
+                                    const QStringList &otherSections)
+{
+    QStringList notes;
+
+    // A newer format version is refused before it gets here: a name that
+    // survived may mean something else there. A file that names no version
+    // is hand-edited; its values are applied like an older file's.
+    if (fileVersion >= 0 && fileVersion < currentVersion) {
+        notes << tr("The file was made by an older version of hashcat-gui (format version %1; "
+                    "this version reads format version %2).")
+                     .arg(fileVersion)
+                     .arg(currentVersion);
+    }
+
+    if (!otherSections.isEmpty()) {
+        notes << tr("The file holds sections this import does not use: %1.")
+                     .arg(nameList(otherSections));
+    }
+
+    return notes;
+}
+
+QString StateFile::newerVersionNote(int fileVersion, int currentVersion)
+{
+    return tr("The file is in format version %1, but this version reads format version %2, so it "
+              "was not applied. Update hashcat-gui to read it.")
+        .arg(fileVersion)
+        .arg(currentVersion);
 }

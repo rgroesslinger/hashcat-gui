@@ -9,8 +9,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>766</width>
-    <height>901</height>
+    <width>780</width>
+    <height>890</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -987,7 +987,7 @@
                </size>
               </property>
               <property name="toolTip">
-               <string>A mask selects the candidates the grammar may spell. ?1–?4 insert a custom charset. Cannot combine with omen=1, or hintaccount without hintwords/hintfile.</string>
+               <string>A mask selects the candidates the grammar may spell. ?1–?8 insert a custom charset. Cannot combine with omen=1, or hintaccount without hintwords/hintfile.</string>
               </property>
               <property name="placeholderText">
                <string notr="true">?u?l?l?l?l?d?d?d</string>
@@ -1841,17 +1841,17 @@
                 <string>Extra settings (key=value):</string>
                </property>
                <property name="toolTip">
-                <string>Space-separated key=value settings. Use c5=…c8= to define ?5–?8 when the four charset rows are not enough.</string>
+                <string>Space-separated key=value settings. The feed’s c1= through c8= settings override the native -1 through -8 charsets, e.g. c5=tokens.txt for ?5.</string>
                </property>
               </widget>
                  </item>
                  <item>
               <widget class="QLineEdit" name="lineEdit_tokenmask_extra">
                <property name="toolTip">
-                <string>Space-separated key=value settings, passed through as typed, e.g. c5=tokens.txt to define ?5.</string>
+                <string>Space-separated key=value settings, passed through as typed, e.g. c1=tokens.txt to override ?1.</string>
                </property>
                <property name="placeholderText">
-                <string notr="true">c5=tokens.txt</string>
+                <string notr="true">c1=tokens.txt</string>
                </property>
               </widget>
                  </item>
@@ -1861,7 +1861,7 @@
              </widget>
             </item>
             <item>
-             <layout class="QHBoxLayout" name="horizontalLayout_17">
+             <layout class="QHBoxLayout" name="horizontalLayout_17" stretch="1,2">
               <property name="spacing">
                <number>4</number>
               </property>
@@ -2256,7 +2256,62 @@
                      </property>
                     </widget>
                    </item>
-                   <item row="1" column="0">
+                   <item row="0" column="1">
+                    <widget class="QPushButton" name="pushButton_open_mask_file">
+                     <property name="toolTip">
+                      <string>Choose a mask file (.hcmask). Its path is put into the mask field; an existing file is read as a mask file by hashcat.</string>
+                     </property>
+                     <property name="text">
+                      <string>Mask file…</string>
+                     </property>
+                     <property name="accessibleName">
+                      <string>Open mask file</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="0" colspan="2">
+                    <layout class="QHBoxLayout" name="horizontalLayout_mask_feedback">
+                     <property name="spacing">
+                      <number>4</number>
+                     </property>
+                     <item>
+                      <widget class="QLabel" name="label_mask_feedback_icon">
+                       <property name="minimumSize">
+                        <size>
+                         <width>16</width>
+                         <height>16</height>
+                        </size>
+                       </property>
+                       <property name="maximumSize">
+                        <size>
+                         <width>16</width>
+                         <height>16</height>
+                        </size>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QLabel" name="label_mask_feedback">
+                       <property name="minimumSize">
+                        <size>
+                         <width>0</width>
+                         <height>36</height>
+                        </size>
+                       </property>
+                       <property name="wordWrap">
+                        <bool>true</bool>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item row="2" column="0" colspan="2">
                     <widget class="QCheckBox" name="checkBox_increment">
                      <property name="toolTip">
                       <string>Increment the mask length from the minimum to the maximum.</string>
@@ -2266,7 +2321,7 @@
                      </property>
                     </widget>
                    </item>
-                   <item row="2" column="0">
+                   <item row="3" column="0" colspan="2">
                     <layout class="QHBoxLayout" name="horizontalLayout_increment">
                      <property name="spacing">
                       <number>4</number>
@@ -2357,6 +2412,19 @@
                      </item>
                     </layout>
                    </item>
+                   <item row="4" column="0" colspan="2">
+                    <widget class="QPushButton" name="pushButton_mask_library">
+                     <property name="toolTip">
+                      <string>Open the charset reference, ready-to-use templates and the mask builder. Templates and the builder are available in Brute-force mode.</string>
+                     </property>
+                     <property name="text">
+                      <string>Mask library…</string>
+                     </property>
+                     <property name="accessibleName">
+                      <string>Open mask library</string>
+                     </property>
+                    </widget>
+                   </item>
                   </layout>
                  </widget>
                 </item>
@@ -2368,152 +2436,446 @@
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
                   </property>
-                  <layout class="QVBoxLayout" name="verticalLayout_9">
+                  <layout class="QGridLayout" name="gridLayout_custom_charset" columnstretch="0,1,0,0,1,0">
                    <property name="alignment">
                     <set>Qt::AlignmentFlag::AlignTop</set>
                    </property>
                    <property name="spacing">
                     <number>4</number>
                    </property>
-                   <item>
-                    <layout class="QHBoxLayout" name="horizontalLayout_64">
-                     <property name="spacing">
-                      <number>4</number>
+                   <item row="0" column="0">
+                    <widget class="QCheckBox" name="checkBox_custom_charset1">
+                     <property name="toolTip">
+                      <string>Use ?1 in the mask to insert this charset.</string>
                      </property>
-                     <item>
-                      <widget class="QCheckBox" name="checkBox_custom_charset1">
-                       <property name="toolTip">
-                        <string>Use ?1 in the mask to insert this charset.</string>
-                       </property>
-                       <property name="text">
-                        <string>Charset 1:</string>
-                       </property>
-                       <property name="checked">
-                        <bool>false</bool>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QLineEdit" name="lineEdit_custom_charset1">
-                       <property name="enabled">
-                        <bool>false</bool>
-                       </property>
-                       <property name="minimumSize">
-                        <size>
-                         <width>150</width>
-                         <height>0</height>
-                        </size>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item>
-                    <layout class="QHBoxLayout" name="horizontalLayout_68">
-                     <property name="spacing">
-                      <number>4</number>
+                     <property name="text">
+                      <string>?1:</string>
                      </property>
-                     <item>
-                      <widget class="QCheckBox" name="checkBox_custom_charset2">
-                       <property name="toolTip">
-                        <string>Use ?2 in the mask to insert this charset.</string>
-                       </property>
-                       <property name="text">
-                        <string>Charset 2:</string>
-                       </property>
-                       <property name="checked">
-                        <bool>false</bool>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QLineEdit" name="lineEdit_custom_charset2">
-                       <property name="enabled">
-                        <bool>false</bool>
-                       </property>
-                       <property name="minimumSize">
-                        <size>
-                         <width>150</width>
-                         <height>0</height>
-                        </size>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item>
-                    <layout class="QHBoxLayout" name="horizontalLayout_70">
-                     <property name="spacing">
-                      <number>4</number>
+                     <property name="checked">
+                      <bool>false</bool>
                      </property>
-                     <item>
-                      <widget class="QCheckBox" name="checkBox_custom_charset3">
-                       <property name="toolTip">
-                        <string>Use ?3 in the mask to insert this charset.</string>
-                       </property>
-                       <property name="text">
-                        <string>Charset 3:</string>
-                       </property>
-                       <property name="checked">
-                        <bool>false</bool>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QLineEdit" name="lineEdit_custom_charset3">
-                       <property name="enabled">
-                        <bool>false</bool>
-                       </property>
-                       <property name="minimumSize">
-                        <size>
-                         <width>150</width>
-                         <height>0</height>
-                        </size>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
+                    </widget>
                    </item>
-                   <item>
-                    <layout class="QHBoxLayout" name="horizontalLayout_71">
-                     <property name="spacing">
-                      <number>4</number>
+                   <item row="0" column="1">
+                    <widget class="QLineEdit" name="lineEdit_custom_charset1">
+                     <property name="enabled">
+                      <bool>false</bool>
                      </property>
-                     <item>
-                      <widget class="QCheckBox" name="checkBox_custom_charset4">
-                       <property name="toolTip">
-                        <string>Use ?4 in the mask to insert this charset.</string>
-                       </property>
-                       <property name="text">
-                        <string>Charset 4:</string>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QLineEdit" name="lineEdit_custom_charset4">
-                       <property name="enabled">
-                        <bool>false</bool>
-                       </property>
-                       <property name="minimumSize">
-                        <size>
-                         <width>150</width>
-                         <height>0</height>
-                        </size>
-                       </property>
-                      </widget>
-                     </item>
-                    </layout>
+                     <property name="minimumSize">
+                      <size>
+                       <width>90</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
                    </item>
-                   <item>
+                   <item row="0" column="2">
+                    <widget class="QPushButton" name="pushButton_open_custom_charset1">
+                     <property name="toolTip">
+                      <string>Choose a charset file for ?1.</string>
+                     </property>
+                     <property name="text">
+                      <string notr="true">…</string>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>28</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>28</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="accessibleName">
+                      <string>Open charset file 1</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="0">
+                    <widget class="QCheckBox" name="checkBox_custom_charset2">
+                     <property name="toolTip">
+                      <string>Use ?2 in the mask to insert this charset.</string>
+                     </property>
+                     <property name="text">
+                      <string>?2:</string>
+                     </property>
+                     <property name="checked">
+                      <bool>false</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="1">
+                    <widget class="QLineEdit" name="lineEdit_custom_charset2">
+                     <property name="enabled">
+                      <bool>false</bool>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>90</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="2">
+                    <widget class="QPushButton" name="pushButton_open_custom_charset2">
+                     <property name="toolTip">
+                      <string>Choose a charset file for ?2.</string>
+                     </property>
+                     <property name="text">
+                      <string notr="true">…</string>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>28</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>28</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="accessibleName">
+                      <string>Open charset file 2</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="0">
+                    <widget class="QCheckBox" name="checkBox_custom_charset3">
+                     <property name="toolTip">
+                      <string>Use ?3 in the mask to insert this charset.</string>
+                     </property>
+                     <property name="text">
+                      <string>?3:</string>
+                     </property>
+                     <property name="checked">
+                      <bool>false</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="1">
+                    <widget class="QLineEdit" name="lineEdit_custom_charset3">
+                     <property name="enabled">
+                      <bool>false</bool>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>90</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="2">
+                    <widget class="QPushButton" name="pushButton_open_custom_charset3">
+                     <property name="toolTip">
+                      <string>Choose a charset file for ?3.</string>
+                     </property>
+                     <property name="text">
+                      <string notr="true">…</string>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>28</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>28</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="accessibleName">
+                      <string>Open charset file 3</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="3" column="0">
+                    <widget class="QCheckBox" name="checkBox_custom_charset4">
+                     <property name="toolTip">
+                      <string>Use ?4 in the mask to insert this charset.</string>
+                     </property>
+                     <property name="text">
+                      <string>?4:</string>
+                     </property>
+                     <property name="checked">
+                      <bool>false</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="3" column="1">
+                    <widget class="QLineEdit" name="lineEdit_custom_charset4">
+                     <property name="enabled">
+                      <bool>false</bool>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>90</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="3" column="2">
+                    <widget class="QPushButton" name="pushButton_open_custom_charset4">
+                     <property name="toolTip">
+                      <string>Choose a charset file for ?4.</string>
+                     </property>
+                     <property name="text">
+                      <string notr="true">…</string>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>28</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>28</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="accessibleName">
+                      <string>Open charset file 4</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="0" column="3">
+                    <widget class="QCheckBox" name="checkBox_custom_charset5">
+                     <property name="toolTip">
+                      <string>Use ?5 in the mask to insert this charset.</string>
+                     </property>
+                     <property name="text">
+                      <string>?5:</string>
+                     </property>
+                     <property name="checked">
+                      <bool>false</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="0" column="4">
+                    <widget class="QLineEdit" name="lineEdit_custom_charset5">
+                     <property name="enabled">
+                      <bool>false</bool>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>90</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="0" column="5">
+                    <widget class="QPushButton" name="pushButton_open_custom_charset5">
+                     <property name="toolTip">
+                      <string>Choose a charset file for ?5.</string>
+                     </property>
+                     <property name="text">
+                      <string notr="true">…</string>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>28</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>28</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="accessibleName">
+                      <string>Open charset file 5</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="3">
+                    <widget class="QCheckBox" name="checkBox_custom_charset6">
+                     <property name="toolTip">
+                      <string>Use ?6 in the mask to insert this charset.</string>
+                     </property>
+                     <property name="text">
+                      <string>?6:</string>
+                     </property>
+                     <property name="checked">
+                      <bool>false</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="4">
+                    <widget class="QLineEdit" name="lineEdit_custom_charset6">
+                     <property name="enabled">
+                      <bool>false</bool>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>90</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="5">
+                    <widget class="QPushButton" name="pushButton_open_custom_charset6">
+                     <property name="toolTip">
+                      <string>Choose a charset file for ?6.</string>
+                     </property>
+                     <property name="text">
+                      <string notr="true">…</string>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>28</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>28</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="accessibleName">
+                      <string>Open charset file 6</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="3">
+                    <widget class="QCheckBox" name="checkBox_custom_charset7">
+                     <property name="toolTip">
+                      <string>Use ?7 in the mask to insert this charset.</string>
+                     </property>
+                     <property name="text">
+                      <string>?7:</string>
+                     </property>
+                     <property name="checked">
+                      <bool>false</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="4">
+                    <widget class="QLineEdit" name="lineEdit_custom_charset7">
+                     <property name="enabled">
+                      <bool>false</bool>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>90</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="5">
+                    <widget class="QPushButton" name="pushButton_open_custom_charset7">
+                     <property name="toolTip">
+                      <string>Choose a charset file for ?7.</string>
+                     </property>
+                     <property name="text">
+                      <string notr="true">…</string>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>28</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>28</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="accessibleName">
+                      <string>Open charset file 7</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="3" column="3">
+                    <widget class="QCheckBox" name="checkBox_custom_charset8">
+                     <property name="toolTip">
+                      <string>Use ?8 in the mask to insert this charset.</string>
+                     </property>
+                     <property name="text">
+                      <string>?8:</string>
+                     </property>
+                     <property name="checked">
+                      <bool>false</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="3" column="4">
+                    <widget class="QLineEdit" name="lineEdit_custom_charset8">
+                     <property name="enabled">
+                      <bool>false</bool>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>90</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="3" column="5">
+                    <widget class="QPushButton" name="pushButton_open_custom_charset8">
+                     <property name="toolTip">
+                      <string>Choose a charset file for ?8.</string>
+                     </property>
+                     <property name="text">
+                      <string notr="true">…</string>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>28</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>28</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="accessibleName">
+                      <string>Open charset file 8</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="4" column="0" colspan="6">
                     <widget class="QCheckBox" name="checkBox_hex_charset">
                      <property name="toolTip">
                       <string>Interpret the mask and custom charsets as hexadecimal bytes.</string>

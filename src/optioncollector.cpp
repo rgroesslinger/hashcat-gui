@@ -6,6 +6,7 @@
 #include "optioncollector.h"
 
 #include "appconstants.h"
+#include "charsetrows.h"
 #include "checkeditemlist.h"
 #include "commandbuilder.h"
 #include "feedsettings.h"
@@ -16,7 +17,6 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QRadioButton>
-#include <QRegularExpression>
 #include <QSpinBox>
 #include <algorithm>
 #include <array>
@@ -144,21 +144,10 @@ HashcatOptions OptionCollector::collect(const Ui::MainWindow &ui, bool useShortP
     options.speedOnly = ui.checkBox_speed_only->isChecked();
     options.optimizedKernel = ui.checkBox_optimized_kernel->isChecked();
 
-    const std::array charsetBoxes = {
-        ui.checkBox_custom_charset1,
-        ui.checkBox_custom_charset2,
-        ui.checkBox_custom_charset3,
-        ui.checkBox_custom_charset4,
-    };
-    const std::array charsetEdits = {
-        ui.lineEdit_custom_charset1,
-        ui.lineEdit_custom_charset2,
-        ui.lineEdit_custom_charset3,
-        ui.lineEdit_custom_charset4,
-    };
-    for (std::size_t i = 0; i < charsetBoxes.size(); ++i) {
-        options.customCharsets.at(i).enabled = charsetBoxes.at(i)->isChecked();
-        options.customCharsets.at(i).value = charsetEdits.at(i)->text();
+    const CharsetRows rows = charsetRows(ui);
+    for (std::size_t i = 0; i < options.customCharsets.size(); ++i) {
+        options.customCharsets.at(i).enabled = rows.boxes.at(i)->isChecked();
+        options.customCharsets.at(i).value = rows.edits.at(i)->text();
     }
 
     options.hexCharset = ui.checkBox_hex_charset->isChecked();
@@ -187,25 +176,21 @@ HashcatOptions OptionCollector::collect(const Ui::MainWindow &ui, bool useShortP
     // The feed modes. Every value is read unconditionally: a disabled or
     // hidden field can still hold a value a session stored, and the launch
     // validation is where a combination that cannot work is refused.
-    const auto splitSettings = [](const QString &text) {
-        static const QRegularExpression separator{QStringLiteral("\\s+")};
-        return text.split(separator, Qt::SkipEmptyParts);
-    };
-
     options.pcfgRulesets = CheckedItemList::checkedItems(ui.listWidget_pcfg_rulesets);
     readSettings(options, ui, FeedSettings::Pcfg, PcfgWidgets);
-    options.pcfgExtraSettings = splitSettings(ui.lineEdit_pcfg_extra->text());
+    options.pcfgExtraSettings = FeedSettings::splitSettings(ui.lineEdit_pcfg_extra->text());
 
     options.tableFiles = CheckedItemList::checkedItems(ui.listWidget_tables);
     readSettings(options, ui, FeedSettings::Table, TableWidgets);
-    options.tableExtraSettings = splitSettings(ui.lineEdit_table_extra->text());
+    options.tableExtraSettings = FeedSettings::splitSettings(ui.lineEdit_table_extra->text());
 
     readSettings(options, ui, FeedSettings::Prince, PrinceWidgets);
     options.princeWlDistLen = ui.checkBox_prince_wl_dist_len->isChecked();
-    options.princeExtraSettings = splitSettings(ui.lineEdit_prince_extra->text());
+    options.princeExtraSettings = FeedSettings::splitSettings(ui.lineEdit_prince_extra->text());
 
     readSettings(options, ui, FeedSettings::TokenMask, TokenMaskWidgets);
-    options.tokenMaskExtraSettings = splitSettings(ui.lineEdit_tokenmask_extra->text());
+    options.tokenMaskExtraSettings =
+        FeedSettings::splitSettings(ui.lineEdit_tokenmask_extra->text());
 
     options.feedName = ui.lineEdit_feed->text().trimmed();
     options.feedArguments = CheckedItemList::checkedItems(ui.listWidget_feed_arguments);
@@ -213,7 +198,8 @@ HashcatOptions OptionCollector::collect(const Ui::MainWindow &ui, bool useShortP
     // The settings line of mode 9 stays as typed even next to a wordlist:
     // the launch validation names both controls instead of silently dropping
     // what the user typed, and the preview keeps showing it.
-    options.associationSettings = splitSettings(ui.lineEdit_association_settings->text());
+    options.associationSettings =
+        FeedSettings::splitSettings(ui.lineEdit_association_settings->text());
 
     return options;
 }

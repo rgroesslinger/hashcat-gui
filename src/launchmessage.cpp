@@ -174,6 +174,25 @@ LaunchMessage messageFor(const LaunchValidator::LaunchProblem &problem,
         message.text = QCoreApplication::translate("LaunchMessage", "This mode needs a mask.");
         break;
 
+    case LaunchValidator::LaunchError::MaskTooLong:
+        message.icon = QMessageBox::Information;
+        message.text = QCoreApplication::translate(
+            "LaunchMessage", "The mask has more than 256 positions; hashcat refuses it.");
+        break;
+
+    case LaunchValidator::LaunchError::InvalidMask:
+        message.format = Qt::PlainText;
+        message.text = QCoreApplication::translate("LaunchMessage", "The mask is not valid:\n%1")
+                           .arg(problem.detail);
+        break;
+
+    case LaunchValidator::LaunchError::InvalidCharset:
+        message.format = Qt::PlainText;
+        message.text =
+            QCoreApplication::translate("LaunchMessage", "A custom charset is not valid:\n%1")
+                .arg(problem.detail);
+        break;
+
     case LaunchValidator::LaunchError::NoTable:
         message.icon = QMessageBox::Information;
         message.text =
@@ -239,11 +258,50 @@ LaunchMessage messageFor(const LaunchValidator::LaunchProblem &problem,
                              "(mask + wordlists).");
         break;
 
+    case LaunchValidator::LaunchError::InvalidMaskFile:
+        message.format = Qt::PlainText;
+        message.text =
+            QCoreApplication::translate(
+                "LaunchMessage", "The mask file has to be a readable file; hashcat reads its lines "
+                                 "as masks:\n%1")
+                .arg(problem.detail);
+        break;
+
+    case LaunchValidator::LaunchError::MaskFileNotAllowed:
+        message.icon = QMessageBox::Information;
+        message.format = Qt::PlainText;
+        message.text =
+            QCoreApplication::translate(
+                "LaunchMessage", "Token Mask does not read a mask file. Enter the mask itself, or "
+                                 "choose another attack mode:\n%1")
+                .arg(problem.detail);
+        break;
+
+    case LaunchValidator::LaunchError::MaskFileWithCharset:
+        message.icon = QMessageBox::Information;
+        message.format = Qt::PlainText;
+        message.text =
+            QCoreApplication::translate(
+                "LaunchMessage", "A mask file carries its own charsets on each line, so hashcat "
+                                 "refuses it together with a custom charset. Clear the custom "
+                                 "charsets, or use the mask itself:\n%1")
+                .arg(problem.detail);
+        break;
+
+    case LaunchValidator::LaunchError::InvalidCharsetFile:
+        message.format = Qt::PlainText;
+        message.text = QCoreApplication::translate(
+                           "LaunchMessage",
+                           "The charset has to be a readable file or inline text; hashcat reads "
+                           "an existing path as a charset file:\n%1")
+                           .arg(problem.detail);
+        break;
+
     case LaunchValidator::LaunchError::PcfgCharsetWithoutMask:
         message.icon = QMessageBox::Information;
         message.text = QCoreApplication::translate(
             "LaunchMessage", "A custom charset is used only inside a mask, and this run named no "
-                             "mask. Add a mask= setting that references ?1–?4, for example "
+                             "mask. Add a mask= setting that references ?1–?8, for example "
                              "mask=?1?1?1?1, or a contains= setting such as contains=?1?d?d?d, or "
                              "clear the custom charset.");
         break;
@@ -294,7 +352,8 @@ LaunchMessage messageFor(const LaunchValidator::LaunchProblem &problem,
     case LaunchValidator::LaunchError::InvalidIncrement:
         message.icon = QMessageBox::Information;
         message.text = QCoreApplication::translate(
-            "LaunchMessage", "The minimum increment length is larger than the maximum.");
+            "LaunchMessage",
+            "The minimum increment length is larger than the maximum, or larger than the mask.");
         break;
 
     case LaunchValidator::LaunchError::InvalidOutfileFormat:

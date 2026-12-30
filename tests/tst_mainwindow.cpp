@@ -11,12 +11,14 @@
 #include "mainwindow.h"
 #include "mainwindowtestaccess.h"
 #include "mainwindowtesthelpers.h"
+#include "masklibrary.h"
 #include "settingsmanager.h"
 #include "shortcutsdialog.h"
 #include "statefile.h"
 #include "statewidgets.h"
 #include "testenvironment.h"
 #include "ui_mainwindow.h"
+#include "usermasklibrary.h"
 #include "widgetstateserializer.h"
 
 #include <QAbstractItemView>
@@ -157,6 +159,17 @@ private slots:
     void applyingAKnownModeKeepsAnUnchangedInput();
     void applyingAnEditedInputWritesTheRawText();
     void anUnknownModeIsRefused();
+    void maskLibraryApplyWritesWidgetsAndPreview();
+    void maskLibraryDialogShowsTheCommandPreview();
+    void maskAndCharsetProblemsFocusTheirFields();
+    void maskFeedbackFollowsTheMask();
+    void maskLibraryDialogGatesItsStore();
+    void maskLibraryExportImportsBack();
+    void maskLibraryBuilderIgnoresAMaskFilePath();
+    void maskLibraryCharsetPickerKeepsThePath();
+    void maskLibraryImportFailureLeavesTheStoreUnchanged();
+    void maskLibraryEditsAnEntryInPlace();
+    void maskLibraryMutationBacksUpALossyLoad();
 
 private:
     MainWindowFixture m_fixture;
@@ -1056,7 +1069,7 @@ void TestMainWindow::modeHintFollowsTheAttackMode()
          QStringLiteral("This mode needs a mask with exactly one ?w; a ?q after ?w "
                         "names a second wordlist, which must be a file.")},
         {AttackMode::TokenMask,
-         QStringLiteral("This mode needs a mask whose ?1–?4 charsets hold whole tokens "
+         QStringLiteral("This mode needs a mask whose ?1–?8 charsets hold whole tokens "
                         "(a file of tokens or an inline set).")},
     };
 
@@ -2519,8 +2532,8 @@ void TestMainWindow::everyCommandWidgetReachesThePreview()
         ++touched;
     }
 
-    // 53 line edits, 25 checkboxes, 2 radios, 6 spin boxes, 2 combos.
-    QCOMPARE(touched, 88);
+    // 57 line edits, 29 checkboxes, 2 radios, 6 spin boxes, 2 combos.
+    QCOMPARE(touched, 96);
 }
 
 // One owner per connection: a single list row event rebuilds the preview
@@ -2833,6 +2846,758 @@ void TestMainWindow::anUnknownModeIsRefused()
     QVERIFY(recorder.text.contains(QStringLiteral("not in this hashcat")));
     QCOMPARE(ui->comboBox_hash_type->currentData(), beforeType);
     QCOMPARE(ui->lineEdit_hashfile->text(), QStringLiteral("some-hash"));
+}
+
+void TestMainWindow::maskLibraryApplyWritesWidgetsAndPreview()
+{
+    TestEnvironment::useMissingHashcatPath();
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    const int bruteForce = ui->comboBox_attack->findData(int(AttackMode::BruteForce));
+    QVERIFY(bruteForce >= 0);
+    ui->comboBox_attack->setCurrentIndex(bruteForce);
+
+    // Stale preset state a fixed template has to overwrite.
+    ui->checkBox_increment->setChecked(true);
+    ui->checkBox_increment_inverse->setChecked(true);
+    ui->spinBox_increment_min->setValue(2);
+    ui->spinBox_increment_max->setValue(5);
+    ui->checkBox_custom_charset2->setChecked(true);
+    ui->lineEdit_custom_charset2->setText(QStringLiteral("stale"));
+
+    MaskLibrary::Preset fixed;
+    fixed.mask = QStringLiteral("?d?d?d?d");
+    fixed.charsets.at(0) = QStringLiteral("?h");
+    MainWindowTestAccess::applyMaskLibrary(window, fixed);
+
+    QCOMPARE(ui->lineEdit_mask->text(), QStringLiteral("?d?d?d?d"));
+    QVERIFY(ui->checkBox_custom_charset1->isChecked());
+    QCOMPARE(ui->lineEdit_custom_charset1->text(), QStringLiteral("?h"));
+    // Unused rows keep their typed values, but an increment-off preset resets
+    // the bounds to the defaults instead of resurrecting stale ones.
+    QVERIFY(!ui->checkBox_custom_charset2->isChecked());
+    QCOMPARE(ui->lineEdit_custom_charset2->text(), QStringLiteral("stale"));
+    QVERIFY(!ui->checkBox_increment->isChecked());
+    QVERIFY(!ui->checkBox_increment_inverse->isChecked());
+    QCOMPARE(ui->spinBox_increment_min->value(), AppConstants::Defaults::IncrementMin);
+    QCOMPARE(ui->spinBox_increment_max->value(), AppConstants::Defaults::IncrementMax);
+
+    MainWindowTestAccess::flushCommandPreview(window);
+    const QStringList arguments = MainWindowTestAccess::generateArguments(window);
+    QVERIFY(arguments.contains(QStringLiteral("?d?d?d?d")));
+    QVERIFY(arguments.contains(QStringLiteral("?h")));
+    QVERIFY(ui->lineEdit_command->text().contains(QStringLiteral("?d?d?d?d")));
+
+    QVERIFY(!arguments.contains(QStringLiteral("stale")));
+    QVERIFY(!arguments.contains(QStringLiteral("--increment-min")));
+
+    // The inverse flag is part of the preset now, not cleared on apply.
+    MaskLibrary::Preset inverse;
+    inverse.mask = QStringLiteral("?d?d");
+    inverse.increment = true;
+    inverse.incrementMin = 1;
+    inverse.incrementMax = 2;
+    inverse.incrementInverse = true;
+    MainWindowTestAccess::applyMaskLibrary(window, inverse);
+    QVERIFY(ui->checkBox_increment->isChecked());
+    QVERIFY(ui->checkBox_increment_inverse->isChecked());
+    QCOMPARE(ui->spinBox_increment_min->value(), 1);
+    QCOMPARE(ui->spinBox_increment_max->value(), 2);
+}
+
+void TestMainWindow::maskLibraryDialogShowsTheCommandPreview()
+{
+    TestEnvironment::useMissingHashcatPath();
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    ui->comboBox_hash_type->addItem(QStringLiteral("0 | MD5"), 0);
+    ui->comboBox_hash_type->setCurrentIndex(ui->comboBox_hash_type->findData(0));
+    ui->comboBox_attack->setCurrentIndex(
+        ui->comboBox_attack->findData(int(AttackMode::BruteForce)));
+    ui->lineEdit_mask->setText(QStringLiteral("?d?d"));
+
+    const std::unique_ptr<MaskLibraryDialog> dialog =
+        MainWindowTestAccess::makeMaskLibraryDialog(window);
+    auto *templateCommand =
+        dialog->findChild<QLineEdit *>(QStringLiteral("lineEdit_template_command"));
+    auto *builderCommand =
+        dialog->findChild<QLineEdit *>(QStringLiteral("lineEdit_builder_command"));
+    if (templateCommand == nullptr || builderCommand == nullptr) {
+        QFAIL("the dialog command previews are missing");
+    }
+    QVERIFY(templateCommand->isReadOnly());
+    QVERIFY(builderCommand->isReadOnly());
+
+    // The builder starts from the main mask and updates as it changes.
+    QVERIFY(builderCommand->text().contains(QStringLiteral("--attack-mode 3")));
+    QVERIFY(builderCommand->text().contains(QStringLiteral("--hash-type 0")));
+    QVERIFY(builderCommand->text().contains(QStringLiteral("?d?d")));
+    auto *token = dialog->findChild<QComboBox *>(QStringLiteral("comboBox_builder_token"));
+    token->setCurrentIndex(token->findData(QStringLiteral("?l")));
+    dialog->findChild<QPushButton *>(QStringLiteral("pushButton_builder_add"))->click();
+    QVERIFY(builderCommand->text().contains(QStringLiteral("?d?d?l")));
+
+    // Selecting a template shows its whole preset in the command.
+    auto *tree = dialog->findChild<QTreeWidget *>(QStringLiteral("treeWidget_templates"));
+    const QList<QTreeWidgetItem *> items =
+        tree->findItems(QStringLiteral("Incrementing PIN"), Qt::MatchExactly | Qt::MatchRecursive);
+    QCOMPARE(items.size(), 1);
+    tree->setCurrentItem(items.first());
+    QVERIFY(!templateCommand->isHidden());
+    QVERIFY(templateCommand->text().contains(QStringLiteral("?d?d?d?d?d?d?d?d")));
+    QVERIFY(templateCommand->text().contains(QStringLiteral("--increment-min 4")));
+    QVERIFY(templateCommand->text().contains(QStringLiteral("--increment-max 8")));
+
+    const QList<QTreeWidgetItem *> custom =
+        tree->findItems(QStringLiteral("Vowels and digits"), Qt::MatchExactly | Qt::MatchRecursive);
+    QCOMPARE(custom.size(), 1);
+    tree->setCurrentItem(custom.first());
+    QVERIFY(templateCommand->text().contains(QStringLiteral("--custom-charset1")));
+    QVERIFY(templateCommand->text().contains(QStringLiteral("aeiou?d")));
+}
+
+void TestMainWindow::maskAndCharsetProblemsFocusTheirFields()
+{
+    TestEnvironment::useMissingHashcatPath();
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    LaunchValidator::LaunchProblem problem;
+    problem.detail = QStringLiteral("/tmp/masks.hcmask");
+
+    for (const LaunchValidator::LaunchError code :
+         {LaunchValidator::LaunchError::InvalidMaskFile,
+          LaunchValidator::LaunchError::MaskFileNotAllowed,
+          LaunchValidator::LaunchError::MaskFileWithCharset,
+          LaunchValidator::LaunchError::InvalidMask}) {
+        problem.code = code;
+        ui->tabWidget_main->setCurrentWidget(ui->tab_general);
+        MainWindowTestAccess::focusLaunchProblem(window, problem);
+        QCOMPARE(ui->tabWidget_main->currentWidget(), ui->tab_attack);
+        QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_mask));
+    }
+
+    const int bruteForce = ui->comboBox_attack->findData(int(AttackMode::BruteForce));
+    QVERIFY(bruteForce >= 0);
+    ui->comboBox_attack->setCurrentIndex(bruteForce);
+    ui->checkBox_custom_charset5->setChecked(true);
+    ui->lineEdit_custom_charset5->setText(QStringLiteral("/tmp/charsets"));
+    problem.code = LaunchValidator::LaunchError::InvalidCharsetFile;
+    problem.detail = ui->lineEdit_custom_charset5->text();
+    ui->tabWidget_main->setCurrentWidget(ui->tab_general);
+    MainWindowTestAccess::focusLaunchProblem(window, problem);
+    QCOMPARE(ui->tabWidget_main->currentWidget(), ui->tab_attack);
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_custom_charset5));
+
+    problem.code = LaunchValidator::LaunchError::InvalidCharset;
+    problem.detail = ui->lineEdit_custom_charset5->text();
+    ui->tabWidget_main->setCurrentWidget(ui->tab_general);
+    MainWindowTestAccess::focusLaunchProblem(window, problem);
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_custom_charset5));
+
+    // A checked but empty row is focusable and is the offending field.
+    ui->checkBox_custom_charset1->setChecked(true);
+    ui->lineEdit_custom_charset1->clear();
+    problem.code = LaunchValidator::LaunchError::InvalidCharset;
+    problem.detail = QStringLiteral("Custom charset ?1 is empty or not enabled.");
+    problem.charsetIndex = 0;
+    problem.charsetFromOverride = false;
+    ui->tabWidget_main->setCurrentWidget(ui->tab_general);
+    MainWindowTestAccess::focusLaunchProblem(window, problem);
+    QCOMPARE(ui->tabWidget_main->currentWidget(), ui->tab_attack);
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_custom_charset1));
+
+    // An unchecked, disabled custom charset focuses the mask field, not a hidden tab.
+    ui->checkBox_custom_charset1->setChecked(false);
+    ui->lineEdit_custom_charset1->clear();
+    ui->tabWidget_main->setCurrentWidget(ui->tab_general);
+    MainWindowTestAccess::focusLaunchProblem(window, problem);
+    QCOMPARE(ui->tabWidget_main->currentWidget(), ui->tab_attack);
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_mask));
+
+    // Disabled stale rows cannot take focus.
+    ui->lineEdit_custom_charset1->setText(QStringLiteral("stale"));
+    QVERIFY(!ui->lineEdit_custom_charset1->isEnabled());
+    ui->tabWidget_main->setCurrentWidget(ui->tab_general);
+    MainWindowTestAccess::focusLaunchProblem(window, problem);
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_mask));
+    ui->lineEdit_custom_charset1->clear();
+
+    // A collision focuses its first role's field, then the second's; a
+    // charset field matches either spelling in the two-path detail.
+    problem.code = LaunchValidator::LaunchError::PathCollision;
+    problem.firstRole = LaunchValidator::PathRole::MaskFile;
+    problem.secondRole = LaunchValidator::PathRole::Outfile;
+    problem.detail = QStringLiteral("/tmp/masks.hcmask");
+    ui->tabWidget_main->setCurrentWidget(ui->tab_general);
+    MainWindowTestAccess::focusLaunchProblem(window, problem);
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_mask));
+
+    problem.firstRole = LaunchValidator::PathRole::CharsetFile;
+    problem.secondRole = LaunchValidator::PathRole::Potfile;
+    problem.detail = QStringLiteral("/elsewhere\n/tmp/charsets");
+    ui->tabWidget_main->setCurrentWidget(ui->tab_general);
+    MainWindowTestAccess::focusLaunchProblem(window, problem);
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_custom_charset5));
+
+    // A Token Mask cN= charset file collision focuses the settings line.
+    const int tokenMask = ui->comboBox_attack->findData(int(AttackMode::TokenMask));
+    QVERIFY(tokenMask >= 0);
+    ui->comboBox_attack->setCurrentIndex(tokenMask);
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1=/tmp/token-sets"));
+    problem.firstRole = LaunchValidator::PathRole::CharsetFile;
+    problem.secondRole = LaunchValidator::PathRole::Outfile;
+    problem.detail = QStringLiteral("/tmp/token-sets");
+    ui->tabWidget_main->setCurrentWidget(ui->tab_general);
+    MainWindowTestAccess::focusLaunchProblem(window, problem);
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_tokenmask_extra));
+
+    // A Token Mask cN= override is the offending charset even when the
+    // native row still holds a value: focus the overrides line, not the row.
+    ui->checkBox_custom_charset1->setChecked(true);
+    ui->lineEdit_custom_charset1->setText(QStringLiteral("native-value"));
+    problem = {};
+    problem.code = LaunchValidator::LaunchError::InvalidCharset;
+    problem.detail = QStringLiteral("Custom charset ?1 is empty or not enabled.");
+    problem.charsetIndex = 0;
+    problem.charsetFromOverride = true;
+    ui->tabWidget_main->setCurrentWidget(ui->tab_general);
+    MainWindowTestAccess::focusLaunchProblem(window, problem);
+    QCOMPARE(ui->tabWidget_main->currentWidget(), ui->tab_attack);
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_tokenmask_extra));
+
+    problem.code = LaunchValidator::LaunchError::InvalidCharsetFile;
+    problem.detail = QStringLiteral("/tmp/token-set-directory");
+    problem.charsetFromOverride = true;
+    ui->tabWidget_main->setCurrentWidget(ui->tab_general);
+    MainWindowTestAccess::focusLaunchProblem(window, problem);
+    QCOMPARE(window.focusWidget(), qobject_cast<QWidget *>(ui->lineEdit_tokenmask_extra));
+}
+
+void TestMainWindow::maskFeedbackFollowsTheMask()
+{
+    TestEnvironment::useMissingHashcatPath();
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    QLabel *feedback = ui->label_mask_feedback;
+    QLabel *icon = ui->label_mask_feedback_icon;
+    QCOMPARE(feedback->textFormat(), Qt::PlainText);
+    const auto showsText = [feedback, icon] {
+        return !feedback->isHidden() && !feedback->text().isEmpty() && !icon->pixmap().isNull();
+    };
+
+    const int bruteForce = ui->comboBox_attack->findData(int(AttackMode::BruteForce));
+    QVERIFY(bruteForce >= 0);
+    ui->comboBox_attack->setCurrentIndex(bruteForce);
+    QVERIFY(!showsText());
+
+    // An undefined slot is named, and filling it clears the line.
+    ui->lineEdit_mask->setText(QStringLiteral("?1?d"));
+    QVERIFY(showsText());
+    ui->checkBox_custom_charset1->setChecked(true);
+    ui->lineEdit_custom_charset1->setText(QStringLiteral("ab"));
+    QVERIFY(!showsText());
+
+    ui->lineEdit_mask->setText(QStringLiteral("?d?"));
+    QVERIFY(showsText());
+    ui->lineEdit_mask->setText(QStringLiteral("?d?d"));
+    QVERIFY(!showsText());
+
+    // An increment range past the mask is named too, and clearing it clears it.
+    ui->checkBox_increment->setChecked(true);
+    ui->spinBox_increment_min->setValue(5);
+    QVERIFY(showsText());
+    ui->spinBox_increment_min->setValue(1);
+    QVERIFY(!showsText());
+    ui->checkBox_increment->setChecked(false);
+
+    // A mask file's lines are not one mask; launch validation owns them.
+    const QString maskFile =
+        TestEnvironment::scratchDir().filePath(QStringLiteral("mask-feedback-hidden.hcmask"));
+    QVERIFY(TestEnvironment::writeFile(maskFile, QByteArrayLiteral("?d\n")));
+    ui->lineEdit_mask->setText(maskFile);
+    QVERIFY(showsText());
+    QVERIFY(feedback->text().contains(QStringLiteral("cannot be combined")));
+    // Without an emitted charset there is nothing to say about the file.
+    ui->checkBox_custom_charset1->setChecked(false);
+    QVERIFY(!showsText());
+    ui->lineEdit_mask->clear();
+
+    const QString folder = TestEnvironment::scratchDir().path();
+    ui->lineEdit_mask->setText(folder);
+    QVERIFY(showsText());
+    QVERIFY(feedback->text().contains(QStringLiteral("folder")));
+    ui->lineEdit_mask->clear();
+    QVERIFY(!showsText());
+
+    const QString unreadable =
+        TestEnvironment::scratchDir().filePath(QStringLiteral("unreadable-feedback.hcmask"));
+    QVERIFY(TestEnvironment::writeFile(unreadable, QByteArrayLiteral("?d\n")));
+    QFile unreadableFile(unreadable);
+    QVERIFY(unreadableFile.setPermissions(QFileDevice::WriteOwner));
+    if (!QFileInfo(unreadable).isReadable()) {
+        ui->lineEdit_mask->setText(unreadable);
+        QVERIFY(showsText());
+        QVERIFY(feedback->text().contains(QStringLiteral("readable")));
+        ui->lineEdit_mask->clear();
+    }
+    QVERIFY(unreadableFile.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+
+    // Token Mask: a cN= override defines the slot without touching the rows.
+    ui->checkBox_custom_charset1->setChecked(false);
+    ui->lineEdit_custom_charset1->clear();
+    const int tokenMask = ui->comboBox_attack->findData(int(AttackMode::TokenMask));
+    QVERIFY(tokenMask >= 0);
+    ui->comboBox_attack->setCurrentIndex(tokenMask);
+    ui->lineEdit_mask->setText(QStringLiteral("?1"));
+    QVERIFY(showsText());
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1=tokens.txt"));
+    QVERIFY(!showsText());
+
+    // The extra settings split on any whitespace, like the collector does.
+    // The mask names slot 2, so only the split-out c2= can clear the line.
+    ui->lineEdit_mask->setText(QStringLiteral("?2"));
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1=tokens.txt\tc2=more"));
+    QVERIFY(!showsText());
+
+    // A cN= beyond the eight slots is ignored, never indexed.
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c9=boom"));
+    QVERIFY(showsText());
+
+    // An empty cN= is refused only when the mask references it.
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1="));
+    QVERIFY(showsText());
+    QVERIFY(feedback->text().contains(QStringLiteral("empty")));
+    ui->lineEdit_mask->setText(QStringLiteral("?d"));
+    QVERIFY(!showsText());
+
+    // An existing mask file is a launch error there, so it is not hidden.
+    const QString file =
+        TestEnvironment::scratchDir().filePath(QStringLiteral("mask-feedback.hcmask"));
+    QVERIFY(TestEnvironment::writeFile(file, QByteArrayLiteral("?d\n")));
+    ui->lineEdit_mask->setText(file);
+    QVERIFY(showsText());
+    QVERIFY(feedback->text().contains(QStringLiteral("does not read a mask file")));
+
+    // A checked charset path is validated in Token Mask too.
+    ui->lineEdit_mask->setText(QStringLiteral("?1"));
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1=") + folder);
+    QVERIFY(showsText());
+    QVERIFY(feedback->text().contains(QStringLiteral("folder")));
+
+    // Under --hex-charset, Token Mask inline charsets need hex pairs.
+    ui->lineEdit_tokenmask_extra->clear();
+    ui->checkBox_hex_charset->setChecked(true);
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1=abc"));
+    QVERIFY(showsText());
+    QVERIFY(feedback->text().contains(QStringLiteral("hexadecimal")));
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1=616263"));
+    QVERIFY(!showsText());
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1=?d41"));
+    QVERIFY(!showsText());
+    ui->checkBox_hex_charset->setChecked(false);
+
+    // Token Mask inline charset syntax and references are checked without hex.
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1=?x"));
+    QVERIFY(showsText());
+    QVERIFY(feedback->text().contains(QStringLiteral("invalid mask token")));
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1=?2"));
+    QVERIFY(showsText());
+    QVERIFY(feedback->text().contains(QStringLiteral("empty or undefined")));
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1=?1"));
+    QVERIFY(showsText());
+    QVERIFY(feedback->text().contains(QStringLiteral("references itself")));
+    ui->lineEdit_tokenmask_extra->setText(QStringLiteral("c1=?2 c2=abc"));
+    QVERIFY(!showsText());
+    ui->lineEdit_tokenmask_extra->clear();
+}
+
+void TestMainWindow::maskLibraryDialogGatesItsStore()
+{
+    TestEnvironment::useMissingHashcatPath();
+
+    // A newer file makes the store read-only for the session.
+    const QString path = StateFile::maskLibraryFilePath();
+    QVERIFY(QDir().mkpath(QFileInfo(path).absolutePath()));
+    QJsonObject values;
+    values.insert(QStringLiteral("entries"), QJsonArray{});
+    QJsonObject section;
+    section.insert(QStringLiteral("version"), AppConstants::MaskLibrary::Version + 1);
+    section.insert(QStringLiteral("values"), values);
+    QJsonObject sections;
+    sections.insert(QString(AppConstants::FileSections::MaskLibrary), section);
+    QJsonObject root;
+    root.insert(QStringLiteral("sections"), sections);
+    QVERIFY(TestEnvironment::writeFile(path, QJsonDocument(root).toJson(QJsonDocument::Indented)));
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    const int bruteForce = ui->comboBox_attack->findData(int(AttackMode::BruteForce));
+    QVERIFY(bruteForce >= 0);
+    ui->comboBox_attack->setCurrentIndex(bruteForce);
+
+    const std::unique_ptr<MaskLibraryDialog> dialog =
+        MainWindowTestAccess::makeMaskLibraryDialog(window);
+    QVERIFY(dialog != nullptr);
+
+    auto *import =
+        dialog->findChild<QPushButton *>(QStringLiteral("pushButton_import_mask_library"));
+    QVERIFY(import != nullptr);
+    QVERIFY(!import->isEnabled());
+    auto *exportLibrary =
+        dialog->findChild<QPushButton *>(QStringLiteral("pushButton_export_mask_library"));
+    QVERIFY(exportLibrary != nullptr);
+    QVERIFY(!exportLibrary->isEnabled());
+
+    // Saving from the builder is refused too, even with a valid mask.
+    auto *token = dialog->findChild<QComboBox *>(QStringLiteral("comboBox_builder_token"));
+    token->setCurrentIndex(token->findData(QStringLiteral("?d")));
+    dialog->findChild<QPushButton *>(QStringLiteral("pushButton_builder_add"))->click();
+    auto *saveTemplate =
+        dialog->findChild<QPushButton *>(QStringLiteral("pushButton_builder_save_template"));
+    QVERIFY(saveTemplate != nullptr);
+    QVERIFY(!saveTemplate->isEnabled());
+
+    auto *note = dialog->findChild<QLabel *>(QStringLiteral("label_store_note"));
+    QVERIFY(note != nullptr);
+    QVERIFY(!note->text().isEmpty());
+    QVERIFY(note->text().contains(QDir::toNativeSeparators(path)));
+}
+
+void TestMainWindow::maskLibraryExportImportsBack()
+{
+    TestEnvironment::useMissingHashcatPath();
+
+    const QString libraryPath = StateFile::maskLibraryFilePath();
+    MaskLibrary::Template seed;
+    seed.category = MaskLibrary::TemplateCategory::User;
+    seed.title = QStringLiteral("Seed");
+    seed.mask = QStringLiteral("?d?d");
+    QString error;
+    QVERIFY2(UserMaskLibrary::save(libraryPath, {seed}, &error), qPrintable(error));
+
+    const QString exportPath =
+        TestEnvironment::scratchDir().filePath(QStringLiteral("mask-library-export.json"));
+    QFile::remove(exportPath);
+
+    {
+        MainWindow window;
+        Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+        ui->comboBox_attack->setCurrentIndex(
+            ui->comboBox_attack->findData(int(AttackMode::BruteForce)));
+        const std::unique_ptr<MaskLibraryDialog> dialog =
+            MainWindowTestAccess::makeMaskLibraryDialog(window);
+
+        TestEnvironment::ModalRecorder recorder;
+        recorder.pickFile = exportPath;
+        recorder.start();
+        dialog->findChild<QPushButton *>(QStringLiteral("pushButton_export_mask_library"))->click();
+        QVERIFY(recorder.messageBoxSeen);
+        QVERIFY2(recorder.text.contains(QStringLiteral("Exported")), qPrintable(recorder.text));
+    }
+    QVERIFY(QFile::exists(exportPath));
+
+    // A fresh store imports the export back: the local file starts missing.
+    QFile::remove(libraryPath);
+    {
+        MainWindow window;
+        Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+        ui->comboBox_attack->setCurrentIndex(
+            ui->comboBox_attack->findData(int(AttackMode::BruteForce)));
+        const std::unique_ptr<MaskLibraryDialog> dialog =
+            MainWindowTestAccess::makeMaskLibraryDialog(window);
+
+        TestEnvironment::ModalRecorder recorder;
+        recorder.pickFile = exportPath;
+        recorder.start();
+        dialog->findChild<QPushButton *>(QStringLiteral("pushButton_import_mask_library"))->click();
+        QVERIFY(recorder.messageBoxSeen);
+        QVERIFY2(recorder.text.contains(QStringLiteral("imported")), qPrintable(recorder.text));
+    }
+
+    const UserMaskLibrary::LoadResult reloaded = UserMaskLibrary::load(libraryPath, QString());
+    QCOMPARE(reloaded.entries.size(), 1);
+    QCOMPARE(reloaded.entries.first().title, seed.title);
+    QCOMPARE(reloaded.entries.first().mask, seed.mask);
+}
+
+void TestMainWindow::maskLibraryBuilderIgnoresAMaskFilePath()
+{
+    TestEnvironment::useMissingHashcatPath();
+
+    const QString file =
+        TestEnvironment::scratchDir().filePath(QStringLiteral("builder-mask.hcmask"));
+    QVERIFY(TestEnvironment::writeFile(file, QByteArrayLiteral("?d?d\n")));
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    ui->comboBox_attack->setCurrentIndex(
+        ui->comboBox_attack->findData(int(AttackMode::BruteForce)));
+
+    // A path is not a list of literal positions.
+    ui->lineEdit_mask->setText(file);
+    std::unique_ptr<MaskLibraryDialog> dialog = MainWindowTestAccess::makeMaskLibraryDialog(window);
+    auto *positions =
+        dialog->findChild<QListWidget *>(QStringLiteral("listWidget_builder_positions"));
+    auto *validation = dialog->findChild<QLabel *>(QStringLiteral("label_builder_validation"));
+    QVERIFY(positions != nullptr);
+    QCOMPARE(positions->count(), 0);
+    QVERIFY(validation->text().contains(QStringLiteral("builder starts empty")));
+    dialog.reset();
+
+    ui->lineEdit_mask->setText(QStringLiteral("?d?d"));
+    dialog = MainWindowTestAccess::makeMaskLibraryDialog(window);
+    positions = dialog->findChild<QListWidget *>(QStringLiteral("listWidget_builder_positions"));
+    QVERIFY(positions != nullptr);
+    QCOMPARE(positions->count(), 2);
+}
+
+void TestMainWindow::maskLibraryCharsetPickerKeepsThePath()
+{
+    TestEnvironment::useMissingHashcatPath();
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    ui->comboBox_attack->setCurrentIndex(
+        ui->comboBox_attack->findData(int(AttackMode::BruteForce)));
+
+    const QString plain =
+        TestEnvironment::scratchDir().filePath(QStringLiteral("picker-path.hcchr"));
+    QVERIFY(TestEnvironment::writeFile(plain, QByteArrayLiteral("abc\n")));
+    // The whole row follows its checkbox, including the file picker.
+    QVERIFY(!ui->checkBox_custom_charset1->isChecked());
+    QVERIFY(!ui->lineEdit_custom_charset1->isEnabled());
+    QVERIFY(!ui->pushButton_open_custom_charset1->isEnabled());
+    ui->checkBox_custom_charset1->setChecked(true);
+    QVERIFY(ui->pushButton_open_custom_charset1->isEnabled());
+
+    TestEnvironment::ModalRecorder recorder;
+    recorder.pickFile = plain;
+    recorder.start();
+    ui->pushButton_open_custom_charset1->click();
+    QVERIFY(ui->checkBox_custom_charset1->isChecked());
+    QCOMPARE(ui->lineEdit_custom_charset1->text(), QDir::toNativeSeparators(plain));
+}
+
+void TestMainWindow::maskLibraryImportFailureLeavesTheStoreUnchanged()
+{
+    TestEnvironment::useMissingHashcatPath();
+
+    const QString libraryPath = StateFile::maskLibraryFilePath();
+    MaskLibrary::Template local;
+    local.category = MaskLibrary::TemplateCategory::User;
+    local.title = QStringLiteral("Local");
+    local.mask = QStringLiteral("?d");
+    QString error;
+    QVERIFY2(UserMaskLibrary::save(libraryPath, {local}, &error), qPrintable(error));
+
+    MaskLibrary::Template incoming;
+    incoming.category = MaskLibrary::TemplateCategory::User;
+    incoming.title = QStringLiteral("Incoming");
+    incoming.mask = QStringLiteral("?l");
+    const QString importPath =
+        TestEnvironment::scratchDir().filePath(QStringLiteral("import-failing.json"));
+    QVERIFY2(UserMaskLibrary::save(importPath, {incoming}, &error), qPrintable(error));
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    ui->comboBox_attack->setCurrentIndex(
+        ui->comboBox_attack->findData(int(AttackMode::BruteForce)));
+    const std::unique_ptr<MaskLibraryDialog> dialog =
+        MainWindowTestAccess::makeMaskLibraryDialog(window);
+
+    // A directory the process cannot write to makes QSaveFile fail; root
+    // ignores the permission bits, so the test skips there.
+    const QString directory = QFileInfo(libraryPath).absolutePath();
+    const QFile::Permissions original = QFile::permissions(directory);
+    QFile::setPermissions(directory, QFile::ReadOwner | QFile::ExeOwner);
+    if (QFileInfo(directory).isWritable()) {
+        QFile::setPermissions(directory, original);
+        QSKIP("permissions do not stop this process from writing");
+    }
+
+    TestEnvironment::ModalRecorder recorder;
+    recorder.pickFile = importPath;
+    recorder.start();
+    dialog->findChild<QPushButton *>(QStringLiteral("pushButton_import_mask_library"))->click();
+    QFile::setPermissions(directory, original);
+
+    QVERIFY(recorder.messageBoxSeen);
+    // The file kept its one entry and the tree never gained the imported one.
+    const UserMaskLibrary::LoadResult reloaded = UserMaskLibrary::load(libraryPath, QString());
+    QCOMPARE(reloaded.entries.size(), 1);
+    QCOMPARE(reloaded.entries.first().title, local.title);
+    auto *tree = dialog->findChild<QTreeWidget *>(QStringLiteral("treeWidget_templates"));
+    QVERIFY(tree != nullptr);
+    QVERIFY(tree->findItems(incoming.title, Qt::MatchExactly | Qt::MatchRecursive).isEmpty());
+}
+
+void TestMainWindow::maskLibraryEditsAnEntryInPlace()
+{
+    TestEnvironment::useMissingHashcatPath();
+
+    const QString libraryPath = StateFile::maskLibraryFilePath();
+    MaskLibrary::Template seed;
+    seed.category = MaskLibrary::TemplateCategory::User;
+    seed.title = QStringLiteral("Seed");
+    seed.mask = QStringLiteral("?d");
+    seed.example = QStringLiteral("1");
+    QString error;
+    QVERIFY2(UserMaskLibrary::save(libraryPath, {seed}, &error), qPrintable(error));
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    ui->comboBox_attack->setCurrentIndex(
+        ui->comboBox_attack->findData(int(AttackMode::BruteForce)));
+
+    const auto makeDialog = [&window] {
+        return MainWindowTestAccess::makeMaskLibraryDialog(window);
+    };
+    const auto selectSeed = [](MaskLibraryDialog &dialog) {
+        auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("treeWidget_templates"));
+        const QList<QTreeWidgetItem *> items =
+            tree->findItems(QStringLiteral("Seed"), Qt::MatchExactly | Qt::MatchRecursive);
+        Q_ASSERT(items.size() == 1);
+        tree->setCurrentItem(items.first());
+    };
+    const auto edit = [](MaskLibraryDialog &dialog) {
+        dialog.findChild<QPushButton *>(QStringLiteral("pushButton_edit_template"))->click();
+    };
+    const auto save = [](MaskLibraryDialog &dialog) {
+        dialog.findChild<QPushButton *>(QStringLiteral("pushButton_builder_save_template"))
+            ->click();
+    };
+
+    // An edit that keeps the mask keeps its example too.
+    {
+        const std::unique_ptr<MaskLibraryDialog> dialog = makeDialog();
+        selectSeed(*dialog);
+        edit(*dialog);
+        save(*dialog);
+    }
+    UserMaskLibrary::LoadResult reloaded = UserMaskLibrary::load(libraryPath, QString());
+    QCOMPARE(reloaded.entries.size(), 1);
+    QCOMPARE(reloaded.entries.first().mask, QStringLiteral("?d"));
+    QCOMPARE(reloaded.entries.first().example, QStringLiteral("1"));
+
+    // A changed mask drops the stored example: it may no longer fit.
+    {
+        const std::unique_ptr<MaskLibraryDialog> dialog = makeDialog();
+        selectSeed(*dialog);
+        edit(*dialog);
+        auto *token = dialog->findChild<QComboBox *>(QStringLiteral("comboBox_builder_token"));
+        token->setCurrentIndex(token->findData(QStringLiteral("?l")));
+        dialog->findChild<QPushButton *>(QStringLiteral("pushButton_builder_add"))->click();
+        save(*dialog);
+    }
+    reloaded = UserMaskLibrary::load(libraryPath, QString());
+    QCOMPARE(reloaded.entries.size(), 1);
+    QCOMPARE(reloaded.entries.first().mask, QStringLiteral("?d?l"));
+    QVERIFY(reloaded.entries.first().example.isEmpty());
+
+    // An unused but invalid charset blocks the save: the stored entry is
+    // unchanged.
+    {
+        const std::unique_ptr<MaskLibraryDialog> dialog = makeDialog();
+        selectSeed(*dialog);
+        edit(*dialog);
+        dialog->findChild<QLineEdit *>(QStringLiteral("lineEdit_builder_charset1"))
+            ->setText(QStringLiteral("?x"));
+        QVERIFY(!dialog->findChild<QLabel *>(QStringLiteral("label_builder_validation"))
+                     ->text()
+                     .isEmpty());
+        QVERIFY(
+            !dialog->findChild<QPushButton *>(QStringLiteral("pushButton_builder_save_template"))
+                 ->isEnabled());
+    }
+    reloaded = UserMaskLibrary::load(libraryPath, QString());
+    QCOMPARE(reloaded.entries.size(), 1);
+    QCOMPARE(reloaded.entries.first().mask, QStringLiteral("?d?l"));
+}
+
+void TestMainWindow::maskLibraryMutationBacksUpALossyLoad()
+{
+    TestEnvironment::useMissingHashcatPath();
+
+    const QString libraryPath = StateFile::maskLibraryFilePath();
+    QJsonObject seed;
+    seed.insert(QStringLiteral("name"), QStringLiteral("Seed"));
+    seed.insert(QStringLiteral("mask"), QStringLiteral("?d"));
+    seed.insert(QStringLiteral("charsets"),
+                QJsonArray{QStringLiteral("ab"), QString(), QString(), QString(), QString(),
+                           QString(), QString(), QString()});
+    QJsonObject broken;
+    broken.insert(QStringLiteral("name"), QStringLiteral("Broken"));
+    broken.insert(QStringLiteral("mask"), QStringLiteral("?x"));
+    QJsonObject values;
+    values.insert(QStringLiteral("entries"), QJsonArray{seed, broken});
+    QJsonObject section;
+    section.insert(QStringLiteral("version"), AppConstants::MaskLibrary::Version);
+    section.insert(QStringLiteral("values"), values);
+    QJsonObject sections;
+    sections.insert(QString(AppConstants::FileSections::MaskLibrary), section);
+    QJsonObject root;
+    root.insert(QStringLiteral("sections"), sections);
+    const QByteArray original = QJsonDocument(root).toJson(QJsonDocument::Indented);
+    QVERIFY(TestEnvironment::writeFile(libraryPath, original));
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    ui->comboBox_attack->setCurrentIndex(
+        ui->comboBox_attack->findData(int(AttackMode::BruteForce)));
+    const std::unique_ptr<MaskLibraryDialog> dialog =
+        MainWindowTestAccess::makeMaskLibraryDialog(window);
+
+    auto *note = dialog->findChild<QLabel *>(QStringLiteral("label_store_note"));
+    if (note == nullptr) {
+        QFAIL("label_store_note is missing");
+    }
+    QVERIFY(!note->isHidden());
+    QVERIFY(note->text().contains(QStringLiteral("Broken")));
+    QVERIFY(note->text().contains(QStringLiteral("backup")));
+
+    auto *tree = dialog->findChild<QTreeWidget *>(QStringLiteral("treeWidget_templates"));
+    QVERIFY(
+        tree->findItems(QStringLiteral("Broken"), Qt::MatchExactly | Qt::MatchRecursive).isEmpty());
+    const auto selectSeed = [tree] {
+        const QList<QTreeWidgetItem *> items =
+            tree->findItems(QStringLiteral("Seed"), Qt::MatchExactly | Qt::MatchRecursive);
+        Q_ASSERT(items.size() == 1);
+        tree->setCurrentItem(items.first());
+    };
+    MaskLibraryDialog *rawDialog = dialog.get();
+    const auto save = [rawDialog] {
+        rawDialog->findChild<QPushButton *>(QStringLiteral("pushButton_edit_template"))->click();
+        rawDialog->findChild<QPushButton *>(QStringLiteral("pushButton_builder_save_template"))
+            ->click();
+    };
+
+    // The first save backs up the original file, including the skipped entry.
+    selectSeed();
+    save();
+    const QString backup = libraryPath + QStringLiteral(".bak");
+    QVERIFY(QFile::exists(backup));
+    QFile backupFile(backup);
+    QVERIFY(backupFile.open(QIODevice::ReadOnly));
+    QCOMPARE(backupFile.readAll(), original);
+    QVERIFY(note->text().contains(QDir::toNativeSeparators(backup)));
+    QVERIFY(!note->isHidden());
+
+    const UserMaskLibrary::LoadResult reloaded = UserMaskLibrary::load(libraryPath, QString());
+    QVERIFY(reloaded.notes.isEmpty());
+    QVERIFY(!reloaded.lossy);
+    QCOMPARE(reloaded.entries.size(), 1);
+    QCOMPARE(reloaded.entries.first().mask, QStringLiteral("?d"));
+
+    // Only the first overwrite of a lossy load takes a backup.
+    selectSeed();
+    save();
+    QVERIFY(!QFile::exists(backup + QStringLiteral(".1")));
+    QVERIFY(note->text().isEmpty());
+    QVERIFY(note->isHidden());
 }
 
 int main(int argc, char *argv[])

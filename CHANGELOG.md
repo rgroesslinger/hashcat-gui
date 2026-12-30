@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Mask library**: a charset reference, templates, a position builder and a guide for mask modes (templates and builder in Brute-force) ([#24](https://github.com/rgroesslinger/hashcat-gui/issues/24))
+- Custom charsets now cover all eight native slots (`-1`–`-8`), each with a charset-file picker; the mask field gains a mask-file picker (`.hcmask`)
+- Mask and charset files are validated before launch, including conflicts with custom charsets, Token Mask mask files, and output paths
+- Your own templates are stored in `mask-library.json`; save builder settings as named templates and apply, edit, rename, delete, import or export them
+- Templates and the builder cannot be applied or saved while “Charset is hex” is checked
+- The mask library warns about missing charset files and refuses to import or export a read-only library or export over its own file
+- An advisory line under the mask field explains mask and charset problems before launch
+
 ## 0.10.0 (2026-12-09)
 
 - **Support for hashcat 8.1.0**: the attack mode selector gains PRINCE (`-a 10`) and Token Mask (`-a 13`), each with its own settings; PCFG gains the `contains` filter; the mode-7 wordlist rule is now `-k`, matching hashcat’s corrected side, and a mode-7 folder wordlist is refused unless the optimized kernel or a rules pass makes it the base

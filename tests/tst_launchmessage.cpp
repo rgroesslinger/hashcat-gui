@@ -118,6 +118,10 @@ void TestLaunchMessage::messageFor_data()
     QTest::newRow("NoMask") << int(Error::NoMask) << QString() << straight << info << autoText
                             << QStringLiteral("This mode needs a mask.");
 
+    QTest::newRow("MaskTooLong")
+        << int(Error::MaskTooLong) << QString() << straight << info << autoText
+        << QStringLiteral("The mask has more than 256 positions; hashcat refuses it.");
+
     QTest::newRow("NoTable") << int(Error::NoTable) << QString() << straight << info << autoText
                              << QStringLiteral("This mode needs at least one table.");
 
@@ -162,10 +166,35 @@ void TestLaunchMessage::messageFor_data()
         << QStringLiteral("The ?w and ?q markers are only offered in the hybrid mode "
                           "(mask + wordlists).");
 
+    QTest::newRow("InvalidMaskFile")
+        << int(Error::InvalidMaskFile) << QStringLiteral("/tmp/masks") << straight << warning
+        << plain
+        << QStringLiteral("The mask file has to be a readable file; hashcat reads its lines "
+                          "as masks:\n/tmp/masks");
+
+    QTest::newRow("MaskFileNotAllowed")
+        << int(Error::MaskFileNotAllowed) << QStringLiteral("/tmp/masks.hcmask") << straight << info
+        << plain
+        << QStringLiteral("Token Mask does not read a mask file. Enter the mask itself, or "
+                          "choose another attack mode:\n/tmp/masks.hcmask");
+
+    QTest::newRow("MaskFileWithCharset")
+        << int(Error::MaskFileWithCharset) << QStringLiteral("/tmp/masks.hcmask") << straight
+        << info << plain
+        << QStringLiteral("A mask file carries its own charsets on each line, so hashcat "
+                          "refuses it together with a custom charset. Clear the custom "
+                          "charsets, or use the mask itself:\n/tmp/masks.hcmask");
+
+    QTest::newRow("InvalidCharsetFile")
+        << int(Error::InvalidCharsetFile) << QStringLiteral("/tmp/charsets") << straight << warning
+        << plain
+        << QStringLiteral("The charset has to be a readable file or inline text; hashcat "
+                          "reads an existing path as a charset file:\n/tmp/charsets");
+
     QTest::newRow("PcfgCharsetWithoutMask")
         << int(Error::PcfgCharsetWithoutMask) << QString() << straight << info << autoText
         << QStringLiteral("A custom charset is used only inside a mask, and this run named no "
-                          "mask. Add a mask= setting that references ?1–?4, for example "
+                          "mask. Add a mask= setting that references ?1–?8, for example "
                           "mask=?1?1?1?1, or a contains= setting such as contains=?1?d?d?d, or "
                           "clear the custom charset.");
 
@@ -209,7 +238,8 @@ void TestLaunchMessage::messageFor_data()
 
     QTest::newRow("InvalidIncrement")
         << int(Error::InvalidIncrement) << QString() << straight << info << autoText
-        << QStringLiteral("The minimum increment length is larger than the maximum.");
+        << QStringLiteral(
+               "The minimum increment length is larger than the maximum, or larger than the mask.");
 
     QTest::newRow("InvalidOutfileFormat")
         << int(Error::InvalidOutfileFormat) << QStringLiteral("1,7") << straight << warning << plain

@@ -8,6 +8,7 @@
 
 #include "hashcatenvironment.h"
 #include "hashcatoptions.h"
+#include "masklibrary.h"
 #include "statewidgets.h"
 
 #include <QObject>
@@ -35,6 +36,9 @@ public:
     [[nodiscard]] HashcatOptions collectOptions() const;
     [[nodiscard]] QStringList arguments() const;
     [[nodiscard]] QString previewText() const;
+    // The preview for a mask library preset with the current form's other
+    // options: nothing in the form is changed.
+    [[nodiscard]] QString previewTextForPreset(const MaskLibrary::Preset &preset) const;
     [[nodiscard]] int rebuildCount() const;
 
     // Suppresses rebuilds for a bulk write; the caller rebuilds once after it.
@@ -57,6 +61,8 @@ public slots:
     void rebuild();
 
 private:
+    [[nodiscard]] QString previewTextFor(const HashcatOptions &options) const;
+
     Ui::MainWindow &m_ui;
     const StateWidgetLists &m_widgets;
     HashcatEnvironment m_environment;

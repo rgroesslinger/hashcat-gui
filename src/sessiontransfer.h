@@ -37,14 +37,6 @@ public:
     // matter on the read side only.
     static QJsonObject toDocument(const StateWidgetLists &widgets);
 
-    // The notes about the file itself: the version it was made by, and the
-    // sections it holds besides the one that was imported.
-    static QStringList fileNotes(int fileVersion, int currentVersion,
-                                 const QStringList &otherSections);
-
-    // Why a file a newer version wrote is not applied at all.
-    static QString newerFileNote(int fileVersion, int currentVersion);
-
     // Why the session of a newer version is not restored - and not stored
     // either.
     static QString newerSessionNote(int fileVersion);

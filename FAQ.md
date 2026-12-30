@@ -2,6 +2,7 @@
 
 - [Where are application settings stored?](#where-are-application-settings-stored)
 - [Where is the session saved?](#where-is-the-session-saved)
+- [Where is the mask library saved?](#where-is-the-mask-library-saved)
 - [Why does loading the hash types take so long on Windows?](#why-does-loading-the-hash-types-take-so-long-on-windows)
 - [Why does the potfile viewer show only the first 100,000 entries?](#why-does-the-potfile-viewer-show-only-the-first-100000-entries)
 - [Why are ptyxis and cmd.exe not supported?](#why-are-ptyxis-and-cmdexe-not-supported)
@@ -26,6 +27,17 @@ The session is saved at [QStandardPaths::AppDataLocation](https://doc.qt.io/qt-6
 |-----------|-------------------------------------|
 | Linux     | ~/.local/share/hashcat-gui/session.json |
 | Windows   | %APPDATA%\hashcat-gui\session.json |
+
+
+<a name="where-is-the-mask-library-saved"></a>
+## Where is the mask library saved?
+
+The mask library (your saved templates) is kept at [QStandardPaths::AppDataLocation](https://doc.qt.io/qt-6/qstandardpaths.html#StandardLocation-enum), next to the session.
+
+| **Operating System** | **Location** |
+|-----------|-------------------------------------|
+| Linux     | ~/.local/share/hashcat-gui/mask-library.json |
+| Windows   | %APPDATA%\hashcat-gui\mask-library.json |
 
 
 <a name="why-does-loading-the-hash-types-take-so-long-on-windows"></a>

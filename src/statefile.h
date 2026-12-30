@@ -33,6 +33,9 @@ public:
     // left unset, see main.cpp.
     static QString sessionFilePath();
 
+    // The user's mask library, next to the session file.
+    static QString maskLibraryFilePath();
+
     // What one read of a section means for the caller.
     enum class Status : std::uint8_t {
         Read,       // the values may be applied
@@ -92,6 +95,15 @@ public:
 
     // The note for combo box identifiers that no longer exist.
     static QString unknownSelectionsNote(const QStringList &names);
+
+    // The notes about a file itself: an older format version, and the
+    // sections it holds besides the one being read. A file that names no
+    // version is hand-edited and gets no older-version note.
+    static QStringList versionNotes(int fileVersion, int currentVersion,
+                                    const QStringList &otherSections);
+
+    // Why a file a newer version wrote is not applied at all.
+    static QString newerVersionNote(int fileVersion, int currentVersion);
 };
 
 #endif // STATEFILE_H

@@ -22,14 +22,26 @@ is frozen; preview, clipboard and tests depend on it.
 - `hashcat-gui-core` is an OBJECT library (all app sources except `main.cpp`); keep OBJECT — static
   drops qrc objects and static initializers. Register sources in `HASHCAT_GUI_SOURCES`, tests in
   `HASHCAT_GUI_TESTS`; no globbing.
-- `CommandBuilder`, `LaunchValidator` and file/parser code stay UI-free; `OptionCollector`,
-  `AttackModeView`, `CommandController`, `HashTypeController` and `SessionController` take
-  `Ui::MainWindow`; `PathListController` takes a single `QListWidget*`.
+- `CommandBuilder`, `LaunchValidator`, `MaskLibrary`, `MaskBuilderState` and file/parser code stay
+  UI-free; `OptionCollector`, `AttackModeView`, `CommandController`, `HashTypeController`,
+  `SessionController` and `MaskController` take `Ui::MainWindow`; `PathListController` takes a
+  single `QListWidget*`.
+- Mask validation has one model pipeline (`MaskLibrary::validatePreset`/`validateCharsets`) used by
+  the main advisory, builder, user library and launch validation; `MaskController` owns the mask
+  form, pickers and template store; `MaskTemplatePanel`/`MaskBuilderPanel` own their tabs; the
+  eight charset rows come from one `charsetRows()` accessor and Token Mask `cN=` overrides resolve
+  through `FeedSettings::effectiveCharsets()`/`applyCharsetOverrides()`. The dialog is offered only
+  in mask modes, templates and builder in Brute-force only, and template/builder Apply (plus the
+  builder's Save-as) is disabled under `--hex-charset`.
+- Mask-library previews are in-dialog only: `CommandController::previewTextForPreset()` clones the
+  form's options and overwrites mask, charsets and increment, wired through
+  `MaskController::setCommandPreviewProvider()`; selecting a template never writes the form — Apply
+  does. The standalone dialog's fallback preview honors its hex-mode flag.
 - New form widgets join `MainWindow::initStateWidgets()`; `collectStateWidgets()` is only the
   debug/test walk.
-- Per-mode capabilities (mask, increment, wordlists, rules, min/max wordlists) are one table,
-  `AttackModes::Table` in `src/attackmodeinfo.h`, `static_assert`-aligned with `AllAttackModes`;
-  `CommandBuilder` and the views read from it — never re-derive mode behavior.
+- Per-mode capabilities (mask, mask file, increment, wordlists, rules, min/max wordlists) are one
+  table, `AttackModes::Table` in `src/attackmodeinfo.h`, `static_assert`-aligned with
+  `AllAttackModes`; `CommandBuilder` and the views read from it — never re-derive mode behavior.
 - Examples: `src/examples.h` (one `Entry` per mode), session JSONs in `src/sessions/`; new data
   files join `src/resources.qrc` + `Examples::DataFiles`. `src/sessions/data/**` is pinned
   `eol=lf`: bytes embed verbatim and hashcat reads them — CRLF breaks examples.
@@ -88,6 +100,11 @@ is frozen; preview, clipboard and tests depend on it.
 - `SettingsManager`: `QSettings::IniFormat`; `setKey()` buffers until `sync()`, which never rewrites
   a malformed file. Keys/defaults in `AppConstants::SettingsKeys::All`; never set the organization
   name (it moves `AppDataLocation`).
+- User mask templates bypass session serialization: `MaskLibraryStore`, owned by `MaskController`,
+  reads/writes `AppDataLocation/mask-library.json` through `StateFile` (section `masklibrary`,
+  version 1); a missing file is an empty writable store, a newer or unreadable one is read-only and
+  refuses import/export. Entries normalize increment-off bounds, load notes (repairs or missing
+  charset paths) make the store lossy for backup, and export refuses the store's own path.
 
 ## Conventions
 

@@ -10,6 +10,8 @@
 #include "identifydialog.h"
 #include "mainwindow.h"
 #include "mainwindowtestaccess.h"
+#include "masklibrary.h"
+#include "masklibrarydialog.h"
 #include "potfile/potfileinspector.h"
 #include "potfile/potfileresultsdialog.h"
 #include "settingsdialog.h"
@@ -23,6 +25,7 @@
 #include <QMenu>
 #include <QSet>
 #include <QStringList>
+#include <QTabWidget>
 #include <QTest>
 #include <QTranslator>
 #include <QtConcurrent/QtConcurrentRun>
@@ -199,6 +202,15 @@ void TestTranslatedMnemonics::everySupportedLanguageHasUniqueMnemonics()
         {
             AboutDialog dialog;
             problems += dialogProblems(dialog, QStringLiteral("About"));
+        }
+        for (const AttackMode mode : {AttackMode::BruteForce, AttackMode::Hybrid}) {
+            MaskLibraryDialog dialog(mode, false, MaskLibrary::Preset{});
+            if (auto *tabs = dialog.findChild<QTabWidget *>()) {
+                for (int tab = 0; tab < tabs->count(); ++tab) {
+                    problems += dialogProblems(*tabs->widget(tab),
+                                               QStringLiteral("Mask library/%1").arg(tab));
+                }
+            }
         }
 
         if (code != QStringLiteral("en")) {

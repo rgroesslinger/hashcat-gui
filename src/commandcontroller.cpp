@@ -110,11 +110,23 @@ void CommandController::rebuild()
 
 QString CommandController::previewText() const
 {
+    return previewTextFor(collectOptions());
+}
+
+QString CommandController::previewTextForPreset(const MaskLibrary::Preset &preset) const
+{
+    HashcatOptions options = collectOptions();
+    MaskLibrary::applyPresetToOptions(preset, options);
+    return previewTextFor(options);
+}
+
+QString CommandController::previewTextFor(const HashcatOptions &options) const
+{
     const QString hashcatPath = m_environment.configuredPath();
     const QString binary = hashcatPath.isEmpty() ? QString() : QFileInfo(hashcatPath).fileName();
     const CommandPreview::Dialect dialect = previewDialect(
         SettingsManager::instance().getKey<QString>(AppConstants::SettingsKeys::Terminal));
-    return CommandPreview::format(binary, arguments(), dialect);
+    return CommandPreview::format(binary, CommandBuilder::build(options), dialect);
 }
 
 HashcatOptions CommandController::collectOptions() const

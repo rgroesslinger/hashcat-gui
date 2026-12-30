@@ -60,6 +60,8 @@ set(HASHCAT_GUI_SOURCES
     src/backendinfodialog.cpp
     src/checkeditemlist.h
     src/checkeditemlist.cpp
+    src/charsetrows.h
+    src/charsetrows.cpp
     src/commandbuilder.h
     src/commandbuilder.cpp
     src/commandcontroller.h
@@ -72,6 +74,8 @@ set(HASHCAT_GUI_SOURCES
     src/executable.h
     src/feedsettings.h
     src/feedsettings.cpp
+    src/dialogutils.h
+    src/dialogutils.cpp
     src/fileutils.h
     src/hashcatenvironment.h
     src/hashcatenvironment.cpp
@@ -96,6 +100,18 @@ set(HASHCAT_GUI_SOURCES
     src/launchmessage.cpp
     src/mainwindow.h
     src/mainwindow.cpp
+    src/maskbuilder.h
+    src/maskbuilder.cpp
+    src/maskbuilderpanel.h
+    src/maskbuilderpanel.cpp
+    src/masklibrary.h
+    src/masklibrary.cpp
+    src/maskcontroller.h
+    src/maskcontroller.cpp
+    src/masktemplatepanel.h
+    src/masktemplatepanel.cpp
+    src/masklibrarydialog.h
+    src/masklibrarydialog.cpp
     src/optioncollector.h
     src/optioncollector.cpp
     src/pathlistactions.h
@@ -122,6 +138,8 @@ set(HASHCAT_GUI_SOURCES
     src/textutils.h
     src/updatechecker.h
     src/updatechecker.cpp
+    src/usermasklibrary.h
+    src/usermasklibrary.cpp
     src/widgetstateserializer.h
     src/widgetstateserializer.cpp
     src/pathmonitor.h
@@ -270,6 +288,8 @@ set(HASHCAT_GUI_TESTS
     tst_launchvalidator
     tst_layout
     tst_mainwindow
+    tst_masklibrary
+    tst_masklibrarydialog
     tst_optioncollector
     tst_pathlistcontroller
     tst_pathmonitor
@@ -294,6 +314,7 @@ set(HASHCAT_GUI_TESTS
     tst_translatedmnemonics
     tst_translations
     tst_updatechecker
+    tst_usermasklibrary
     tst_widgetstateserializer
 )
 

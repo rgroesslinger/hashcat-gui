@@ -126,7 +126,7 @@ struct HashcatOptions {
         bool enabled = false;
         QString value;
     };
-    std::array<Charset, 4> customCharsets;
+    std::array<Charset, 8> customCharsets;
 
     bool hexCharset = false;
     bool hexSalt = false;

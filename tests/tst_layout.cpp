@@ -4,6 +4,7 @@
  */
 
 #include "appconstants.h"
+#include "commandbuilder.h"
 #include "mainwindow.h"
 #include "mainwindowtestaccess.h"
 #include "mainwindowtesthelpers.h"
@@ -63,9 +64,12 @@ private slots:
     void windowFitsItsContent();
     void windowFitsEveryAttackMode();
     void hiddenRowsCollapse();
+    void theMaskFilePickerDoesNotWidenTheMaskGroup();
     void commandBarStaysVisibleOnEveryTab();
     void noShortcutCombinesControlAndAlt();
     void noUiFileContainsAsciiEllipsis();
+    void customCharsetsSpanTwoColumns();
+    void maskFeedbackCollapsesWhenEmpty();
 
 private:
     MainWindowFixture m_fixture;
@@ -278,6 +282,7 @@ void TestLayout::windowFitsEveryAttackMode()
     // helper reports has to include the height that costs - measured at the
     // width the content actually has.
     const int wrapWidth = attackArea->widget()->width();
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
     QSize envelope(0, 0);
     for (int i = 0; i < attackCombo->count(); ++i) {
         attackCombo->setCurrentIndex(i);
@@ -286,6 +291,13 @@ void TestLayout::windowFitsEveryAttackMode()
         const int wrapped = attackArea->widget()->heightForWidth(wrapWidth);
         if (wrapped > minimum.height()) {
             minimum.setHeight(wrapped);
+        }
+        // MainWindow::attackModeEnvelope() reserves the hidden advisory row
+        // only for the attack modes that use a mask.
+        const auto mode = static_cast<AttackMode>(attackCombo->itemData(i).toInt());
+        if (CommandBuilder::attackUsesMask(mode) && ui->label_mask_feedback->isHidden()) {
+            minimum.setHeight(minimum.height() + ui->label_mask_feedback->minimumSize().height()
+                              + ui->horizontalLayout_mask_feedback->spacing());
         }
         envelope = envelope.expandedTo(minimum);
     }
@@ -387,6 +399,21 @@ void TestLayout::hiddenRowsCollapse()
     QVERIFY(rowHeight(encodingRow) > 0);
 }
 
+// The picker sits beside the mask field, above a wider increment row. Sharing
+// that row's column pushed the attack tab past the default window width.
+void TestLayout::theMaskFilePickerDoesNotWidenTheMaskGroup()
+{
+    SettingsManager::instance().setKey(AppConstants::SettingsKeys::HashcatPath,
+                                       QStringLiteral("/nonexistent/hashcat"));
+
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    ui->pushButton_open_mask_file->setVisible(false);
+    const int without = ui->groupBox_mask->minimumSizeHint().width();
+    ui->pushButton_open_mask_file->setVisible(true);
+    QCOMPARE(ui->groupBox_mask->minimumSizeHint().width(), without);
+}
+
 // The command bar belongs to the window, not to one tab: switching tabs must
 // not take Start, Copy or the preview away.
 void TestLayout::commandBarStaysVisibleOnEveryTab()
@@ -462,6 +489,55 @@ void TestLayout::noUiFileContainsAsciiEllipsis()
         QVERIFY2(!text.contains(QStringLiteral("...")), qPrintable(path));
     }
     QVERIFY(found > 0);
+}
+
+void TestLayout::customCharsetsSpanTwoColumns()
+{
+    m_fixture.startWatchdog();
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    const int bruteForce = ui->comboBox_attack->findData(int(AttackMode::BruteForce));
+    QVERIFY(bruteForce >= 0);
+    ui->comboBox_attack->setCurrentIndex(bruteForce);
+    window.show();
+    QCoreApplication::processEvents();
+
+    // Two-column grid keeps the charset group short.
+    const QSize minimum = ui->groupBox_custom_charset->minimumSizeHint();
+    QVERIFY(minimum.height() < 200);
+    QVERIFY(minimum.width() > 340);
+    QVERIFY(minimum.width() < 460);
+    // Charset 5 shares the first row with charset 1, not a row below it.
+    QVERIFY(qAbs(ui->checkBox_custom_charset1->y() - ui->checkBox_custom_charset5->y()) <= 1);
+    QVERIFY(ui->checkBox_custom_charset5->x() > ui->checkBox_custom_charset1->x());
+    // Compact pickers keep the edits usable without forcing a horizontal scrollbar.
+    QVERIFY(ui->pushButton_open_custom_charset1->width() <= 30);
+    QVERIFY(ui->lineEdit_custom_charset1->width() >= 90);
+    QVERIFY(ui->lineEdit_custom_charset8->width() >= 90);
+    QTRY_VERIFY(!ui->scrollArea_attack->horizontalScrollBar()->isVisible());
+}
+
+void TestLayout::maskFeedbackCollapsesWhenEmpty()
+{
+    m_fixture.startWatchdog();
+    MainWindow window;
+    Ui::MainWindow *ui = MainWindowTestAccess::ui(window);
+    const int bruteForce = ui->comboBox_attack->findData(int(AttackMode::BruteForce));
+    QVERIFY(bruteForce >= 0);
+    ui->comboBox_attack->setCurrentIndex(bruteForce);
+    window.show();
+    QCoreApplication::processEvents();
+
+    QVERIFY(ui->label_mask_feedback->isHidden());
+    QVERIFY(ui->label_mask_feedback_icon->isHidden());
+    ui->lineEdit_mask->setText(QStringLiteral("?1?d"));
+    QCoreApplication::processEvents();
+    QVERIFY(!ui->label_mask_feedback->isHidden());
+    QVERIFY(!ui->label_mask_feedback_icon->isHidden());
+    ui->lineEdit_mask->setText(QStringLiteral("?d?d"));
+    QCoreApplication::processEvents();
+    QVERIFY(ui->label_mask_feedback->isHidden());
+    QVERIFY(ui->label_mask_feedback_icon->isHidden());
 }
 
 int main(int argc, char *argv[])

@@ -8,7 +8,6 @@
 #include "commandbuilder.h"
 #include "ui_mainwindow.h"
 
-#include <QComboBox>
 #include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
@@ -65,6 +64,12 @@ void AttackModeView::apply(AttackMode mode) const
     m_ui->lineEdit_rule_right->setEnabled(usesRuleRight);
     m_ui->groupBox_custom_charset->setVisible(CommandBuilder::attackUsesCustomCharset(mode));
     m_ui->groupBox_mask->setVisible(usesMask);
+
+    // A mask file is a positional mask, which Token Mask does not read; the
+    // picker is hidden and disabled there instead of failing only at launch.
+    const bool showsMaskFilePicker = CommandBuilder::attackUsesMaskFile(mode);
+    m_ui->pushButton_open_mask_file->setVisible(showsMaskFilePicker);
+    m_ui->pushButton_open_mask_file->setEnabled(showsMaskFilePicker);
 
     // The feed modes get a group each, and mode 9 one extra row: the
     // settings line that bounds a run whose words come from the hash file.
@@ -143,7 +148,7 @@ QString AttackModeView::hint(AttackMode mode)
         return tr("This mode needs a mask with exactly one ?w; a ?q after ?w "
                   "names a second wordlist, which must be a file.");
     case AttackMode::TokenMask:
-        return tr("This mode needs a mask whose ?1–?4 charsets hold whole tokens "
+        return tr("This mode needs a mask whose ?1–?8 charsets hold whole tokens "
                   "(a file of tokens or an inline set).");
     }
     return {};
