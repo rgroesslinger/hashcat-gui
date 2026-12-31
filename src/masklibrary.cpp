@@ -11,6 +11,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QHash>
 #include <QStringList>
 #include <QVector>
@@ -285,6 +286,7 @@ MaskLibrary::PathState MaskLibrary::pathState(const QString &value,
         state.directory = info->isDir();
         state.regularFile = info->isFile();
         state.readable = info->isReadable();
+        state.size = info->size();
     }
     return state;
 }
@@ -399,6 +401,89 @@ TokenMaskCharsetShape scanTokenMaskCharset(const QString &value, bool hexCharset
     }
     return TokenMaskCharsetShape::Valid;
 }
+
+// The mask part of one mask-file line, using hashcat's comma/escape split.
+QString maskFileLineMask(const QString &line)
+{
+    qsizetype comma = -1;
+    bool escaped = false;
+    for (qsizetype i = 0; i < line.size(); ++i) {
+        if (escaped) {
+            escaped = false;
+        } else if (line.at(i) == QLatin1Char('\\')) {
+            escaped = true;
+        } else if (line.at(i) == QLatin1Char(',')) {
+            comma = i;
+        }
+    }
+
+    const QString field = line.mid(comma + 1);
+    QString mask;
+    mask.reserve(field.size());
+    for (qsizetype i = 0; i < field.size(); ++i) {
+        if (field.at(i) == QLatin1Char('\\')) {
+            if (i + 1 < field.size()) {
+                mask += field.at(++i);
+            }
+            continue;
+        }
+        mask += field.at(i);
+    }
+    return mask;
+}
+
+struct MaskFileLines {
+    QList<int> positionCounts;
+    bool tooLong = false;
+};
+
+MaskFileLines maskFileLinePositions(const QString &path, bool hexCharset)
+{
+    MaskFileLines result;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return result;
+    }
+    const QByteArray contents = file.readAll();
+    qsizetype start = 0;
+    while (start <= contents.size()) {
+        if (start == contents.size() && start > 0) {
+            break;
+        }
+        qsizetype end = contents.indexOf('\n', start);
+        if (end < 0) {
+            end = contents.size();
+        }
+        QByteArray lineBytes = contents.mid(start, end - start);
+        start = end + 1;
+        while (lineBytes.endsWith('\r')) {
+            lineBytes.chop(1);
+        }
+        if (lineBytes.isEmpty() || lineBytes.front() == '#') {
+            continue;
+        }
+
+        const QString line = QString::fromUtf8(lineBytes);
+        const QString maskText = maskFileLineMask(line);
+        QString error;
+        const std::optional<MaskLibrary::Pattern> pattern =
+            MaskLibrary::Pattern::parse(maskText, &error, /*allowMarkers=*/true);
+        if (!pattern) {
+            continue;
+        }
+        const std::optional<QList<MaskLibrary::Pattern::Position>> positions =
+            pattern->positions(hexCharset, &error);
+        if (!positions) {
+            continue;
+        }
+        if (positions->size() > MaskLibrary::MaxMaskPositions) {
+            result.tooLong = true;
+            return result;
+        }
+        result.positionCounts.append(static_cast<int>(positions->size()));
+    }
+    return result;
+}
 } // namespace
 
 MaskLibrary::ValidationResult MaskLibrary::validatePreset(const Preset &preset,
@@ -454,6 +539,24 @@ MaskLibrary::ValidationResult MaskLibrary::validatePreset(const Preset &preset,
                 return fail(ValidationError::InvalidIncrementRange, incrementError);
             }
         }
+
+        const MaskFileLines lines = maskFileLinePositions(
+            ProgramPath::forHashcat(preset.mask, options.resolvedHashcatPath), options.hexCharset);
+        if (lines.tooLong) {
+            return fail(ValidationError::MaskTooLong,
+                        tr("The mask file contains a line with more than %1 positions.")
+                            .arg(MaskLibrary::MaxMaskPositions),
+                        -1, preset.mask);
+        }
+        if (options.validateIncrement && preset.increment) {
+            const bool fits = std::ranges::any_of(lines.positionCounts, [&preset](int count) {
+                return incrementLengths(preset.incrementMin, preset.incrementMax, count).valid;
+            });
+            if (!fits) {
+                return fail(ValidationError::InvalidIncrementRange,
+                            tr("The increment range does not fit any mask in the mask file."));
+            }
+        }
         return result;
     }
 
@@ -473,7 +576,20 @@ MaskLibrary::ValidationResult MaskLibrary::validatePreset(const Preset &preset,
         return result;
     }
 
-    ValidationResult charsets = validateCharsets(preset.charsets, options);
+    QSet<int> referencedSlots;
+    if (options.mode == AttackMode::TokenMask && mask.positions) {
+        for (const MaskLibrary::Pattern::Position &position : std::as_const(*mask.positions)) {
+            if (position.kind == MaskLibrary::Pattern::Position::Kind::Custom) {
+                const int index = position.token.digitValue() - 1;
+                if (index >= 0 && index < static_cast<int>(preset.charsets.size())) {
+                    referencedSlots.insert(index);
+                }
+            }
+        }
+    }
+    ValidationResult charsets =
+        validateCharsets(preset.charsets, options,
+                         options.mode == AttackMode::TokenMask ? &referencedSlots : nullptr);
     if (!charsets.ok()) {
         return charsets;
     }
@@ -669,16 +785,45 @@ std::optional<QSet<int>> MaskLibrary::expandedCharsetBytes(const std::array<QStr
 }
 
 MaskLibrary::ValidationResult MaskLibrary::validateCharsets(const std::array<QString, 8> &charsets,
-                                                            const ValidationOptions &options)
+                                                            const ValidationOptions &options,
+                                                            const QSet<int> *referencedSlots)
 {
     ValidationResult result;
     if (options.mode == AttackMode::TokenMask) {
-        // Token Mask charsets are token sets, not byte expansions: syntax is
-        // always checked, and ?N references resolve through the whole set
-        // (forward references are valid, cycles and empty slots are not).
+        // Token Mask resolves only the slots the mask reaches.
         std::array<QList<int>, 8> references;
         std::array<bool, 8> inlineSlot{};
+        std::array<bool, 8> active{};
+        if (referencedSlots == nullptr) {
+            active.fill(true);
+        } else {
+            const auto markReachable = [&](auto &&self, int slot) -> void {
+                if (slot < 0 || slot >= static_cast<int>(charsets.size()) || active.at(slot)) {
+                    return;
+                }
+                active.at(slot) = true;
+                const QString &value = charsets.at(slot);
+                if (value.isEmpty() || pathState(value, options.resolvedHashcatPath).exists) {
+                    return;
+                }
+                QList<int> refs;
+                if (scanTokenMaskCharset(value, options.hexCharset, &refs)
+                    != TokenMaskCharsetShape::Valid) {
+                    return;
+                }
+                for (const int referenced : std::as_const(refs)) {
+                    self(self, referenced);
+                }
+            };
+            for (const int slot : *referencedSlots) {
+                markReachable(markReachable, slot);
+            }
+        }
+
         for (int i = 0; std::cmp_less(i, charsets.size()); ++i) {
+            if (!active.at(i)) {
+                continue;
+            }
             const QString &value = charsets.at(i);
             if (value.isEmpty()) {
                 continue;
@@ -746,7 +891,7 @@ MaskLibrary::ValidationResult MaskLibrary::validateCharsets(const std::array<QSt
         };
 
         for (int i = 0; std::cmp_less(i, charsets.size()); ++i) {
-            if (!inlineSlot.at(i)) {
+            if (!active.at(i) || !inlineSlot.at(i)) {
                 continue;
             }
             const RefStatus status = checkSlot(checkSlot, i);
@@ -779,6 +924,23 @@ MaskLibrary::ValidationResult MaskLibrary::validateCharsets(const std::array<QSt
                 result.offendingValue = value;
                 result.message = tr("Charset %1 names a folder or an unreadable file: %2")
                                      .arg(QString::number(i + 1), value);
+                return result;
+            }
+            if (path.size == 0) {
+                result.error = ValidationError::InvalidCharsetFile;
+                result.charsetIndex = i;
+                result.offendingValue = value;
+                result.message =
+                    tr("Charset %1 names an empty file: %2").arg(QString::number(i + 1), value);
+                return result;
+            }
+            if (path.size > MaxCharsetFileBytes) {
+                result.error = ValidationError::InvalidCharsetFile;
+                result.charsetIndex = i;
+                result.offendingValue = value;
+                result.message =
+                    tr("Charset %1 names a file larger than hashcat reads (at most %2 bytes): %3")
+                        .arg(QString::number(i + 1), QString::number(MaxCharsetFileBytes), value);
                 return result;
             }
             continue;
@@ -886,6 +1048,12 @@ MaskLibrary::Pattern::positions(bool hexCharset, QString *error) const
     QList<Position> result;
     for (const Token &token : m_tokens) {
         if (token.kind != Kind::Literal) {
+            if (token.text.size() != 2 || token.text.at(0) != QLatin1Char('?')) {
+                if (error) {
+                    *error = tr("The mask contains an invalid token: %1").arg(token.text);
+                }
+                return std::nullopt;
+            }
             // ?w/?q place words but hold no charset position, so they do not
             // count toward the mask length hashcat holds.
             if (token.kind == Kind::Builtin

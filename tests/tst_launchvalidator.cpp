@@ -924,6 +924,25 @@ void TestLaunchValidator::newModeSettingsAreValidated()
     expect(token, LaunchValidator::LaunchError::None);
     token.tokenMaskExtraSettings.clear();
 
+    // Unknown keys and bad extra bounds are feed-parser refusals.
+    for (const QString &bad : {QStringLiteral("c9=xy"), QStringLiteral("bogus=1"),
+                               QStringLiteral("pw-min=999"), QStringLiteral("pw-min=abc")}) {
+        HashcatOptions invalid = token;
+        invalid.tokenMaskPwMin.clear();
+        invalid.tokenMaskPwMax.clear();
+        invalid.tokenMaskExtraSettings = QStringList{bad};
+        QCOMPARE(int(validateOptionsWithDetail(invalid, &detail)),
+                 int(LaunchValidator::LaunchError::InvalidTokenMaskSetting));
+        QCOMPARE(detail, bad);
+    }
+    HashcatOptions extras = token;
+    extras.tokenMaskPwMin.clear();
+    extras.tokenMaskPwMax.clear();
+    extras.mask = QStringLiteral("?1");
+    extras.tokenMaskExtraSettings = QStringList{
+        QStringLiteral("pw-min=2"), QStringLiteral("pw-max=64"), QStringLiteral("c1=abc")};
+    expect(extras, LaunchValidator::LaunchError::None);
+
     // ?w/?q are not mask tokens in this mode.
     token.mask = QStringLiteral("?w");
     expect(token, LaunchValidator::LaunchError::MaskMarkersNotAllowed);
@@ -1224,7 +1243,7 @@ void TestLaunchValidator::maskAndCharsetFilesAreValidated()
     options.mask = maskFile;
     QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
 
-    // A mask file carries its own charsets, so any emitted -N conflicts.
+    // A mask file carries its own charsets, so any emitted -1 through -8 conflicts.
     options.customCharsets.at(0) = {true, QStringLiteral("?d")};
     QCOMPARE(code(options), int(LaunchValidator::LaunchError::MaskFileWithCharset));
     QCOMPARE(detail(options), maskFile);
@@ -1318,8 +1337,49 @@ void TestLaunchValidator::maskAndCharsetFilesAreValidated()
         QVERIFY(file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner));
     }
 
+    // Empty and over-limit charset files fail before launch.
+    const QString emptyCharset = directory.filePath(QStringLiteral("empty.hcchr"));
+    const QString largeCharset = directory.filePath(QStringLiteral("large.hcchr"));
+    const QString maxCharset = directory.filePath(QStringLiteral("max.hcchr"));
+    QVERIFY(writeFile(emptyCharset, QByteArray()));
+    QVERIFY(writeFile(maxCharset, QByteArray(1022, 'a')));
+    QVERIFY(writeFile(largeCharset, QByteArray(1023, 'a')));
+    options.customCharsets = {};
+    options.mask = QStringLiteral("?1");
+    options.customCharsets.at(0) = {true, emptyCharset};
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::InvalidCharsetFile));
+    options.customCharsets.at(0) = {true, largeCharset};
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::InvalidCharsetFile));
+    options.customCharsets.at(0) = {true, maxCharset};
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+
+    // Mask-file bounds must fit one line; no line may exceed 256 positions.
+    const QString incrementMaskFile = directory.filePath(QStringLiteral("increment.hcmask"));
+    const QString longMaskFile = directory.filePath(QStringLiteral("long.hcmask"));
+    QVERIFY(writeFile(incrementMaskFile, "?d\n?d?d?d\n"));
+    QVERIFY(writeFile(longMaskFile,
+                      QStringLiteral("?d").repeated(MaskLibrary::MaxMaskPositions + 1).toUtf8()
+                          + "\n"));
+    options.attackMode = AttackMode::BruteForce;
+    options.customCharsets = {};
+    options.mask = incrementMaskFile;
+    options.increment = true;
+    options.incrementMin = 5;
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::InvalidIncrement));
+    options.incrementMin = 4;
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::InvalidIncrement));
+    options.incrementMin = 2;
+    options.incrementMax = 3;
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::None));
+    options.increment = false;
+    options.incrementMin = 0;
+    options.incrementMax = 0;
+    options.mask = longMaskFile;
+    QCOMPARE(code(options), int(LaunchValidator::LaunchError::MaskTooLong));
+
     // Token Mask: a c1= setting overrides -1, so the native value is never
     // read as a charset file and never joins the collision check.
+    options.mask = QStringLiteral("?1?1");
     options.attackMode = AttackMode::TokenMask;
     options.customCharsets.at(0) = {true, directory.path()};
     options.tokenMaskExtraSettings = QStringList{QStringLiteral("c1=") + wordlist};

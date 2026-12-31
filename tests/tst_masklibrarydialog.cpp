@@ -96,9 +96,9 @@ std::unique_ptr<MaskLibraryStore> makeStore(const QList<MaskLibrary::Template> &
     const QString path = TestEnvironment::scratchDir().filePath(
         QStringLiteral("dialog-library-%1.json").arg(++serial));
     QString error;
-    const bool saved = UserMaskLibrary::save(path, entries, &error);
-    Q_ASSERT_X(saved, "makeStore", qPrintable(error));
-    Q_UNUSED(saved)
+    if (!UserMaskLibrary::save(path, entries, &error)) {
+        QTest::qFail(qPrintable(error), __FILE__, __LINE__);
+    }
     return std::make_unique<MaskLibraryStore>(path, hashcatPath);
 }
 
@@ -193,6 +193,7 @@ private slots:
     void categorySelectionOffersNoEntryActions();
     void renamingToTheCategoryNameSelectsTheEntry();
     void anIncrementPastTheMaskDisablesApplyAndSave();
+    void anInvalidTemplateDisablesApply();
     void userTextLabelsStayPlainText();
     void saveAsCreatesAnEntryInTheStore();
     void duplicateUserNameIsRefused();
@@ -635,6 +636,27 @@ void TestMaskLibraryDialog::anIncrementPastTheMaskDisablesApplyAndSave()
     child<QSpinBox>(dialog, "spinBox_builder_increment_min")->setValue(2);
     QVERIFY(child<QPushButton>(dialog, "pushButton_builder_apply")->isEnabled());
     QVERIFY(child<QPushButton>(dialog, "pushButton_builder_save_template")->isEnabled());
+}
+
+void TestMaskLibraryDialog::anInvalidTemplateDisablesApply()
+{
+    const QString charsetFile =
+        TestEnvironment::scratchDir().filePath(QStringLiteral("template-invalid.hcchr"));
+    QVERIFY(TestEnvironment::writeFile(charsetFile, QByteArrayLiteral("abc\n")));
+    MaskLibrary::Template templateEntry =
+        userEntry(QStringLiteral("Broken later"), QStringLiteral("?1"));
+    templateEntry.charsets.at(0) = charsetFile;
+    const auto store = makeStore({templateEntry});
+    QVERIFY(TestEnvironment::writeFile(charsetFile, QByteArray()));
+
+    MaskLibraryDialog dialog(AttackMode::BruteForce, false, seed(), store.get());
+    QVERIFY(templateItem(dialog, QStringLiteral("Broken later")) != nullptr);
+    auto *apply = child<QPushButton>(dialog, "pushButton_apply_template");
+    QVERIFY(!apply->isEnabled());
+    QVERIFY(!apply->toolTip().isEmpty());
+    ApplyRecorder recorder(dialog);
+    apply->click();
+    QCOMPARE(recorder.count, 0);
 }
 
 void TestMaskLibraryDialog::userTextLabelsStayPlainText()

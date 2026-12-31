@@ -684,6 +684,47 @@ void TestMaskLibrary::validatePresetUsesSharedFileSemantics()
     result = MaskLibrary::validatePreset(preset, options);
     QCOMPARE(result.error, MaskLibrary::ValidationError::InvalidCharsetFile);
     QCOMPARE(result.charsetIndex, 0);
+
+    // Empty and oversized charset files fail like hashcat's reader.
+    const QString emptyCharset = scratchFile(QStringLiteral("empty-charset.hcchr"));
+    const QString maxCharset = scratchFile(QStringLiteral("max-charset.hcchr"));
+    const QString largeCharset = scratchFile(QStringLiteral("large-charset.hcchr"));
+    QVERIFY(TestEnvironment::writeFile(emptyCharset, QByteArray()));
+    QVERIFY(TestEnvironment::writeFile(maxCharset, QByteArray(1022, 'a')));
+    QVERIFY(TestEnvironment::writeFile(largeCharset, QByteArray(1023, 'a')));
+    preset.charsets.at(0) = emptyCharset;
+    result = MaskLibrary::validatePreset(preset, options);
+    QCOMPARE(result.error, MaskLibrary::ValidationError::InvalidCharsetFile);
+    QVERIFY(result.message.contains(QStringLiteral("empty")));
+    preset.charsets.at(0) = largeCharset;
+    result = MaskLibrary::validatePreset(preset, options);
+    QCOMPARE(result.error, MaskLibrary::ValidationError::InvalidCharsetFile);
+    preset.charsets.at(0) = maxCharset;
+    QVERIFY(MaskLibrary::validatePreset(preset, options).ok());
+
+    // Mask-file lines are capped at 256; increment only needs one fitting line.
+    const QString incrementMask = scratchFile(QStringLiteral("increment-lines.hcmask"));
+    const QString longMask = scratchFile(QStringLiteral("long-line.hcmask"));
+    QVERIFY(TestEnvironment::writeFile(incrementMask, QByteArrayLiteral("?d\n?d?d?d\n")));
+    QVERIFY(TestEnvironment::writeFile(
+        longMask,
+        QStringLiteral("?d").repeated(MaskLibrary::MaxMaskPositions + 1).toUtf8() + "\n"));
+    preset = {};
+    preset.mask = incrementMask;
+    preset.increment = true;
+    preset.incrementMin = 5;
+    result = MaskLibrary::validatePreset(preset, options);
+    QCOMPARE(result.error, MaskLibrary::ValidationError::InvalidIncrementRange);
+    preset.incrementMin = 4;
+    QCOMPARE(MaskLibrary::validatePreset(preset, options).error,
+             MaskLibrary::ValidationError::InvalidIncrementRange);
+    preset.incrementMin = 2;
+    preset.incrementMax = 3;
+    QVERIFY(MaskLibrary::validatePreset(preset, options).ok());
+    preset.increment = false;
+    preset.mask = longMask;
+    QCOMPARE(MaskLibrary::validatePreset(preset, options).error,
+             MaskLibrary::ValidationError::MaskTooLong);
 }
 
 void TestMaskLibrary::validateTokenMaskHexCharsets()
@@ -792,6 +833,21 @@ void TestMaskLibrary::validateTokenMaskCharsets()
     preset.charsets.at(1) = QStringLiteral("?2");
     result = validate();
     QCOMPARE(result.error, MaskLibrary::ValidationError::InvalidCharset);
+    QVERIFY(result.message.contains(QStringLiteral("references itself")));
+
+    // Unreached Token Mask slots may hold invalid tokens or cycles.
+    options.hexCharset = false;
+    preset = {};
+    preset.mask = QStringLiteral("?l");
+    preset.charsets.at(0) = QStringLiteral("?x");
+    preset.charsets.at(1) = QStringLiteral("?1");
+    QVERIFY(validate().ok());
+    preset.mask = QStringLiteral("?2");
+    preset.charsets.at(1) = QStringLiteral("?3");
+    preset.charsets.at(2) = QStringLiteral("?2");
+    result = validate();
+    QCOMPARE(result.error, MaskLibrary::ValidationError::InvalidCharset);
+    QCOMPARE(result.charsetIndex, 1);
     QVERIFY(result.message.contains(QStringLiteral("references itself")));
 }
 

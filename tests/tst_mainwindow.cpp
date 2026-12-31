@@ -3460,7 +3460,7 @@ void TestMainWindow::maskLibraryEditsAnEntryInPlace()
         auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("treeWidget_templates"));
         const QList<QTreeWidgetItem *> items =
             tree->findItems(QStringLiteral("Seed"), Qt::MatchExactly | Qt::MatchRecursive);
-        Q_ASSERT(items.size() == 1);
+        QVERIFY2(items.size() == 1, "Seed template is missing");
         tree->setCurrentItem(items.first());
     };
     const auto edit = [](MaskLibraryDialog &dialog) {
@@ -3565,7 +3565,7 @@ void TestMainWindow::maskLibraryMutationBacksUpALossyLoad()
     const auto selectSeed = [tree] {
         const QList<QTreeWidgetItem *> items =
             tree->findItems(QStringLiteral("Seed"), Qt::MatchExactly | Qt::MatchRecursive);
-        Q_ASSERT(items.size() == 1);
+        QVERIFY2(items.size() == 1, "Seed template is missing");
         tree->setCurrentItem(items.first());
     };
     MaskLibraryDialog *rawDialog = dialog.get();

@@ -685,9 +685,47 @@ LaunchError checkTokenMaskSettings(const HashcatOptions &options, QString *detai
         return fail(namedSetting(AppConstants::HashcatSettings::PwMin, QString::number(min)));
     }
 
-    return checkExtraSettings(FeedSettings::typedKeys(options, FeedSettings::TokenMask),
-                              options.tokenMaskExtraSettings, LaunchError::InvalidTokenMaskSetting,
-                              detail);
+    const LaunchError extra = checkExtraSettings(
+        FeedSettings::typedKeys(options, FeedSettings::TokenMask), options.tokenMaskExtraSettings,
+        LaunchError::InvalidTokenMaskSetting, detail);
+    if (extra != LaunchError::None) {
+        return extra;
+    }
+
+    // The feed parser refuses unknown keys and bad bounds after backend init.
+    for (const QString &token : options.tokenMaskExtraSettings) {
+        const qsizetype equals = token.indexOf(QLatin1Char('='));
+        if (equals < 0) {
+            if (detail) {
+                *detail = token;
+            }
+            return LaunchError::InvalidTokenMaskSetting;
+        }
+        const QString key = token.left(equals);
+        const bool charsetKey = key.size() == 2 && key.at(0) == QLatin1Char('c')
+                                && key.at(1) >= QLatin1Char('1') && key.at(1) <= QLatin1Char('8');
+        const FeedSettings::Spec *spec = nullptr;
+        for (const FeedSettings::Spec &candidate : FeedSettings::TokenMask) {
+            if (key == QString(candidate.key)) {
+                spec = &candidate;
+                break;
+            }
+        }
+        if (!charsetKey && spec == nullptr) {
+            if (detail) {
+                *detail = token;
+            }
+            return LaunchError::InvalidTokenMaskSetting;
+        }
+        if (spec != nullptr && !FeedSettings::validValue(*spec, token.mid(equals + 1).trimmed())) {
+            if (detail) {
+                *detail = token;
+            }
+            return LaunchError::InvalidTokenMaskSetting;
+        }
+    }
+
+    return LaunchError::None;
 }
 
 // The checks of the mode 5 (table) settings, for the same reason as the
@@ -1010,11 +1048,11 @@ LaunchError validateOptions(const HashcatOptions &options, const QString &resolv
         const MaskLibrary::ValidationResult result =
             MaskLibrary::validatePreset(preset, validationOptions);
         // The syntax pass above covers every check except increment bounds, so
-        // this pass can only add InvalidIncrementRange.
-        Q_ASSERT(result.ok()
-                 || result.error == MaskLibrary::ValidationError::InvalidIncrementRange);
-        if (result.error == MaskLibrary::ValidationError::InvalidIncrementRange) {
-            return LaunchError::InvalidIncrement;
+        // this pass normally adds only InvalidIncrementRange.
+        if (!result.ok()) {
+            return result.error == MaskLibrary::ValidationError::InvalidIncrementRange
+                       ? LaunchError::InvalidIncrement
+                       : LaunchError::InvalidMask;
         }
     }
 

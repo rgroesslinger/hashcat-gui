@@ -319,6 +319,7 @@ void MaskTemplatePanel::updateTemplateApply()
         m_command->setVisible(false);
         m_commandCaption->setVisible(false);
         m_apply->setEnabled(false);
+        m_apply->setToolTip(QString());
         updateUserButtons();
         return;
     }
@@ -363,7 +364,20 @@ void MaskTemplatePanel::updateTemplateApply()
     m_command->setToolTip(escapeRichText(command));
     m_command->setVisible(!command.isEmpty());
     m_commandCaption->setVisible(!command.isEmpty());
-    m_apply->setEnabled(!m_hexCharset);
+
+    bool canApply = !m_hexCharset;
+    QString applyProblem;
+    if (canApply) {
+        const MaskLibrary::ValidationOptions options = MaskLibrary::validationOptions(
+            AttackMode::BruteForce, false, m_store != nullptr ? m_store->hashcatPath() : QString(),
+            /*literalMaskOnly=*/true);
+        const MaskLibrary::ValidationResult validation =
+            MaskLibrary::validatePreset(*entry, options);
+        canApply = validation.ok();
+        applyProblem = validation.message;
+    }
+    m_apply->setEnabled(canApply);
+    m_apply->setToolTip(canApply ? QString() : applyProblem);
     updateUserButtons();
 }
 

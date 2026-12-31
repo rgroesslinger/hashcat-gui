@@ -83,6 +83,9 @@ inline QString value(const HashcatOptions &options, const Spec &spec)
 // The first non-empty value whose kind or bounds are invalid, or nullptr.
 const Spec *firstInvalid(const HashcatOptions &options, std::span<const Spec> specs);
 
+// Whether one already-trimmed value satisfies the spec's kind and bounds.
+bool validValue(const Spec &spec, const QString &text);
+
 // The feed's accepted boolean spellings.
 std::optional<bool> boolean(const QString &value);
 

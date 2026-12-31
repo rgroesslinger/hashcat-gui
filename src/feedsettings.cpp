@@ -55,37 +55,30 @@ std::optional<bool> FeedSettings::boolean(const QString &value)
     return std::nullopt;
 }
 
+bool FeedSettings::validValue(const Spec &spec, const QString &text)
+{
+    switch (spec.kind) {
+    case Kind::Number:
+        return validNumber(text, spec.min, spec.max);
+    case Kind::U64:
+        return validU64(text);
+    case Kind::Decimal:
+        return validDecimal(text, spec.decimalMin, spec.decimalMax);
+    case Kind::Boolean:
+        return boolean(text).has_value();
+    case Kind::Text:
+        return true;
+    }
+    return false;
+}
+
 const FeedSettings::Spec *FeedSettings::firstInvalid(const HashcatOptions &options,
                                                      std::span<const Spec> specs)
 {
     for (const Spec &spec : specs) {
         const QString text = value(options, spec).trimmed();
-        if (text.isEmpty()) {
-            continue;
-        }
-        switch (spec.kind) {
-        case Kind::Number:
-            if (!validNumber(text, spec.min, spec.max)) {
-                return &spec;
-            }
-            break;
-        case Kind::U64:
-            if (!validU64(text)) {
-                return &spec;
-            }
-            break;
-        case Kind::Decimal:
-            if (!validDecimal(text, spec.decimalMin, spec.decimalMax)) {
-                return &spec;
-            }
-            break;
-        case Kind::Boolean:
-            if (!boolean(text)) {
-                return &spec;
-            }
-            break;
-        case Kind::Text:
-            break;
+        if (!text.isEmpty() && !validValue(spec, text)) {
+            return &spec;
         }
     }
     return nullptr;

@@ -400,6 +400,7 @@ void MaskBuilderPanel::setDescription(const QString &description)
 
 void MaskBuilderPanel::markSaved()
 {
+    m_loadError.clear();
     m_editingName.clear();
     m_builder.markClean();
     m_descriptionBaseline = description();

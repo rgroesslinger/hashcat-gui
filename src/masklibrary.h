@@ -104,6 +104,7 @@ public:
         bool directory = false;
         bool regularFile = false;
         bool readable = false;
+        qint64 size = -1;
     };
     static PathState pathState(const QString &value, const QString &resolvedHashcatPath);
 
@@ -157,16 +158,20 @@ public:
     // Validates a preset with the current mask/charset file semantics.
     static ValidationResult validatePreset(const Preset &preset, const ValidationOptions &options);
     // Validates only the eight charset slots (for modes without a mask field).
+    // In Token Mask, referencedSlots limits checks to the mask's reached slots.
     static ValidationResult validateCharsets(const std::array<QString, 8> &charsets,
-                                             const ValidationOptions &options);
+                                             const ValidationOptions &options,
+                                             const QSet<int> *referencedSlots = nullptr);
 
     // File-dialog filters. Token Mask reads arbitrary line-per-token lists,
     // so it does not offer the .hcchr spelling.
     static QString maskFileFilter();
     static QString charsetFileFilter(AttackMode mode);
 
-    // hashcat's mask processor holds 256 positions at most.
+    // hashcat's mask processor holds 256 positions at most; charset files
+    // are read through a 1024-byte buffer, leaving 1022 usable bytes.
     static constexpr int MaxMaskPositions = 256;
+    static constexpr qint64 MaxCharsetFileBytes = 1022;
 
     // Empty unless incrementing is enabled with both bounds set and min > max,
     // or - when positionCount is known - the range leaves no length of the

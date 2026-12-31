@@ -14,6 +14,8 @@
 #include <QTest>
 
 #include <algorithm>
+#include <filesystem>
+#include <system_error>
 
 namespace
 {
@@ -602,6 +604,17 @@ void TestUserMaskLibrary::storeImportReportsWhatItMerged()
     QVERIFY(error.contains(QStringLiteral("itself")));
     QCOMPARE(store.entries().size(), 2);
 
+    // A hard link is the same library file.
+    const QString hardLink = scratchFile(QStringLiteral("store-import-hardlink.json"));
+    QFile::remove(hardLink);
+    std::error_code linkError;
+    std::filesystem::create_hard_link(path.toStdString(), hardLink.toStdString(), linkError);
+    QVERIFY2(!linkError, linkError.message().c_str());
+    QVERIFY(!store.importFile(hardLink, &error).has_value());
+    QVERIFY(error.contains(QStringLiteral("itself")));
+    QCOMPARE(store.entries().size(), 2);
+    QFile::remove(hardLink);
+
     const QString missing = scratchFile(QStringLiteral("missing-import-source.json"));
     QFile::remove(missing);
     QVERIFY(!store.importFile(missing, &error).has_value());
@@ -720,6 +733,8 @@ void TestUserMaskLibrary::storeNormalizesIncrementOffPresetsAndKeepsExamples()
     QCOMPARE(loaded.entries.first().incrementMax, 0);
     QVERIFY(!loaded.entries.first().incrementInverse);
     QCOMPARE(loaded.entries.first().example, QStringLiteral("1"));
+    QVERIFY(loaded.lossy);
+    QVERIFY(loaded.notes.join(QLatin1Char('\n')).contains(QStringLiteral("incrementing is off")));
 
     MaskLibraryStore store(path, QString());
     MaskLibrary::Template replacement = entry(QStringLiteral("Stale"), QStringLiteral("?d"));
@@ -728,6 +743,7 @@ void TestUserMaskLibrary::storeNormalizesIncrementOffPresetsAndKeepsExamples()
     QVERIFY2(store.update(QStringLiteral("Stale"), replacement, &error), qPrintable(error));
     QCOMPARE(store.entries().first().example, QStringLiteral("1"));
     QCOMPARE(store.entries().first().incrementMin, 0);
+    QVERIFY(QFile::exists(path + QStringLiteral(".bak")));
 
     // add() normalizes its input too.
     MaskLibrary::Template stale = entry(QStringLiteral("Added"), QStringLiteral("?d"));
@@ -828,9 +844,20 @@ void TestUserMaskLibrary::exportRejectsReadOnlyAndOwnPath()
     QVERIFY2(store.add(entry(QStringLiteral("One"), QStringLiteral("?d")), &error),
              qPrintable(error));
     const QByteArray before = fileContents(path);
+    QVERIFY(!store.exportFile(QString(), &error));
+    QVERIFY(!error.isEmpty());
     QVERIFY(!store.exportFile(path, &error));
     QVERIFY(error.contains(QStringLiteral("different file")));
     QCOMPARE(fileContents(path), before);
+
+    const QString hardLink = scratchFile(QStringLiteral("export-hardlink.json"));
+    QFile::remove(hardLink);
+    std::error_code linkError;
+    std::filesystem::create_hard_link(path.toStdString(), hardLink.toStdString(), linkError);
+    QVERIFY2(!linkError, linkError.message().c_str());
+    QVERIFY(!store.exportFile(hardLink, &error));
+    QVERIFY(error.contains(QStringLiteral("different file")));
+    QFile::remove(hardLink);
 
     // A symlink pointing at the future store path counts as the same file.
     const QString futureStore = scratchFile(QStringLiteral("future-export-store.json"));

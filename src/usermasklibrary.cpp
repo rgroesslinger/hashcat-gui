@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <utility>
 
 namespace
@@ -95,6 +96,30 @@ QString fileIdentity(const QFileInfo &info)
     const QFileInfo resolved(path);
     const QString canonical = resolved.canonicalFilePath();
     return QDir::cleanPath(canonical.isEmpty() ? resolved.absoluteFilePath() : canonical);
+}
+
+std::filesystem::path nativePath(const QString &path)
+{
+#ifdef Q_OS_WIN
+    return std::filesystem::path(path.toStdWString());
+#else
+    return std::filesystem::path(QFile::encodeName(path).constData());
+#endif
+}
+
+bool sameFile(const QFileInfo &first, const QFileInfo &second)
+{
+    if (fileIdentity(first) == fileIdentity(second)) {
+        return true;
+    }
+    // Hard links share an inode but not a path.
+    if (!first.exists() || !second.exists()) {
+        return false;
+    }
+    std::error_code error;
+    return std::filesystem::equivalent(nativePath(first.absoluteFilePath()),
+                                       nativePath(second.absoluteFilePath()), error)
+           && !error;
 }
 
 bool looksLikeCharsetFile(const QString &value)
@@ -276,7 +301,15 @@ UserMaskLibrary::LoadResult UserMaskLibrary::load(const QString &path,
                                "and their defaults were used: %2.")
                                 .arg(entry.title, fractionalBounds.join(QStringLiteral(", ")));
         }
+        const bool hadIncrementOffBounds =
+            !entry.increment
+            && (entry.incrementMin != 0 || entry.incrementMax != 0 || entry.incrementInverse);
         entry = normalizedEntry(entry);
+        if (hadIncrementOffBounds) {
+            result.notes << tr("Entry “%1”: increment bounds were reset because incrementing is "
+                               "off.")
+                                .arg(entry.title);
+        }
         QString error;
         if (!validateEntry(entry, &error, resolvedHashcatPath)) {
             result.notes << tr("Entry “%1” was skipped: %2").arg(entry.title, error);
@@ -584,7 +617,7 @@ std::optional<QStringList> MaskLibraryStore::importFile(const QString &path, QSt
         return std::nullopt;
     }
     const QFileInfo target(m_path);
-    if (fileIdentity(source) == fileIdentity(target)) {
+    if (sameFile(source, target)) {
         setError(error, tr("The mask library cannot be imported into itself."));
         return std::nullopt;
     }
@@ -616,7 +649,11 @@ bool MaskLibraryStore::exportFile(const QString &path, QString *error) const
                             .arg(QDir::toNativeSeparators(m_path), m_readOnlyError));
         return false;
     }
-    if (fileIdentity(QFileInfo(path)) == fileIdentity(QFileInfo(m_path))) {
+    if (path.isEmpty()) {
+        setError(error, tr("Choose a mask library file to export to."));
+        return false;
+    }
+    if (sameFile(QFileInfo(path), QFileInfo(m_path))) {
         setError(error, tr("Choose a different file to export the library to."));
         return false;
     }

@@ -337,6 +337,13 @@ void MaskLibraryDialog::apply(const MaskLibrary::Preset &preset)
 
 void MaskLibraryDialog::applyTemplate(const MaskLibrary::Template &entry)
 {
+    const MaskLibrary::ValidationOptions options = MaskLibrary::validationOptions(
+        AttackMode::BruteForce, false, hashcatPath(), /*literalMaskOnly=*/true);
+    const MaskLibrary::ValidationResult validation = MaskLibrary::validatePreset(entry, options);
+    if (!validation.ok()) {
+        showPlainMessage(this, QMessageBox::Warning, tr("Apply template"), validation.message);
+        return;
+    }
     if (confirmDiscardChanges()) {
         apply(entry);
     }
