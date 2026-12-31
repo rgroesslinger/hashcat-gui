@@ -859,9 +859,9 @@ void TestUserMaskLibrary::exportRejectsReadOnlyAndOwnPath()
     QVERIFY(error.contains(QStringLiteral("different file")));
     QFile::remove(hardLink);
 
-    // A symlink pointing at the future store path counts as the same file.
+    // A link pointing at the future store path counts as the same file.
     const QString futureStore = scratchFile(QStringLiteral("future-export-store.json"));
-    const QString futureLink = scratchFile(QStringLiteral("future-export-link.json"));
+    const QString futureLink = scratchFile(QStringLiteral("future-export-link.lnk"));
     QFile::remove(futureStore);
     QFile::remove(futureLink);
     QVERIFY(QFile::link(futureStore, futureLink));
